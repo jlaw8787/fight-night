@@ -103,6 +103,51 @@ header{position:relative}
 </div>
 
 <style>
+.ring{background:var(--bg2);border-radius:20px;padding:clamp(16px,3vw,24px);box-shadow:0 0 0 2px #3a1f55 inset;min-height:150px}
+.ring h2{font-size:20px;color:var(--gold);margin-bottom:10px}
+.ring ol{margin:0;padding:0;list-style:none}
+.ring li{padding:8px 0;border-bottom:1px solid #34204a;animation:pop .35s ease-out}
+.ring li b{color:var(--gold);font-weight:800;margin-right:6px}
+.ring li.rd{font-family:Bungee,Impact,sans-serif;color:var(--gold);text-align:center;font-size:18px;padding:12px 0 6px;border-bottom:2px solid var(--gold);letter-spacing:.04em}
+.ring .empty{color:var(--dim)}
+.rhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}.rhead h2{margin:0}
+.rnd{font-family:Bungee,Impact,sans-serif;color:var(--ink);font-size:15px;margin-left:auto}
+.live{display:none;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.04em;padding:3px 10px;border-radius:99px;background:rgba(0,0,0,.4)}
+.live::before{content:"";width:9px;height:9px;border-radius:99px;background:var(--vil);animation:blink 1s infinite}
+.ring.on .live{display:inline-flex}
+.pb{display:none;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}.ring.on .pb{display:flex}
+.pb .sm{min-height:40px;padding:6px 14px;font-size:14px}#pp{background:var(--gold);color:#3b1d00;font-weight:800;min-width:84px}
+.spd{font-family:Bungee,Impact,sans-serif;color:var(--gold);min-width:3em;text-align:center}
+.ring.paused #log{opacity:.75}
+@keyframes blink{50%{opacity:.25}}
+#log{max-height:min(54vh,620px);overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth;padding-right:4px}
+.ring #log li.b{border:1px solid rgba(255,210,63,.32);border-radius:14px;background:rgba(10,3,20,.6);padding:10px 14px;margin:8px 0}
+.ring #log li.b .who{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
+.ring #log li.b .who.h{color:#7fb8ff}.ring #log li.b .who.v{color:#ff8a96}
+.ring #log li.b .tg{margin-left:auto;flex:none;background:var(--gold);color:#3b1d00;border-radius:99px;padding:1px 8px;font-size:11px}
+.ring #log li.b.red{border-color:var(--vil);background:rgba(70,6,18,.75)}
+.ring #log li.b.red .tg{background:var(--vil);color:#fff}
+.ring #log li.rd{border:0;display:flex;align-items:center;gap:12px;font-size:20px;padding:14px 0 4px}
+.ring #log li.rd::before,.ring #log li.rd::after{content:"";flex:1;height:2px;background:rgba(255,210,63,.55)}
+.ring.flash{animation:flash .45s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 3px var(--vil) inset,0 0 40px rgba(255,59,78,.6)}}
+.corner.hit{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.res{margin-top:14px;padding:14px;border-radius:14px;background:linear-gradient(90deg,#3b1d00,#5a2d00);font-weight:800;font-size:18px;text-align:center;display:none}
+.res.on{display:block;animation:pop .4s ease-out}
+.res small{display:block;font-weight:400;font-size:14px;color:#ffe9c7;margin-top:4px}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+</style>
+<section class="ring" id="ring" aria-live="polite">
+  <div class="rhead"><h2>Ringside</h2><span class="live">LIVE</span><span class="rnd" id="rnd"></span></div>
+  <div class="pb" role="group" aria-label="Playback"><button class="sm" id="pp">Pause</button><button class="sm" id="slw" aria-label="Slower">Slower</button><span class="spd" id="spd">1x</span><button class="sm" id="fst" aria-label="Faster">Faster</button></div>
+  <ol id="log"><li class="empty">The crowd is waiting. Hit FIGHT to start the first bout.</li></ol>
+  <div class="res" id="res"></div>
+  <div class="mkrow" id="mkrow" hidden><button class="mk sv" id="sv">Save fight video</button><button class="mk" id="mk">Make posts</button></div>
+</section>
+<div style="height:20px"></div>
+
+<style>
 .add{background:var(--bg2);border-radius:20px;padding:clamp(16px,3vw,24px);box-shadow:0 0 0 2px #3a1f55 inset;margin-bottom:20px}
 .add h2{font-size:20px;color:var(--gold);margin-bottom:4px}
 .add p{margin:0 0 12px;color:var(--dim);font-size:14px}
@@ -145,44 +190,7 @@ header{position:relative}
   <div class="chips" id="chips"></div>
 </section>
 
-<style>
-.ring{background:var(--bg2);border-radius:20px;padding:clamp(16px,3vw,24px);box-shadow:0 0 0 2px #3a1f55 inset;min-height:150px}
-.ring h2{font-size:20px;color:var(--gold);margin-bottom:10px}
-.ring ol{margin:0;padding:0;list-style:none}
-.ring li{padding:8px 0;border-bottom:1px solid #34204a;animation:pop .35s ease-out}
-.ring li b{color:var(--gold);font-weight:800;margin-right:6px}
-.ring li.rd{font-family:Bungee,Impact,sans-serif;color:var(--gold);text-align:center;font-size:18px;padding:12px 0 6px;border-bottom:2px solid var(--gold);letter-spacing:.04em}
-.ring .empty{color:var(--dim)}
-.rhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}.rhead h2{margin:0}
-.rnd{font-family:Bungee,Impact,sans-serif;color:var(--ink);font-size:15px;margin-left:auto}
-.live{display:none;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.04em;padding:3px 10px;border-radius:99px;background:rgba(0,0,0,.4)}
-.live::before{content:"";width:9px;height:9px;border-radius:99px;background:var(--vil);animation:blink 1s infinite}
-.ring.on .live{display:inline-flex}
-@keyframes blink{50%{opacity:.25}}
-#log{max-height:min(64vh,620px);overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth;padding-right:4px}
-.ring #log li.b{border:1px solid rgba(255,210,63,.32);border-radius:14px;background:rgba(10,3,20,.6);padding:10px 14px;margin:8px 0}
-.ring #log li.b .who{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
-.ring #log li.b .who.h{color:#7fb8ff}.ring #log li.b .who.v{color:#ff8a96}
-.ring #log li.b .tg{margin-left:auto;flex:none;background:var(--gold);color:#3b1d00;border-radius:99px;padding:1px 8px;font-size:11px}
-.ring #log li.b.red{border-color:var(--vil);background:rgba(70,6,18,.75)}
-.ring #log li.b.red .tg{background:var(--vil);color:#fff}
-.ring #log li.rd{border:0;display:flex;align-items:center;gap:12px;font-size:20px;padding:14px 0 4px}
-.ring #log li.rd::before,.ring #log li.rd::after{content:"";flex:1;height:2px;background:rgba(255,210,63,.55)}
-.ring.flash{animation:flash .45s ease-out}
-@keyframes flash{0%{box-shadow:0 0 0 3px var(--vil) inset,0 0 40px rgba(255,59,78,.6)}}
-.corner.hit{animation:shake .35s}
-@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
-.res{margin-top:14px;padding:14px;border-radius:14px;background:linear-gradient(90deg,#3b1d00,#5a2d00);font-weight:800;font-size:18px;text-align:center;display:none}
-.res.on{display:block;animation:pop .4s ease-out}
-.res small{display:block;font-weight:400;font-size:14px;color:#ffe9c7;margin-top:4px}
-@keyframes pop{from{opacity:0;transform:translateY(8px)}}
-</style>
-<section class="ring" id="ring" aria-live="polite">
-  <div class="rhead"><h2>Ringside</h2><span class="live">LIVE</span><span class="rnd" id="rnd"></span></div>
-  <ol id="log"><li class="empty">The crowd is waiting. Hit FIGHT to start the first bout.</li></ol>
-  <div class="res" id="res"></div>
-  <div class="mkrow" id="mkrow" hidden><button class="mk sv" id="sv">Save fight video</button><button class="mk" id="mk">Make posts</button></div>
-</section>
+
 <style>
 .mk{display:block;margin:14px auto 0;font-family:Bungee,Impact,sans-serif;font-size:18px;padding:12px 26px;background:#120720;color:var(--gold);box-shadow:0 0 0 3px var(--gold) inset,0 0 24px rgba(255,210,63,.25)}
 .mkrow{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}.mkrow[hidden]{display:none}.mkrow .mk{margin:0}
@@ -904,13 +912,17 @@ function show(side,f){$("c"+side).querySelector(".tag").textContent=f.side==="V"
 function resetBars(){$("hpH").style.width="100%";$("hpV").style.width="100%";
   $("cH").classList.remove("win","lose");$("cV").classList.remove("win","lose");}
 const wait=ms=>new Promise(r=>setTimeout(r,(reduce||(typeof skip!=="undefined"&&skip))?0:ms));
+/* the Ringside feed: speed and pause */
+const SPEEDS=[.5,.75,1,1.5,2];let spd=1,paused=false;try{const x=+localStorage.getItem("fn_spd");if(SPEEDS.includes(x))spd=x}catch(e){}
+const fwait=ms=>new Promise(r=>{if(reduce||skip)return r();let done=0,last=performance.now();
+  const step=()=>{if(skip)return r();const now=performance.now();if(!paused)done+=(now-last)*spd;last=now;if(done>=ms)r();else setTimeout(step,40)};setTimeout(step,40)});
 
 /* SOUND: all synthesised in the browser, no audio files */
-const SFX=(()=>{let ac=null,out=null,nb=null,on=true;try{on=localStorage.getItem("fn_sound")!=="off"}catch(e){}
-  const ok=()=>on&&ac&&!(typeof skip!=="undefined"&&skip);
+const SFX=(()=>{let ac=null,out=null,nb=null,on=true,comp=null,spk=null,dest=null,recOn=false;try{on=localStorage.getItem("fn_sound")!=="off"}catch(e){}
+  const ok=()=>ac&&(recOn||on&&!(typeof skip!=="undefined"&&skip));
   const init=()=>{if(ac){if(ac.state==="suspended")ac.resume();return}
     const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();
-    const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=6;out=ac.createGain();out.gain.value=.7;out.connect(comp);comp.connect(ac.destination);
+    comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=6;out=ac.createGain();out.gain.value=.7;out.connect(comp);spk=ac.createGain();comp.connect(spk);spk.connect(ac.destination);
     nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1};
   const env=(g,t,a,peak,dec)=>{g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+dec)};
   const noise=(t,dur,type,f,q,peak,a,off)=>{const s=ac.createBufferSource();s.buffer=nb;s.loop=true;const fl=ac.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;
@@ -924,6 +936,9 @@ const SFX=(()=>{let ac=null,out=null,nb=null,on=true;try{on=localStorage.getItem
   return{
     get on(){return on},
     unlock:init,
+    /* recording: sound goes into the video, and to the speaker only if sound is on */
+    tap(){init();if(!ac||!ac.createMediaStreamDestination)return null;dest=ac.createMediaStreamDestination();comp.connect(dest);recOn=true;spk.gain.value=on?1:0;return dest.stream},
+    untap(){recOn=false;if(spk)spk.gain.value=1;if(dest){try{comp.disconnect(dest)}catch(e){}dest=null}},
     toggle(){on=!on;try{localStorage.setItem("fn_sound",on?"on":"off")}catch(e){}if(on){init();this.tick()}return on},
     bell(n){if(!ok())return;const t=ac.currentTime+.02;for(let i=0;i<(n||2);i++)strike(t+i*.28)},
     punch(p){if(!ok())return;const t=ac.currentTime+.01,k=Math.min(1.4,.55+(p||10)/30);
@@ -933,7 +948,7 @@ const SFX=(()=>{let ac=null,out=null,nb=null,on=true;try{on=localStorage.getItem
     cheer(){if(!ok())return;crowd(ac.currentTime+.02,1.6,false,.2)},
     boo(){if(!ok())return;crowd(ac.currentTime+.02,1.5,true,.3)},
     roar(){if(!ok())return;crowd(ac.currentTime+.02,2.8,false,.3)},
-    tick(){if(!on||!ac)return;tone(ac.currentTime+.005,1900,1500,.03,.06,"square")}}})();
+    tick(){if(!(on||recOn)||!ac)return;tone(ac.currentTime+.005,1900,1500,.03,.06,"square")}}})();
 async function reel(side){
   const c=$("c"+side),arr=side==="H"?H:V;
   if(reduce){return}
@@ -1537,16 +1552,16 @@ async function fight(pair,label){
   if(pair){h=pair[0];v=pair[1];show("H",h);show("V",v);resetBars()}else await roll();busy=true;
   const a=h,b=v,R=buildFight(a,b,label);
   let ph=[100,100];
-  const rg=$("ring");rg.classList.add("on");$("rnd").textContent="The walkout";
+  const rg=$("ring");rg.classList.add("on");if(!reduce&&innerWidth<900){const y=rg.getBoundingClientRect().top+scrollY-innerHeight*.45;if(y>scrollY+20)scrollTo({top:y,behavior:"smooth"})}$("rnd").textContent="The walkout";
   for(const e of R.E){
     addLog(e.who,e.t,e.cls,e.tag,e.who===a.n?"h":e.who===b.n?"v":"");
     if(e.tag==="KNOCKDOWN"||e.tag==="FINISHER"){rg.classList.remove("flash");void rg.offsetWidth;rg.classList.add("flash")}
     if(e.cls==="rd")SFX.bell(2);
     else if(e.who==="Walkout"){if(e.t.startsWith(a.n))SFX.cheer();else if(e.t.startsWith(b.n))SFX.boo()}
     if(e.hp){const d=Math.max(ph[0]-e.hp[0],ph[1]-e.hp[1]);if(d>0)SFX.punch(d);if(d>=12){const c=$(ph[0]-e.hp[0]>=ph[1]-e.hp[1]?"cH":"cV");c.classList.remove("hit");void c.offsetWidth;c.classList.add("hit")}ph=e.hp.slice();$("hpH").style.width=e.hp[0]+"%";$("hpV").style.width=e.hp[1]+"%"}
-    await wait(e.cls?450:Math.min(1400,520+e.t.length*7));
+    await fwait(e.cls?1100:Math.min(4200,900+e.t.length*20));
   }
-  rg.classList.remove("on");$("rnd").textContent="Full time";
+  rg.classList.remove("on","paused");paused=false;$("pp").textContent="Pause";$("rnd").textContent="Full time";
   const {w,l,f,when,upset,cards}=R,heroWins=w===a;
   {const sk=skip;skip=false;if(f==="KNOCKOUT"||f==="TKO")SFX.slam();else{SFX.bell(3);SFX.roar()}if(upset)setTimeout(()=>SFX.roar(),900);skip=sk}
   if(heroWins)$("hpV").style.width="0%";else $("hpH").style.width="0%";
@@ -2056,15 +2071,27 @@ function fullFrame(c,p,fp,t){const W=VW,Hh=VH,P=fp.P,it=fp.it;
   c.restore();
   if(kd&&lt<.15){c.fillStyle=`rgba(255,246,230,${(.15-lt)/.15*.6})`;c.fillRect(-50,-50,W+100,Hh+100)}
   c.globalAlpha=1;c.restore()}
-const vidType=()=>{if(typeof MediaRecorder==="undefined")return null;for(const m of["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"])if(MediaRecorder.isTypeSupported(m))return m;return null};
-async function recordVideo(p,canvas,onProg,full){await loadFonts();const type=vidType();if(!type||!canvas.captureStream)throw new Error("no-recorder");
+const vidType=au=>{if(typeof MediaRecorder==="undefined")return null;for(const m of au?["video/mp4;codecs=avc1,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"]:["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"])if(MediaRecorder.isTypeSupported(m))return m;return null};
+/* sound cues for the videos, timed to what's on screen */
+function vidCues(p,pl,full){const Q=[],add=(t,f)=>Q.push({t,f}),b=full?pl.base:pl,dmg=(a,z)=>Math.max(a[0]-z[0],a[1]-z[1]);
+  for(let t=.05;t<2.35;t+=.11)add(t,()=>SFX.tick());add(1.95,()=>SFX.punch(8));add(2.35,()=>SFX.punch(8));add(2.6,()=>SFX.punch(26));add(2.9,()=>SFX.cheer());
+  const finish=t=>{if(p.how==="KNOCKOUT"||p.how==="TKO")add(t,()=>SFX.slam());else{add(t,()=>SFX.bell(3));add(t+.2,()=>SFX.roar())}if(p.upset)add(t+1,()=>SFX.roar())};
+  if(full){for(const x of pl.it){if(x.kind==="rd")add(x.t0,()=>SFX.bell(2));
+      else{const d=dmg(x.prev,x.hp);if(x.tag==="THE FINISH")continue;if(d>0)add(x.t0+.1,()=>SFX.punch(d));else if(x.r===0&&x.who===p.a.n)add(x.t0,()=>SFX.cheer());else if(x.r===0&&x.who===p.b.n)add(x.t0,()=>SFX.boo())}}
+    finish(pl.fe);add(pl.fe+F_FIN+.2,()=>SFX.cheer())}
+  else{let prev=[100,100];b.rl.forEach((R,i)=>{const t=b.rs+i*b.seg;add(t,()=>SFX.bell(2));const d=dmg(prev,R.rd.hp);if(d>0)add(t+b.seg*.1,()=>SFX.punch(d));prev=R.rd.hp});finish(b.re)}
+  return Q.sort((x,y)=>x.t-y.t)}
+async function recordVideo(p,canvas,onProg,full){const au=SFX.tap();await loadFonts();const type=vidType(!!au);if(!type||!canvas.captureStream){SFX.untap();throw new Error("no-recorder")}
   const c=canvas.getContext("2d"),pl=full?fullPlan(p):vidPlan(p),DUR=full?pl.total:VDUR,draw=full?fullFrame:drawFrame;draw(c,p,pl,0);
-  const stream=canvas.captureStream(30),rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:full?6e6:8e6}),chunks=[];
+  const stream=canvas.captureStream(30);if(au)for(const tr of au.getAudioTracks())stream.addTrack(tr);
+  let rec;try{rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:full?6e6:8e6})}catch(e){SFX.untap();throw e}
+  const chunks=[],Q=au?vidCues(p,pl,full):[];let qi=0;
   rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
   const done=new Promise(r=>rec.onstop=r);rec.start(250);const t0=performance.now();
   await new Promise(res=>{const tick=()=>{const t=(performance.now()-t0)/1000;draw(c,p,pl,Math.min(t,DUR));onProg&&onProg(Math.min(1,t/DUR));
+    while(qi<Q.length&&Q[qi].t<=t){try{Q[qi].f()}catch(e){}qi++}
     if(t<DUR+.15)requestAnimationFrame(tick);else res()};requestAnimationFrame(tick)});
-  rec.stop();await done;stream.getTracks().forEach(t=>t.stop());
+  rec.stop();await done;stream.getTracks().forEach(t=>t.stop());SFX.untap();
   const blob=new Blob(chunks,{type:type.split(";")[0]});const ext=type.includes("mp4")?"mp4":"webm";
   return{blob,url:URL.createObjectURL(blob),name:`fight-night-${slug(p.a.n)}-vs-${slug(p.b.n)}${full?"-full-fight":""}.${ext}`,ext}}
 
@@ -2110,7 +2137,7 @@ $("pAll").addEventListener("click",async()=>{if(!slides.length)return;const r=aw
   if(r==="shared"){pmsg("Sent to your share sheet. Pick Save Images to put them in Photos.");return}if(r==="cancel")return;
   dl(await zipFiles(slides),"fight-night-slides.zip");pmsg("Downloaded a zip with all "+slides.length+" slides.")});
 $("pZip").addEventListener("click",async()=>{if(!slides.length)return;dl(await zipFiles(slides),"fight-night-slides.zip");pmsg("Downloaded a zip with all "+slides.length+" slides.")});
-async function recVid(full){const b=$(full?"pFull":"pRec"),o=$(full?"pRec":"pFull");if(b.disabled||o.disabled)return;b.disabled=o.disabled=true;
+async function recVid(full){SFX.unlock();const b=$(full?"pFull":"pRec"),o=$(full?"pRec":"pFull");if(b.disabled||o.disabled)return;b.disabled=o.disabled=true;
   if(vid){URL.revokeObjectURL(vid.url);vid=null}$("pVid").hidden=true;$("pSaveV").hidden=true;$("pVidBox").hidden=false;
   const label=full?"Record the full fight":"Record the quick one";
   try{vid=await recordVideo(post,$("pCan"),k=>{b.textContent="Recording... "+Math.round(k*100)+"%";$("pBar").style.width=(k*100)+"%"},full);
@@ -2120,7 +2147,11 @@ async function recVid(full){const b=$(full?"pFull":"pRec"),o=$(full?"pRec":"pFul
   b.disabled=o.disabled=false}
 $("pRec").addEventListener("click",()=>recVid(false));
 $("pFull").addEventListener("click",()=>recVid(true));
-$("sv").addEventListener("click",async()=>{if(!post)return;await openPosts();$("pFull").scrollIntoView({block:"center"});recVid(true)});
+{const show=()=>{$("spd").textContent=spd+"x";$("slw").disabled=spd===SPEEDS[0];$("fst").disabled=spd===SPEEDS[SPEEDS.length-1]},
+  mv=d=>{spd=SPEEDS[Math.max(0,Math.min(SPEEDS.length-1,SPEEDS.indexOf(spd)+d))];try{localStorage.setItem("fn_spd",spd)}catch(e){}show()};
+  show();$("slw").onclick=()=>mv(-1);$("fst").onclick=()=>mv(1);
+  $("pp").onclick=()=>{paused=!paused;$("pp").textContent=paused?"Play":"Pause";$("ring").classList.toggle("paused",paused)}}
+$("sv").addEventListener("click",async()=>{if(!post)return;SFX.unlock();await openPosts();$("pFull").scrollIntoView({block:"center"});recVid(true)});
 $("pSaveV").addEventListener("click",async()=>{if(!vid)return;const r=await shareFiles([vid]);if(r==="shared"||r==="cancel")return;dl(vid.blob,vid.name);pmsg("Downloaded "+vid.name+".")});
 
 chips();
