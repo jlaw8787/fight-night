@@ -29,8 +29,13 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 header{text-align:center;margin-bottom:18px}
 header h1{font-size:clamp(30px,7vw,52px);text-wrap:balance;color:var(--gold);text-shadow:0 4px 0 #8a3b00,0 0 30px rgba(255,210,63,.35)}
 header p{margin:6px 0 0;color:var(--dim)}
+header{position:relative}
+.snd{position:absolute;top:-6px;right:0;min-height:36px;padding:0 12px;border-radius:99px;background:rgba(0,0,0,.35);color:var(--gold);font:800 12px/1 Rubik,sans-serif;letter-spacing:.04em;box-shadow:0 0 0 2px rgba(255,210,63,.45) inset}
+.snd[aria-pressed=false]{color:var(--dim);box-shadow:0 0 0 2px rgba(201,184,220,.35) inset}
+@media(max-width:520px){header{padding-top:34px}.snd{top:-8px}}
 </style>
 <header>
+  <button class="snd" id="snd" aria-pressed="true">SOUND ON</button>
   <h1>Fight Night</h1>
   <p>Any good guy. Any bad guy. One button. No rematches.</p>
 </header>
@@ -880,11 +885,40 @@ function resetBars(){$("hpH").style.width="100%";$("hpV").style.width="100%";
   $("cH").classList.remove("win","lose");$("cV").classList.remove("win","lose");}
 const wait=ms=>new Promise(r=>setTimeout(r,(reduce||(typeof skip!=="undefined"&&skip))?0:ms));
 
+/* SOUND: all synthesised in the browser, no audio files */
+const SFX=(()=>{let ac=null,out=null,nb=null,on=true;try{on=localStorage.getItem("fn_sound")!=="off"}catch(e){}
+  const ok=()=>on&&ac&&!(typeof skip!=="undefined"&&skip);
+  const init=()=>{if(ac){if(ac.state==="suspended")ac.resume();return}
+    const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();
+    const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=6;out=ac.createGain();out.gain.value=.7;out.connect(comp);comp.connect(ac.destination);
+    nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1};
+  const env=(g,t,a,peak,dec)=>{g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+dec)};
+  const noise=(t,dur,type,f,q,peak,a,off)=>{const s=ac.createBufferSource();s.buffer=nb;s.loop=true;const fl=ac.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;
+    const g=ac.createGain();env(g,t,a,peak,dur);s.connect(fl);fl.connect(g);g.connect(out);s.start(t,off||Math.random());s.stop(t+a+dur+.05);return fl};
+  const tone=(t,f1,f2,dur,peak,type)=>{const o=ac.createOscillator();o.type=type||"sine";o.frequency.setValueAtTime(f1,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+    const g=ac.createGain();env(g,t,.005,peak,dur);o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.05)};
+  const strike=t=>{[[830,.22],[2290,.1],[3510,.06],[4730,.03]].forEach(([f,p])=>tone(t,f,0,1.3,p));noise(t,.05,"highpass",3000,.7,.08,.002)};
+  const crowd=(t,dur,boo,peak)=>{const fl=noise(t,dur,"bandpass",boo?260:950,boo?1.4:.5,peak,dur*.35);
+    const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=boo?2.2:7;lg.gain.value=boo?60:180;l.connect(lg);lg.connect(fl.frequency);l.start(t);l.stop(t+dur*1.4);
+    if(!boo)noise(t+.05,dur*.8,"highpass",2500,.5,peak*.25,dur*.3)};
+  return{
+    get on(){return on},
+    unlock:init,
+    toggle(){on=!on;try{localStorage.setItem("fn_sound",on?"on":"off")}catch(e){}if(on){init();this.tick()}return on},
+    bell(n){if(!ok())return;const t=ac.currentTime+.02;for(let i=0;i<(n||2);i++)strike(t+i*.28)},
+    punch(p){if(!ok())return;const t=ac.currentTime+.01,k=Math.min(1.4,.55+(p||10)/30);
+      tone(t,140,48,.16*k,.55*k);noise(t,.09*k,"lowpass",1400,.8,.5*k,.003);noise(t+.01,.05,"bandpass",2600,1.5,.12*k,.002);
+      if(p>=18)crowd(t+.08,.7,false,.12)},
+    slam(){if(!ok())return;const t=ac.currentTime+.01;tone(t,95,28,.7,.9);noise(t,.35,"lowpass",700,.7,.6,.004);noise(t,.6,"bandpass",1800,.6,.15,.01);crowd(t+.15,2.4,false,.32)},
+    cheer(){if(!ok())return;crowd(ac.currentTime+.02,1.6,false,.2)},
+    boo(){if(!ok())return;crowd(ac.currentTime+.02,1.5,true,.3)},
+    roar(){if(!ok())return;crowd(ac.currentTime+.02,2.8,false,.3)},
+    tick(){if(!on||!ac)return;tone(ac.currentTime+.005,1900,1500,.03,.06,"square")}}})();
 async function reel(side){
   const c=$("c"+side),arr=side==="H"?H:V;
   if(reduce){return}
   c.classList.add("spin");
-  for(let i=0;i<12;i++){show(side,rnd(arr));await wait(55+i*6)}
+  for(let i=0;i<12;i++){show(side,rnd(arr));if(side==="H"||lockH)SFX.tick();await wait(55+i*6)}
   c.classList.remove("spin");
 }
 async function roll(which){
@@ -1476,16 +1510,20 @@ function record(w,l){
 async function fight(pair,label){
   if(fighting){skip=true;return}
   if(busy)return;
-  fighting=true;skip=false;$("go").textContent="SKIP";
+  fighting=true;skip=false;$("go").textContent="SKIP";SFX.unlock();
   $("res").className="res";$("log").innerHTML="";$("mk").hidden=true;
   if(pair){h=pair[0];v=pair[1];show("H",h);show("V",v);resetBars()}else await roll();busy=true;
   const a=h,b=v,R=buildFight(a,b,label);
+  let ph=[100,100];
   for(const e of R.E){
     addLog(e.who,e.t,e.cls);
-    if(e.hp){$("hpH").style.width=e.hp[0]+"%";$("hpV").style.width=e.hp[1]+"%"}
+    if(e.cls==="rd")SFX.bell(2);
+    else if(e.who==="Walkout"){if(e.t.startsWith(a.n))SFX.cheer();else if(e.t.startsWith(b.n))SFX.boo()}
+    if(e.hp){const d=Math.max(ph[0]-e.hp[0],ph[1]-e.hp[1]);if(d>0)SFX.punch(d);ph=e.hp.slice();$("hpH").style.width=e.hp[0]+"%";$("hpV").style.width=e.hp[1]+"%"}
     await wait(e.cls?450:Math.min(1400,520+e.t.length*7));
   }
   const {w,l,f,when,upset,cards}=R,heroWins=w===a;
+  {const sk=skip;skip=false;if(f==="KNOCKOUT"||f==="TKO")SFX.slam();else{SFX.bell(3);SFX.roar()}if(upset)setTimeout(()=>SFX.roar(),900);skip=sk}
   if(heroWins)$("hpV").style.width="0%";else $("hpH").style.width="0%";
   $(heroWins?"cH":"cV").classList.add("win");$(heroWins?"cV":"cH").classList.add("lose");
   const res=$("res");res.textContent="";
@@ -1983,6 +2021,7 @@ $("pSaveV").addEventListener("click",async()=>{if(!vid)return;const r=await shar
 
 chips();
 board();
+{const b=$("snd"),u=()=>{b.textContent=SFX.on?"SOUND ON":"SOUND OFF";b.setAttribute("aria-pressed",SFX.on)};u();b.onclick=()=>{SFX.toggle();u()}}
 setArt("H",{n:"?",s:"Press fight",side:"H",t:""});setArt("V",{n:"?",s:"Press fight",side:"V",t:""});
 }
 </script>
