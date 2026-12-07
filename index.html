@@ -67,24 +67,50 @@ header{position:relative}
 .vs{align-self:center;font-family:Bungee,Impact,sans-serif;font-size:clamp(30px,8vw,64px);color:var(--gold);text-shadow:0 4px 0 #8a3b00;transform:rotate(-8deg)}
 .hint{text-align:center;font-size:13px;color:var(--dim);margin:10px 0 0}
 </style>
-<section class="arena" aria-label="Fighters">
+<style>
+.mode{display:flex;max-width:380px;margin:0 auto 16px;background:var(--bg2);border-radius:99px;padding:4px;box-shadow:0 0 0 2px #4a2a6a inset}
+.mode button{flex:1;min-height:42px;border-radius:99px;background:transparent;color:var(--dim);font:800 14px/1 Rubik,sans-serif;letter-spacing:.03em}
+.mode button.on{background:var(--gold);color:#3b1d00;box-shadow:0 3px 0 #a35a00}
+.duo{display:none;flex-direction:column;gap:10px;margin-top:10px;text-align:left}
+.arena.tag .duo{display:flex}.arena.tag .solo{display:none}
+.mem{position:relative;display:flex;gap:10px;align-items:center;padding:8px;border-radius:14px;background:rgba(0,0,0,.25);box-shadow:0 0 0 2px rgba(255,255,255,.08) inset;transition:box-shadow .25s,opacity .3s,filter .3s}
+.mem .art{width:48px;flex:none;margin:0;border-radius:7px;box-shadow:0 4px 10px rgba(0,0,0,.4),0 0 0 2px rgba(255,210,63,.6)}
+.mem .art .tm{display:none!important}
+.mem .mi{flex:1;min-width:0}
+.mn{font-family:Bungee,Impact,sans-serif;font-size:clamp(14px,2.4vw,18px);line-height:1.1;text-wrap:balance}
+.ms{font-size:12px;color:#ffe9c7;opacity:.85;margin-top:2px}
+.mem .hp{height:9px;margin-top:6px}
+.mem .st{position:absolute;top:-8px;right:-4px;font:800 11px/1 Rubik,sans-serif;letter-spacing:.05em;padding:3px 8px;border-radius:99px;display:none}
+.mem.on{box-shadow:0 0 0 2px var(--gold) inset,0 0 18px rgba(255,210,63,.35)}
+.mem.on .st{display:block;background:var(--gold);color:#3b1d00}
+.mem.out{opacity:.55;filter:grayscale(.9)}
+.mem.out .st{display:block;background:#0a0312;color:#fff}
+.mem.hit{animation:shake .35s}
+.corner.spin .mn{filter:blur(1px);opacity:.75}
+.arena.tag .corner{min-height:0}
+@media(max-width:640px){.arena.tag{grid-template-columns:minmax(0,1fr)}.arena.tag .vs{justify-self:center;margin:-4px 0}}
+</style>
+<div class="mode" role="group" aria-label="Fight mode"><button type="button" id="m1" class="on" aria-pressed="true">1 v 1</button><button type="button" id="m2" aria-pressed="false">Tag team 2 v 2</button></div>
+<section class="arena" id="arena" aria-label="Fighters">
   <div class="corner h" id="cH" role="button" tabindex="0" aria-label="Good guy, tap to lock">
     <span class="lock">LOCKED</span>
     <div class="tag">GOOD GUY</div>
-    <div class="art" id="aH" aria-hidden="true"><canvas width="240" height="360"></canvas><img alt="" decoding="async"><span class="tm">TMDB</span></div>
-    <div><div class="name" id="nH">Press fight</div><div class="src" id="sH">&nbsp;</div></div>
-    <div><div class="hp"><i id="hpH"></i></div><div class="pw" id="pH">&nbsp;</div></div>
+    <div class="duo"><div class="mem" id="mH0"><div class="art" id="aH0" aria-hidden="true"><canvas width="160" height="240"></canvas><img alt="" decoding="async"><span class="tm">TMDB</span></div><div class="mi"><div class="mn" id="nH0">Press fight</div><div class="ms" id="sH0">&nbsp;</div><div class="hp"><i id="hpH0"></i></div></div><span class="st" id="stH0"></span></div><div class="mem" id="mH1"><div class="art" id="aH1" aria-hidden="true"><canvas width="160" height="240"></canvas><img alt="" decoding="async"><span class="tm">TMDB</span></div><div class="mi"><div class="mn" id="nH1">Press fight</div><div class="ms" id="sH1">&nbsp;</div><div class="hp"><i id="hpH1"></i></div></div><span class="st" id="stH1"></span></div></div>
+    <div class="art solo" id="aH" aria-hidden="true"><canvas width="240" height="360"></canvas><img alt="" decoding="async"><span class="tm">TMDB</span></div>
+    <div class="solo"><div class="name" id="nH">Press fight</div><div class="src" id="sH">&nbsp;</div></div>
+    <div class="solo"><div class="hp"><i id="hpH"></i></div><div class="pw" id="pH">&nbsp;</div></div>
   </div>
   <div class="vs">VS</div>
   <div class="corner v" id="cV" role="button" tabindex="0" aria-label="Bad guy, tap to lock">
     <span class="lock">LOCKED</span>
     <div class="tag">BAD GUY</div>
-    <div class="art" id="aV" aria-hidden="true"><canvas width="240" height="360"></canvas><img alt="" decoding="async"><span class="tm">TMDB</span></div>
-    <div><div class="name" id="nV">Press fight</div><div class="src" id="sV">&nbsp;</div></div>
-    <div><div class="hp"><i id="hpV"></i></div><div class="pw" id="pV">&nbsp;</div></div>
+    <div class="duo"><div class="mem" id="mV0"><div class="art" id="aV0" aria-hidden="true"><canvas width="160" height="240"></canvas><img alt="" decoding="async"><span class="tm">TMDB</span></div><div class="mi"><div class="mn" id="nV0">Press fight</div><div class="ms" id="sV0">&nbsp;</div><div class="hp"><i id="hpV0"></i></div></div><span class="st" id="stV0"></span></div><div class="mem" id="mV1"><div class="art" id="aV1" aria-hidden="true"><canvas width="160" height="240"></canvas><img alt="" decoding="async"><span class="tm">TMDB</span></div><div class="mi"><div class="mn" id="nV1">Press fight</div><div class="ms" id="sV1">&nbsp;</div><div class="hp"><i id="hpV1"></i></div></div><span class="st" id="stV1"></span></div></div>
+    <div class="art solo" id="aV" aria-hidden="true"><canvas width="240" height="360"></canvas><img alt="" decoding="async"><span class="tm">TMDB</span></div>
+    <div class="solo"><div class="name" id="nV">Press fight</div><div class="src" id="sV">&nbsp;</div></div>
+    <div class="solo"><div class="hp"><i id="hpV"></i></div><div class="pw" id="pV">&nbsp;</div></div>
   </div>
 </section>
-<p class="hint">Tap a corner to lock that fighter and only reroll the other side.</p>
+<p class="hint" id="hint">Tap a corner to lock that fighter and only reroll the other side.</p>
 
 <style>
 .ctrl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:20px 0}
@@ -1266,7 +1292,7 @@ const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 let skip=false,fighting=false,lastFin=null;
 function addLog(r,t,cls,tag,side){const li=document.createElement("li"),lg=$("log");
   if(cls==="rd"){li.className="rd";li.textContent=t;$("rnd").textContent=t}
-  else{li.className="b"+(tag==="KNOCKDOWN"||tag==="FINISHER"?" red":"");const w=document.createElement("div");w.className="who"+(side?" "+side:"");
+  else{li.className="b"+(tag==="KNOCKDOWN"||tag==="FINISHER"||tag==="ELIMINATED"?" red":"");const w=document.createElement("div");w.className="who"+(side?" "+side:"");
     w.append(document.createTextNode(r||"Ringside"));if(tag){const g=document.createElement("span");g.className="tg";g.textContent=tag;w.append(g)}
     const p=document.createElement("div");p.textContent=t;li.append(w,p)}
   lg.append(li);lg.scrollTop=lg.scrollHeight}
@@ -1920,6 +1946,364 @@ async function fight(pair,label){
   fighting=false;busy=false;if(pair)tAfter(w);else $("go").textContent="FIGHT!";
 }
 
+/* TAG TEAM (2 v 2): one fighter per team in the ring at a time, tag to swap, knock out both to win */
+let TAG=false,tH=null,tV=null;try{TAG=localStorage.getItem("fn_mode")==="tag"}catch(e){}
+const NICK={H:["Double Shift","Fair Go","The Late Shift","Clean Sweep","Backup Plan","Neighbourhood Watch","The Helping Hands","Last Line","Two for the Road","Good Company","The Night Watch","Second Opinion"],
+ V:["Late Fees","No Refunds","The Fine Print","Middle Management","Chaos Incorporated","The Group Chat From Hell","Unpaid Parking Fines","Smoke and Mirrors","Trouble Squared","The Two-Headed Problem","Overdue Library Books","Bad Influence"]};
+const pick2=(arr,cur)=>{let a,b,n=0;do{a=rnd(arr);b=rnd(arr)}while((a===b||cur&&cur.includes(a)&&cur.includes(b))&&++n<60);return[a,b]};
+const tj=T=>T[0].n+(/ and /.test(T[0].n+T[1].n)?" & ":" and ")+T[1].n;
+const team=(T,side)=>({n:tj(T),s:T[0].s===T[1].s?T[0].s:T[0].s+" and "+T[1].s,side,p:Math.round((T[0].p+T[1].p)/2),t:"X",mem:T,nick:rnd(NICK[side]),m:T[0].m,q:T[0].q,w:T[0].w,e:""});
+const TINTRO=[
+ (A,B,g)=>`Live from ${g.ven.n}, it's TAG TEAM NIGHT! In the blue corner, the team they're calling ${A.nick}: ${A.n}! And in the red corner, ${B.nick}: ${B.n}!`,
+ (A,B,g)=>`Good evening and welcome to ${g.ven.n}! Four fighters, two teams, one ring. ${A.n} against ${B.n}. Let's go!`,
+ (A,B,g)=>`Ladies and gentlemen, welcome to ${g.ven.n}, where tonight we've doubled the trouble. ${A.nick} take on ${B.nick}. Four fighters, and not one of them likes to share.`,
+ (A,B,g)=>`Two good guys, two bad guys, and a ring at ${g.ven.n} that is nowhere near big enough for all of them. Welcome to tag team night!`,
+ (A,B,g)=>`They said one fight a night was enough. They were wrong. Live from ${g.ven.n}: ${A.n}, against ${B.n}!`];
+const PARTNER=[
+ (a,b)=>a.s===b.s?`${a.n} and ${b.n} both come from ${a.s}. They've done this before, and it shows.`:`${a.n} and ${b.n} met for the first time in the car park tonight. Chemistry? We're about to find out.`,
+ (a,b)=>a.s===b.s?`Same universe, same group chat. ${a.n} and ${b.n} know each other's moves off by heart.`:`${a.n} from ${a.s}, ${b.n} from ${b.s}. Nobody knows who put this team together. Least of all them.`,
+ (a,b)=>`${a.n} and ${b.n} have agreed on exactly one thing tonight, and it's who they want to hit.`,
+ (a,b)=>`Word backstage is ${a.n} and ${b.n} argued for twenty minutes over who goes in first. Great sign.`];
+const TGRUDGE=[
+ (a,b)=>`And there's history here. ${a.n} and ${b.n} go way back, and you just know they'll both be screaming for the tag when the other one's in.`,
+ (a,b)=>`Keep an eye on ${a.n} and ${b.n}. This is personal between those two, partners or no partners.`];
+const TRULES=[
+ g=>`${g.ref.n}, ${g.ref.d}, runs through the rules: one fighter per team in the ring, tag your partner to swap, and lose both and you're done.`,
+ g=>`${g.ref.n} reminds everyone how this works. Tag to switch. Stay on the apron. Lose both fighters and it's over. Nobody is listening.`,
+ g=>`Your ref is ${g.ref.n}, ${g.ref.d}. Tag rules tonight. Knock out both, or it goes to the judges.`];
+const TAGIN=[
+ (o,n,y)=>`${o.n} backs into the corner and slaps ${ps(n)} hand. ${n.n} is in!`,
+ (o,n,y)=>`Tag! ${n.n} comes over the top rope and ${y.n} has a whole new problem.`,
+ (o,n,y)=>`${o.n} has had enough of this. Tag to ${n.n}, who's been bouncing on the apron for ages.`,
+ (o,n,y)=>`${n.n} gets the tag and walks straight at ${y.n}. No hello.`,
+ (o,n,y)=>`Quick tag. ${n.n} in, ${o.n} out, and ${y.n} has to start all over again.`,
+ (o,n,y)=>`Smart tag. ${o.n} needs a breather and ${n.n} needs something to hit.`,
+ (o,n,y)=>`${o.n} tags out and leans on the ropes to catch their breath. ${n.n} wants a piece of ${y.n}.`,
+ (o,n,y)=>`${o.n} and ${n.n} swap without even looking at each other. Slick. ${y.n} didn't see it happen.`];
+const HOTTAG=[
+ (o,n,y)=>`HOT TAG! ${o.n} crawls across the canvas, gets the hand there, and ${n.n} comes in like a house on fire!`,
+ (o,n,y)=>`${o.n} is barely moving, reaches, reaches, TAG! ${n.n.toUpperCase()} IS IN AND THE ROOF IS COMING OFF!`,
+ (o,n,y)=>`HOT TAG TO ${n.n.toUpperCase()}! ${y.n} sees it happen and goes white as a sheet!`,
+ (o,n,y)=>`${y.n} tries to cut off the ring, but ${o.n} dives, and it's the HOT TAG! ${n.n} cleans house!`,
+ (o,n,y)=>`The whole arena is screaming "TAG!" and ${o.n} finally does it. ${n.n} explodes into the ring!`];
+const DOUBLE=[
+ (x,p,y)=>`${p.n} holds ${y.n} in the corner and ${x.n} comes flying in with ${x.m}. The ref is counting to five. Nobody cares.`,
+ (x,p,y)=>`Double team! ${p.n} sneaks in behind the ref's back and ${x.n} and ${p.n} both unload on ${y.n}.`,
+ (x,p,y)=>`${x.n} whips ${y.n} into the ropes and ${p.n} trips them from the apron. Dirty. Works, though.`,
+ (x,p,y)=>`${x.n} and ${p.n} hit a combo they've clearly practised. ${x.m}, straight into ${p.m}. ${y.n} cops both.`,
+ (x,p,y)=>`${p.n} comes off the top rope while the ref is busy telling off ${x.n}. ${y.n} never saw it coming.`,
+ (x,p,y)=>`${x.n} and ${p.n} pick up ${y.n} together and drop them on the canvas. Proper teamwork.`,
+ (x,p,y)=>`Blind tag! ${p.n} slips in, and ${y.n} gets hit from both sides before the ref works out what happened.`];
+const APRON=[
+ (p,x,y)=>`On the apron, ${p.n} is banging the turnbuckle and screaming at ${x.n} to make the tag.`,
+ (p,x,y)=>`${p.n} is leaning so far over the ropes the ref has to push them back out.`,
+ (p,x,y)=>`${p.n} is yelling instructions from the apron. ${x.n} is ignoring every single one.`,
+ (p,x,y)=>`${p.n} has had a hand out the whole round. ${x.n} keeps going anyway. Stubborn.`,
+ (p,x,y)=>`${y.n} keeps glancing over at ${p.n} on the apron. Nobody in that corner wants this tag to happen.`,
+ (p,x,y)=>`${p.n} slaps the turnbuckle three times. The crowd joins in. ${x.n} feeds off it.`];
+const ELHOW={
+ KNOCKOUT:[(w,l)=>`${l.n} goes down and stays down. Out cold!`,(w,l)=>`${l.n} hits the canvas like a sack of spuds. The ref doesn't even bother counting!`,(w,l)=>`Lights out for ${l.n}! That's a knockout!`],
+ TKO:[(w,l)=>`The ref jumps in and waves it off for ${l.n}! They can't continue!`,(w,l)=>`${ps(l)} corner throws in the towel for them! ${l.n} is finished!`,(w,l)=>`The ringside doctor takes one look at ${l.n} and says no more!`],
+ SUBMISSION:[(w,l)=>`${w.n} locks it in and ${l.n} taps! ${l.n} is out of the fight!`,(w,l)=>`${l.n} is tied in a knot and tapping like mad! Eliminated!`]};
+const ELIM=[
+ (w,l,m)=>`${l.n} is DONE! Out of the fight, and ${m.n} has to go it alone!`,
+ (w,l,m)=>`${l.n} gets helped out of the ring. ${m.n} climbs in to face the both of them. Two on one!`,
+ (w,l,m)=>`${w.n} has eliminated ${l.n}! It's two on one now, and ${m.n} looks very lonely in that corner.`,
+ (w,l,m)=>`${l.n} will not be continuing! ${m.n} has nobody left to tag!`,
+ (w,l,m)=>`OUT! ${l.n} is gone! ${m.n} stares across at two fighters and rolls the neck. Let's see what you've got.`];
+const ALONE=[
+ (s,a,b)=>`${s.n} is fighting two people on their own and hasn't stopped swinging.`,
+ (s,a,b)=>`Two on one, and ${s.n} looks like they're enjoying it. That's worrying for ${a.n} and ${b.n}.`,
+ (s,a,b)=>`${s.n} has nobody to tag. No breather, no backup. Just pure stubbornness.`,
+ (s,a,b)=>`${a.n} and ${b.n} can swap in fresh legs whenever they like. ${s.n} hasn't had a rest all night.`];
+const TRSUM=[
+ (x,y,c)=>c==="out"?`Huge round for ${x.n}. ${y.n} are down to one.`:c==="kd"?`Knockdown round for ${x.n}. That's a big swing on the cards.`:c==="clear"?`Clear round for ${x.n}. ${y.n} need a new plan.`:`Close round. I'd lean ${x.n}, but only just.`,
+ (x,y,c)=>c==="out"?`That round cost ${y.n} a teammate. Brutal.`:c==="kd"?`${x.n} bank that round. ${y.n} spent some of it on the floor.`:c==="clear"?`All ${x.n} that round. ${y.n} looked a step behind.`:`Coin toss. Slight lean to ${x.n} for the cleaner work.`,
+ (x,y,c)=>c==="out"?`${x.n} take the round and one of their opponents with it.`:c==="kd"?`Big round for ${x.n}. ${ps(y)} corner have work to do.`:c==="clear"?`${x.n} bossed that one. ${y.n} have to change something before the bell.`:`Swing round. ${x.n} maybe nicked it. I wouldn't bet the house on it.`];
+const TROBBED=[
+ (w,l)=>`Hang on. ${l.n} finished the fresher team. This crowd is NOT happy with those cards.`,
+ (w,l)=>`Boos from every corner! Plenty of people had ${l.n} winning that!`];
+const TUPSET=[
+ (w,l)=>`UPSET! On paper ${w.n} had no business winning that. Paper doesn't fight.`,
+ (w,l)=>`The bookies had ${l.n} as near-certainties. The bookies have gone very quiet.`,
+ (w,l)=>`Tear up the form guide! ${w.n} have just pulled off the impossible!`];
+const TSTORY={
+ dom:[(w,l)=>`Total domination. ${l.n} never got a look in.`,(w,l)=>`That was a clinic from ${w.n}. Start to finish. Frame it.`],
+ back:[(w,l)=>`What a COMEBACK from ${w.n}! They were in deep trouble and found a way!`,(w,l)=>`From the brink to the win. ${w.n} will be telling that story for years.`],
+ solo:[s=>`${s.n} was left on their own and STILL got it done! Somebody get them a medal!`,s=>`One fighter left standing for that team, and it was enough. ${s.n}, take a bow.`],
+ war:[(w,l)=>`What a WAR. All four of them should be proud of that.`,(w,l)=>`Put that straight into the tag team match of the year conversation.`],
+ quick:[(w,l)=>`Blink and you missed it! ${w.n} didn't hang around!`,(w,l)=>`Short night at the office for ${w.n}. Clock in, clock out.`]};
+const TWINQ=[
+ (m,s)=>`${m.n} grabs the mic: "Best partner I've ever had. Only partner I've ever had, but still."`,
+ (m,s)=>`${m.n} leans in: "Same time next week?"`,
+ (m,s)=>`${m.n} points at ${s.n}, then at the crowd. Says it all.`,
+ (m,s)=>`${m.n}: "I did most of the work. Write that down."`,
+ (m,s)=>`${m.n}: "Told you the plan would work." ${s.n}: "We had a plan?"`];
+const TWINQOUT=[
+ (m,s)=>`${m.n}, holding an ice pack: "Told you we'd win. I was there for some of it."`,
+ (m,s)=>`${m.n}, from the medical room: "I softened them up. You're welcome."`];
+
+function simTag(A,B){
+  const F=[A[0],A[1],B[0],B[1]].map((f,i)=>({f,i,side:i<2?0:1,hp:100,l:0,t:0,kd:0,out:0,kr:0,kc:0}));
+  const act=[0,2],R=[],uS=[0,0,0,0],uW=[0,0,0,0],uO=[0,0,0,0];let end=null;
+  const alive=s=>F.filter(x=>x.side===s&&!x.out).length,mate=i=>F[i^1];
+  for(let r=1;r<=3&&!end;r++){
+    const rd={r,ev:[],dmg:[0,0],kd:[0,0],outs:[0,0],act0:act.slice()};R.push(rd);
+    const n=ri(4,5);
+    for(let k=0;k<n&&!end;k++){
+      for(const s of [0,1]){const cur=F[act[s]],m=mate(act[s]);if(m.out||r+k<2)continue;
+        const hot=cur.hp<40&&m.hp>cur.hp+15,p=hot?.6:cur.hp<m.hp-25?.3:.12;
+        if(chance(p)){act[s]=m.i;rd.ev.push({k:"tag",s,from:cur.i,to:m.i,opp:act[1-s],hot:hot&&cur.hp<32,hp:F.map(x=>x.hp),act:act.slice()})}}
+      const xa=F[act[0]],xb=F[act[1]],edge=s=>(alive(s)-alive(1-s))*6;
+      const sa=xa.f.p+Math.random()*70+edge(0),sb=xb.f.p+Math.random()*70+edge(1);
+      const as=sa>=sb?0:1,X=as?xb:xa,Y=as?xa:xb,gap=Math.abs(sa-sb),xi=X.i;
+      let type,q=Math.random();const own=OWN[X.f.n]&&uO[xi]<3,canD=!mate(xi).out;
+      if(q<.08)type="chaos";
+      else if(q<.16&&canD)type="double";
+      else if(q<.23&&!uW[xi]){type="weak";uW[xi]=1}
+      else if(q<.3&&!uS[xi]){type="sig";uS[xi]=1}
+      else if(q<.72&&own){type="own";uO[xi]++}
+      else if(q<.84&&ptag(X.f))type="tag";
+      else if(gap<12)type="counter";
+      else if(q<.6)type="flurry";
+      else type="hit";
+      const d=Math.round(4+gap/3.5+Math.random()*10+(type==="weak"||type==="sig"||type==="double"?7:0));
+      const back=X.hp<Y.hp-20;
+      Y.hp=Math.max(0,Y.hp-d);rd.dmg[as]+=d;X.l+=ri(4,9);X.t+=ri(8,16);Y.l+=ri(0,4);Y.t+=ri(5,12);
+      const ex={k:"hit",ai:xi,di:Y.i,as,d,type,back,own:type==="own"?uO[xi]-1:0,act0:act.slice()};
+      let out=null;
+      if(Y.hp===0)out=d>=18?"KNOCKOUT":"TKO";
+      else if(Y.hp<30&&!/[MTGU]/.test(X.f.t||"")&&chance(.12))out="SUBMISSION";
+      else if(d>=20&&chance(.45)||Y.hp<30&&chance(.25)){ex.kd=ri(2,9);Y.kd++;rd.kd[1-as]++;if(Y.kr!==r){Y.kr=r;Y.kc=0}Y.kc++;if(Y.kc>=2){out="TKO";ex.two=1}}
+      if(out){Y.out=1;Y.hp=0;ex.out=out;rd.outs[1-as]++;
+        if(!alive(Y.side))end={how:out,r,w:as,by:xi,who:Y.i};
+        else act[Y.side]=mate(Y.i).i}
+      ex.hp=F.map(x=>x.hp);ex.act=act.slice();
+      rd.ev.push(ex);
+    }
+    rd.act1=act.slice();
+  }
+  let cards=null;
+  if(!end){
+    cards=[];
+    for(let j=0;j<3;j++){let a=0,b=0;
+      for(const rd of R){const na=rd.dmg[0]+Math.random()*14-7,nb=rd.dmg[1]+Math.random()*14-7,aw=na>=nb,lo=aw?1:0,pen=rd.outs[lo]?7:rd.kd[lo]?8:9;
+        if(aw){a+=10;b+=pen}else{b+=10;a+=pen}}
+      cards.push([a,b])}
+    let wa=cards.filter(c=>c[0]>c[1]).length,wb=cards.filter(c=>c[1]>c[0]).length;
+    if(wa===wb){const ta=F[0].hp+F[1].hp,tb=F[2].hp+F[3].hp,lead=ta>=tb?0:1,c=cards.find(c=>c[0]===c[1])||cards[0];c[lead]=Math.max(c[0],c[1])+1;
+      wa=cards.filter(c=>c[0]>c[1]).length;wb=cards.filter(c=>c[1]>c[0]).length}
+    const w=wa>wb?0:1,ww=Math.max(wa,wb),ll=Math.min(wa,wb);
+    end={how:ww===3?"UNANIMOUS DECISION":ll===1?"SPLIT DECISION":"MAJORITY DECISION",r:3,w};
+  }
+  return{F,R,end,cards};
+}
+
+function buildTag(A,B){
+  used.clear();
+  const E=[],C=rnd(CALLERS),K=rnd(COLOUR),ven=rnd(VENUES),ref=rnd(REFS),stip=chance(.3)?rnd(STIPS):null;
+  const g={ref,ven},RA="Ring announcer",cn=C.n,kn=K.n,P=[A[0],A[1],B[0],B[1]],TA=team(A,"H"),TB=team(B,"V"),TT=[TA,TB];
+  const said=new Set();let curHP=[100,100],short=false;const canShort=new Set(P.map(f=>f.sn||f.n)).size===4;
+  const shorten=t=>{if(!short||!canShort)return t;for(const f of P)if(f.sn&&f.sn!==f.n){if(/s$/i.test(f.n))t=t.split(f.n+"'").join(ps({n:f.sn}));t=t.split(f.n).join(f.sn)}return t};
+  const avg=h=>[Math.round((h[0]+h[1])/2),Math.round((h[2]+h[3])/2)];
+  const say=(who,t,o)=>{if(o&&o.cls==="rd")short=true;const c=cap(who==="Ring announcer"?t:shorten(t));if(c.length>25&&said.has(c))return "";said.add(c);const e=Object.assign({who,t:c},o||{});if(e.h4){e.hp=avg(e.h4);curHP=e.hp.slice()}E.push(e);return c};
+  const PR=[];let pr=null;const hl=(t,sc,tag)=>{if(pr&&t){const e=E[E.length-1];if(e&&e.t===t&&tag!=="EXCHANGE")e.tag=tag;pr.lines.push({t,s:sc+Math.random()*3,tag,i:pr.lines.length,who:e&&e.t===t?e.who:"",hp:curHP.slice()})}};
+  const S=simTag(A,B),F=S.F,mateOf=f=>P[P.indexOf(f)^1],sideOf=f=>P.indexOf(f)<2?0:1;
+  const pa=probA(TA,TB),fav=pa>=.5?TA:TB,dog=fav===TA?TB:TA;
+  const kpick=chance(.72)?fav:dog,kpc=Math.round((kpick===TA?pa:1-pa)*100);
+  const flag=chance(.5)?rnd((kpick===TA?TB:TA).mem):null;
+  let tics=0;const ctx=i=>({l:F[i].l,pct:Math.max(31,Math.min(78,Math.round(F[i].l/Math.max(1,F[i].t)*100)))});
+  const tic=(x,y,i,p)=>{if(tics<3&&chance(p)){tics++;hl(say(kn,pt(K.tic)(x,y,ctx(i))),9,"THE BOOTH")}};
+  const sum=T=>T.mem[0].p+T.mem[1].p,rsum=T=>T.mem.reduce((s,f)=>{const r=recOf(f.n);return[s[0]+r[0],s[1]+r[1]]},[0,0]);
+  const ttale=()=>{const d=sum(TA)-sum(TB),f=d>0?TA:TB,o=f===TA?TB:TA;return Math.abs(d)<=10?`Dead even on paper. Pure coin flip.`:Math.abs(d)>=50?`${f.n} have a massive edge. Someone check on ${o.n}.`:`${f.n} have the edge on paper. Fights aren't won on paper.`};
+
+  const PRE=[];const introT=say(RA,pt(TINTRO)(TA,TB,g));if(introT)PRE.push({who:RA,t:introT});
+  say(cn,pt(BOOTH)(C,K));
+  if(stip)say(RA,"Tonight's special rule: "+stip.pre);
+  say("Tale of the tape",`${TA.n}: combined power ${sum(TA)}, paying ${odds(pa)}. ${TB.n}: combined power ${sum(TB)}, paying ${odds(1-pa)}. `+ttale());
+  {const T0=chance(.5)?A:B;say(kn,pt(PARTNER)(T0[0],T0[1]))}
+  {let gr=0;for(const a of A)for(const b of B)if(!gr&&isRival(a,b)){gr=1;say(cn,pt(TGRUDGE)(a,b))}}
+  say("Walkout",`${B[0].n} ${B[0].e}. Then ${B[1].n} ${B[1].e}. `+rnd(BOO));
+  say("Walkout",`${A[0].n} ${A[0].e}. Then ${A[1].n} ${A[1].e}. `+rnd(CHEER));
+  say(kn,K.pick(kpick,kpick===TA?TB:TA,kpc));
+  if(flag)say(kn,`One thing to watch: ${flag.w}. That's what rattles ${flag.n}.`);
+  for(const f of [rnd(B),rnd(A)]){const q=f.act?say(f.n,`${f.n} ${f.act}.`):say(f.n,`"${f.q}"`);if(q)PRE.push({who:f.n,t:q})}
+  say("Ref",pt(TRULES)(g));
+  say(cn,`${A[0].n} and ${B[0].n} start us off. ${A[1].n} and ${B[1].n} take their spots on the apron.`,{h4:[100,100,100,100],act:[0,2]});
+
+  let venUsed=0,flagHit=0,kdN=ri(0,3),quirk=0,apron=0,alone=0,opened=0;const rec0=new Set(st.recent||[]),ownOrd=P.map(f=>{const L=OWN[f.n]||[];return shuffle(L.map((_,i)=>i)).sort((i,j)=>rec0.has(hk(L[i]))-rec0.has(hk(L[j])))}),hurtOwn=new Set(),reacted=new Set();const end=S.end;
+  const outNow=new Set();
+  for(const rd of S.R){
+    say("","ROUND "+rd.r,{cls:"rd"});
+    const lastH=rd.ev.length?rd.ev[rd.ev.length-1].hp:F.map(x=>x.hp);
+    pr={r:rd.r,lines:[],hp:avg(lastH),kd:rd.kd.slice()};PR.push(pr);
+    const a0=P[rd.act0[0]],b0=P[rd.act0[1]];
+    if(rd.r===2&&chance(.5))hl(say(cn,pt(R2)(a0,b0)),4,"ROUND 2");
+    if(rd.r===3)hl(say(cn,pt(R3)(a0,b0)),4,"FINAL ROUND");
+    const hurtSaid=new Set();
+    rd.ev.forEach((ex,i)=>{
+      if(ex.k==="tag"){const o=P[ex.from],n=P[ex.to],y=P[ex.opp];hl(say(cn,pt(ex.hot?HOTTAG:TAGIN)(o,n,y),{h4:ex.hp,act:ex.act}),ex.hot?17:5,ex.hot?"HOT TAG":"TAG");return}
+      const x=P[ex.ai],y=P[ex.di],m=mateOf(x),last=i===rd.ev.length-1&&end.r===rd.r&&!S.cards;
+      if(!opened){opened=1;if(chance(.5))hl(say(cn,pt(OPENER)(x,y)),6,"OPENING BELL")}
+      let line;
+      if(ex.type==="chaos"){line=!venUsed&&chance(.75)?(venUsed=1,ven.fx(x,y)):pt(CHAOS)(x,y,g)}
+      else if(ex.type==="double")line=pt(DOUBLE)(x,m,y);
+      else if(ex.type==="weak"){line=pt(WEAK)(x,y);if(flag===y)flagHit=1}
+      else if(ex.type==="sig")line=pt(x.act?SIG_SILENT:SIG)(x,y);
+      else if(ex.type==="own"){const L=OWN[x.n],raw=L[ownOrd[ex.ai][ex.own]];st.recent=(st.recent||[]).concat(hk(raw)).slice(-160);line=fill(raw,y)}
+      else if(ex.type==="tag")line=pt(TAGHIT[ptag(x)])(x,y);
+      else if(ex.type==="counter")line=pt(COUNTER)(x,y);
+      else if(ex.type==="flurry")line=pt(FLURRY)(x,y);
+      else line=pt(HIT)(x,y);
+      const tg={own:["SIGNATURE",12],sig:["SIGNATURE MOVE",14],weak:["WEAK SPOT",14],chaos:["CHAOS",10],double:["DOUBLE TEAM",13]}[ex.type]||[ex.d>=17?"BIG SHOT":"EXCHANGE",0];
+      const elim=()=>{outNow.add(y);if(last)return;hl(say(cn,pt(ELIM)(x,y,mateOf(y)),{h4:ex.hp,act:ex.act}),16,"2 ON 1")};
+      if(ex.out&&!ex.two){
+        if(last){hl(say(cn,line,{h4:ex.hp,act:ex.act0}),ex.d+60,"FINISHER");outNow.add(y);return}
+        hl(say(cn,line,{h4:ex.hp,act:ex.act0}),ex.d+tg[1]+16,"BIG SHOT");
+        hl(say(cn,pt(ELHOW[ex.out])(x,y)),26,"ELIMINATED");elim();return}
+      hl(say(cn,line,{h4:ex.hp,act:ex.act0}),ex.d+tg[1]+(ex.kd?14:0),ex.kd?"KNOCKDOWN":tg[0]);
+      if(ex.type==="weak"&&flag===y&&chance(.8))hl(say(kn,`There it is. I told you: ${y.w}. Called it.`),9,"CALLED IT");
+      if(ex.back)hl(say(cn,pt(COMEBACK)(x)),14,"COMEBACK");
+      if(ex.kd){
+        hl(say(cn,pt(KD)(x,y)),30,"KNOCKDOWN");
+        if(ex.two){hl(say("Ref",`That's two knockdowns in the round for ${y.n}. ${ref.n} waves it off!`),26,last?"STOPPED":"ELIMINATED");elim();return}
+        const q=!quirk&&ref.cnt&&ref.cnt(y,ex.kd);if(q)quirk=1;
+        if(q)hl(say("Ref",q),16,"THE REF");
+        else{const cnt=["One","two","three","four","five","six","seven","eight","nine"].slice(0,ex.kd).join(", ")+"...";say("Ref",[`${ref.n}: "${cnt}"`,`${ref.n} picks up the count. "${cnt}"`,`"${cnt}" ${ref.n} is right on top of them.`,`${ref.n} sends ${x.n} to a neutral corner and counts. "${cnt}"`][(kdN++)%4]);hl(say(cn,pt(UP)(y,ex.kd)),10,"BACK UP")}
+        if(chance(.7)&&tics<3){tics++;hl(say(kn,pt(K.kd)(x,y)),12,"THE BOOTH")}
+      }else if(ex.d>=17){if(chance(.35))hl(say(cn,pt(HYPE)(x,y)),8,"BIG SHOT");tic(x,y,ex.ai,.3)}
+      if(last)return;
+      const my=mateOf(y),solo=[0,1].find(s=>P.filter((f,j)=>(j<2?0:1)===s&&!outNow.has(f)).length===1);
+      if(!hurtSaid.has(y)&&ex.hp[ex.di]<35&&!ex.kd){hurtSaid.add(y);if(FL[y.n]&&!hurtOwn.has(y)){hurtOwn.add(y);hl(say(cn,fill(FL[y.n][2],x)),18,"IN TROUBLE")}else hl(say(cn,pt(y.act?noQ(HURT):HURT)(y)),11,"IN TROUBLE")}
+      else if(apron<3&&!outNow.has(my)&&ex.hp[ex.di]<65&&chance(.3)){apron++;hl(say(cn,pt(APRON)(my,y,x)),8,"ON THE APRON")}
+      else if(solo!==undefined&&alone<2&&chance(.3)){alone++;const sv=P.find((f,j)=>(j<2?0:1)===solo&&!outNow.has(f)),op=solo?A:B;hl(say(cn,pt(ALONE)(sv,op[0],op[1])),9,"2 ON 1")}
+      else if(chance(.2)&&ptag(y)&&!reacted.has(y)){reacted.add(y);hl(say(cn,REACT[ptag(y)](y)),7,"REACTION")}
+    });
+    if(end.r===rd.r&&!S.cards)break;
+    const rw=rd.dmg[0]>=rd.dmg[1]?0:1,X=TT[rw],Y=TT[1-rw],cl=rd.outs[1-rw]?"out":rd.kd[1-rw]?"kd":Math.abs(rd.dmg[0]-rd.dmg[1])>14?"clear":"close";
+    hl(say(cn,pt(TRSUM)(X,Y,cl)),5,"ROUND WRAP");
+    if(rd.r<3){const xa=P[rd.act1[rw]],ya=P[rd.act1[1-rw]];
+      say("Between rounds",chance(.6)?pt(BREAK)(xa,ya):pt(CROWD)(xa,ya));
+      if(chance(.45))tic(xa,ya,P.indexOf(xa),1);
+      else if(chance(.4))say("Between rounds",pt(CROWD)(xa,ya))}
+  }
+  const W=TT[end.w],L=TT[1-end.w],f=end.how,fh=F.map(x=>x.hp);
+  const nx=pick2((W.side==="H"?V:H).filter(o=>!L.mem.includes(o)));g.next={n:nx[0].n+" and "+nx[1].n};
+  if(f==="KNOCKOUT"||f==="TKO")say(cn,C.ko);
+  pr=null;let fin="";
+  if(f.includes("DECISION")){
+    say(cn,"That's the final bell! Both teams still have someone standing, so we go to the judges.");
+    const cs=S.cards.map(c=>end.w===0?c[0]+"-"+c[1]:c[1]+"-"+c[0]);
+    say(RA,`Ladies and gentlemen, after three rounds, we go to the cards. Judge one scores it ${cs[0]}. Judge two, ${cs[1]}. Judge three, ${cs[2]}. Your winners by ${f.toLowerCase()}... ${W.n}!`);
+    const tw=fh[end.w*2]+fh[end.w*2+1],tl=fh[(1-end.w)*2]+fh[(1-end.w)*2+1];
+    if(tl>tw+25)fin=say(cn,pt(TROBBED)(W,L));
+    else fin=say(cn,f==="SPLIT DECISION"?`Split decision. Could've gone either way, and one judge clearly thought it did.`:f==="MAJORITY DECISION"?`Majority decision. One judge had it even. The other two saw ${W.n}.`:`No complaints there. ${W.n} did enough in every round.`);
+  }else{
+    const by=P[end.by],lo=P[end.who];
+    fin=say("Result",pt(FIN[f])(by,lo),{h4:fh,act:[-1,-1]});
+    if(f==="KNOCKOUT")say("Ref",`${ref.n} doesn't even bother counting. Waves it off.`);
+    say(RA,`Ladies and gentlemen, with both members of ${L.n} out of action, referee ${ref.n} stops it ${end.r===3?"in the third and final round":"in round "+end.r}. Your winners by ${f.toLowerCase()}... ${W.n}!`);
+  }
+  const upset=W.p<L.p-8;
+  if(upset)say("Shock",pt(TUPSET)(W,L));
+  const wo=W.mem.filter(m=>F[P.indexOf(m)].out),lostOne=wo.length>0;
+  const story=end.r===1&&!S.cards?"quick":lostOne?"solo":!L.mem.some(m=>F[P.indexOf(m)].kd)&&S.R.every(rd=>rd.dmg[end.w]>=rd.dmg[1-end.w])?"dom":S.R[0].dmg[1-end.w]>S.R[0].dmg[end.w]?"back":(L.mem.some(m=>F[P.indexOf(m)].out)&&W.mem.some(m=>F[P.indexOf(m)].kd))||S.cards&&f!=="UNANIMOUS DECISION"?"war":null;
+  const star=W.mem.slice().sort((a,b)=>F[P.indexOf(b)].hp-F[P.indexOf(a)].hp)[0],mate=mateOf(star);
+  const storyT=story==="solo"?say(cn,pt(TSTORY.solo)(star)):story?say(cn,pt(TSTORY[story])(W,L)):"";
+  const lt=T=>T.mem.reduce((s,m)=>{const x=F[P.indexOf(m)];return[s[0]+x.l,s[1]+x.t]},[0,0]),sw=lt(W),sl=lt(L);
+  say("Stats",`${W.n} landed ${sw[0]} of ${sw[1]} shots between them. ${L.n} landed ${sl[0]} of ${sl[1]}.`);
+  say(kn,kpick===W?K.right(kpick):K.wrong(kpick));
+  if(flag&&!flagHit&&L.mem.includes(flag)&&chance(.6))say(kn,`For the record, ${flag.w} never even came into it. Didn't need it.`);
+  const lo=rnd(L.mem);
+  if(FL[star.n])say(cn,fill(FL[star.n][3],lo));
+  if(stip)say(RA,stip.post(star,lo));
+  const qv=isRival(star,lo)?`"Same result as always, ${lo.n}. See you next time."`:!star.act&&chance(.35)?`"${star.q}"`:pt(WINQ)(star,lo,g);
+  say("Interview",star.act?`${star.n} gets handed the mic. Stares at it. Hands it to ${mate.n}. That's the interview.`:`${star.n}: ${qv}`);
+  if(mate.act)say("Interview",`${mate.n} ${mate.act}. Big night for the team.`);
+  else say("Interview",pt(F[P.indexOf(mate)].out?TWINQOUT:TWINQ)(mate,star));
+  const loseT=say("Interview",lo.act?`${lo.n} leaves without a word. Obviously.`:pt(LOSEQ)(lo));
+  say(cn,`A tag team win for ${W.n}. ${chance(.5)?"Goodnight, everybody!":"What a night. Drive home safe."}`);
+  const when=!S.cards?` in round ${end.r}`:"";
+  const comp=T=>({n:T.mem[0].n+" & "+T.mem[1].n,s:T.s,side:T.side,p:T.p,t:"X",mem:T.mem});
+  const post={a:comp(TA),b:comp(TB),tag:1,aN:A.map(f=>f.n),bN:B.map(f=>f.n),wi:end.w,how:f,r:end.r,dec:!!S.cards,cards:S.cards?S.cards.map(c=>c.slice()):null,rounds:PR,fin,ko:(f==="KNOCKOUT"||f==="TKO")?C.ko:"",
+    quote:star.act?"...":cap(qv.replace(/^"|"$/g,"")),qwho:star.n,loseT,story:storyT,upset,next:g.next.n,ven:ven.n,ref:ref.n,cn,kn,stip:stip?stip.pre:"",odds:[odds(pa),odds(1-pa)],rec:[rsum(TA),rsum(TB)],
+    grudge:false,rematch:false,label:"Tag team",hpEnd:avg(fh),pre:PRE};
+  return {E,W,L,f,when,upset,cards:S.cards?S.cards.map(c=>end.w===0?c[0]+"-"+c[1]:c[1]+"-"+c[0]):null,ref,ven,post,fh};
+}
+
+/* tag team corners */
+const MK=["H0","H1","V0","V1"];
+function tagReset(){MK.forEach(k=>{const m=$("m"+k);m.classList.remove("on","out","hit");$("hp"+k).style.width="100%";$("st"+k).textContent=""});
+  $("cH").classList.remove("win","lose");$("cV").classList.remove("win","lose")}
+function tagShow4(h4,act){MK.forEach((k,i)=>{const m=$("m"+k),out=h4[i]<=0,on=!out&&act.includes(i);$("hp"+k).style.width=Math.max(0,h4[i])+"%";
+  m.classList.toggle("out",out);m.classList.toggle("on",on);$("st"+k).textContent=out?"OUT":on?"IN":""})}
+function tagShowTeam(side,T){$("c"+side).querySelector(".tag").textContent=side==="H"?"GOOD GUYS":"BAD GUYS";
+  T.forEach((f,j)=>{$("n"+side+j).textContent=f.n;$("s"+side+j).textContent=f.s+", power "+f.p;setArt(side+j,f)})}
+async function tagReel(side){const c=$("c"+side),arr=side==="H"?H:V;if(reduce)return;c.classList.add("spin");
+  for(let i=0;i<12;i++){for(const j of [0,1]){const f=rnd(arr);$("n"+side+j).textContent=f.n;$("s"+side+j).textContent=f.s}if(side==="H"||lockH)SFX.tick();await wait(55+i*6)}
+  c.classList.remove("spin")}
+async function rollTag(which){
+  if(busy)return;busy=true;tagReset();
+  const jobs=[];
+  if(which!=="V"&&!lockH)jobs.push(tagReel("H").then(()=>{tH=pick2(H,tH);tagShowTeam("H",tH)}));
+  if(which!=="H"&&!lockV)jobs.push(tagReel("V").then(()=>{tV=pick2(V,tV);tagShowTeam("V",tV)}));
+  await Promise.all(jobs);
+  if(!tH){tH=pick2(H);tagShowTeam("H",tH)}if(!tV){tV=pick2(V);tagShowTeam("V",tV)}
+  busy=false}
+async function tagRun(){
+  if(fighting){skip=true;return}
+  if(busy)return;
+  fighting=true;skip=false;$("go").textContent="SKIP";SFX.unlock();
+  $("res").className="res";$("log").innerHTML="";$("mkrow").hidden=true;
+  await rollTag();busy=true;
+  const A=tH,B=tV,R=buildTag(A,B),nA=A.map(f=>f.n),nB=B.map(f=>f.n);
+  let ph=[100,100,100,100],pa=[0,2];
+  const rg=$("ring");rg.classList.add("on");if(!reduce&&innerWidth<900){const y=rg.getBoundingClientRect().top+scrollY-innerHeight*.45;if(y>scrollY+20)scrollTo({top:y,behavior:"smooth"})}$("rnd").textContent="The walkout";
+  for(const e of R.E){
+    addLog(e.who,e.t,e.cls,e.tag,nA.includes(e.who)?"h":nB.includes(e.who)?"v":"");
+    if(e.tag==="KNOCKDOWN"||e.tag==="FINISHER"||e.tag==="ELIMINATED"){rg.classList.remove("flash");void rg.offsetWidth;rg.classList.add("flash")}
+    if(e.cls==="rd")SFX.bell(2);
+    else if(e.who==="Walkout"){if(nA.some(n=>e.t.startsWith(n)))SFX.cheer();else SFX.boo()}
+    if(e.h4){const dr=e.h4.map((x,i)=>ph[i]-x),d=Math.max(...dr);if(d>0)SFX.punch(d);
+      if(d>=12){const m=$("m"+MK[dr.indexOf(d)]);m.classList.remove("hit");void m.offsetWidth;m.classList.add("hit")}
+      ph=e.h4.slice();if(e.act)pa=e.act.slice();tagShow4(ph,pa)}
+    await fwait(e.cls?1100:Math.min(4200,900+e.t.length*20));
+  }
+  rg.classList.remove("on","paused");paused=false;$("pp").textContent="Pause";$("rnd").textContent="Full time";
+  const {W,L,f,when,upset,cards}=R,heroWins=W.side==="H";
+  {const sk=skip;skip=false;if(f==="KNOCKOUT"||f==="TKO")SFX.slam();else{SFX.bell(3);SFX.roar()}if(upset)setTimeout(()=>SFX.roar(),900);skip=sk}
+  tagShow4(R.fh,[-1,-1]);
+  $(heroWins?"cH":"cV").classList.add("win");$(heroWins?"cV":"cH").classList.add("lose");
+  const res=$("res");res.textContent="";
+  res.append(document.createTextNode(`${W.n} win by ${f}${when}!`));
+  const sm=document.createElement("small");
+  sm.textContent=upset?`Massive upset. ${W.n} were the underdogs on paper.`:cards?`Scorecards: ${cards.join(", ")}. Live from ${R.ven.n}.`:`${L.n} go home with nothing but sore heads. Live from ${R.ven.n}.`;
+  res.append(sm);res.className="res on";
+  last=`FIGHT NIGHT TAG TEAM: ${tj(A)} vs ${tj(B)} at ${R.ven.n}. ${W.n} win by ${f.toLowerCase()}${when}.${cards?" Cards: "+cards.join(", ")+".":""}${upset?" Huge upset!":""}`;
+  st[heroWins?"h":"v"]++;if(upset)st.u++;
+  st.rec=st.rec||{};for(const w of W.mem)(st.rec[w.n]=st.rec[w.n]||[0,0])[0]++;for(const l of L.mem)(st.rec[l.n]=st.rec[l.n]||[0,0])[1]++;
+  st.hist.unshift({a:A[0].n+" & "+A[1].n,b:B[0].n+" & "+B[1].n,w:W.mem[0].n+" & "+W.mem[1].n,f});st.hist=st.hist.slice(0,5);save();board();
+  lastFin=null;post=R.post;$("mkrow").hidden=false;
+  fighting=false;busy=false;$("go").textContent="FIGHT!";
+}
+function setMode(t,quiet){
+  if(!quiet&&(fighting||busy))return;
+  if(t&&T&&!quiet){T=null;$("tSim").hidden=true;$("tExit").hidden=true;$("tStart").textContent="Start a tournament";$("rH").disabled=$("rV").disabled=false;tRender();$("res").className="res"}
+  TAG=t;try{localStorage.setItem("fn_mode",t?"tag":"one")}catch(e){}
+  $("arena").classList.toggle("tag",t);
+  for(const [id,on] of [["m1",!t],["m2",t]]){$(id).classList.toggle("on",on);$(id).setAttribute("aria-pressed",on)}
+  $("rH").textContent=t?"New good guys":"New good guy";$("rV").textContent=t?"New bad guys":"New bad guy";
+  $("hint").textContent=t?"Tap a corner to lock that team and only reroll the other side.":"Tap a corner to lock that fighter and only reroll the other side.";
+  $("cH").setAttribute("aria-label",t?"Good guys, tap to lock":"Good guy, tap to lock");$("cV").setAttribute("aria-label",t?"Bad guys, tap to lock":"Bad guy, tap to lock");
+  lockH=lockV=false;$("cH").classList.remove("locked");$("cV").classList.remove("locked");
+  if(t){$("cH").querySelector(".tag").textContent="GOOD GUYS";$("cV").querySelector(".tag").textContent="BAD GUYS"}
+  else{$("cH").querySelector(".tag").textContent="GOOD GUY";$("cV").querySelector(".tag").textContent="BAD GUY"}
+  if(quiet)return;
+  resetBars();tagReset();$("mkrow").hidden=true;$("res").className="res";
+  if(t)rollTag();else roll()}
+$("m1").addEventListener("click",()=>{if(TAG)setMode(false)});
+$("m2").addEventListener("click",()=>{if(!TAG)setMode(true)});
+
 function board(){
   $("tH").textContent=st.h;$("tV").textContent=st.v;$("ups").textContent="Upsets: "+st.u+((st.champs||[]).length?". Recent champs: "+st.champs.join(", "):"");
   const ul=$("hist");ul.innerHTML="";
@@ -1934,11 +2318,11 @@ function toggle(side){
   else{lockV=!lockV;$("cV").classList.toggle("locked",lockV)}
 }
 for(const s of ["H","V"]){const c=$("c"+s);
-  c.addEventListener("click",()=>{if(T)return;if((s==="H"?h:v))toggle(s)});
+  c.addEventListener("click",()=>{if(T)return;if(TAG?(s==="H"?tH:tV):(s==="H"?h:v))toggle(s)});
   c.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();c.click()}})}
-$("go").addEventListener("click",()=>{if(fighting){skip=true;return}if(T&&!tDone())tNext();else fight()});
-$("rH").addEventListener("click",()=>{if(lockH)toggle("H");roll("H")});
-$("rV").addEventListener("click",()=>{if(lockV)toggle("V");roll("V")});
+$("go").addEventListener("click",()=>{if(fighting){skip=true;return}if(T&&!tDone())tNext();else if(TAG)tagRun();else fight()});
+$("rH").addEventListener("click",()=>{if(lockH)toggle("H");TAG?rollTag("H"):roll("H")});
+$("rV").addEventListener("click",()=>{if(lockV)toggle("V");TAG?rollTag("V"):roll("V")});
 $("cp").addEventListener("click",async()=>{
   const b=$("cp"),t=last||"No fight yet. Hit FIGHT first.";
   try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch(e){b.textContent="Copy blocked"}
@@ -1990,6 +2374,7 @@ function tRender(){
 }
 function tStart(){
   if(fighting||busy)return;
+  if(TAG){setMode(false,true);tagReset()}
   const hs=shuffle(H).slice(0,4),vs=shuffle(V).slice(0,4);
   const r0=[];for(let i=0;i<4;i++)r0.push(hs[i],vs[i]);
   T=[r0,[null,null,null,null],[null,null],[null]];T.notes={};
@@ -2067,8 +2452,10 @@ $("addF").addEventListener("submit",e=>{
   const f={n,s:$("fS").value.trim()||"Your roster",m:$("fM").value.trim()||"a wild haymaker",p:+$("fP").value,side,t:"",q:$("fQ").value.trim()||"Let's do this.",w:$("fW").value.trim()||"overconfidence",e:"walks out to a big home-crowd reaction"};
   (side==="H"?H:V).push(f);st.custom.push(f);save();chips();
   if(busy)return;
-  resetBars();
-  if(side==="H"){h=f;show("H",f);if(!lockH)toggle("H")}else{v=f;show("V",f);if(!lockV)toggle("V")}
+  if(TAG){const cur=side==="H"?tH:tV,arr=side==="H"?H:V,mt=cur&&cur[0]!==f?cur[0]:pick(arr.filter(o=>o!==f));const tm=[f,mt];
+    if(side==="H")tH=tm;else tV=tm;tagReset();tagShowTeam(side,tm);if(!(side==="H"?lockH:lockV))toggle(side)}
+  else{resetBars();
+  if(side==="H"){h=f;show("H",f);if(!lockH)toggle("H")}else{v=f;show("V",f);if(!lockV)toggle("V")}}
   $("fErr").textContent=f.n+" added and locked in. Hit FIGHT.";$("fErr").style.color="var(--gold)";
   $("fN").value="";$("fS").value="";$("fM").value="";$("fQ").value="";$("fW").value="";
   $("cH").scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"});
@@ -2163,7 +2550,7 @@ function drawBadge(c,x,y,w,h,f){const s=Math.min(w/200,h/300),hero=f.side!=="V";
   /* monogram crest */
   c.save();c.translate(14,14);c.beginPath();c.moveTo(0,0);c.lineTo(52,0);c.lineTo(52,36);c.quadraticCurveTo(52,56,26,66);c.quadraticCurveTo(0,56,0,36);c.closePath();
   c.fillStyle=hero?"#0b2a66":"#5e0716";c.fill();c.lineWidth=4;c.strokeStyle="#ffd23f";c.stroke();
-  const ini=initials(f.n);c.fillStyle="#fff6e6";c.font=`400 ${ini.length>1?20:26}px ${BF}`;c.textAlign="center";c.textBaseline="middle";c.fillText(ini,26,30);c.restore();
+  const ini=f.mem?initials(f.mem[0].n)[0]+"&"+initials(f.mem[1].n)[0]:initials(f.n);c.fillStyle="#fff6e6";c.font=`400 ${ini.length>1?20:26}px ${BF}`;c.textAlign="center";c.textBaseline="middle";c.fillText(ini,26,30);c.restore();
   if(f.side==="V"&&f.p>=90){c.save();c.translate(200,0);c.rotate(Math.PI/4);c.fillStyle="#ffd23f";c.fillRect(-60,26,120,26);c.fillStyle="#3b1d00";c.font=`400 16px ${BF}`;c.textAlign="center";c.textBaseline="middle";c.fillText("BOSS",0,40);c.restore()}
   /* from strip */
   c.fillStyle="#ffd23f";c.fillRect(0,226,200,74);c.fillStyle="#8a3b00";c.fillRect(0,226,200,4);
@@ -2178,16 +2565,17 @@ const tmGet=id=>{const e=tmc[id];if(e&&Date.now()-e[1]<2592e6)return Promise.res
 const bdC={};
 function badgeImg(f,w,h){const k=f.n+"|"+f.side+"|"+w+"x"+h;if(!bdC[k]){const b=mkC(w,h);drawBadge(b.getContext("2d"),0,0,w,h,f);bdC[k]=b}return bdC[k]}
 const artTok={};
-function setArt(side,f){const a=$("a"+side);if(!a)return;const cv=a.querySelector("canvas"),im=a.querySelector("img"),x=cv.getContext("2d");
+function setArt(side,f){const a=$("a"+side),cn=$("c"+side[0]);if(!a)return;const cv=a.querySelector("canvas"),im=a.querySelector("img"),x=cv.getContext("2d");
   x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);drawBadge(x,0,0,cv.width,cv.height,f);
   const t=artTok[side]=(artTok[side]||0)+1;if(!document.fonts.check("16px Bungee"))loadFonts().then(()=>{if(artTok[side]===t){x.clearRect(0,0,cv.width,cv.height);drawBadge(x,0,0,cv.width,cv.height,f)}});im.classList.remove("on");a.classList.remove("poster");
-  const id=TMDB[f.n];if(!id||$("c"+side).classList.contains("spin"))return;
+  const id=TMDB[f.n];if(!id||cn.classList.contains("spin"))return;
   tmGet(id).then(p=>{if(!p||artTok[side]!==t)return;im.onload=()=>{if(artTok[side]===t){im.classList.add("on");a.classList.add("poster")}};
     im.alt=f.n+" poster";im.src="https://image.tmdb.org/t/p/w342"+p})}
 
 /* PICK THE BEST LINES */
 function bestLines(rd,max){const L=rd.lines.filter(l=>l.t&&l.t.length<=260),seen=new Set();
   const top=L.slice().sort((a,b)=>b.s-a.s).filter(l=>!seen.has(l.t)&&seen.add(l.t)).slice(0,max);return top.sort((a,b)=>a.i-b.i)}
+const RED=new Set(["KNOCKDOWN","FINISHER","ELIMINATED"]);
 const howTxt=p=>{const f=p.how.toLowerCase();return p.dec?`by ${f}`:`by ${f} in round ${p.r}`};
 
 /* THE SLIDES (1080 x 1350) */
@@ -2200,7 +2588,7 @@ function drawSlide(c,p,kind,n,N){const W=SW,H=SH,P=[p.a,p.b],w=P[p.wi],l=P[1-p.w
     const bx=110,bw=W-220;
     for(let i=0;i<2;i++){const y=i?790:330,f=P[i];panel(c,bx,y,bw,270,i?"V":"H");
       c.drawImage(badgeImg(f,160,240),bx+26,y+15);const cx=bx+206+(bw-236)/2,tw=bw-256;
-      c.fillStyle=PC.cream;c.font=`800 28px ${RF}`;c.textAlign="center";c.textBaseline="top";c.fillText(i?"BAD GUY":"GOOD GUY",cx,y+30);
+      c.fillStyle=PC.cream;c.font=`800 28px ${RF}`;c.textAlign="center";c.textBaseline="top";c.fillText((i?"BAD GUY":"GOOD GUY")+(p.tag?"S":""),cx,y+30);
       c.fillStyle=PC.ink;F=fitT(c,f.n.toUpperCase(),s=>`400 ${s}px ${BF}`,tw,140,80,34,1.05,2);drawL(c,F,cx,y+70+(140-F.L.length*F.s*1.05)/2,1.05);
       c.fillStyle=PC.cream;F=fitT(c,f.s,s=>`600 ${s}px ${RF}`,tw,36,30,20,1.1,1);drawL(c,F,cx,y+222,1.1)}
     c.save();c.translate(W/2,700);c.rotate(-.14);gold(c,"VS",0,0,170);c.restore();
@@ -2232,8 +2620,8 @@ function drawSlide(c,p,kind,n,N){const W=SW,H=SH,P=[p.a,p.b],w=P[p.wi],l=P[1-p.w
       if(tot+gap*(list.length-1)<=bot-top)return{s,lay,tot}}return null};
     let fit=tryFit(picks);if(!fit&&picks.length>2){picks=bestLines(rd,2);fit=tryFit(picks)}if(!fit){picks=bestLines(rd,1);fit=tryFit(picks)||{s:28,lay:[],tot:0}}
     let y=top+Math.max(0,(bot-top-fit.tot-gap*(fit.lay.length-1))/2);
-    for(const {l,L,h} of fit.lay){rr(c,90,y,W-180,h,26);c.fillStyle="rgba(10,3,20,.62)";c.fill();c.lineWidth=3;c.strokeStyle=l.tag==="KNOCKDOWN"||l.tag==="FINISHER"?PC.vil:"rgba(255,210,63,.45)";c.stroke();
-      pill(c,l.tag,140,y+24,24,l.tag==="KNOCKDOWN"||l.tag==="FINISHER"?PC.vil:PC.gold,l.tag==="KNOCKDOWN"||l.tag==="FINISHER"?"#fff":"#3b1d00","left");
+    for(const {l,L,h} of fit.lay){rr(c,90,y,W-180,h,26);c.fillStyle="rgba(10,3,20,.62)";c.fill();c.lineWidth=3;c.strokeStyle=RED.has(l.tag)?PC.vil:"rgba(255,210,63,.45)";c.stroke();
+      pill(c,l.tag,140,y+24,24,RED.has(l.tag)?PC.vil:PC.gold,RED.has(l.tag)?"#fff":"#3b1d00","left");
       c.fillStyle=PC.ink;c.font=`600 ${fit.s}px ${RF}`;drawL(c,{s:fit.s,L},150,y+82,1.28,"left");y+=h+gap}
     footer(c,W,H,n,N);return}
   if(kind==="finish"){
@@ -2254,7 +2642,7 @@ function drawSlide(c,p,kind,n,N){const W=SW,H=SH,P=[p.a,p.b],w=P[p.wi],l=P[1-p.w
     const hp=p.hpEnd.slice();if(!p.dec)hp[1-p.wi]=0;hpRow(c,P,hp,H-140-245,W);
     footer(c,W,H,n,N);return}
   if(kind==="winner"){const ws=p.wi?"V":"H";
-    c.font=`800 34px ${RF}`;c.fillStyle=PC.dim;c.textAlign="center";c.textBaseline="middle";c.fillText("AND YOUR WINNER IS",W/2,130);
+    c.font=`800 34px ${RF}`;c.fillStyle=PC.dim;c.textAlign="center";c.textBaseline="middle";c.fillText(p.tag?"AND YOUR WINNERS ARE":"AND YOUR WINNER IS",W/2,130);
     panel(c,110,180,W-220,330,ws);c.drawImage(badgeImg(w,196,294),134,198);const cx=(350+W-140)/2,tw=W-140-350-20;
     c.fillStyle=PC.ink;let F=fitT(c,w.n.toUpperCase(),s=>`400 ${s}px ${BF}`,tw,190,96,36,1.05,2);drawL(c,F,cx,205+(190-F.L.length*F.s*1.05)/2,1.05);
     c.fillStyle=PC.cream;F=fitT(c,howTxt(p).toUpperCase(),s=>`800 ${s}px ${RF}`,tw,44,34,20,1.1,1);drawL(c,F,cx,430,1.1);
@@ -2262,7 +2650,7 @@ function drawSlide(c,p,kind,n,N){const W=SW,H=SH,P=[p.a,p.b],w=P[p.wi],l=P[1-p.w
     const qh=H-140-y-(p.loseT?190:20);rr(c,90,y,W-180,qh,26);c.fillStyle="rgba(10,3,20,.62)";c.fill();c.lineWidth=3;c.strokeStyle="rgba(255,210,63,.45)";c.stroke();
     gold(c,"“",150,y+70,120,{align:"left"});
     c.fillStyle=PC.ink;F=fitT(c,p.quote,s=>`600 ${s}px ${RF}`,W-300,qh-170,54,28,1.25);drawL(c,F,W/2,y+90+(qh-170-F.L.length*F.s*1.25)/2,1.25);
-    c.font=`400 30px ${BF}`;c.fillStyle=PC.gold;c.textAlign="center";c.textBaseline="top";c.fillText(w.n.toUpperCase().slice(0,40),W/2,y+qh-62);
+    c.font=`400 30px ${BF}`;c.fillStyle=PC.gold;c.textAlign="center";c.textBaseline="top";c.fillText((p.qwho||w.n).toUpperCase().slice(0,40),W/2,y+qh-62);
     if(p.loseT){y+=qh+24;c.font=`800 24px ${RF}`;c.fillStyle=PC.dim;c.textAlign="center";c.textBaseline="top";c.fillText("MEANWHILE",W/2,y);
       c.fillStyle=PC.ink;F=fitT(c,p.loseT,s=>`400 ${s}px ${RF}`,W-220,120,36,24,1.25,3);drawL(c,F,W/2,y+40,1.25)}
     footer(c,W,H,n,N);return}
@@ -2330,7 +2718,7 @@ function drawFrame(c,p,pl,t){const W=VW,Hh=VH,P=pl.P;bg(c,W,Hh);
     const F=fitT(c,p.how,s2=>`400 ${s2}px ${BF}`,W-160,300,130,60,1.05,2);c.shadowColor="rgba(255,210,63,.7)";c.shadowBlur=40;drawL(c,F,0,-F.L.length*F.s*1.05/2,1.05);c.restore();
     c.globalAlpha=Math.min(1,Math.max(0,(lt-.2)/.2));const w=P[p.wi];
     c.font=`800 40px ${RF}`;c.fillStyle=PC.gold;c.textAlign="center";c.textBaseline="middle";c.fillText(p.dec?"AFTER THREE ROUNDS":"ROUND "+p.r,W/2,800);
-    panel(c,90,900,W-180,380,p.wi?"V":"H");c.fillStyle=PC.cream;c.font=`800 36px ${RF}`;c.fillText("YOUR WINNER",W/2,960);vName(c,w.n,W/2,1000,W-260,240,100);
+    panel(c,90,900,W-180,380,p.wi?"V":"H");c.fillStyle=PC.cream;c.font=`800 36px ${RF}`;c.fillText(p.tag?"YOUR WINNERS":"YOUR WINNER",W/2,960);vName(c,w.n,W/2,1000,W-260,240,100);
     const hp=p.hpEnd.slice();if(!p.dec)hp[1-p.wi]=0;
     for(let i=0;i<2;i++)hpBar(c,100,1380+i*100,W-200,56,hp[i],i?"V":"H");c.globalAlpha=1;
   }else{const lt=t-13.7;c.globalAlpha=Math.min(1,lt/.3);
@@ -2349,7 +2737,7 @@ function fullPlan(p){const base=vidPlan(p),it=[];
   const tot=()=>it.reduce((s,x)=>s+itDur(x),0),room=FULL_MAX-F_IN-F_FIN-F_WIN-F_END;
   /* too long? drop the weakest lines, keep at least two a round and every knockdown */
   while(tot()>room){let wi=-1;
-    for(let i=0;i<it.length;i++){const x=it[i];if(x.kind!=="line"||x.s>=99||x.tag==="KNOCKDOWN"||x.tag==="FINISHER")continue;
+    for(let i=0;i<it.length;i++){const x=it[i];if(x.kind!=="line"||x.s>=99||RED.has(x.tag))continue;
       if(it.filter(y=>y.kind==="line"&&y.r===x.r&&y.s<99).length<=2)continue;if(wi<0||x.s<it[wi].s)wi=i}
     if(wi<0)break;it.splice(wi,1)}
   let t=F_IN,prev=[100,100];for(const x of it){x.t0=t;x.d=itDur(x);t+=x.d;x.prev=prev;if(x.kind==="line")prev=x.hp;else x.hp=prev}
@@ -2360,9 +2748,9 @@ function feedLay(c,x){if(x.h)return x.h;
 function drawFeedItem(c,p,x,y,a){c.save();c.globalAlpha=a;const W=VW;
   if(x.kind==="rd"){c.fillStyle="rgba(255,210,63,.55)";c.fillRect(110,y+60,W-220,3);c.font=`400 50px ${BF}`;const tw=c.measureText("ROUND "+x.r).width+50;
     c.fillStyle="#14081f";c.fillRect(W/2-tw/2,y+30,tw,64);gold(c,"ROUND "+x.r,W/2,y+60,50);c.restore();return}
-  const red=x.tag==="KNOCKDOWN"||x.tag==="FINISHER";
+  const red=RED.has(x.tag);
   rr(c,80,y,W-160,x.h,26);c.fillStyle=red?"rgba(70,6,18,.85)":"rgba(10,3,20,.78)";c.fill();c.lineWidth=3;c.strokeStyle=red?PC.vil:"rgba(255,210,63,.4)";c.stroke();
-  const col=x.who===p.a.n?"#7fb8ff":x.who===p.b.n?"#ff8a96":PC.gold;
+  const col=(p.aN||[p.a.n]).includes(x.who)?"#7fb8ff":(p.bN||[p.b.n]).includes(x.who)?"#ff8a96":PC.gold;
   c.font=`800 30px ${RF}`;c.fillStyle=col;c.textAlign="left";c.textBaseline="top";
   let nm=(x.who||"Ringside").toUpperCase();while(c.measureText(nm).width>W-560&&nm.length>4)nm=nm.slice(0,-2);c.fillText(nm,110,y+26);
   if(x.tag&&x.tag!=="EXCHANGE"){c.font=`800 22px ${RF}`;const pw=c.measureText(x.tag).width+22*1.3;pill(c,x.tag,W-110-pw,y+20,22,red?PC.vil:PC.gold,red?"#fff":"#3b1d00","left")}
@@ -2379,7 +2767,7 @@ function fullFrame(c,p,fp,t){const W=VW,Hh=VH,P=fp.P,it=fp.it;
       let y=610;if(p.upset){pill(c,"UPSET!",W/2,y,38,PC.gold,"#3b1d00");y+=100}
       const qh=Math.min(760,Hh-y-(p.loseT?420:200));rr(c,90,y,W-180,qh,30);c.fillStyle="rgba(10,3,20,.7)";c.fill();c.lineWidth=4;c.strokeStyle="rgba(255,210,63,.5)";c.stroke();
       gold(c,"“",150,y+80,140,{align:"left"});c.fillStyle=PC.ink;F=fitT(c,p.quote,s=>`600 ${s}px ${RF}`,W-300,qh-200,62,32,1.25);drawL(c,F,W/2,y+110+(qh-200-F.L.length*F.s*1.25)/2,1.25);
-      c.font=`400 34px ${BF}`;c.fillStyle=PC.gold;c.textAlign="center";c.textBaseline="top";c.fillText(w.n.toUpperCase().slice(0,36),W/2,y+qh-70);
+      c.font=`400 34px ${BF}`;c.fillStyle=PC.gold;c.textAlign="center";c.textBaseline="top";c.fillText((p.qwho||w.n).toUpperCase().slice(0,36),W/2,y+qh-70);
       if(p.loseT){y+=qh+40;c.font=`800 30px ${RF}`;c.fillStyle=PC.dim;c.fillText("MEANWHILE",W/2,y);c.fillStyle=PC.ink;F=fitT(c,p.loseT,s=>`400 ${s}px ${RF}`,W-220,220,44,28,1.25,4);drawL(c,F,W/2,y+50,1.25)}
       c.globalAlpha=1;return}
     const k=Math.min(1,(lt-F_FIN-F_WIN)/.35);c.globalAlpha=k;
@@ -2391,7 +2779,7 @@ function fullFrame(c,p,fp,t){const W=VW,Hh=VH,P=fp.P,it=fp.it;
     gold(c,"FIGHT NIGHT",W/2,1700,64);c.globalAlpha=1;return}
   /* the Ringside feed */
   let k=0;while(k+1<it.length&&it[k+1].t0<=t)k++;const cur=it[k],lt=t-cur.t0;
-  let sx=0,sy=0;const hit=cur.kind==="line"&&(cur.hp[0]<cur.prev[0]-8||cur.hp[1]<cur.prev[1]-8),kd=cur.tag==="KNOCKDOWN"||cur.tag==="FINISHER";
+  let sx=0,sy=0;const hit=cur.kind==="line"&&(cur.hp[0]<cur.prev[0]-8||cur.hp[1]<cur.prev[1]-8),kd=RED.has(cur.tag);
   if((kd||hit)&&lt<.35){const m=(.35-lt)/.35*(kd?24:10);sx=(Math.random()-.5)*m;sy=(Math.random()-.5)*m}
   bg(c,W,Hh);c.save();c.translate(sx,sy);
   const fi=Math.min(1,(t-F_IN)/.3);c.globalAlpha=fi;
@@ -2419,7 +2807,7 @@ function vidCues(p,pl,full){const Q=[],add=(t,f)=>Q.push({t,f}),b=full?pl.base:p
   for(let t=.05;t<2.35;t+=.11)add(t,()=>SFX.tick());add(1.95,()=>SFX.punch(8));add(2.35,()=>SFX.punch(8));add(2.6,()=>SFX.punch(26));add(2.9,()=>SFX.cheer());
   const finish=t=>{if(p.how==="KNOCKOUT"||p.how==="TKO")add(t,()=>SFX.slam());else{add(t,()=>SFX.bell(3));add(t+.2,()=>SFX.roar())}if(p.upset)add(t+1,()=>SFX.roar())};
   if(full){for(const x of pl.it){if(x.kind==="rd")add(x.t0,()=>SFX.bell(2));
-      else{const d=dmg(x.prev,x.hp);if(x.tag==="THE FINISH")continue;if(d>0)add(x.t0+.1,()=>SFX.punch(d));else if(x.r===0&&x.who===p.a.n)add(x.t0,()=>SFX.cheer());else if(x.r===0&&x.who===p.b.n)add(x.t0,()=>SFX.boo())}}
+      else{const d=dmg(x.prev,x.hp);if(x.tag==="THE FINISH")continue;if(d>0)add(x.t0+.1,()=>SFX.punch(d));else if(x.r===0&&(p.aN||[p.a.n]).includes(x.who))add(x.t0,()=>SFX.cheer());else if(x.r===0&&(p.bN||[p.b.n]).includes(x.who))add(x.t0,()=>SFX.boo())}}
     finish(pl.fe);add(pl.fe+F_FIN+.2,()=>SFX.cheer())}
   else{let prev=[100,100];b.rl.forEach((R,i)=>{const t=b.rs+i*b.seg;add(t,()=>SFX.bell(2));const d=dmg(prev,R.rd.hp);if(d>0)add(t+b.seg*.1,()=>SFX.punch(d));prev=R.rd.hp});finish(b.re)}
   return Q.sort((x,y)=>x.t-y.t)}
@@ -2500,6 +2888,8 @@ chips();
 board();
 {const b=$("snd"),u=()=>{b.textContent=SFX.on?"SOUND ON":"SOUND OFF";b.setAttribute("aria-pressed",SFX.on)};u();b.onclick=()=>{SFX.toggle();u()}}
 setArt("H",{n:"?",s:"Press fight",side:"H",t:""});setArt("V",{n:"?",s:"Press fight",side:"V",t:""});
+for(const k of MK)setArt(k,{n:"?",s:"Press fight",side:k[0],t:""});
+if(TAG)setMode(true,true);
 }
 </script>
 </body>
