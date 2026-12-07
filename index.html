@@ -153,20 +153,40 @@ header{position:relative}
 .ring li b{color:var(--gold);font-weight:800;margin-right:6px}
 .ring li.rd{font-family:Bungee,Impact,sans-serif;color:var(--gold);text-align:center;font-size:18px;padding:12px 0 6px;border-bottom:2px solid var(--gold);letter-spacing:.04em}
 .ring .empty{color:var(--dim)}
+.rhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}.rhead h2{margin:0}
+.rnd{font-family:Bungee,Impact,sans-serif;color:var(--ink);font-size:15px;margin-left:auto}
+.live{display:none;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.04em;padding:3px 10px;border-radius:99px;background:rgba(0,0,0,.4)}
+.live::before{content:"";width:9px;height:9px;border-radius:99px;background:var(--vil);animation:blink 1s infinite}
+.ring.on .live{display:inline-flex}
+@keyframes blink{50%{opacity:.25}}
+#log{max-height:min(64vh,620px);overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth;padding-right:4px}
+.ring #log li.b{border:1px solid rgba(255,210,63,.32);border-radius:14px;background:rgba(10,3,20,.6);padding:10px 14px;margin:8px 0}
+.ring #log li.b .who{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
+.ring #log li.b .who.h{color:#7fb8ff}.ring #log li.b .who.v{color:#ff8a96}
+.ring #log li.b .tg{margin-left:auto;flex:none;background:var(--gold);color:#3b1d00;border-radius:99px;padding:1px 8px;font-size:11px}
+.ring #log li.b.red{border-color:var(--vil);background:rgba(70,6,18,.75)}
+.ring #log li.b.red .tg{background:var(--vil);color:#fff}
+.ring #log li.rd{border:0;display:flex;align-items:center;gap:12px;font-size:20px;padding:14px 0 4px}
+.ring #log li.rd::before,.ring #log li.rd::after{content:"";flex:1;height:2px;background:rgba(255,210,63,.55)}
+.ring.flash{animation:flash .45s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 3px var(--vil) inset,0 0 40px rgba(255,59,78,.6)}}
+.corner.hit{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
 .res{margin-top:14px;padding:14px;border-radius:14px;background:linear-gradient(90deg,#3b1d00,#5a2d00);font-weight:800;font-size:18px;text-align:center;display:none}
 .res.on{display:block;animation:pop .4s ease-out}
 .res small{display:block;font-weight:400;font-size:14px;color:#ffe9c7;margin-top:4px}
 @keyframes pop{from{opacity:0;transform:translateY(8px)}}
 </style>
-<section class="ring" aria-live="polite">
-  <h2>Ringside</h2>
+<section class="ring" id="ring" aria-live="polite">
+  <div class="rhead"><h2>Ringside</h2><span class="live">LIVE</span><span class="rnd" id="rnd"></span></div>
   <ol id="log"><li class="empty">The crowd is waiting. Hit FIGHT to start the first bout.</li></ol>
   <div class="res" id="res"></div>
-  <button class="mk" id="mk" hidden>Make posts</button>
+  <div class="mkrow" id="mkrow" hidden><button class="mk sv" id="sv">Save fight video</button><button class="mk" id="mk">Make posts</button></div>
 </section>
 <style>
 .mk{display:block;margin:14px auto 0;font-family:Bungee,Impact,sans-serif;font-size:18px;padding:12px 26px;background:#120720;color:var(--gold);box-shadow:0 0 0 3px var(--gold) inset,0 0 24px rgba(255,210,63,.25)}
-.mk[hidden]{display:none}
+.mkrow{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}.mkrow[hidden]{display:none}.mkrow .mk{margin:0}
+.mk.sv{background:var(--gold);color:#3b1d00;box-shadow:0 0 24px rgba(255,210,63,.35)}
 .posts{position:fixed;inset:0;z-index:50;background:#0a0312;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .posts[hidden]{display:none}
 .pin{max-width:900px;margin:0 auto;padding:18px max(4vw,14px) 60px}
@@ -938,9 +958,12 @@ const has=(f,c)=>(f.t||"").includes(c);
 const chance=p=>Math.random()<p;
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 let skip=false,fighting=false,lastFin=null;
-function addLog(r,t,cls){const li=document.createElement("li");if(cls)li.className=cls;
-  if(r){const b=document.createElement("b");b.textContent=r;li.append(b)}
-  li.append(document.createTextNode(t));$("log").append(li)}
+function addLog(r,t,cls,tag,side){const li=document.createElement("li"),lg=$("log");
+  if(cls==="rd"){li.className="rd";li.textContent=t;$("rnd").textContent=t}
+  else{li.className="b"+(tag==="KNOCKDOWN"||tag==="FINISHER"?" red":"");const w=document.createElement("div");w.className="who"+(side?" "+side:"");
+    w.append(document.createTextNode(r||"Ringside"));if(tag){const g=document.createElement("span");g.className="tg";g.textContent=tag;w.append(g)}
+    const p=document.createElement("div");p.textContent=t;li.append(w,p)}
+  lg.append(li);lg.scrollTop=lg.scrollHeight}
 const used=new Set();
 const hk=f=>{const t=String(f);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h};
 const pt=a=>{const rec=new Set(st.recent||[]);let c=a.filter(f=>!used.has(f)&&!rec.has(hk(f)));if(!c.length)c=a.filter(f=>!used.has(f));if(!c.length)c=a;const f=rnd(c);used.add(f);st.recent=(st.recent||[]).concat(hk(f)).slice(-160);return f};
@@ -1392,7 +1415,7 @@ function buildFight(a,b,label){
   const E=[],C=rnd(CALLERS),K=rnd(COLOUR),ven=rnd(VENUES),ref=rnd(REFS),stip=chance(.4)?rnd(STIPS):null;
   const g={ref,ven},RA="Ring announcer",cn=C.n,kn=K.n,P=[a,b];
   const said=new Set();let curHP=[100,100];const say=(who,t,o)=>{const c=cap(t);if(c.length>25&&said.has(c))return "";said.add(c);E.push(Object.assign({who,t:c},o||{}));if(o&&o.hp)curHP=o.hp.slice();return c};
-  const PR=[];let pr=null;const hl=(t,sc,tag)=>{if(pr&&t){const e=E[E.length-1];pr.lines.push({t,s:sc+Math.random()*3,tag,i:pr.lines.length,who:e&&e.t===t?e.who:"",hp:curHP.slice()})}};
+  const PR=[];let pr=null;const hl=(t,sc,tag)=>{if(pr&&t){const e=E[E.length-1];if(e&&e.t===t&&tag!=="EXCHANGE")e.tag=tag;pr.lines.push({t,s:sc+Math.random()*3,tag,i:pr.lines.length,who:e&&e.t===t?e.who:"",hp:curHP.slice()})}};
   const S=simulate(a,b),F=S.F;
   const pa=probA(a,b),fav=pa>=.5?a:b,dog=fav===a?b:a;
   const kpick=chance(.72)?fav:dog,kpc=Math.round((kpick===a?pa:1-pa)*100);
@@ -1510,17 +1533,20 @@ async function fight(pair,label){
   if(fighting){skip=true;return}
   if(busy)return;
   fighting=true;skip=false;$("go").textContent="SKIP";SFX.unlock();
-  $("res").className="res";$("log").innerHTML="";$("mk").hidden=true;
+  $("res").className="res";$("log").innerHTML="";$("mkrow").hidden=true;
   if(pair){h=pair[0];v=pair[1];show("H",h);show("V",v);resetBars()}else await roll();busy=true;
   const a=h,b=v,R=buildFight(a,b,label);
   let ph=[100,100];
+  const rg=$("ring");rg.classList.add("on");$("rnd").textContent="The walkout";
   for(const e of R.E){
-    addLog(e.who,e.t,e.cls);
+    addLog(e.who,e.t,e.cls,e.tag,e.who===a.n?"h":e.who===b.n?"v":"");
+    if(e.tag==="KNOCKDOWN"||e.tag==="FINISHER"){rg.classList.remove("flash");void rg.offsetWidth;rg.classList.add("flash")}
     if(e.cls==="rd")SFX.bell(2);
     else if(e.who==="Walkout"){if(e.t.startsWith(a.n))SFX.cheer();else if(e.t.startsWith(b.n))SFX.boo()}
-    if(e.hp){const d=Math.max(ph[0]-e.hp[0],ph[1]-e.hp[1]);if(d>0)SFX.punch(d);ph=e.hp.slice();$("hpH").style.width=e.hp[0]+"%";$("hpV").style.width=e.hp[1]+"%"}
+    if(e.hp){const d=Math.max(ph[0]-e.hp[0],ph[1]-e.hp[1]);if(d>0)SFX.punch(d);if(d>=12){const c=$(ph[0]-e.hp[0]>=ph[1]-e.hp[1]?"cH":"cV");c.classList.remove("hit");void c.offsetWidth;c.classList.add("hit")}ph=e.hp.slice();$("hpH").style.width=e.hp[0]+"%";$("hpV").style.width=e.hp[1]+"%"}
     await wait(e.cls?450:Math.min(1400,520+e.t.length*7));
   }
+  rg.classList.remove("on");$("rnd").textContent="Full time";
   const {w,l,f,when,upset,cards}=R,heroWins=w===a;
   {const sk=skip;skip=false;if(f==="KNOCKOUT"||f==="TKO")SFX.slam();else{SFX.bell(3);SFX.roar()}if(upset)setTimeout(()=>SFX.roar(),900);skip=sk}
   if(heroWins)$("hpV").style.width="0%";else $("hpH").style.width="0%";
@@ -1533,7 +1559,7 @@ async function fight(pair,label){
   last=`FIGHT NIGHT: ${a.n} vs ${b.n} at ${R.ven.n}. ${w.n} wins by ${f.toLowerCase()}${when}.${cards?" Cards: "+cards.join(", ")+".":""}${upset?" Huge upset!":""}`;
   st[w.side==="V"?"v":"h"]++;if(upset)st.u++;record(w,l);
   st.hist.unshift({a:a.n,b:b.n,w:w.n,f}); st.hist=st.hist.slice(0,5);save();board();
-  lastFin={w,l,f};post=R.post;$("mk").hidden=false;
+  lastFin={w,l,f};post=R.post;$("mkrow").hidden=false;
   fighting=false;busy=false;if(pair)tAfter(w);else $("go").textContent="FIGHT!";
 }
 
@@ -1615,7 +1641,7 @@ function tStart(){
   $("rH").disabled=$("rV").disabled=true;
   $("log").innerHTML="";const li=document.createElement("li");li.className="empty";
   li.textContent="The bracket is drawn. Hit FIGHT to start Quarterfinal 1.";$("log").append(li);
-  $("res").className="res";$("mk").hidden=true;
+  $("res").className="res";$("mkrow").hidden=true;
   const m=tFind();h=T[0][0];v=T[0][1];show("H",h);show("V",v);resetBars();
   tRender();tGoText();
   $("tour").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
@@ -1636,7 +1662,7 @@ function tSim(){
   let m;while(m=tFind()){const a=T[m.k][2*m.i],b=T[m.k][2*m.i+1],w=quick(a,b);T[m.k+1][m.i]=w;
     st[w.side==="V"?"v":"h"]++;if(w.p<(w===a?b:a).p-8)st.u++;
     st.hist.unshift({a:a.n,b:b.n,w:w.n,f:"SIM"});record(w,w===a?b:a);}
-  st.hist=st.hist.slice(0,5);save();board();$("mk").hidden=true;
+  st.hist=st.hist.slice(0,5);save();board();$("mkrow").hidden=true;
   tCheckChamp();tRender();tGoText();
 }
 function tCheckChamp(){
@@ -2094,6 +2120,7 @@ async function recVid(full){const b=$(full?"pFull":"pRec"),o=$(full?"pRec":"pFul
   b.disabled=o.disabled=false}
 $("pRec").addEventListener("click",()=>recVid(false));
 $("pFull").addEventListener("click",()=>recVid(true));
+$("sv").addEventListener("click",async()=>{if(!post)return;await openPosts();$("pFull").scrollIntoView({block:"center"});recVid(true)});
 $("pSaveV").addEventListener("click",async()=>{if(!vid)return;const r=await shareFiles([vid]);if(r==="shared"||r==="cancel")return;dl(vid.blob,vid.name);pmsg("Downloaded "+vid.name+".")});
 
 chips();
