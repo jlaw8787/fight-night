@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fight Night Randomizer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, cheeky, arcade fight night
+   IDEA: a retro arcade VS screen crossed with a boxing fight poster
+   PICTURE: red corner vs blue corner with slot-reel names, health bars, giant VS
+   COLOUR and TYPE: deep arena purple, hero blue, villain red, belt-gold accent; Bungee + Rubik
+   LAYOUT: arena first, big fight button, ring commentary, scoreboard, fight history */
+:root{color-scheme:dark;--bg:#14081f;--bg2:#1f0e30;--ink:#fff6e6;--dim:#c9b8dc;--hero:#2f8bff;--vil:#ff3b4e;--gold:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#3a1660 0%,var(--bg) 55%) fixed,var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,.disp{font-family:Bungee,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;border:0;min-height:44px;border-radius:12px}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.wrap{max-width:1000px;margin:0 auto;padding:20px max(4vw,14px) 48px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+header{text-align:center;margin-bottom:18px}
+header h1{font-size:clamp(30px,7vw,52px);text-wrap:balance;color:var(--gold);text-shadow:0 4px 0 #8a3b00,0 0 30px rgba(255,210,63,.35)}
+header p{margin:6px 0 0;color:var(--dim)}
+</style>
+<header>
+  <h1>Fight Night</h1>
+  <p>Any good guy. Any bad guy. One button. No rematches.</p>
+</header>
+
+<style>
+.arena{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(8px,2vw,20px);align-items:stretch}
+.corner{position:relative;border-radius:20px;padding:clamp(14px,3vw,24px);min-height:230px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;overflow:hidden;cursor:pointer;transition:transform .15s}
+.corner:active{transform:scale(.98)}
+.corner.h{background:linear-gradient(160deg,#1c5fd1,#0b2a66);box-shadow:0 0 0 3px #5aa6ff inset,0 12px 40px rgba(47,139,255,.35)}
+.corner.v{background:linear-gradient(160deg,#d11c34,#5e0716);box-shadow:0 0 0 3px #ff7b88 inset,0 12px 40px rgba(255,59,78,.35)}
+.corner .tag{font-size:13px;font-weight:800;letter-spacing:.02em;opacity:.9}
+.corner .name{font-family:Bungee,Impact,sans-serif;font-size:clamp(17px,4.2vw,30px);line-height:1.08;margin:10px 0 6px;text-wrap:balance;overflow-wrap:anywhere}
+.corner .src{font-size:14px;color:#ffe9c7;opacity:.85}
+.corner .lock{position:absolute;top:10px;right:10px;font-size:12px;font-weight:800;background:rgba(0,0,0,.35);padding:3px 8px;border-radius:99px;display:none}
+.corner.locked .lock{display:block;background:var(--gold);color:#3b1d00}
+.corner.spin .name{filter:blur(1px);opacity:.75}
+.corner.win{animation:win .6s ease-out 2}
+.corner.lose{filter:grayscale(.8) brightness(.6)}
+@keyframes win{50%{transform:scale(1.05)}}
+.hp{height:14px;border-radius:99px;background:rgba(0,0,0,.4);overflow:hidden;margin-top:12px}
+.hp i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#7dff6a,#ffd23f);transition:width .6s ease}
+.pw{font-size:13px;margin-top:6px;color:#ffe9c7}
+.vs{align-self:center;font-family:Bungee,Impact,sans-serif;font-size:clamp(30px,8vw,64px);color:var(--gold);text-shadow:0 4px 0 #8a3b00;transform:rotate(-8deg)}
+.hint{text-align:center;font-size:13px;color:var(--dim);margin:10px 0 0}
+</style>
+<section class="arena" aria-label="Fighters">
+  <div class="corner h" id="cH" role="button" tabindex="0" aria-label="Good guy, tap to lock">
+    <span class="lock">LOCKED</span>
+    <div class="tag">GOOD GUY</div>
+    <div><div class="name" id="nH">Press fight</div><div class="src" id="sH">&nbsp;</div></div>
+    <div><div class="hp"><i id="hpH"></i></div><div class="pw" id="pH">&nbsp;</div></div>
+  </div>
+  <div class="vs">VS</div>
+  <div class="corner v" id="cV" role="button" tabindex="0" aria-label="Bad guy, tap to lock">
+    <span class="lock">LOCKED</span>
+    <div class="tag">BAD GUY</div>
+    <div><div class="name" id="nV">Press fight</div><div class="src" id="sV">&nbsp;</div></div>
+    <div><div class="hp"><i id="hpV"></i></div><div class="pw" id="pV">&nbsp;</div></div>
+  </div>
+</section>
+<p class="hint">Tap a corner to lock that fighter and only reroll the other side.</p>
+
+<style>
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:20px 0}
+.go{font-family:Bungee,Impact,sans-serif;font-size:clamp(22px,5vw,30px);padding:14px 36px;background:var(--gold);color:#3b1d00;box-shadow:0 6px 0 #a35a00,0 0 40px rgba(255,210,63,.45);flex:1 1 100%;max-width:420px}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 #a35a00}
+.go:disabled{opacity:.6;cursor:wait}
+.ring ol{max-height:none}
+.sm:disabled{opacity:.4;cursor:not-allowed}
+.sm{padding:10px 16px;background:var(--bg2);color:var(--ink);box-shadow:0 0 0 2px #4a2a6a inset;font-weight:600;font-size:15px}
+</style>
+<div class="ctrl">
+  <button class="go" id="go">FIGHT!</button>
+  <button class="sm" id="rH">New good guy</button>
+  <button class="sm" id="rV">New bad guy</button>
+  <button class="sm" id="cp">Copy result</button>
+</div>
+
+<style>
+.add{background:var(--bg2);border-radius:20px;padding:clamp(16px,3vw,24px);box-shadow:0 0 0 2px #3a1f55 inset;margin-bottom:20px}
+.add h2{font-size:20px;color:var(--gold);margin-bottom:4px}
+.add p{margin:0 0 12px;color:var(--dim);font-size:14px}
+.add form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.add label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--dim)}
+.add input,.add select{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid #4a2a6a;background:#120720;color:var(--ink)}
+.add input:focus,.add select:focus{outline:none;border-color:var(--gold)}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;background:#120720;color:var(--ink);box-shadow:0 0 0 2px #4a2a6a inset;font-weight:800}
+.seg button.on.h{background:var(--hero);box-shadow:none}
+.seg button.on.v{background:var(--vil);box-shadow:none}
+.pwr{display:flex;align-items:center;gap:10px}.pwr input{flex:1;padding:0;accent-color:var(--gold)}
+.pwr output{font-family:Bungee,Impact,sans-serif;color:var(--gold);width:2.2em;text-align:right}
+.add .full{grid-column:1/-1}
+.addbtn{background:var(--gold);color:#3b1d00;font-weight:800;font-size:17px}
+.err{color:#ff8a96;font-size:14px;min-height:1.2em;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 4px 4px 12px;border-radius:99px;font-size:14px;font-weight:600}
+.chip.h{background:#123a7a}.chip.v{background:#7a1220}
+.chip button{min-height:32px;width:32px;border-radius:99px;background:rgba(0,0,0,.35);color:var(--ink);font-weight:800}
+@media(max-width:600px){.add form{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="add">
+  <h2>Build your own fighter</h2>
+  <p>Add anyone you like. They join the random pool and jump straight into the ring for the next fight.</p>
+  <form id="addF" autocomplete="off">
+    <div class="full seg" role="group" aria-label="Side">
+      <button type="button" class="h on" id="sideH">Good guy</button>
+      <button type="button" class="v" id="sideV">Bad guy</button>
+    </div>
+    <label>Name<input id="fN" maxlength="40" placeholder="e.g. Steve from accounts" required></label>
+    <label>From (optional)<input id="fS" maxlength="40" placeholder="e.g. The office kitchen"></label>
+    <label>Signature move (optional)<input id="fM" maxlength="60" placeholder="e.g. a passive-aggressive email"></label>
+    <label>Catchphrase (optional)<input id="fQ" maxlength="60" placeholder="e.g. Per my last email"></label>
+    <label>Weakness (optional)<input id="fW" maxlength="50" placeholder="e.g. a broken coffee machine"></label>
+    <label class="full">Power<div class="pwr"><input type="range" id="fP" min="10" max="99" value="70"><output id="fPo">70</output></div></label>
+    <p class="err full" id="fErr"></p>
+    <button class="addbtn full" type="submit">Add to the roster</button>
+  </form>
+  <div class="chips" id="chips"></div>
+</section>
+
+<style>
+.ring{background:var(--bg2);border-radius:20px;padding:clamp(16px,3vw,24px);box-shadow:0 0 0 2px #3a1f55 inset;min-height:150px}
+.ring h2{font-size:20px;color:var(--gold);margin-bottom:10px}
+.ring ol{margin:0;padding:0;list-style:none}
+.ring li{padding:8px 0;border-bottom:1px solid #34204a;animation:pop .35s ease-out}
+.ring li b{color:var(--gold);font-weight:800;margin-right:6px}
+.ring li.rd{font-family:Bungee,Impact,sans-serif;color:var(--gold);text-align:center;font-size:18px;padding:12px 0 6px;border-bottom:2px solid var(--gold);letter-spacing:.04em}
+.ring .empty{color:var(--dim)}
+.res{margin-top:14px;padding:14px;border-radius:14px;background:linear-gradient(90deg,#3b1d00,#5a2d00);font-weight:800;font-size:18px;text-align:center;display:none}
+.res.on{display:block;animation:pop .4s ease-out}
+.res small{display:block;font-weight:400;font-size:14px;color:#ffe9c7;margin-top:4px}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}}
+</style>
+<section class="ring" aria-live="polite">
+  <h2>Ringside</h2>
+  <ol id="log"><li class="empty">The crowd is waiting. Hit FIGHT to start the first bout.</li></ol>
+  <div class="res" id="res"></div>
+</section>
+
+<style>
+.tour{background:var(--bg2);border-radius:20px;padding:clamp(16px,3vw,24px);box-shadow:0 0 0 2px #3a1f55 inset;margin-top:20px}
+.tour h2{font-size:20px;color:var(--gold);margin-bottom:4px}
+.tour>p{margin:0 0 12px;color:var(--dim);font-size:14px}
+.tbtns{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.tbtns .start{background:var(--gold);color:#3b1d00;font-weight:800;padding:10px 18px}
+.bracket{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:center}
+.bcol{display:flex;flex-direction:column;justify-content:space-around;gap:10px;height:100%}
+.bcol h3{margin:0 0 2px;font-size:13px;color:var(--dim);font-weight:800}
+.match{background:#120720;border-radius:12px;padding:6px 10px;box-shadow:0 0 0 2px #34204a inset;font-size:14px}
+.match.now{box-shadow:0 0 0 2px var(--gold) inset,0 0 18px rgba(255,210,63,.3)}
+.match div{padding:4px 0;display:flex;gap:6px;align-items:center;line-height:1.25}
+.match div+div{border-top:1px dashed #34204a}
+.dot{flex:none;width:8px;height:8px;border-radius:99px}
+.dot.H{background:var(--hero)}.dot.V{background:var(--vil)}
+.match .w{color:var(--gold);font-weight:800}
+.match .l{color:#7d6a92;text-decoration:line-through}
+.match .tbd{color:#7d6a92;font-style:italic}
+.champ{text-align:center;padding:14px 8px;border-radius:14px;background:linear-gradient(160deg,#5a2d00,#2a1300);box-shadow:0 0 0 2px var(--gold) inset}
+.champ .disp{font-size:clamp(16px,2.6vw,22px);color:var(--gold);overflow-wrap:anywhere}
+.champ span{display:block;font-size:13px;color:#ffe9c7;margin-bottom:4px}
+.champ.on{animation:win .6s ease-out 3}
+.tempty{color:var(--dim);font-size:14px}
+@media(max-width:700px){.bracket{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:420px){.bracket{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="tour" id="tour">
+  <h2>Tournament</h2>
+  <p>8 fighters, 4 good guys and 4 bad guys, in knockout rounds down to one champion. Your own fighters can get drawn too. Hit FIGHT to play each bout, or sim the rest if you're in a hurry.</p>
+  <div class="tbtns">
+    <button class="start" id="tStart">Start a tournament</button>
+    <button class="sm" id="tSim" hidden>Sim the rest</button>
+    <button class="sm" id="tExit" hidden>Back to single fights</button>
+  </div>
+  <div class="bracket" id="bracket"><p class="tempty">No tournament running. Start one to draw the bracket.</p></div>
+</section>
+
+<style>
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:20px}
+.tile{background:var(--bg2);border-radius:20px;padding:18px;box-shadow:0 0 0 2px #3a1f55 inset}
+.tile h2{font-size:18px;color:var(--gold);margin-bottom:10px}
+.score{display:flex;justify-content:space-around;text-align:center}
+.score .disp{font-size:clamp(34px,7vw,48px)}
+.score .h{color:#7fb8ff}.score .v{color:#ff8a96}
+.score span{font-size:13px;color:var(--dim)}
+.hist{margin:0;padding:0;list-style:none;font-size:14px}
+.hist li{padding:6px 0;border-bottom:1px solid #34204a}
+.hist li em{font-style:normal;color:var(--gold);font-weight:600}
+.tiny{font-size:13px;color:var(--dim);margin-top:8px}
+@media(max-width:600px){.board{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="board">
+  <div class="tile">
+    <h2>Season tally</h2>
+    <div class="score">
+      <div><div class="disp h" id="tH">0</div><span>Good guys</span></div>
+      <div><div class="disp v" id="tV">0</div><span>Bad guys</span></div>
+    </div>
+    <p class="tiny" id="ups">Upsets: 0</p>
+  </div>
+  <div class="tile">
+    <h2>Last 5 fights</h2>
+    <ul class="hist" id="hist"><li class="tiny">No fights yet.</li></ul>
+  </div>
+</section>
+<p class="tiny" style="text-align:center;margin-top:22px">Just for laughs. Power ratings are made up, so argue about them at the pub.</p>
+</div>
+
+<script>
+{
+const HERO=`Teenage Mutant Ninja Turtles|TMNT|a four-way pizza-fuelled pile-on|82|XK|Cowabunga!|a pizza delivery turning up mid-fight|burst out of a manhole, still chewing
+Ken and Ryu|Street Fighter|a double Hadouken|85|XH|The answer lies in the heart of battle.|arguing over who gets the final blow|walk out in matching gis, minus the sleeves
+RoboCop|RoboCop|an Auto-9 burst from the hip|80|T|Dead or alive, you're coming with me.|a surprise firmware update|clanks down the aisle, scanning the crowd for outstanding warrants
+Batman|DC|a batarang and a well-timed right hook|88|TH|I'm Batman.|his strict no-killing rule|is already standing in the ring. Nobody saw him arrive
+Superman|DC|heat vision|98|M|Up, up and away!|a pocket of kryptonite|floats down from the rafters, cape flapping
+Wonder Woman|DC|the Lasso of Truth|94|M|I fight for those who can't.|having her bracelets tied together|strides in with sword and shield as the crowd parts
+Spider-Man|Marvel|a web-slinging dropkick|86|M|Your friendly neighbourhood Spider-Man!|a text saying his rent is overdue|swings in from the lighting rig, already cracking bad jokes
+Iron Man|Marvel|a unibeam blast|90|T|I am Iron Man.|a flat battery|flies in, lands, and lets the suit fold around him
+Captain America|Marvel|a shield ricochet|84|H|I can do this all day.|modern slang he doesn't understand|marches in and salutes the crowd
+The Hulk|Marvel|HULK SMASH|95|GM|Hulk smash!|someone calmly reading him a bedtime story|crashes through the wall instead of using the door
+Thor|Marvel|a Mjolnir lightning strike|96|M|Another!|getting separated from his hammer|arrives in a bolt of lightning that fries the scoreboard
+Wolverine|Marvel|the adamantium claws|87|M|I'm the best there is at what I do.|a really big magnet|pops the claws out before the bell. Snikt
+Black Panther|Marvel|a vibranium claw slash|85|T|Wakanda forever!|having to share the spotlight|walks out as the whole crowd crosses their arms in salute
+Luke Skywalker|Star Wars|a lightsaber flurry|87|M|I am a Jedi, like my father before me.|awkward family revelations|walks in to the hum of a green lightsaber
+Indiana Jones|Indiana Jones|a bullwhip crack|62|H|Snakes. Why did it have to be snakes?|snakes|rolls under a closing door and reaches back for his hat
+John McClane|Die Hard|barefoot improvised chaos|66|H|Yippee-ki-yay!|broken glass|crawls out of an air vent, barefoot and grumpy
+Rocky Balboa|Rocky|the Italian Stallion haymaker|64|H|Yo, Adrian!|getting hit about a hundred times first|runs up the arena stairs and punches the air
+Rambo|First Blood|an explosive arrow|78|H|They drew first blood, not me.|being told to stand down|steps out of the shadows, face painted with mud
+Ellen Ripley|Alien|a power loader shove|74|TH|Get away from her!|hypersleep grogginess|stomps in driving a power loader
+Sarah Connor|Terminator 2|pure grit and a pump-action|68|H|No fate but what we make.|zero sleep since 1984|does pull-ups on the ring ropes before the bell
+The T-800 (good one)|Terminator 2|a one-liner and a shotgun|85|T|I'll be back.|a hydraulic press|rides in on a motorbike, sunglasses on indoors
+Neo|The Matrix|a bullet-dodging counter|91|M|Whoa.|a ringing landline|walks in slow motion in a long black coat
+Mad Max|Mad Max|a V8 Interceptor ram|69|H|I'm just here for the fuel.|an empty petrol tank|drives the Interceptor straight into the arena
+Crocodile Dundee|Crocodile Dundee|"that's not a knife"|58|H|That's not a knife. That's a knife.|big city escalators|strolls in wearing a crocodile tooth hat
+The Ghostbusters|Ghostbusters|crossed proton streams|83|XT|Who you gonna call?|accidentally crossing the streams|pull up in the Ecto-1, siren wailing
+Buffy Summers|Buffy the Vampire Slayer|a stake to the heart|79|M|Patrol's over. Time to slay.|a maths test tomorrow|walks in twirling a wooden stake
+Optimus Prime|Transformers|the Energon axe|92|GT|Autobots, roll out!|a speech that goes on too long|rolls in as a truck and transforms at centre ring
+He-Man|Masters of the Universe|the Power Sword|86|M|I have the power!|leaving his sword back at the castle|raises the sword as lightning cracks over the arena
+Mario|Super Mario|a ground pound|70|K|Let's-a go!|a bottomless pit|pops up out of a green pipe
+Sonic|Sonic the Hedgehog|a spin dash|76|K|Gotta go fast!|deep water|blurs into the ring and taps his foot impatiently
+Link|The Legend of Zelda|the Master Sword spin attack|80|K|Hyah!|smashing pots for rupees mid-fight|walks in and opens a treasure chest. Da-na-na-naaa
+Master Chief|Halo|a Spartan laser|88|T|Finish the fight.|his own Warthog driving|drops in by orbital pod
+Lara Croft|Tomb Raider|a dual-pistol backflip|75|H|I've raided worse tombs than this.|a booby-trapped floor|abseils down from the ceiling
+Pikachu|Pokemon|Thunderbolt|72|KM|Pika pika!|a Ground-type opponent|rides in on a trainer's shoulder
+Goku|Dragon Ball|a full-power Kamehameha|99|M|Let's see how strong you really are!|taking five episodes to power up|powers up, screaming, for three straight minutes
+Harry Potter|Harry Potter|Expelliarmus|70|MK|I solemnly swear I am up to no good.|Snape's homework|flies in on a broomstick and botches the landing
+Hermione Granger|Harry Potter|Petrificus Totalus|72|MK|It's Levi-O-sa, not Levio-SA.|failing a test|walks in having read the rulebook twice
+Gandalf|Lord of the Rings|"you shall not pass"|93|M|You shall not pass!|small hobbit distractions|arrives precisely when he means to
+Aragorn|Lord of the Rings|a charge with Anduril|80|H|For Frodo.|elf-related heartache|strides in with an army of ghosts behind him
+Matilda|Matilda|telekinesis|73|MK|Even little people can do big things.|nothing, she's read up on everything|uses her mind to write her name on the ring chalkboard
+Shrek|Shrek|an ogre roar with swamp breath|71|K|Ogres are like onions.|a donkey who will not stop talking|kicks the doors open with Donkey yapping behind him
+Buzz Lightyear|Toy Story|a laser and a karate chop|55|KT|To infinity and beyond!|someone flipping him into Spanish mode|falls from the rafters with style
+Bandit Heeler|Bluey|a keepy-uppy distraction|40|K|Alright, five more minutes of this.|being roped into another game|walks out with two kids hanging off his legs
+Paddington Bear|Paddington|the Hard Stare|52|K|If we're kind and polite, the world will be right.|running out of marmalade|arrives with a suitcase and a label round his neck
+Wallace and Gromit|Wallace and Gromit|the Techno Trousers|48|XKT|Cracking toast, Gromit!|a really nice wedge of cheese|roll in on a motorbike, Gromit driving
+Daniel LaRusso|The Karate Kid|the crane kick|60|H|Wax on, wax off.|a dodgy knee|strikes the crane pose on the corner post
+Marty McFly|Back to the Future|the DeLorean at 88 mph|57|H|This is heavy.|being called chicken|arrives in a DeLorean, leaving two trails of fire
+Lloyd and Harry|Dumb and Dumber|the Mutt Cutts van|38|XH|So you're telling me there's a chance!|basically everything|arrive in a shaggy dog van after going to the wrong arena first
+The Dude|The Big Lebowski|abiding, then a bowling ball|35|H|The Dude abides.|someone messing with his rug|shuffles in wearing a dressing gown, drink in hand
+Mulan|Mulan|the avalanche cannon|66|H|Honour starts here.|her disguise slipping|walks out with a tiny dragon acting as her hype man
+Godzilla|Godzilla|atomic breath|97|G|SKREEEONK!|a giant moth with a grudge|rises out of the harbour next door
+King Kong|King Kong|a chest-beat body slam|89|G|ROOAAAR!|biplanes|climbs over the arena roof and drops in
+Ace Ventura|Ace Ventura|a rhino-suit surprise|50|H|Allllrighty then!|a dolphin emergency|moonwalks in with a monkey on his shoulder
+Deadpool|Marvel|chimichanga-fuelled katana chaos|83|M|Maximum effort!|being told to shut up|breaks the fourth wall on the way in, waving at the camera
+The Flash|DC|a thousand punches in one second|90|M|I'm the fastest man alive.|running late, somehow|is in the ring before the announcer finishes his name
+Aquaman|DC|a trident slam and a tidal wave|84|M|Permission to come aboard.|being a long way from water|surfs in on a wave, soaking the front row
+Captain Marvel|Marvel|a photon blast|95|M|Higher, further, faster.|being told to smile|flies in glowing like a comet
+Doctor Strange|Marvel|a time-loop bargain|92|M|Dormammu, I've come to bargain.|his own ego|steps out of a glowing portal
+Ant-Man|Marvel|going giant mid-punch|72|T|Small guy, big problem.|a rogue ant colony|shrinks down and rides in on an ant
+Groot|Marvel|a branch-arm whack|78|M|I am Groot.|a lumberjack|grows up through the ring floor
+Star-Lord|Marvel|a dance-off distraction|64|T|I'm Star-Lord, man. Legendary outlaw.|someone insulting his mixtape|strolls in with headphones on, dancing
+Ash Ketchum|Pokemon|a Poke Ball throw|45|K|I choose you!|still being ten years old|runs in late with a backpack
+Samus Aran|Metroid|a charged arm cannon blast|87|T|See you next mission.|everyone assuming there's a bloke in the suit|drops out of her gunship in full armour
+Geralt of Rivia|The Witcher|a silver sword and a sign spell|82|M|Hmm.|a bard who won't stop singing|rides in on his horse, Roach
+The Mandalorian|Star Wars|a beskar-backed blaster shot|83|T|This is the way.|anyone threatening the kid|walks in pushing a little green baby in a floating pram
+Obi-Wan Kenobi|Star Wars|the high ground|86|M|Hello there.|losing the high ground|walks in and immediately climbs the corner post
+Yoda|Star Wars|a spinning lightsaber blur|91|M|Do or do not. There is no try.|stairs|hobbles in on a walking stick, then throws it away
+Han Solo|Star Wars|shooting first|66|H|Never tell me the odds.|carbonite|swaggers in with a blaster and a big walking carpet
+Ethan Hunt|Mission: Impossible|a motorbike off a cliff|70|H|Mission accepted.|his mask slipping|abseils in through the roof, wearing someone else's face
+James Bond|James Bond|a gadget watch and a raised eyebrow|72|TH|Bond. James Bond.|a well-made martini|arrives in a tux, adjusting his cufflinks
+John Wick|John Wick|a pencil|80|H|Yeah. I'm thinking I'm back.|anyone who touches his dog|walks in with a puppy, then hands it to the ref
+Xena|Xena: Warrior Princess|a chakram throw|78|H|Ayayayayaya!|the god of war turning up uninvited|cartwheels in with a war cry
+Tarzan|Tarzan|a vine swing dropkick|60|H|Aaaahh-ahhaaaa!|big cities|swings in on a vine from the rafters
+Popeye|Popeye|a spinach-powered haymaker|74|K|I yam what I yam!|an empty can of spinach|walks in squinting, pipe in mouth
+Scooby-Doo and Shaggy|Scooby-Doo|panic-running straight into the bad guy|30|XK|Zoinks!|a Scooby Snack held just out of reach|run in screaming, chased by nobody
+Kevin McCallister|Home Alone|a paint can on a rope|55|HK|Keep the change, ya filthy animal.|being left home alone again|slides down a zipline into the ring
+The Bride|Kill Bill|the Five Point Palm Exploding Heart Technique|84|H|I have a list.|being buried alive|walks in wearing a yellow tracksuit
+Maverick|Top Gun|a fighter jet flyby|62|H|I feel the need. The need for speed.|ejecting at the wrong time|buzzes the control tower, then walks in
+Pac-Man|Pac-Man|a power pellet chomp|58|K|Waka waka waka.|the power pellet wearing off|chomps his way down the aisle
+Black Widow|Marvel|a thigh-lock takedown|76|H|I've got red in my ledger.|her own past catching up with her|drops from the rafters on a grappling line
+Storm|Marvel|a lightning storm|90|M|Do you know what happens to a toad struck by lightning?|tight, enclosed spaces|floats in as thunder rolls round the arena
+Power Rangers|Power Rangers|the Megazord fist|81|XT|It's morphin time!|a monster that suddenly grows fifty storeys|backflip into the ring in five different colours
+Kratos|God of War|the Blades of Chaos|91|M|Boy.|his son asking too many questions|smashes through the entrance door, ash-grey and furious
+Hercules|Hercules|a demigod haymaker|86|M|I can go the distance.|a damsel in distress|flies in on Pegasus, waving to the cheap seats
+Simba|The Lion King|a Pride Rock pounce|60|K|Remember who you are.|wildebeest stampedes|is held up on a rock while the whole arena sings
+Peter Pan|Peter Pan|a flying sword duel|58|MK|Second star to the right!|anyone telling him to grow up|flies in through the window with a fairy in tow
+Ash Williams|Evil Dead|a chainsaw hand and a boomstick|71|H|Groovy.|reading from the wrong book|revs the chainsaw where his right hand used to be
+Chun-Li|Street Fighter|the Lightning Legs kick|84|H|I'm the strongest woman in the world!|losing her cool over M. Bison|walks out stretching into the splits
+Samwise Gamgee|Lord of the Rings|a frying pan to the head|55|H|I can't carry it for you, but I can carry you!|missing second breakfast|walks in carrying Frodo on his back
+Captain Kirk|Star Trek|a two-footed flying kick|65|H|Risk is our business.|a Tribble infestation|beams into the ring in a sparkle of light
+Stitch|Lilo and Stitch|total alien chaos|68|KM|Ohana means family.|deep water, he sinks like a rock|crash-lands in a stolen spaceship
+Miss Honey|Matilda|a kind but very firm talking-to|34|H|Every child deserves kindness.|raising her voice|walks in carrying a cup of tea and a stack of marking
+Sister Mary Clarence|Sister Act|a full gospel choir key change|52|H|Let's give 'em some soul!|being spotted by the mob|shimmies in leading a choir of nuns
+Ferris Bueller|Ferris Bueller's Day Off|a day off nobody can catch|50|H|Life moves pretty fast.|a principal hiding in the bushes|rides in on a parade float, singing
+Mrs Doubtfire|Mrs. Doubtfire|a rolling pin and a fake accent|55|H|Hellooo!|the mask falling off at dinner|cooks a full roast on the way to the ring
+Dalton|Road House|a roundhouse in the car park|74|H|Be nice.|the bill for broken windows|walks in, sits on a stool, says nothing
+Johnny Castle|Dirty Dancing|the lift|55|H|Nobody puts Baby in a corner.|a dance partner with cold feet|leaps off the stage into the ring
+Forrest Gump|Forrest Gump|running, and not stopping|45|H|Life was like a box of chocolates.|being told to stop running|jogs in from the other side of the country
+Elle Woods|Legally Blonde|the bend and snap|48|H|What, like it's hard?|being underestimated|strolls in carrying a chihuahua in a handbag
+Mary Poppins|Mary Poppins|a spoonful of sugar to the jaw|80|M|Practically perfect in every way.|a change in the wind|floats down on an umbrella
+Willy Wonka|Willy Wonka|a chocolate river flood|70|M|We are the music makers.|badly behaved children|limps in on a cane, then does a forward roll
+Mr Miyagi|The Karate Kid|catching flies with chopsticks|78|H|Best defence, no be there.|someone knocking over his bonsai|trims a bonsai tree in his corner
+Babe|Babe|very polite sheep herding|30|K|Baa-ram-ewe.|being called a pig|trots in herding the security guards
+Doc Brown|Back to the Future|1.21 gigawatts|62|T|Great Scott!|a plutonium shortage|arrives in a crackle of time travel, hair on end
+Bill and Ted|Bill and Ted's Excellent Adventure|a phone booth time hop|40|XH|Be excellent to each other!|history exams|tumble out of a phone booth, playing air guitar
+Wednesday Addams|The Addams Family|a deadpan stare that chills the blood|62|U|I'm not smiling.|being forced to have fun|walks in without blinking once
+Austin Powers|Austin Powers|pure mojo|55|H|Yeah, baby!|losing his mojo|dances in, teeth first
+Marge Gunderson|Fargo|calm, polite police work|50|H|There's more to life than a little money.|a long drive in the snow|walks in, says "Oh yah", and gets straight to work
+Chief Brody|Jaws|a scuba tank and a rifle|52|H|You're gonna need a bigger boat.|open water|pulls up in a beach patrol car
+The Iron Giant|The Iron Giant|a cannonball dive|90|GT|You are who you choose to be.|being called a weapon|steps over the arena wall, chewing on a car
+Totoro|My Neighbor Totoro|a giant belly bounce|76|GM|*a roar that shakes the trees*|waiting for a bus that never comes|arrives by Catbus
+Sully and Mike|Monsters, Inc.|a big scare and a one-eyed headbutt|70|XK|Put that thing back where it came from!|a single kid's sock|come through a closet door
+Dory|Finding Nemo|forgetting to stop swimming|28|K|Just keep swimming.|short-term memory|swims in, then forgets why she's here
+Hercule Poirot|Agatha Christie's Poirot|a deduction, then a jab|45|H|The little grey cells.|a messy moustache|walks in and straightens the ring ropes
+Sherlock Holmes|Sherlock Holmes|a deduction, then a right hook|66|H|Elementary.|boredom|has already deduced the result before the walkout
+Rafiki|The Lion King|a big stick to the head|62|KM|It doesn't matter. It's in the past.|dropping his coconut|swings in from a tree, laughing
+Ron Swanson|Parks and Recreation|a handmade wooden chair|58|H|Give me all the bacon and eggs you have.|government paperwork|walks in carrying a canoe he built himself
+Michael Scott|The Office|a World's Best Boss mug|20|H|I'm not superstitious, but I am a little stitious.|basically everything|runs in high-fiving people who didn't put their hand up
+Darryl Kerrigan|The Castle|"tell him he's dreamin'"|40|H|Tell him he's dreamin'.|airport expansion plans|drives in towing a boat on a trailer
+Mr Bean|Mr. Bean|an accidental knockout|42|K|Teddy!|a turkey stuck on his head|pulls up in a tiny green car, steering from an armchair on the roof
+Jack Sparrow|Pirates of the Caribbean|running away, then winning anyway|60|H|Why is the rum gone?|missing rum|arrives on a sinking dinghy and steps off just in time
+Inigo Montoya|The Princess Bride|a fencing flurry|72|H|Hello. My name is Inigo Montoya.|a hangover|walks in sword fighting with nobody
+Fezzik|The Princess Bride|a sportsmanlike giant bear hug|74|H|Anybody want a peanut?|rhymes|walks in rhyming with the crowd
+The Goonies|The Goonies|a booby-trapped pirate ship|35|XK|Goonies never say die!|a bone organ playing the wrong note|slide in down a water chute
+Lassie|Lassie|getting help|45|K|Woof!|someone stuck down a well|trots in, then runs off to get help
+Furiosa|Mad Max: Fury Road|a war rig ram|76|H|Out here, everything hurts.|a busted prosthetic arm|drives a war rig straight through the wall
+Leeloo|The Fifth Element|a multi-pass kick|80|M|Multipass!|being chased by the cops|falls through the roof of a flying taxi
+Shaun|Shaun of the Dead|a cricket bat|48|H|You've got red on you.|the pub being closed|walks into the wrong building, then the ring
+Kermit the Frog|The Muppets|a full-body arm flail|35|K|Yaaaaay!|a karate chop from Miss Piggy|flails his arms in from the balcony
+Ted Lasso|Ted Lasso|relentless positivity|38|H|Believe.|tea|brings homemade biscuits for the other corner
+Homer Simpson|The Simpsons|a donut-fuelled belly flop|46|K|Woo-hoo!|donuts|is chased in by his own dog
+SpongeBob SquarePants|SpongeBob|a karate chop and a bubble|40|K|I'm ready!|dry land|walks in blowing bubbles
+Chewbacca|Star Wars|a Wookiee arm pull|80|H|RAWRRGH!|losing at holochess|walks in with a bowcaster on his shoulder
+Gizmo|Gremlins|a toy car rescue|30|K|Bright light!|getting wet|rolls in on a toy car
+E.T.|E.T. the Extra-Terrestrial|a glowing finger poke|40|KM|E.T. phone home.|scientists in spacesuits|flies in, riding in a bike basket
+Captain Picard|Star Trek|a calm order and a phaser|66|T|Make it so.|running out of Earl Grey|beams in and tugs his uniform straight
+Edward Scissorhands|Edward Scissorhands|a topiary trim|60|T|I'm not finished.|hugs|trims a hedge into a trophy on the way in
+Uncle Buck|Uncle Buck|a giant pancake|50|H|Buck's here.|his car backfiring|pulls up in a car that backfires in the arena
+Clark Griswold|Christmas Vacation|25,000 twinkle lights|38|H|Hallelujah!|a squirrel in the Christmas tree|walks in tangled in fairy lights
+Danny Zuko|Grease|a greased lightning slide|52|H|Greased lightning!|losing his cool in front of Sandy|slides in on his knees, comb in hand
+Dutch|Predator|a log trap and a mud ambush|82|H|Get to the choppa!|drying out|walks out carrying a tree trunk
+Mr Incredible|The Incredibles|a car-lifting slam|86|M|I work alone.|a suit that doesn't fit anymore|bursts out of a car, then picks the car up
+Paul Atreides|Dune|a sandworm ride|82|M|Fear is the mind-killer.|a water shortage|rides in on a sandworm
+Kim Possible|Kim Possible|a grappling hairdryer|66|KT|What's the sitch?|her mum calling mid-mission|abseils in through a skylight`;
+const VIL=`Don Corleone|The Godfather|an offer you can't refuse|60|H|I'm gonna make him an offer he can't refuse.|his son's temper|walks in slowly, stroking a cat
+Miss Trunchbull|Matilda|the pigtail hammer throw|65|H|Straight to the Chokey with you!|a newt in her water jug|marches in doing hammer-throw warm-ups
+Beetlejuice|Beetlejuice|a sandworm summon|78|MU|It's showtime!|someone saying his name three times|appears after the crowd chants his name three times
+Darth Vader|Star Wars|the Force choke|93|MT|I find your lack of faith disturbing.|his own son|walks in, heavy breathing echoing round the arena
+Kylo Ren|Star Wars|a crossguard saber swing|82|M|Let the past die.|his own temper tantrums|smashes up the walkout ramp with his saber
+The Joker|DC|an acid flower and a cackle|70|H|Why so serious?|being ignored|cartwheels down the aisle, laughing at nothing
+Lex Luthor|DC|a kryptonite power suit|82|T|Brains beat brawn every time.|his own ego|arrives by private helicopter and charges the arena for parking
+Bane|DC|the back-breaker|83|H|You merely adopted the ring.|his mask getting knocked loose|rises up through a collapsing floor
+Thanos|Marvel|the snap|99|GM|I am inevitable.|one missing stone|teleports in, cracking his knuckles
+Loki|Marvel|illusion trickery|84|M|I am burdened with glorious purpose.|his big brother|walks in three times. Only one of them is real
+Hela|Marvel|a necrosword volley|92|M|Kneel.|family dinners|walks out antlers first
+Green Goblin|Marvel|a pumpkin bomb|76|T|Hahahaha!|his split personality|swoops in on a glider
+Magneto|Marvel|a metal-bending crush|91|M|Your steel chairs belong to me now.|plastic weapons|floats in on a platform made of the arena turnstiles
+Shredder|TMNT|a Foot Clan ambush|75|H|Tonight I dine on turtle soup!|four ninjas at once|walks out surrounded by Foot ninjas
+M. Bison|Street Fighter|the Psycho Crusher|86|M|Yes! Yes!|his own ego|throws his cape off with a flourish
+Bowser|Super Mario|fire breath|77|GK|Bwahahaha!|a conveniently placed bridge axe|flies in on the Koopa Clown Car
+Dr Robotnik|Sonic the Hedgehog|the Egg Mobile wrecking ball|62|T|I hate that hedgehog!|a certain blue hedgehog|hovers in on the Egg Mobile
+Ganondorf|The Legend of Zelda|the Warlock Punch|88|M|The Triforce of Power is mine.|a pointy-eared kid with a sword|emerges from a dark cloud
+Sauron|Lord of the Rings|the all-seeing eye|95|GM|One ring to rule this one.|a hobbit with jewellery problems|appears as a giant flaming eye above the arena
+Lord Voldemort|Harry Potter|a killing curse|90|M|There is no good and evil, only power.|a boy who keeps surviving|apparates into the ring with a crack
+Dolores Umbridge|Harry Potter|a blood quill detention|42|MH|Hem hem.|angry centaurs|walks out in pink with a clipboard
+Agent Smith|The Matrix|a hundred copies of himself|89|T|Mister Anderson...|Neo, specifically|walks in as his copies fill the front row
+The T-1000|Terminator 2|liquid-metal blade arms|90|T|Have you seen this boy?|liquid nitrogen|rises up out of the canvas floor
+Hans Gruber|Die Hard|a bearer bonds bribe|55|H|Ho ho ho. Now I have a machine gun.|a barefoot cop|strolls in with a briefcase and a calm smile
+Ivan Drago|Rocky IV|the "I must break you" uppercut|70|H|I must break you.|the crowd turning on him|marches in to a booming anthem
+Clubber Lang|Rocky III|a pain prediction|68|H|Prediction? Pain.|his own overconfidence|shoves past security on the way in
+The Xenomorph|Alien|the inner jaw|86|U|Hssssss.|the airlock|drops down from a ceiling vent
+The Predator|Predator|the shoulder plasma cannon|88|T|*clicking noises*|getting covered in mud|decloaks in the middle of the ring
+Freddy Krueger|A Nightmare on Elm Street|a dream glove slash|80|U|Sweet dreams.|people staying awake|appears the moment the ref blinks
+Michael Myers|Halloween|a slow walk that always catches up|79|U|...|nothing, apparently|is already standing behind the ref
+Pennywise|It|a red balloon lure|81|U|We all float down here.|people who aren't scared of him|floats in on a red balloon
+Megatron|Transformers|the fusion cannon|91|GT|Decepticons, attack!|another Optimus Prime speech|transforms from a jet mid-entrance
+Skeletor|Masters of the Universe|the Havoc Staff|74|M|Nyeh!|his useless henchmen|cackles his way in on a bone throne
+Frieza|Dragon Ball|the Death Ball|97|M|This isn't even my final form.|getting sliced in half|hovers in on his floating pod
+Lord Farquaad|Shrek|"some of you may die"|20|HK|That's a sacrifice I'm willing to make.|ogres|is carried in on a very tired horse
+Cruella de Vil|101 Dalmatians|a reckless car chase|45|H|Darling, I adore your coat.|dalmatians|screeches in in a vintage car
+Scar|The Lion King|a stampede setup|58|K|Be prepared.|hyenas who want a pay rise|lurks on a high ledge before slinking in
+Ursula|The Little Mermaid|a tentacle squeeze|72|M|Just sign on the dotted line, sweetie.|a ship's bow|rises out of a giant puddle in the ring
+Jafar|Aladdin|a sneaky genie wish|79|M|I wish to be the champion!|his own wishes backfiring|rides in on a flying carpet he definitely stole
+Hannibal Lecter|The Silence of the Lambs|chianti-flavoured mind games|63|H|Hello, Clarice.|anyone named Clarice|is wheeled in on a trolley, wearing a mask
+Immortan Joe|Mad Max: Fury Road|a war rig convoy|67|T|Do not become addicted to water.|losing his best wives|arrives behind a truck with a flame-throwing guitar
+Jaws|Jaws|the "need a bigger boat" bite|76|G|Dun dun. Dun dun.|a scuba tank|circles the ring, fin out
+Biff Tannen|Back to the Future|a "hello, McFly" head knock|40|H|Hello? Hello? McFly?|manure|pulls up in a convertible and parks badly
+The Wicked Witch of the West|The Wizard of Oz|a flying monkey swarm|64|M|I'll get you, my pretty!|a bucket of water|flies in on a broomstick
+Count Dracula|Dracula|a bat swarm|80|MU|I never drink... wine.|sunlight and garlic bread|appears from a swirl of bats
+Mr Burns|The Simpsons|"release the hounds"|30|HK|Excellent.|anything heavier than a pencil|is carried in by his assistant
+Dr Evil|Austin Powers|sharks with lasers|35|H|One million dollars!|being mocked|walks out with his pinky to his lips
+Plankton|SpongeBob|a Chum Bucket robot|25|KT|The formula will be mine!|being stepped on|arrives inside a robot fifty times his size
+Mojo Jojo|The Powerpuff Girls|a giant robot|50|KT|Mojo Jojo will destroy you, destroy you!|three little girls|stomps in inside a giant robot
+The Terminator (bad one)|The Terminator|relentless pursuit|86|T|I'll be back.|a hydraulic press|arrives in a crackle of lightning and borrows a jacket
+Godzilla (angry era)|Godzilla|a city-flattening tail swipe|97|G|SKREEEONK!|the Oxygen Destroyer|stomps out of the harbour, flattening parked cars
+Doctor Doom|Marvel|a Doombot swarm|90|MT|Doom does not lose.|anyone pointing out that he lost|walks in as six Doombots, then the real one
+Ultron|Marvel|an army of robots|89|T|There are no strings on me.|a decent firewall|downloads himself into the arena sound system
+Venom|Marvel|a symbiote tendril crush|85|M|We are Venom.|really loud noises|oozes out of the shadows, tongue first
+Darkseid|DC|Omega Beams|97|M|I am the darkness.|a speedster running really, really fast|arrives through a boom tube
+General Zod|DC|heat vision and a grudge|93|M|Kneel before Zod!|Superman's home crowd|lands hard enough to crack the canvas
+Harley Quinn|DC|a giant mallet|68|H|Ding dong, it's Harley!|a messy breakup|roller-skates down the aisle swinging a mallet
+Emperor Palpatine|Star Wars|Force lightning|94|M|Unlimited power!|a very long drop down a reactor shaft|shuffles in under a hood, cackling
+Boba Fett|Star Wars|a jetpack ambush|76|T|He's no good to me dead.|a Sarlacc pit|lands by jetpack, then trips on the ropes
+Jabba the Hutt|Star Wars|a trapdoor to the rancor pit|50||Ho ho ho ho.|a chain around the neck|is slid in on a hover platform
+Chucky|Child's Play|a sneaky ankle stab|60|U|Hi, I'm Chucky. Wanna play?|being picked up and punted|is wheeled in inside a toy box
+Jason Voorhees|Friday the 13th|a machete and zero patience|84|U|Ch ch ch, ah ah ah.|his mum's opinion|rises out of a lake beside the arena
+Ghostface|Scream|a phone call, then a knife|65|U|What's your favourite scary movie?|tripping over literally everything|rings the arena first to ask about scary movies
+The Night King|Game of Thrones|an undead army|92|MU|...|dragonglass|walks in as the temperature drops ten degrees
+Maleficent|Sleeping Beauty|a dragon transformation|83|M|You weren't invited either, I see.|true love's kiss|arrives in a burst of green flame
+Hades|Hercules|a fiery tantrum|78|M|Name's Hades, lord of the dead. How ya doing?|his own temper|bursts in with his hair literally on fire
+Captain Hook|Peter Pan|a hook swipe|48|HK|Smee! Fetch my hook!|a ticking crocodile|is rowed in by his first mate
+Gaston|Beauty and the Beast|a bow, an arrow and a lot of flexing|55|HK|No one fights like Gaston!|reading|walks in admiring himself on the big screen
+HAL 9000|2001: A Space Odyssey|locking the pod bay doors|60|T|I'm sorry, Dave. I'm afraid I can't do that.|someone pulling his plug|glows red from the scoreboard
+Draco Malfoy|Harry Potter|a sneaky Serpensortia|40|MK|My father will hear about this!|a punch from Hermione|walks in flanked by two henchmen
+The Grinch|How the Grinch Stole Christmas|a stolen Christmas tree to the face|52|K|Bah. Fight night.|his heart growing three sizes|slinks in dragging a giant sack
+Kingpin|Marvel|a bear-hug crush|78|H|I own this arena.|someone spilling on his white suit|walks in and buys the front row
+Doctor Octopus|Marvel|four mechanical arms|82|T|Eight limbs beat two.|his arms getting their own ideas|walks in on four metal tentacles
+The Penguin|DC|an umbrella gun|50|T|Wak wak wak!|having to run anywhere|waddles in under an umbrella
+King Joffrey|Game of Thrones|hiding behind his guards|15|H|I am the king!|a good slap|refuses to walk out until his guards go first
+Emperor Zurg|Toy Story|an ion blaster|60|KT|Surrender, Space Ranger!|his own malfunctioning robots|rises out of a toy box
+Vecna|Stranger Things|a mind-crushing curse|88|MU|You're already in my mind.|someone's favourite song played really loud|crawls out of the Upside Down
+Rita Repulsa|Power Rangers|making her monster grow|70|M|Make my monster grow!|a splitting headache|yells at the crowd through a telescope, then drops in from the moon
+Khan|Star Trek|a genetically engineered stranglehold|80|H|From hell's heart, I stab at thee.|thinking in two dimensions|thaws out of a cryo pod already angry
+Gollum|Lord of the Rings|a sneaky bite|35|H|My precious.|a fish thrown into the crowd|crawls in on all fours, arguing with himself
+Zeus|God of War|a thunderbolt throw|94|M|Kneel before the king of Olympus.|his own family drama|descends on a lightning bolt, robes crackling
+Sabretooth|Marvel|a feral claw rake|80|M|Hello, runt.|a short attention span|stalks in sniffing the air
+Cheetah|DC|a feral pounce|74|M|Nobody notices me. Until now.|a ball of string|prowls in on all fours, purring
+Team Rocket|Pokemon|a dodgy giant robot|30|XKT|Prepare for trouble, make it double!|blasting off again|walk in through a smoke machine, reciting the whole motto
+The Deadites|Evil Dead|demonic possession|72|XU|Join us!|a boomstick|burst out of a cellar trapdoor, cackling
+Syndrome|The Incredibles|zero-point energy|66|T|You sly dog! You got me monologuing!|capes|flies in on rocket boots, already monologuing
+Pinhead|Hellraiser|a hook-chain whip|83|U|We have such sights to show you.|people who leave the puzzle box alone|appears as the lights flicker and a bell tolls
+Gargamel|The Smurfs|a net and a bubbling cauldron|22|K|I hate Smurfs!|his own cat|chases his cat down the aisle
+Wario|Super Mario|a shoulder barge and a garlic burp|66|K|Wah! I'm-a gonna win!|running out of garlic|rolls in on a motorbike, munching garlic
+Ed Rooney|Ferris Bueller's Day Off|a truancy file to the face|28|H|Nine times!|a very large rottweiler|limps in with one shoe missing
+Nurse Ratched|One Flew Over the Cuckoo's Nest|lights out at nine sharp|48|H|Rules are rules.|a rowdy fishing trip|walks in pushing a trolley, clipboard ready
+Annie Wilkes|Misery|a sledgehammer to the ankles|62|HU|I'm your number one fan.|bad language|walks out carrying a typewriter and a sledgehammer
+Regina George|Mean Girls|the Burn Book|40|H|Get in, loser.|carbs|struts in. On Wednesdays she wears pink
+Gordon Gekko|Wall Street|a hostile takeover|38|H|Greed is good.|a phone with no reception|talks on a brick phone the entire walkout
+Bill Lumbergh|Office Space|a mandatory Saturday shift|25|H|Yeah, that'd be great.|a red stapler|walks in sipping coffee, asking about TPS reports
+Miranda Priestly|The Devil Wears Prada|a withering look|50|H|That's all.|a lumpy blue jumper|walks in and drops her coat on the ref
+Dennis Nedry|Jurassic Park|shutting off the fences|35|T|Uh uh uh, you didn't say the magic word!|a spitting dinosaur|skids in on a jeep in the rain
+Tyrannosaurus Rex|Jurassic Park|a car-flipping bite|94|G|ROOOAAAR!|people standing perfectly still|bursts through the arena fence
+Commodus|Gladiator|a sneaky stab before the bell|55|H|Am I not merciful?|a crowd that loves the other guy|walks in giving the thumbs up and down at once
+The Wet Bandits|Home Alone|a crowbar and bad planning|30|XH|We're the Wet Bandits!|paint cans on ropes|leave the taps running on the way in
+Anton Ego|Ratatouille|a savage one-star review|30|K|Surprise me.|a plate of ratatouille|walks in and checks the corner post for dust
+Hopper|A Bug's Life|a grasshopper stomp|58|K|It's a bug-eat-bug world.|birds|buzzes in with a gang of grasshoppers
+Lotso|Toy Story 3|a hug that isn't a hug|45|K|Welcome to Sunnyside!|being reminded of his old owner|rolls in smelling of strawberries
+Randall|Monsters, Inc.|a camouflaged ambush|60|K|Hide and seek, anyone?|a baseball bat to the face|appears out of thin air
+Mother Gothel|Tangled|a creepy hair-brushing session|45|M|Mother knows best.|a girl with a frying pan|walks in brushing somebody else's hair
+Dr Facilier|The Princess and the Frog|voodoo shadow tricks|72|M|I've got friends on the other side.|his own shadow walking off|tips his top hat as the shadows dance
+Prince John|Robin Hood|a surprise tax bill|20|K|Mummy!|a cheeky fox in a feathered hat|is carried in on a litter by a very tired rhino
+Shere Khan|The Jungle Book|a tiger pounce|78|K|Run along, man-cub.|fire|prowls in without making a sound
+Kaa|The Jungle Book|hypnotic eyes|55|KM|Trussst in me.|a knot in his tail|slithers down from the lighting rig
+Medusa|Clash of the Titans|a stone-cold stare|80|M|Look at me.|a shiny shield|slithers in while the whole crowd stares at the floor
+Candyman|Candyman|a hook hand|80|U|Be my victim.|nobody saying his name|appears after someone says his name in a mirror five times
+Samara|The Ring|crawling out of the telly|74|U|Seven days.|someone unplugging the TV|crawls out of the arena big screen
+The Babadook|The Babadook|a pop-up book scare|68|U|Ba-ba-dook-dook-dook!|being told off and sent to the basement|crawls out of a pop-up book
+Stripe|Gremlins|chainsaw mischief|55|K|Hehehehe!|sunlight|bursts out of a swimming pool full of bubbles
+The Grand High Witch|The Witches|a mouse-making potion|78|M|Children are disgusting!|her wig coming off|walks in and peels off her face
+Miss Hannigan|Annie|a mop to the head|30|H|Little girls!|a sober morning|stumbles in dragging a mop and bucket
+The Other Mother|Coraline|sewing button eyes|76|MU|We'll always be together.|a cat that can talk|crawls in on needle fingers
+The Borg Queen|Star Trek|assimilation|88|T|Resistance is futile.|someone pulling her plug|lowers in on a mechanical spine
+Oddjob|James Bond|a razor-brimmed bowler hat|66|H|*tips hat*|electrified metal bars|throws his hat into the ring before he walks in
+Mr Potter|It's a Wonderful Life|a foreclosure notice|15|H|Merry Christmas, George.|angels getting their wings|is wheeled in counting his money
+Ebenezer Scrooge|A Christmas Carol|a Christmas pay cut|18|H|Bah, humbug!|three ghosts in one night|walks in and refuses to pay for his ticket
+Jack Torrance|The Shining|an axe through the door|72|HU|Here's Johnny!|a hedge maze in the snow|smashes through a door with an axe
+Vizzini|The Princess Bride|a poisoned battle of wits|10|H|Inconceivable!|iocane powder|walks in arguing with his own reflection
+Count Rugen|The Princess Bride|a six-fingered sword thrust|62|H|You've been chasing me your whole life.|a man named Inigo Montoya|walks in counting his fingers
+Judge Doom|Who Framed Roger Rabbit|a barrel of the Dip|76|M|Dip them!|a laughing fit|rolls in on a steamroller
+Davy Jones|Pirates of the Caribbean|a tentacle beard slap|84|M|Do you fear death?|his own heart in a chest|rises out of the ring on a ghost ship
+Baron Harkonnen|Dune|a floating ambush|70|T|He who controls the spice controls the universe.|a hunter-seeker drone|floats in, very slowly
+Zorg|The Fifth Element|the ZF-1 gun|58|T|I know. I'm a genius.|a cherry stone|walks in with a terrible plastic haircut
+Dr Claw|Inspector Gadget|a henchman with a gadget|55|T|I'll get you next time, Gadget!|showing his face|stays hidden behind a chair, stroking a cat
+John Kreese|The Karate Kid|a cheap shot|62|H|Strike first. Strike hard. No mercy.|a crane kick|walks in yelling at his own students
+The Evil Queen|Snow White|a poisoned apple|60|M|Mirror, mirror, on the wall.|her own mirror|walks in admiring herself in a hand mirror
+Count Olaf|A Series of Unfortunate Events|a terrible disguise|38|H|Acting is my true calling.|anyone who sees through the disguise|walks in disguised as the ref
+Sideshow Bob|The Simpsons|an evil masterplan|50|H|Hello, Springfield.|rakes|steps out of prison, then straight onto a rake
+The Kurgan|Highlander|a broadsword swing|82|M|There can be only one!|holy ground|bellows at the cheap seats all the way down
+The Sheriff of Nottingham|Robin Hood: Prince of Thieves|a spoon threat|50|H|I'll cut your heart out with a spoon!|a wedding that gets crashed|walks in and cancels Christmas
+Mr Hyde|Dr Jekyll and Mr Hyde|a bottle-fuelled rampage|72|M|Jekyll's gone.|the antidote|walks in as a doctor and arrives at the ring as a monster
+Mysterio|Marvel|a fishbowl illusion|70|T|Nothing here is real.|someone spotting the projectors|appears in a cloud of green smoke
+The Riddler|DC|a riddle and a crowbar|55|T|Riddle me this!|a straight answer|walks in with question marks on absolutely everything
+ED-209|RoboCop|a twenty-second warning|80|T|You have twenty seconds to comply.|stairs|stomps in, then gets stuck on the arena stairs
+Mr Freeze|DC|a freeze ray|78|T|Chill out!|heat|slides in on a sheet of ice
+Scorpion|Mortal Kombat|a spear on a chain|85|M|Get over here!|cold weather|walks in through a wall of fire`;
+const RIVALS=[["Spider-Man","Venom"],["Spider-Man","Doctor Octopus"],["Spider-Man","Kingpin"],["Superman","General Zod"],["Superman","Darkseid"],["Wonder Woman","Darkseid"],["The Flash","Darkseid"],["Batman","The Penguin"],["Batman","Harley Quinn"],["Iron Man","Ultron"],["Obi-Wan Kenobi","Darth Vader"],["Yoda","Emperor Palpatine"],["Luke Skywalker","Emperor Palpatine"],["Han Solo","Boba Fett"],["Han Solo","Jabba the Hutt"],["The Mandalorian","Boba Fett"],["Buzz Lightyear","Emperor Zurg"],["Harry Potter","Draco Malfoy"],["Hermione Granger","Draco Malfoy"],["Captain Marvel","Thanos"],["Doctor Strange","Thanos"],["Ant-Man","Thanos"],["Star-Lord","Thanos"],["Groot","Thanos"],["Teenage Mutant Ninja Turtles","Shredder"],["Mario","Bowser"],["Sonic","Dr Robotnik"],["Link","Ganondorf"],["Luke Skywalker","Darth Vader"],["Luke Skywalker","Kylo Ren"],["Batman","The Joker"],["Batman","Bane"],["Superman","Lex Luthor"],["Spider-Man","Green Goblin"],["Thor","Loki"],["Thor","Hela"],["Harry Potter","Lord Voldemort"],["Harry Potter","Dolores Umbridge"],["Hermione Granger","Dolores Umbridge"],["Gandalf","Sauron"],["Aragorn","Sauron"],["Neo","Agent Smith"],["Ellen Ripley","The Xenomorph"],["The T-800 (good one)","The T-1000"],["Sarah Connor","The T-1000"],["Sarah Connor","The Terminator (bad one)"],["John McClane","Hans Gruber"],["Rocky Balboa","Ivan Drago"],["Rocky Balboa","Clubber Lang"],["Matilda","Miss Trunchbull"],["Marty McFly","Biff Tannen"],["He-Man","Skeletor"],["Optimus Prime","Megatron"],["Goku","Frieza"],["Shrek","Lord Farquaad"],["Ken and Ryu","M. Bison"],["Wolverine","Magneto"],["Iron Man","Thanos"],["Captain America","Thanos"],["Godzilla","Godzilla (angry era)"],["Mad Max","Immortan Joe"],["Hercules","Hades"],["Simba","Scar"],["Peter Pan","Captain Hook"],["Chun-Li","M. Bison"],["Captain Kirk","Khan"],["Samwise Gamgee","Gollum"],["Samwise Gamgee","Sauron"],["Kratos","Zeus"],["Power Rangers","Rita Repulsa"],["Wolverine","Sabretooth"],["Wonder Woman","Cheetah"],["Ash Ketchum","Team Rocket"],["Pikachu","Team Rocket"],["Ash Williams","The Deadites"],["Mario","Wario"],["Black Widow","Ultron"],["Storm","Magneto"],["Ferris Bueller","Ed Rooney"],["Kevin McCallister","The Wet Bandits"],["Miss Honey","Miss Trunchbull"],["Inigo Montoya","Count Rugen"],["Fezzik","Vizzini"],["Jack Sparrow","Davy Jones"],["Paul Atreides","Baron Harkonnen"],["Leeloo","Zorg"],["Mr Incredible","Syndrome"],["Sully and Mike","Randall"],["Gizmo","Stripe"],["Captain Picard","The Borg Queen"],["James Bond","Oddjob"],["Daniel LaRusso","John Kreese"],["Mr Miyagi","John Kreese"],["RoboCop","ED-209"],["Batman","Mr Freeze"],["Batman","The Riddler"],["Spider-Man","Mysterio"],["Dutch","The Predator"],["Furiosa","Immortan Joe"],["Rafiki","Scar"],["Chief Brody","Jaws"],["Mary Poppins","Mr Potter"],["Sherlock Holmes","Count Olaf"],["Shaun","Jack Torrance"]];
+const parse=s=>s.split("\n").map(l=>{const[n,s2,m,p,t,q,w,e]=l.split("|");return{n,s:s2,m,p:+p,t:t||"",q:q||"Let's do this.",w:w||"overconfidence",e:e||"walks out to a big reaction"}});
+const H=parse(HERO).map(f=>(f.side="H",f)),V=parse(VIL).map(f=>(f.side="V",f));
+const $=id=>document.getElementById(id);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const pick=(a,cur)=>{let x;do{x=rnd(a)}while(cur&&x.n===cur.n&&a.length>1);return x};
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let h=null,v=null,lockH=false,lockV=false,busy=false,last="";
+let st={h:0,v:0,u:0,hist:[],custom:[],rec:{},meet:{}};
+try{const s=JSON.parse(localStorage.getItem("fightnight")||"null");if(s)st=Object.assign(st,s)}catch(e){}
+for(const c of st.custom){c.t=c.t||"";c.q=c.q||"Let's do this.";c.w=c.w||"overconfidence";c.e=c.e||"walks out to a big home-crowd reaction";(c.side==="H"?H:V).push(c)}
+const save=()=>{try{localStorage.setItem("fightnight",JSON.stringify(st))}catch(e){}};
+
+function show(side,f){$("c"+side).querySelector(".tag").textContent=f.side==="V"?"BAD GUY":"GOOD GUY";
+  $("n"+side).textContent=f.n;$("s"+side).textContent=f.s;
+  $("p"+side).textContent="Power "+f.p;
+}
+function resetBars(){$("hpH").style.width="100%";$("hpV").style.width="100%";
+  $("cH").classList.remove("win","lose");$("cV").classList.remove("win","lose");}
+const wait=ms=>new Promise(r=>setTimeout(r,(reduce||(typeof skip!=="undefined"&&skip))?0:ms));
+
+async function reel(side){
+  const c=$("c"+side),arr=side==="H"?H:V;
+  if(reduce){return}
+  c.classList.add("spin");
+  for(let i=0;i<12;i++){show(side,rnd(arr));await wait(55+i*6)}
+  c.classList.remove("spin");
+}
+async function roll(which){
+  if(busy)return;busy=true;resetBars();
+  const jobs=[];
+  if(which!=="V"&&!lockH){jobs.push(reel("H").then(()=>{h=pick(H,h);show("H",h)}))}
+  if(which!=="H"&&!lockV){jobs.push(reel("V").then(()=>{v=pick(V,v);show("V",v)}))}
+  await Promise.all(jobs);
+  if(!h){h=pick(H);show("H",h)}if(!v){v=pick(V);show("V",v)}
+  busy=false;
+}
+
+const isRival=(a,b)=>RIVALS.some(([x,y])=>(x===a.n&&y===b.n)||(x===b.n&&y===a.n));
+const cap=t=>t.replace(/(^|[.!?]"? )([a-z])/g,(m,p,c)=>p+c.toUpperCase());
+const has=(f,c)=>(f.t||"").includes(c);
+const chance=p=>Math.random()<p;
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+let skip=false,fighting=false,lastFin=null;
+function addLog(r,t,cls){const li=document.createElement("li");if(cls)li.className=cls;
+  if(r){const b=document.createElement("b");b.textContent=r;li.append(b)}
+  li.append(document.createTextNode(t));$("log").append(li)}
+const used=new Set();
+const pt=a=>{let c=a.filter(f=>!used.has(f));if(!c.length)c=a;const f=rnd(c);used.add(f);return f};
+
+/* THE BOOTH */
+const CALLERS=[
+ {n:"Rex Holloway",ko:"AND THAT IS THAT!"},
+ {n:"Joanne Pike",ko:"SHUT. IT. DOWN!"},
+ {n:"Mick Santos",ko:"GOODNIGHT, IRENE!"},
+ {n:"Terry Vance",ko:"LIGHTS OUT! LIGHTS OUT!"},
+ {n:"Priya Shah",ko:"IT'S OVER! IT IS ALL OVER!"}];
+const COLOUR=[
+ {n:"Big Merv",intro:"former heavyweight champ Big Merv Tolley, who has been punched in the head more than anyone in this building",
+  pick:(p,o)=>p.p>=o.p?`I'm going ${p.n}. I've seen this a hundred times. The bigger engine wins.`:`Call me mad, but I like ${p.n}. Hungry fighters are dangerous fighters.`,
+  tic:[(x,y)=>`Back in my day we'd have called that a love tap. Mind you, back in my day I couldn't feel my face.`,
+   (x,y)=>`I fought a bloke like ${y.n} once. Lost a tooth. Won the fight. Worth it.`,
+   (x,y)=>`Ooh. I felt that one in my bad knee, and I'm sitting down.`,
+   (x,y)=>`My old trainer would've had me running hills for a week after copping one like that.`,
+   (x,y)=>`You can't teach what ${x.n} just did. Well, you can, but it takes about twenty years.`],
+  kd:[(x,y)=>`I've been where ${y.n} is right now. The ceiling looks lovely from down there.`,(x,y)=>`Stay down, son. Stay down. Nobody's watching your highlights reel tomorrow.`],
+  right:p=>`Told you. Big Merv knows. Big Merv always knows.`,wrong:p=>`Well, Big Merv got that one wrong. I bet my hat on ${p.n}, and I'm a man of my word.`},
+ {n:"Dr Liz Hart",intro:"fight statistician Dr Liz Hart, who has a spreadsheet for everything",
+  pick:(p,o,pc)=>`My model says ${p.n}, ${pc} per cent. The model has never been wrong. Well. Twice.`,
+  tic:[(x,y,c)=>`${x.n} is landing ${c.pct} per cent of shots tonight. Those are frightening numbers.`,
+   (x,y,c)=>`For the record, that's ${c.l} landed for ${x.n} so far. ${y.n} needs to start fixing that.`,
+   (x,y)=>`Fighters who take a shot like that in this spot win about one time in nine. I'm just saying.`,
+   (x,y)=>`Interesting stat: nobody from ${y.s} has ever won a fight after looking at the camera mid-round. ${y.n} just looked at the camera.`],
+  kd:[(x,y)=>`Historically, fighters who get dropped like that come back to win about four per cent of the time.`,(x,y)=>`I'm updating the model. ${y.n} just went from "likely" to "best of luck".`],
+  right:p=>`The model wins again. Numbers don't lie, people.`,wrong:p=>`Right. That fight is going in the "outliers" folder. Nobody touch my spreadsheet.`},
+ {n:"Coach Tony",intro:"Coach Tony Reyes, who has trained more champions than he can remember",
+  pick:(p,o)=>`${p.n}. Better fundamentals, better gas tank. Simple as that.`,
+  tic:[(x,y)=>`Watch the feet. ${x.n} is cutting off the ring beautifully. ${y.n} has nowhere to go.`,
+   (x,y)=>`${y.n} is dropping the left every time they throw. ${x.n} has spotted it.`,
+   (x,y)=>`That's the body work paying off. Kill the body and the head will follow.`,
+   (x,y)=>`${y.n} has to tie up here. Slow it down, smother it, buy some time.`,
+   (x,y)=>`If I was in ${y.n}'s corner I'd be screaming "move your head". Nobody is screaming that.`],
+  kd:[(x,y)=>`That's what happens when you stand square in front of ${x.n}. You can't do it.`,(x,y)=>`${y.n} got lazy for half a second. Half a second is all it takes at this level.`],
+  right:p=>`What did I say? Fundamentals. They win fights every single time.`,wrong:p=>`I had ${p.n}. Sometimes the fundamentals go out the window and chaos wins. Not often, but sometimes.`},
+ {n:"Nan Doris",intro:"Nan Doris, our oldest season-ticket holder, who has not missed a fight since 1962",
+  pick:(p,o)=>`I'm going for ${p.n}, love. Lovely smile. And they wrote back to my letter.`,
+  tic:[(x,y)=>`Oh, I don't like that at all. Somebody give poor ${y.n} a biscuit.`,
+   (x,y)=>`I've knitted ${x.n} a scarf. I'll still give it to them if they lose. Probably.`,
+   (x,y)=>`Language! Sorry, that was the crowd, not ${x.n}. Lovely manners, that one.`,
+   (x,y)=>`My late husband had a punch like that. Mostly for the telly when the footy was on.`,
+   (x,y)=>`${y.n} needs a cup of tea and a sit-down. Don't we all.`],
+  kd:[(x,y)=>`Oh dear, oh dear. Is there a doctor in the house? Not a real one, a nice one.`,(x,y)=>`Get up, sweetheart! Not for the fight, just so I know you're alright.`],
+  right:p=>`Nan's never wrong, dear. Write that down.`,wrong:p=>`Well I still think ${p.n} was the nicer one, and that's what counts.`},
+ {n:"Dez Calloway",intro:"retired movie stuntman Dez Calloway, who has been set on fire for money eleven times",
+  pick:(p,o)=>`${p.n}. Better stunt team. Trust me, it shows.`,
+  tic:[(x,y)=>`I took that exact hit in a film in 1991. Did it in one take. It hurt for a month.`,
+   (x,y)=>`Sell it! SELL IT! Oh. Hang on. They're not acting. Right.`,
+   (x,y)=>`That fall from ${y.n}? Seven out of ten. Needed more spin on the way down.`,
+   (x,y)=>`If this was a movie, ${y.n} would make a comeback right about now. It's not a movie.`,
+   (x,y)=>`Somebody should storyboard what ${x.n} just did. That's a poster shot.`],
+  kd:[(x,y)=>`Now THAT is a fall. No crash mat, no wires. Respect.`,(x,y)=>`Where's the director? Somebody yell cut, please.`],
+  right:p=>`Better stunt team. Called it from the trailer.`,wrong:p=>`Well. That's the ending nobody saw in the script. I'd ask for a reshoot.`},
+ {n:"Kenji Ito",intro:"Kenji \"The Encyclopedia\" Ito, who has read every wiki page ever written",
+  pick:(p,o)=>`${p.n}. Lore-wise, it isn't even close. I have receipts.`,
+  tic:[(x,y)=>`In the official ${x.s} timeline, ${x.n} has never lost to anyone from ${y.s}. Mostly because they've never met.`,
+   (x,y)=>`The ${y.s} fan forums are melting down right now. I can feel it.`,
+   (x,y)=>`If you've read the ${x.s} wiki, you knew that was coming. Page four. Second paragraph.`,
+   (x,y)=>`That move is a deep cut. Only real ${x.s} fans will get that reference.`,
+   (x,y)=>`Somewhere a ${y.s} fan is typing a very long post about how that isn't canon.`],
+  kd:[(x,y)=>`That's going straight onto the ${x.s} wiki. I'm editing it right now.`,(x,y)=>`This is the most important moment in ${y.s} history and it's happening on a Tuesday night.`],
+  right:p=>`Lore wins. Lore always wins.`,wrong:p=>`I need to go and rewrite four wiki pages. Excuse me.`}];
+const REFS=[
+ {n:"Barry Doyle",d:"who has never once counted past six without losing his place",cnt:(y,n)=>n>6?`Barry Doyle counts: "Four, five, six... six... where was I?" ${y.n} uses the extra time to get up.`:null},
+ {n:"Rita Mendes",d:"who has reffed four thousand fights and blinked during none of them"},
+ {n:"Tiny Albrecht",d:"who is two metres tall and frightens both corners"},
+ {n:"Sid Kaplan",d:"who lets almost anything slide",cnt:(y,n)=>`Sid Kaplan starts counting, then shrugs. "Nah, you're right." ${y.n} is up.`},
+ {n:"Marguerite Fong",d:"who has a whistle, a stopwatch and zero patience"},
+ {n:"Robo-Ref 3000",d:"an experimental refereeing robot running off a phone charger",cnt:(y,n)=>`Robo-Ref 3000 counts in binary. ${y.n} is up before anyone can do the maths.`},
+ {n:"Old Wal Petrie",d:"who is 87 and refuses to retire",cnt:(y,n)=>`Old Wal takes so long to get down to the canvas to count that ${y.n} is up before he gets there.`}];
+const VENUES=[
+ {n:"a sold-out Madison Square Garden",fx:(x,y)=>`A cab driver in row one yells advice at ${y.n}. Terrible advice. ${y.n} takes it, and ${x.n} cashes in.`},
+ {n:"a cage on top of a moving freight train",fx:(x,y)=>`The train hits a tunnel! Total darkness! When it clears, ${y.n} is hanging off the side of the cage.`},
+ {n:"the old RSL function room, carpet and all",fx:(x,y)=>`The meat tray raffle gets drawn mid-round. ${y.n} checks their ticket. ${x.n} doesn't care about meat trays.`},
+ {n:"the surface of the Moon, low gravity rules",fx:(x,y)=>`${y.n} gets knocked into a slow-motion float. Takes eight full seconds to come down.`},
+ {n:"a high school gym with the basketball hoops still up",fx:(x,y)=>`${y.n} gets bounced off the backboard. Two points to ${x.n}.`},
+ {n:"a floating barge on Sydney Harbour",fx:(x,y)=>`A ferry wake rocks the whole barge. ${y.n} loses their footing, ${x.n} doesn't.`},
+ {n:"the Colosseum in Rome, borrowed for the night",fx:(x,y)=>`The whole crowd gives the thumbs down. ${x.n} takes that as permission.`},
+ {n:"a shopping centre food court after closing time",fx:(x,y)=>`${y.n} gets slammed through a table of leftover dumplings. The cleaner is furious.`},
+ {n:"a Wild West saloon",fx:(x,y)=>`${x.n} slides ${y.n} the full length of the bar. Not a single drink spilled.`},
+ {n:"the rim of an active volcano",fx:(x,y)=>`A lava burp from below. ${y.n} flinches. ${x.n} doesn't.`},
+ {n:"an underwater dome at the bottom of the ocean",fx:(x,y)=>`A shark swims past the glass. ${y.n} looks. Big mistake.`},
+ {n:"a Las Vegas casino ballroom",fx:(x,y)=>`Somebody hits the jackpot on a slot machine by the door. ${y.n} turns towards the noise. ${x.n} hits the real jackpot.`},
+ {n:"a medieval castle courtyard",fx:(x,y)=>`A knight's horse wanders into the ring. ${x.n} uses it as cover and ambushes ${y.n}.`},
+ {n:"Tokyo Dome, packed to the rafters",fx:(x,y)=>`The big screen replays ${y.n}'s worst moment. ${y.n} watches it. ${x.n} creates a new one.`},
+ {n:"a dusty country showground",fx:(x,y)=>`A runaway sheep sprints through the ring. ${y.n} dives out of the way, straight into ${x.n}.`},
+ {n:"a lighthouse on a stormy night",fx:(x,y)=>`The beam swings round and blinds ${y.n}. ${x.n} has timed it perfectly.`},
+ {n:"a haunted mansion",fx:(x,y)=>`A portrait on the wall winks at ${y.n}. ${y.n} freezes. ${x.n} does not.`},
+ {n:"a giant snow globe",fx:(x,y)=>`Somebody shakes the snow globe! In the blizzard, ${y.n} walks straight into ${x.m}.`},
+ {n:"a cruise ship pool deck",fx:(x,y)=>`${y.n} gets dumped into the pool. The lifeguard blows the whistle. Nobody listens.`},
+ {n:"a suburban backyard with a clothesline in the corner",fx:(x,y)=>`${y.n} gets tangled in the clothesline and spun round three full laps.`}];
+const STIPS=[
+ {pre:`Loser has to wear a T-shirt that says "I LOST" for a whole week.`,post:(w,l)=>`${l.n} gets handed the "I LOST" T-shirt. It's a size too small.`},
+ {pre:`Winner takes home the Golden Meat Pie.`,post:(w,l)=>`${w.n} lifts the Golden Meat Pie and takes a bite. It's a trophy. That's a chipped tooth.`},
+ {pre:`Loser does the washing up for the whole arena.`,post:(w,l)=>`${l.n} has been handed a tea towel. There are four thousand cups.`},
+ {pre:`Falls count anywhere, including the car park.`,post:(w,l)=>`For the record, it never left the ring. Very disappointing for the people waiting in the car park.`},
+ {pre:`The Intergalactic Belt is on the line.`,post:(w,l)=>`${w.n} straps on the Intergalactic Belt. It's heavier than it looks.`},
+ {pre:`Loser has to say something nice about the winner on live TV.`,post:(w,l)=>`${l.n}, through gritted teeth: "${w.n} is... fine. Good, even." Painful to watch.`},
+ {pre:`Winner gets their face on the arena's coffee mugs.`,post:(w,l)=>`The coffee mugs are going to print tonight with ${w.n}'s face on them.`}];
+
+/* PRE-FIGHT */
+const INTRO=[
+ (a,b,g)=>`Live from ${g.ven.n}! In the blue corner, all the way from ${a.s}, ${a.n}! And in the red corner, straight out of ${b.s}, ${b.n}!`,
+ (a,b,g)=>`Good evening and welcome to ${g.ven.n}! Tonight's main event: ${a.n} from ${a.s} against ${b.n} from ${b.s}.`,
+ (a,b,g)=>`Nobody asked for ${a.n} vs ${b.n}. Everybody bought a ticket anyway. Welcome to ${g.ven.n}!`,
+ (a,b,g)=>`${g.ven.n[0].toUpperCase()+g.ven.n.slice(1)} is full. Half of them came to see ${a.n}. The other half are just scared of ${b.n}.`,
+ (a,b,g)=>`Ladies and gentlemen, children of all ages, we come to you tonight from ${g.ven.n}. ${a.n}. ${b.n}. Let's go!`,
+ (a,b,g)=>`They said it couldn't be booked. They said the insurance wouldn't cover it. Tonight, at ${g.ven.n}: ${a.n} against ${b.n}!`];
+const BOOTH=[
+ (c,k)=>`Evening, everyone. I'm ${c.n}, and alongside me as always is ${k.intro}.`,
+ (c,k)=>`${c.n} with you on the call tonight, and I'm joined by ${k.intro}.`,
+ (c,k)=>`What a night. ${c.n} here, sitting next to ${k.intro}. Settle in.`];
+const STARE=[
+ (a,b,g)=>`Your referee tonight is ${g.ref.n}, ${g.ref.d}. The fighters meet in the middle. ${b.n} refuses to touch gloves.`,
+ (a,b,g)=>`${g.ref.n}, ${g.ref.d}, reads out the rules. ${b.n} is clearly not listening.`,
+ (a,b,g)=>`In the middle with ${g.ref.n}, ${g.ref.d}. ${b.n} leans in and whispers something. ${a.n} just smiles.`,
+ (a,b,g)=>`${g.ref.n} is the third person in the ring tonight, ${g.ref.d}. Staredown in the centre. Nobody blinks.`,
+ (a,b,g)=>`Our ref is ${g.ref.n}, ${g.ref.d}. ${b.n} points at ${a.n}, then draws a finger across the throat. Classy.`];
+const CHEER=["The crowd absolutely loses it.","Huge roar from the home crowd.","Everyone's on their feet.","Phones up all round the arena.","Kids on shoulders, the lot."];
+const BOO=["Boos rain down from every corner.","The crowd lets them have it.","Somebody throws a pie. Missed.","Loud boos, and a few nervous claps.","The front row slowly backs away."];
+const TRASH=[
+ x=>`${x.n} adds: "I've seen scarier things in ${x.s} before breakfast."`,
+ x=>`${x.n}: "Enjoy the walkout. It's the best bit of your night."`,
+ x=>`${x.n}: "I've already booked my holiday with the prize money."`,
+ x=>`${x.n} just laughs into the mic and drops it.`,
+ x=>`${x.n}: "Tell your corner to bring a stretcher."`,
+ x=>`${x.n}: "Three rounds? I only need one."`];
+function tale(a,b){
+  if(a.s===b.s)return `Two from ${a.s} in the same ring. That's going to make the cast reunion awkward.`;
+  const g=a.p-b.p,fav=g>0?a:b,dog=g>0?b:a,d=Math.abs(g);
+  if(d<=5)return `${a.p} power against ${b.p}. Dead even. Pure coin-flip territory.`;
+  if(d>=30)return `${fav.n} at ${fav.p} power, ${dog.n} at ${dog.p}. This is a mismatch. Someone check ${dog.n}'s life insurance.`;
+  return `${fav.n} has the edge, ${fav.p} power to ${dog.p}. But fights aren't won on paper.`;
+}
+function matchup(a,b){
+  const o=[];
+  if(has(a,"G")&&has(b,"G"))o.push(`Two giants in one ring. The arena's insurance company has just left the building.`);
+  else if(has(a,"G")!==has(b,"G")){const g=has(a,"G")?a:b,s=g===a?b:a;o.push(`Size check: ${g.n} is roughly the height of a building. ${s.n} is going to need a ladder.`)}
+  for(const f of [a,b])if(has(f,"X"))o.push(`Technically that's ${f.n} against one. The ref has decided to allow it.`);
+  const plain=f=>!/[MTG]/.test(f.t||"");
+  if(has(a,"M")&&plain(b)||has(b,"M")&&plain(a)){const m=has(a,"M")?a:b,x=m===a?b:a;o.push(`${m.n} has actual superpowers. ${x.n} has... a positive attitude.`)}
+  else if(has(a,"T")&&!has(a,"M")&&has(b,"M")&&!has(b,"T")||has(b,"T")&&!has(b,"M")&&has(a,"M")&&!has(a,"T"))o.push(`Science against sorcery. Gadgets vs magic. Somebody's getting a refund.`);
+  if((has(a,"U")||has(b,"U"))&&(has(a,"K")||has(b,"K")))o.push(`Horror movie meets kids' TV. Parents, cover the little ones' eyes.`);
+  else if(has(a,"K")&&has(b,"K"))o.push(`The most family-friendly beatdown of the year. Rated G for Gloves.`);
+  else if(has(a,"U")&&has(b,"U"))o.push(`Two horror icons in one ring. The arena has quietly installed extra night lights.`);
+  return o.slice(0,2);
+}
+
+/* IN THE ROUNDS */
+const OPENER=[
+ (x,y)=>`Both fighters circle, feeling each other out. Nobody wants to make the first mistake.`,
+ (x,y)=>`${x.n} comes out swinging. No feeling-out process here.`,
+ (x,y)=>`Cagey start. ${y.n} keeps the distance, ${x.n} pushes the pace.`,
+ (x,y)=>`${x.n} takes the centre of the ring straight away. Statement of intent.`,
+ (x,y)=>`${y.n} opens with a showboat, hands down, chin out. Brave or silly. We'll find out.`,
+ (x,y)=>`Big feint from ${x.n} in the first five seconds. ${y.n} flinches. The crowd notices.`];
+const R2=[
+ (a,b)=>`Round two. Both corners have made their adjustments. Let's see whose were better.`,
+ (a,b)=>`Second round. The nerves are gone now. This is where it gets real.`,
+ (a,b)=>`Round two, and the crowd hasn't sat down since the opening bell.`];
+const R3=[
+ (a,b)=>`Final round. Three minutes to decide everything.`,
+ (a,b)=>`Last round. Whoever wants it more takes it from here.`,
+ (a,b)=>`Round three. Leave it all in the ring. Nothing saved for the car ride home.`,
+ (a,b)=>`Here we go. Final round, and the whole arena is on its feet.`];
+const HIT=[
+ (x,y)=>`${x.n} lands ${x.m}. ${y.n} staggers back into the ropes.`,
+ (x,y)=>`${x.n} goes straight for ${x.m}. That's going to leave a mark.`,
+ (x,y)=>`${y.n} tries to slip it but eats ${x.m} anyway.`,
+ (x,y)=>`${x.n} fakes left, then lands ${x.m}. The crowd is on its feet!`,
+ (x,y)=>`Big shot! ${x.m} from ${x.n}, and ${y.n}'s knees buckle.`,
+ (x,y)=>`${x.n} backs ${y.n} into the corner and unloads ${x.m}.`,
+ (x,y)=>`Jab, jab, then ${x.m}. Textbook stuff from ${x.n}.`,
+ (x,y)=>`${x.n} spots a gap in the guard and threads ${x.m} straight through it.`,
+ (x,y)=>`${y.n} never saw it. ${x.m}, right on the button.`,
+ (x,y)=>`${x.n} walks ${y.n} down like they owe them money, then ${x.m}.`,
+ (x,y)=>`That's ${x.m} from ${x.n}, and you could hear it from the car park.`,
+ (x,y)=>`${y.n} gets caught leaning in. ${x.n} makes them pay with ${x.m}.`,
+ (x,y)=>`${x.n} goes to the body first, then upstairs with ${x.m}. Lovely variety.`,
+ (x,y)=>`${y.n}'s head snaps back. ${x.m}, flush.`,
+ (x,y)=>`${x.n} lands ${x.m}, then just stands there admiring it.`,
+ (x,y)=>`The ring shakes. That's ${x.m} from ${x.n}, and ${y.n} is wobbling.`,
+ (x,y)=>`${y.n} steps in. ${x.n} steps in harder, with ${x.m}.`,
+ (x,y)=>`${y.n} covers up, but ${x.m} goes straight through the gloves.`,
+ (x,y)=>`${x.n} switches stance, confuses everyone, and lands ${x.m}.`,
+ (x,y)=>`${y.n} throws a lazy jab and gets ${x.m} for their trouble.`,
+ (x,y)=>`Oof. ${x.m}. ${y.n}'s mouthguard is now somewhere in row four.`,
+ (x,y)=>`${x.n} has found the range. ${x.m}, and again, and again.`];
+const COUNTER=[
+ (x,y)=>`${y.n} throws ${y.m}, but ${x.n} reads it and counters hard.`,
+ (x,y)=>`Wild exchange in the middle of the ring! Both land, but ${x.n} lands more.`,
+ (x,y)=>`${y.n} almost connects with ${y.m}. Almost. ${x.n} punishes the miss.`,
+ (x,y)=>`Neither fighter taking a backward step. ${x.n} just edges it.`,
+ (x,y)=>`${y.n} lands ${y.m}, and ${x.n} just shrugs it off and fires back with ${x.m}.`,
+ (x,y)=>`Toe to toe! ${y.n} with ${y.m}, ${x.n} with ${x.m}. The judges will earn their money tonight.`,
+ (x,y)=>`${y.n} goes for ${y.m}. ${x.n} slips it by a whisker and answers straight away.`,
+ (x,y)=>`Both swing at once. ${x.n}'s lands first. That's the difference.`,
+ (x,y)=>`${y.n} has a good little spell, then ${x.n} snaps it shut with ${x.m}.`,
+ (x,y)=>`${y.n} lands clean, but ${x.n} smiles and walks straight through it. That's demoralising.`];
+const FLURRY=[
+ (x,y)=>`${x.n} lets the hands go. Five, six, seven shots, and ${y.n} is just covering up.`,
+ (x,y)=>`Absolute avalanche from ${x.n}. ${y.n} is looking for the exit.`,
+ (x,y)=>`${x.n} pins ${y.n} on the ropes and goes to work. The ref is watching closely.`,
+ (x,y)=>`Combination after combination from ${x.n}, finishing with ${x.m}.`,
+ (x,y)=>`${x.n} is throwing everything except the kitchen sink. Now the kitchen sink.`,
+ (x,y)=>`${x.n} goes into overdrive. ${y.n} can't see where it's coming from.`,
+ (x,y)=>`Ten unanswered shots from ${x.n}. ${y.n} needs to throw something back.`,
+ (x,y)=>`${x.n} smells blood and swarms. Body, head, body, head.`];
+const TAGHIT={
+ G:[(x,y)=>`${x.n} just steps on ${y.n}. Not a punch. A step.`,
+  (x,y)=>`${x.n} picks ${y.n} up like a toy and tosses them into the turnbuckle.`,
+  (x,y)=>`${x.n} swings an arm the size of a bus. ${y.n} goes with it.`,
+  (x,y)=>`The ground shakes as ${x.n} lands ${x.m}. Car alarms are going off outside.`],
+ M:[(x,y)=>`The air crackles. ${x.n} powers up and lets ${x.m} fly. The arena smells like burnt toast.`,
+  (x,y)=>`${x.n} raises a hand and ${y.n} goes flying across the ring. Didn't even touch them.`,
+  (x,y)=>`A blinding flash of light, and when it clears, ${y.n} is in a heap.`,
+  (x,y)=>`${x.n} uses the whole special effects budget at once. ${y.n} is somewhere inside that explosion.`],
+ T:[(x,y)=>`${x.n}'s targeting system locks on. Beep, beep, beep. ${x.m}.`,
+  (x,y)=>`${x.n} pulls out a gadget nobody knew about. ${y.n} gets zapped.`,
+  (x,y)=>`${x.n} runs the numbers and lands ${x.m} at exactly the right angle.`,
+  (x,y)=>`A whirr of servos, and ${x.n} unloads ${x.m}. ${y.n} is smoking. Literally.`],
+ H:[(x,y)=>`No powers, no gadgets. Just ${x.n} and a lifetime of grit. ${x.m}.`,
+  (x,y)=>`Old-school technique from ${x.n}. Hook to the body, ${x.m} to finish.`,
+  (x,y)=>`${x.n} grabs ${y.n} by the collar and drags them into a street fight.`,
+  (x,y)=>`Pure heart from ${x.n}. ${x.m}, with everything behind it.`],
+ K:[(x,y)=>`${x.n} lands ${x.m} with a cartoon BOING. ${y.n} has little stars circling their head.`,
+  (x,y)=>`${x.n} pulls a giant mallet out of nowhere. Where do they keep these things?`,
+  (x,y)=>`${y.n} gets flattened like a pancake, then pops back into shape. Cartoon rules.`,
+  (x,y)=>`${x.n} bounces off the ropes three times and lands ${x.m}. Physics has left the building.`],
+ U:[(x,y)=>`The lights flicker. Suddenly ${x.n} is behind ${y.n}. ${x.m}.`,
+  (x,y)=>`${x.n} tilts their head and moves wrong. Just wrong. ${y.n} doesn't know where to look.`,
+  (x,y)=>`The crowd screams like they're at the movies. ${x.n} lands ${x.m} out of the shadows.`,
+  (x,y)=>`${x.n} goes still. Very still. Then ${x.m}. Someone in row two faints.`],
+ X:[(x,y)=>`${x.n} take turns. One holds, one hits. Is that legal? Nobody knows.`,
+  (x,y)=>`${x.n} rotate fresh legs in. ${y.n} is doing all the work.`,
+  (x,y)=>`${x.n} pull off a team move, ${x.m}. Choreographed to the second.`,
+  (x,y)=>`The ref has lost count of how many of ${x.n} are actually in the ring.`]};
+const REACT={
+ G:y=>`${y.n} wobbles like a building in an earthquake.`,
+ M:y=>`${y.n}'s powers flicker for a second. That's not good.`,
+ T:y=>`Warning lights are flashing all over ${y.n}.`,
+ H:y=>`${y.n} spits out the mouthguard, shoves it back in, and gets back in stance.`,
+ K:y=>`Little birds are circling ${y.n}'s head. Actual birds.`,
+ U:y=>`${y.n} just smiles through it. That's honestly worse.`,
+ X:y=>`Half of ${y.n} want to keep going. The other half want a sandwich.`};
+const SIG=[
+ (x,y)=>`${x.n} yells "${x.q}" and follows it straight up with ${x.m}.`,
+ (x,y)=>`"${x.q}" ${x.n} means it, too. ${y.n} cops ${x.m} right on the chin.`,
+ (x,y)=>`${x.n} pauses, looks down the camera: "${x.q}" Then ${x.m}. Iconic.`,
+ (x,y)=>`The crowd starts chanting "${x.q}" and ${x.n} feeds off it. ${x.m}, flush.`,
+ (x,y)=>`${x.n} mutters "${x.q}" right in ${y.n}'s ear before landing ${x.m}. Cold.`];
+const WEAK=[
+ (x,y)=>`${x.n} has done the homework and goes straight for ${y.n}'s weakness: ${y.w}. Cheap, but it works.`,
+ (x,y)=>`Out of nowhere: ${y.w}. ${y.n} completely falls apart and ${x.n} pounces.`,
+ (x,y)=>`${y.n} was doing fine until ${y.w} came into it. Now it's a different fight.`,
+ (x,y)=>`${x.n} has found the cheat code. ${y.w}. ${y.n} has no answer.`,
+ (x,y)=>`It's ${y.w} that does it. ${y.n} loses focus for one second, and one second is plenty for ${x.n}.`,
+ (x,y)=>`${x.n} gets in ${y.n}'s head with ${y.w}. Mind games, and they're working.`];
+const CHAOS=[
+ (x,y,g)=>`${y.n} trips over a folding chair. ${x.n} takes the free shot.`,
+ (x,y,g)=>`Someone throws a meat pie into the ring. ${x.n} uses the distraction.`,
+ (x,y,g)=>`${y.n} stops to argue with ${g.ref.n}. Big mistake.`,
+ (x,y,g)=>`The lights go out for two seconds. When they come back on, ${y.n} is on the canvas.`,
+ (x,y,g)=>`A seagull lands in the ring. ${y.n} looks at it. ${x.n} doesn't.`,
+ (x,y,g)=>`${y.n} turns to wave at the crowd. ${x.n} makes them pay.`,
+ (x,y,g)=>`${y.n}'s phone goes off mid-round. Rookie error, and ${x.n} cashes in.`,
+ (x,y,g)=>`${g.ref.n} gets bumped and goes down! ${x.n} gets a few free ones in while nobody's watching.`,
+ (x,y,g)=>`Someone in row three yells "behind you!" and ${y.n} actually turns around.`,
+ (x,y,g)=>`${y.n} slips on a spilled drink. ${g.ref.n} allows it. Nobody knows why.`,
+ (x,y,g)=>`The kiss cam lands on ${y.n}. One second of hesitation is all ${x.n} needs.`,
+ (x,y,g)=>`${y.n} stops for a selfie with a fan. ${x.n} photobombs it with ${x.m}.`,
+ (x,y,g)=>`A beach ball bounces into the ring. ${y.n} heads it back to the crowd. ${x.n} heads ${y.n}.`,
+ (x,y,g)=>`${y.n} gets distracted by their own face on the big screen. ${x.n} is not distracted.`,
+ (x,y,g)=>`The bell rings by accident. ${y.n} heads for the corner. The round isn't over, and ${x.n} knows it.`];
+const KD=[
+ (x,y)=>`DOWN GOES ${y.n}! DOWN GOES ${y.n}!`,
+ (x,y)=>`${y.n} hits the canvas! What a shot from ${x.n}!`,
+ (x,y)=>`${y.n} is down! Face first! The place erupts!`,
+ (x,y)=>`Timber! ${y.n} goes over like a tree in a storm.`,
+ (x,y)=>`${y.n} is sitting on the canvas with no idea how they got there.`,
+ (x,y)=>`Knockdown! ${y.n} drops to one knee.`,
+ (x,y)=>`${y.n} sags into the ropes and slides all the way down. That's a knockdown.`,
+ (x,y)=>`Flat on the back! ${y.n} is staring at the lights!`];
+const UP=[
+ (y,n)=>`${y.n} beats the count at ${n}, but the legs look like jelly.`,
+ (y,n)=>`Up at ${n}! ${y.n} tells the ref they're fine. They are not fine.`,
+ (y,n)=>`${y.n} is up at ${n}, using the ropes like a walking frame.`,
+ (y,n)=>`Up at ${n}! ${y.n} shakes out the cobwebs and waves ${n>6?"weakly":"angrily"} at the crowd.`,
+ (y,n)=>`${y.n} makes it up at ${n}. Pride is a powerful thing.`];
+const HURT=[
+ y=>`${y.n} is in real trouble here. The legs are gone.`,
+ y=>`${y.n} is holding on for dear life.`,
+ y=>`One more of those and it's over for ${y.n}.`,
+ y=>`${y.n} is seeing three of everything right now.`,
+ y=>`Somebody get ${y.n} a stool. And a lawyer.`,
+ y=>`${y.n} is running on fumes and stubbornness.`,
+ y=>`${y.n} is trying to hold on, but there's nothing left to hold on with.`];
+const COMEBACK=[
+ x=>`${x.n} was meant to be finished! Where did that come from?`,
+ x=>`Comeback alert! ${x.n} refuses to stay down.`,
+ x=>`${x.n} digs deep. The crowd can smell a turnaround.`,
+ x=>`Write ${x.n} off at your peril. They're right back in this.`,
+ x=>`${x.n} has found a second wind from somewhere. Maybe a third.`];
+const RSUM=[
+ (x,y,c)=>c==="kd"?`That's a 10-8 round for ${x.n}, no question.`:c==="clear"?`Clear round for ${x.n}. ${y.n} needs to change something, fast.`:`Close round. I'd lean ${x.n}, but only just.`,
+ (x,y,c)=>c==="kd"?`Knockdown round for ${x.n}. That's big on the cards.`:c==="clear"?`Easy round to score. All ${x.n}.`:`Tough round to score. Coin toss, with a slight lean to ${x.n}.`,
+ (x,y,c)=>c==="kd"?`${x.n} banks a big round there. ${y.n} is in a hole.`:c==="clear"?`${x.n} won that round going away.`:`Swing round. ${x.n} maybe nicked it with the cleaner work.`];
+const BREAK=[
+ (x,y)=>`In ${y.n}'s corner: "Stop getting hit!" Groundbreaking advice.`,
+ (x,y)=>`${x.n}'s trainer is just nodding. Nothing to fix.`,
+ (x,y)=>`${y.n}'s cut man is working overtime.`,
+ (x,y)=>`${y.n}'s corner are arguing with each other. Not a great sign.`,
+ (x,y)=>`${x.n} sips some water and waves to their mum in the crowd.`,
+ (x,y)=>`${y.n} asks the corner how many rounds are left. "One more." Very long pause.`,
+ (x,y)=>`${y.n}'s corner hold up a smelling salt. ${y.n} holds up a hand: "I'm fine." Narrator: not fine.`,
+ (x,y)=>`${x.n} is sitting in the corner looking bored. That's a message.`,
+ (x,y)=>`Someone in ${y.n}'s corner is reading tactics off their phone.`,
+ (x,y)=>`${x.n}'s corner gives them one instruction: "More of that."`];
+const CROWD=[
+ (x,y)=>`The crowd starts chanting ${x.n}'s name.`,
+ (x,y)=>`A Mexican wave breaks out in the cheap seats.`,
+ (x,y)=>`Someone in the front row is holding up a sign: "${y.n} owes me money".`,
+ (x,y)=>`Half the crowd is chanting for ${x.n}, half for ${y.n}, and one bloke is chanting for the ref.`,
+ (x,y)=>`The ring card holder gets a bigger cheer than ${y.n} did all round.`,
+ (x,y)=>`A kid in a homemade ${x.n} costume is losing their mind in row two.`,
+ (x,y)=>`The queue at the pie stand is empty. Nobody wants to miss a second of this.`];
+
+/* RESULTS */
+const FIN={
+ "KNOCKOUT":[
+  (w,l)=>`${w.n} lands ${w.m} and ${l.n} drops like a sack of spuds. Not getting up from that.`,
+  (w,l)=>`One clean shot. ${l.n} is out before they hit the canvas.`,
+  (w,l)=>`${w.n} uncorks ${w.m} and ${l.n} folds in half.`,
+  (w,l)=>`${l.n} goes down in sections. Knees, then hips, then everything else.`,
+  (w,l)=>`${w.n} with ${w.m}! ${l.n} is asleep on their feet, then just asleep.`],
+ "TKO":[
+  (w,l)=>`The ref jumps in to save ${l.n} from any more punishment.`,
+  (w,l)=>`${l.n}'s corner throws in the towel. Smart call.`,
+  (w,l)=>`The ringside doctor takes one look at ${l.n} and waves it off.`,
+  (w,l)=>`${l.n} is defenceless, and the ref has seen enough. Stopped.`],
+ "SUBMISSION":[
+  (w,l)=>`${l.n} taps out and asks for a cup of tea.`,
+  (w,l)=>`${w.n} locks in a hold and ${l.n} taps faster than a woodpecker.`,
+  (w,l)=>`${w.n} wraps ${l.n} up like a pretzel. Tap, tap, tap. It's over.`,
+  (w,l)=>`${l.n} is tied in a knot only a sailor could undo. Taps out.`],
+ "FORFEIT":[
+  (w,l)=>`${l.n} climbs out of the ring and legs it through the fire exit!`,
+  (w,l)=>`${l.n} suddenly remembers they left the iron on. Forfeit!`,
+  (w,l)=>`${l.n} walks back to the change rooms mid-round. Not coming back.`,
+  (w,l)=>`${l.n} waves a little white towel of their own. Done.`],
+ "DISQUALIFICATION":[
+  (w,l)=>`${l.n} has just hit the ref with a chair! That's a disqualification!`,
+  (w,l)=>`${l.n} bites ${w.n}! The ref has no choice. Disqualified!`,
+  (w,l)=>`${l.n} drags in a bag of illegal gadgets and gets caught. Disqualified!`]};
+const UPSET=[
+ (w,l)=>`UPSET OF THE YEAR! Power ${w.p} beats power ${l.p}. The bookies are crying into their calculators.`,
+ (w,l)=>`Nobody saw that coming! ${w.n} was the underdog by ${l.p-w.p} power, and it didn't matter one bit.`,
+ (w,l)=>`Tear up the form guide! ${w.n} has just done the impossible.`];
+const WINQ=[
+ (w,l,g)=>`"${l.n} was tough, but I was tougher. Who's next?"`,
+ (w,l,g)=>`"I want to thank my mum, my trainer, and whoever threw that meat pie."`,
+ (w,l,g)=>`"I've been training for this my whole life. Well, since Tuesday."`,
+ (w,l,g)=>`"${w.m[0].toUpperCase()+w.m.slice(1)}. Works every time."`,
+ (w,l,g)=>`"Is ${l.n} alright? Genuinely asking. Someone check on them."`,
+ (w,l,g)=>`"I want ${g.next.n}. Put them in front of me. Any venue, any night."`,
+ (w,l,g)=>`"${g.next.n}, I know you're watching. You're next."`,
+ (w,l,g)=>`"Shout out to everyone back home in ${w.s}. This one's for you."`,
+ (w,l,g)=>`"They said I couldn't do it. They were wrong. They're always wrong."`,
+ (w,l,g)=>`"I'm going home to have a bath and eat an entire pizza."`];
+const LOSEQ=[
+ l=>`${l.n} blames the ref, the lights and the canvas.`,
+ l=>`${l.n} demands a rematch "at a neutral venue".`,
+ l=>`${l.n} says they were carrying an injury. Nobody believes it.`,
+ l=>`${l.n} left without talking to the media.`,
+ l=>`${l.n}: "I'll be back." Security escorts them out anyway.`,
+ l=>`${l.n} limps off muttering "${l.q}" to nobody in particular.`,
+ l=>`${l.n} says they "let them win" as a favour. Bold.`,
+ l=>`${l.n} is already blaming ${l.w}.`,
+ l=>`${l.n} takes it on the chin, shakes hands, and wishes them well. Respect.`];
+const ROBBED=[
+ (w,l)=>`Hang on. ${l.n} looked the fresher fighter at the end. The crowd is not happy with those cards.`,
+ (w,l)=>`Boos from every corner. Plenty of people had ${l.n} winning that.`,
+ (w,l)=>`Controversial! ${l.n}'s corner is screaming "robbery" at the judges' table.`];
+const STORY={
+ dom:[(w,l)=>`Total domination. ${l.n} never got a look in.`,(w,l)=>`That was a clinic from ${w.n}. Start to finish.`],
+ back:[(w,l)=>`What a comeback! ${w.n} was in deep trouble and found a way.`,(w,l)=>`From the brink to the win. ${w.n} will be telling that story for years.`],
+ war:[(w,l)=>`What a war. Put that one in the fight of the year conversation.`,(w,l)=>`Both of them should be proud of that. Absolute war.`],
+ quick:[(w,l)=>`Blink and you missed it. ${w.n} didn't hang around.`,(w,l)=>`Short night at the office for ${w.n}.`]};
+
+/* THE FIGHT ITSELF */
+const order="GUXTMKH";
+const ptag=f=>{for(const c of order)if(has(f,c))return c;return null};
+const probA=(a,b)=>1/(1+Math.exp(-(a.p-b.p)/12));
+const odds=p=>"$"+Math.max(1.05,0.93/p).toFixed(2);
+const recOf=n=>(st.rec&&st.rec[n])||[0,0];
+const pkey=(a,b)=>[a.n,b.n].sort().join("|");
+function simulate(a,b){
+  const F=[{f:a,hp:100,l:0,t:0,kd:0},{f:b,hp:100,l:0,t:0,kd:0}],R=[];let end=null,usedSig=[0,0],usedWeak=[0,0];
+  for(let r=1;r<=3&&!end;r++){
+    const rd={r,ex:[],dmg:[0,0],kd:[0,0]};R.push(rd);
+    const n=ri(2,3);
+    for(let i=0;i<n&&!end;i++){
+      const sa=a.p+Math.random()*70,sb=b.p+Math.random()*70,ai=sa>=sb?0:1,di=1-ai,X=F[ai],Y=F[di],gap=Math.abs(sa-sb);
+      let type,q=Math.random();
+      if(q<.13)type="chaos";
+      else if(q<.24&&!usedWeak[ai]){type="weak";usedWeak[ai]=1}
+      else if(q<.36&&!usedSig[ai]){type="sig";usedSig[ai]=1}
+      else if(q<.54&&ptag(X.f))type="tag";
+      else if(gap<12)type="counter";
+      else if(q<.66)type="flurry";
+      else type="hit";
+      let d=Math.round(4+gap/3.5+Math.random()*10+(type==="weak"||type==="sig"?6:0));
+      const back=X.hp<Y.hp-20;
+      Y.hp=Math.max(0,Y.hp-d);rd.dmg[ai]+=d;
+      X.l+=ri(4,9);X.t+=ri(8,16);Y.l+=ri(0,4);Y.t+=ri(5,12);
+      const ex={ai,di,d,type,back,hp:[F[0].hp,F[1].hp]};
+      if(Y.hp===0){ex.out=1;end={how:d>=18?"KNOCKOUT":"TKO",r,w:ai}}
+      else if(type==="weak"&&Y.hp<50&&chance(.25)){end={how:"FORFEIT",r,w:ai}}
+      else if(Y.hp<35&&!/[MTGU]/.test(X.f.t||"")&&chance(.18)){end={how:"SUBMISSION",r,w:ai}}
+      else if(d>=20&&chance(.5)||Y.hp<30&&chance(.25)){ex.kd=ri(2,9);Y.kd++;rd.kd[di]++;
+        if(rd.kd[di]>=2){end={how:"TKO",r,w:ai,two:1}}}
+      rd.ex.push(ex);
+    }
+    if(!end&&r<3&&F[0].hp-F[1].hp>=25&&chance(.07))end={how:"DISQUALIFICATION",r,w:0,dq:1};
+  }
+  let cards=null,w;
+  if(end)w=end.w;
+  else{
+    cards=[];
+    for(let j=0;j<3;j++){let A=0,B=0;
+      for(const rd of R){const na=rd.dmg[0]+Math.random()*14-7,nb=rd.dmg[1]+Math.random()*14-7,aw=na>=nb;
+        if(aw){A+=10;B+=rd.kd[1]?8:9}else{B+=10;A+=rd.kd[0]?8:9}}
+      cards.push([A,B])}
+    let wa=cards.filter(c=>c[0]>c[1]).length,wb=cards.filter(c=>c[1]>c[0]).length;
+    if(wa===wb){const lead=F[0].hp>=F[1].hp?0:1;const c=cards.find(c=>c[0]===c[1])||cards[0];c[lead]=Math.max(c[0],c[1])+1;
+      wa=cards.filter(c=>c[0]>c[1]).length;wb=cards.filter(c=>c[1]>c[0]).length}
+    w=wa>wb?0:1;const ww=Math.max(wa,wb),ll=Math.min(wa,wb);
+    end={how:ww===3?"UNANIMOUS DECISION":ll===1?"SPLIT DECISION":"MAJORITY DECISION",r:3,w};
+  }
+  return {F,R,end,cards};
+}
+function buildFight(a,b,label){
+  used.clear();
+  const E=[],C=rnd(CALLERS),K=rnd(COLOUR),ven=rnd(VENUES),ref=rnd(REFS),stip=chance(.4)?rnd(STIPS):null;
+  const g={ref,ven},RA="Ring announcer",cn=C.n,kn=K.n,P=[a,b];
+  const say=(who,t,o)=>E.push(Object.assign({who,t:cap(t)},o||{}));
+  const S=simulate(a,b),F=S.F;
+  const pa=probA(a,b),fav=pa>=.5?a:b,dog=fav===a?b:a;
+  const kpick=chance(.72)?fav:dog,kpc=Math.round((kpick===a?pa:1-pa)*100);
+  const flag=chance(.5)?(kpick===a?b:a):null;
+  let tics=0;const ctx=i=>({l:F[i].l,pct:Math.max(31,Math.min(78,Math.round(F[i].l/Math.max(1,F[i].t)*100)))});
+  const tic=(x,y,i,p)=>{if(tics<3&&chance(p)){tics++;say(kn,pt(K.tic)(x,y,ctx(i)))}};
+
+  if(label)say("Tournament",label+(label==="Grand final"?". This is it. Winner takes the belt.":". Winner moves on, loser goes home."));
+  say(RA,pt(INTRO)(a,b,g));
+  say(cn,pt(BOOTH)(C,K));
+  if(stip)say(RA,"Tonight's special rule: "+stip.pre);
+  const ra=recOf(a.n),rb=recOf(b.n);
+  say("Tale of the tape",`${a.n} ${ra[0]}-${ra[1]} this season, paying ${odds(pa)}. ${b.n} ${rb[0]}-${rb[1]}, paying ${odds(1-pa)}. `+tale(a,b));
+  if(T&&T.notes){for(const f of P)if(T.notes[f.n])say(cn,`${f.n} is here after ${T.notes[f.n]} in the last round. ${chance(.5)?"Confidence is sky high.":"They'll need to be even better tonight."}`)}
+  const prev=st.meet&&st.meet[pkey(a,b)];
+  if(prev)say(cn,`This is a rematch! Last time these two met, ${prev} got the win. ${prev===a.n?b.n:a.n} has been waiting for this.`);
+  if(isRival(a,b))say(cn,`And make no mistake, this is a GRUDGE MATCH. ${a.n} and ${b.n} go way back. This one is personal.`);
+  for(const m of matchup(a,b))say(kn,m);
+  say("Walkout",`${b.n} ${b.e}. `+rnd(BOO));
+  say("Walkout",`${a.n} ${a.e}. `+rnd(CHEER));
+  say(kn,K.pick(kpick,kpick===a?b:a,kpc));
+  if(flag)say(kn,`One thing to watch: ${flag.w}. That's the one thing that rattles ${flag.n}.`);
+  say(b.n,`"${b.q}"`);
+  say(a.n,`"${a.q}"`);
+  if(chance(.35))say(b.n,pt(TRASH)(b).replace(b.n+": ",""));
+  say("Ref",pt(STARE)(a,b,g));
+
+  let venUsed=0,flagHit=0,kdN=ri(0,3),quirk=0;const reacted=new Set();const end=S.end;
+  for(const rd of S.R){
+    say("","ROUND "+rd.r,{cls:"rd"});
+    if(rd.r===2&&chance(.5))say(cn,pt(R2)(a,b));
+    if(rd.r===3)say(cn,pt(R3)(a,b));
+    let hurtSaid=0;
+    rd.ex.forEach((ex,i)=>{
+      const x=P[ex.ai],y=P[ex.di],last=i===rd.ex.length-1&&end.r===rd.r&&!S.cards;
+      if(rd.r===1&&i===0&&chance(.5))say(cn,pt(OPENER)(x,y));
+      let line;
+      if(ex.type==="chaos"){line=!venUsed&&chance(.75)?(venUsed=1,ven.fx(x,y)):pt(CHAOS)(x,y,g)}
+      else if(ex.type==="weak"){line=pt(WEAK)(x,y);if(flag===y)flagHit=1}
+      else if(ex.type==="sig")line=pt(SIG)(x,y);
+      else if(ex.type==="tag")line=pt(TAGHIT[ptag(x)])(x,y);
+      else if(ex.type==="counter")line=pt(COUNTER)(x,y);
+      else if(ex.type==="flurry")line=pt(FLURRY)(x,y);
+      else line=pt(HIT)(x,y);
+      if(last&&(end.how==="KNOCKOUT"||end.how==="TKO")&&!end.two&&ex.out){
+        say(cn,line,{hp:ex.hp});return}
+      say(cn,line,{hp:ex.hp});
+      if(ex.type==="weak"&&flag===y&&chance(.8))say(kn,`There it is. I told you: ${y.w}. Called it.`);
+      if(ex.back)say(cn,pt(COMEBACK)(x));
+      if(ex.kd){
+        say(cn,pt(KD)(x,y));
+        if(last&&end.two){say("Ref",`That's two knockdowns in the round. ${ref.n} waves it off!`);return}
+        const q=!quirk&&ref.cnt&&ref.cnt(y,ex.kd);if(q)quirk=1;
+        if(q)say("Ref",q);
+        else{const cnt=["One","two","three","four","five","six","seven","eight","nine"].slice(0,ex.kd).join(", ")+"...";say("Ref",[`${ref.n}: "${cnt}"`,`${ref.n} picks up the count. "${cnt}"`,`"${cnt}" ${ref.n} is right on top of them.`,`${ref.n} waves the other fighter to a neutral corner and counts. "${cnt}"`][(kdN++)%4]);say(cn,pt(UP)(y,ex.kd))}
+        if(chance(.7)&&tics<3){tics++;say(kn,pt(K.kd)(x,y))}
+      }else if(ex.d>=17)tic(x,y,ex.ai,.35);
+      if(last)return;
+      if(!hurtSaid&&F&&ex.hp[ex.di]<35&&!ex.kd){hurtSaid=1;say(cn,pt(HURT)(y))}
+      else if(chance(.25)&&ptag(y)&&!reacted.has(y)){reacted.add(y);say(cn,REACT[ptag(y)](y))}
+    });
+    if(end.r===rd.r&&!S.cards)break;
+    const rw=rd.dmg[0]>=rd.dmg[1]?0:1,x=P[rw],y=P[1-rw],cl=rd.kd[1-rw]?"kd":Math.abs(rd.dmg[0]-rd.dmg[1])>14?"clear":"close";
+    say(cn,pt(RSUM)(x,y,cl));
+    if(rd.r<3){
+      if(end.dq&&end.r===rd.r)break;
+      say("Between rounds",chance(.6)?pt(BREAK)(x,y):pt(CROWD)(x,y));
+      if(chance(.45))tic(x,y,rw,1);
+      else if(chance(.4))say("Between rounds",pt(CROWD)(x,y));
+    }
+  }
+  const w=P[end.w],l=P[1-end.w],f=end.how;
+  g.next=pick((w.side==="H"?V:H).filter(o=>o.n!==l.n));
+  if(f==="DISQUALIFICATION")say(cn,"Hang on, something's happening in the corner...");
+  if(f==="KNOCKOUT"||f==="TKO")say(cn,C.ko);
+  if(f.includes("DECISION")){
+    say(cn,"That's the final bell! We're going to the judges' scorecards.");
+    const cs=S.cards.map(c=>end.w===0?c[0]+"-"+c[1]:c[1]+"-"+c[0]);
+    say(RA,`Ladies and gentlemen, after three rounds, we go to the cards. Judge one scores it ${cs[0]}. Judge two, ${cs[1]}. Judge three, ${cs[2]}. Your winner by ${f.toLowerCase()}... ${w.n}!`);
+    if(F[1-end.w].hp>F[end.w].hp+12)say(cn,pt(ROBBED)(w,l));
+    else say(cn,f==="SPLIT DECISION"?`Split decision. Could've gone either way, and one judge clearly thought it did.`:f==="MAJORITY DECISION"?`Majority decision. One judge had it even. The other two saw ${w.n}.`:`No complaints there. ${w.n} did enough in every round.`);
+  }else{
+    say("Result",pt(FIN[f])(w,l),{hp:end.w===0?[F[0].hp,0]:[0,F[1].hp]});
+    if(f==="KNOCKOUT")say("Ref",`${ref.n} doesn't even bother counting. Waves it off.`);
+    say(RA,`Ladies and gentlemen, referee ${ref.n} stops it ${end.r===3?"in the third and final round":"in round "+end.r}. Your winner by ${f.toLowerCase()}... ${w.n}!`);
+  }
+  const upset=w.p<l.p-8;
+  if(upset)say("Shock",pt(UPSET)(w,l));
+  const story=end.r===1&&!S.cards?"quick":F[1-end.w].kd===0&&S.R.every(rd=>rd.dmg[end.w]>=rd.dmg[1-end.w])?"dom":(S.R[0].dmg[1-end.w]>S.R[0].dmg[end.w]||F[end.w].kd)?"back":F[0].kd&&F[1].kd||S.cards&&f!=="UNANIMOUS DECISION"?"war":null;
+  if(story)say(cn,pt(STORY[story])(w,l));
+  say("Stats",`${w.n} landed ${F[end.w].l} of ${F[end.w].t} shots thrown. ${l.n} landed ${F[1-end.w].l} of ${F[1-end.w].t}.`);
+  say(kn,kpick===w?K.right(kpick):K.wrong(kpick));
+  if(flag&&!flagHit&&flag===l&&chance(.6))say(kn,`For the record, ${flag.w} never even came into it. Didn't need it.`);
+  if(stip)say(RA,stip.post(w,l));
+  say("Interview",`${w.n}, ${isRival(w,l)?`"Same result as always, ${l.n}. See you next time."`:chance(.35)?`still catching their breath: "${w.q}"`:pt(WINQ)(w,l,g)}`);
+  say("Interview",pt(LOSEQ)(l));
+  const rw=recOf(w.n);say(cn,`${w.n} moves to ${rw[0]+1}-${rw[1]} this season. ${chance(.5)?"Goodnight, everybody!":"What a night. Drive home safe."}`);
+  const when=!S.cards&&f!=="FORFEIT"&&f!=="DISQUALIFICATION"||f==="FORFEIT"||f==="DISQUALIFICATION"?` in round ${end.r}`:"";
+  return {E,w,l,f,when,upset,cards:S.cards?S.cards.map(c=>end.w===0?c[0]+"-"+c[1]:c[1]+"-"+c[0]):null,ref,ven};
+}
+function record(w,l){
+  st.rec=st.rec||{};st.meet=st.meet||{};
+  (st.rec[w.n]=st.rec[w.n]||[0,0])[0]++;(st.rec[l.n]=st.rec[l.n]||[0,0])[1]++;
+  st.meet[pkey(w,l)]=w.n;
+}
+async function fight(pair,label){
+  if(fighting){skip=true;return}
+  if(busy)return;
+  fighting=true;skip=false;$("go").textContent="SKIP";
+  $("res").className="res";$("log").innerHTML="";
+  if(pair){h=pair[0];v=pair[1];show("H",h);show("V",v);resetBars()}else await roll();busy=true;
+  const a=h,b=v,R=buildFight(a,b,label);
+  for(const e of R.E){
+    addLog(e.who,e.t,e.cls);
+    if(e.hp){$("hpH").style.width=e.hp[0]+"%";$("hpV").style.width=e.hp[1]+"%"}
+    await wait(e.cls?450:Math.min(1400,520+e.t.length*7));
+  }
+  const {w,l,f,when,upset,cards}=R,heroWins=w===a;
+  if(heroWins)$("hpV").style.width="0%";else $("hpH").style.width="0%";
+  $(heroWins?"cH":"cV").classList.add("win");$(heroWins?"cV":"cH").classList.add("lose");
+  const res=$("res");res.textContent="";
+  res.append(document.createTextNode(`${w.n} wins by ${f}${when}!`));
+  const sm=document.createElement("small");
+  sm.textContent=upset?`Massive upset. ${w.n} was the underdog by ${l.p-w.p} power.`:cards?`Scorecards: ${cards.join(", ")}. Live from ${R.ven.n}.`:`${l.n} goes home with nothing but a sore head. Live from ${R.ven.n}.`;
+  res.append(sm);res.className="res on";
+  last=`FIGHT NIGHT: ${a.n} vs ${b.n} at ${R.ven.n}. ${w.n} wins by ${f.toLowerCase()}${when}.${cards?" Cards: "+cards.join(", ")+".":""}${upset?" Huge upset!":""}`;
+  st[w.side==="V"?"v":"h"]++;if(upset)st.u++;record(w,l);
+  st.hist.unshift({a:a.n,b:b.n,w:w.n,f}); st.hist=st.hist.slice(0,5);save();board();
+  lastFin={w,l,f};
+  fighting=false;busy=false;if(pair)tAfter(w);else $("go").textContent="FIGHT!";
+}
+
+function board(){
+  $("tH").textContent=st.h;$("tV").textContent=st.v;$("ups").textContent="Upsets: "+st.u+((st.champs||[]).length?". Recent champs: "+st.champs.join(", "):"");
+  const ul=$("hist");ul.innerHTML="";
+  if(!st.hist.length){ul.innerHTML='<li class="tiny">No fights yet.</li>';return}
+  for(const x of st.hist){const li=document.createElement("li");
+    li.append(document.createTextNode(`${x.a} vs ${x.b}: `));
+    const em=document.createElement("em");em.textContent=`${x.w} (${x.f.toLowerCase()})`;li.append(em);ul.append(li)}
+}
+
+function toggle(side){
+  if(side==="H"){lockH=!lockH;$("cH").classList.toggle("locked",lockH)}
+  else{lockV=!lockV;$("cV").classList.toggle("locked",lockV)}
+}
+for(const s of ["H","V"]){const c=$("c"+s);
+  c.addEventListener("click",()=>{if(T)return;if((s==="H"?h:v))toggle(s)});
+  c.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();c.click()}})}
+$("go").addEventListener("click",()=>{if(fighting){skip=true;return}if(T&&!tDone())tNext();else fight()});
+$("rH").addEventListener("click",()=>{if(lockH)toggle("H");roll("H")});
+$("rV").addEventListener("click",()=>{if(lockV)toggle("V");roll("V")});
+$("cp").addEventListener("click",async()=>{
+  const b=$("cp"),t=last||"No fight yet. Hit FIGHT first.";
+  try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch(e){b.textContent="Copy blocked"}
+  setTimeout(()=>b.textContent="Copy result",1500)});
+let T=null;
+const RN=["Quarterfinals","Semifinals","Grand final"];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const tDone=()=>T&&T[3][0];
+function tFind(){
+  for(let k=0;k<3;k++)for(let i=0;i<T[k+1].length;i++)if(!T[k+1][i]&&T[k][2*i]&&T[k][2*i+1])return{k,i};
+  return null;
+}
+function tLabel(m){return m.k===2?"Grand final":(m.k===0?"Quarterfinal ":"Semifinal ")+(m.i+1)}
+function tGoText(){
+  if(!T)return;
+  const m=tFind();$("go").textContent=m?"FIGHT: "+tLabel(m):"FIGHT!";
+}
+function tRender(){
+  const br=$("bracket");br.innerHTML="";
+  if(!T){br.innerHTML='<p class="tempty">No tournament running. Start one to draw the bracket.</p>';return}
+  const cur=tFind();
+  for(let k=0;k<3;k++){
+    const col=document.createElement("div");col.className="bcol";
+    const h3=document.createElement("h3");h3.textContent=RN[k];col.append(h3);
+    for(let i=0;i<T[k+1].length;i++){
+      const m=document.createElement("div");m.className="match"+(cur&&cur.k===k&&cur.i===i?" now":"");
+      const win=T[k+1][i];
+      for(const f of [T[k][2*i],T[k][2*i+1]]){
+        const row=document.createElement("div");
+        if(!f){row.className="tbd";row.textContent="To be decided"}
+        else{
+          const d=document.createElement("span");d.className="dot "+f.side;
+          const n=document.createElement("span");n.textContent=f.n+" ("+f.p+")";
+          if(win)n.className=win===f?"w":"l";
+          row.append(d,n);
+        }
+        m.append(row);
+      }
+      col.append(m);
+    }
+    br.append(col);
+  }
+  const col=document.createElement("div");col.className="bcol";
+  const h3=document.createElement("h3");h3.textContent="Champion";col.append(h3);
+  const c=document.createElement("div");c.className="champ"+(T[3][0]?" on":"");
+  const s=document.createElement("span");s.textContent=T[3][0]?"Winner of the belt":"Still up for grabs";
+  const n=document.createElement("div");n.className="disp";n.textContent=T[3][0]?T[3][0].n:"?";
+  c.append(s,n);col.append(c);br.append(col);
+}
+function tStart(){
+  if(fighting||busy)return;
+  const hs=shuffle(H).slice(0,4),vs=shuffle(V).slice(0,4);
+  const r0=[];for(let i=0;i<4;i++)r0.push(hs[i],vs[i]);
+  T=[r0,[null,null,null,null],[null,null],[null]];T.notes={};
+  lockH=lockV=false;$("cH").classList.remove("locked");$("cV").classList.remove("locked");
+  $("tSim").hidden=false;$("tExit").hidden=false;$("tStart").textContent="Redraw the bracket";
+  $("rH").disabled=$("rV").disabled=true;
+  $("log").innerHTML="";const li=document.createElement("li");li.className="empty";
+  li.textContent="The bracket is drawn. Hit FIGHT to start Quarterfinal 1.";$("log").append(li);
+  $("res").className="res";
+  const m=tFind();h=T[0][0];v=T[0][1];show("H",h);show("V",v);resetBars();
+  tRender();tGoText();
+  $("tour").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
+}
+function tNext(){
+  const m=tFind();if(!m)return;
+  fight([T[m.k][2*m.i],T[m.k][2*m.i+1]],tLabel(m));
+}
+function tAfter(w){
+  const m=tFind();if(m)T[m.k+1][m.i]=w;
+  if(lastFin&&lastFin.w===w)T.notes[w.n]="beating "+lastFin.l.n+" by "+lastFin.f.toLowerCase();
+  tCheckChamp();tRender();tGoText();
+  if(!tDone()){const n=tFind();addLog("Up next",tLabel(n)+": "+T[n.k][2*n.i].n+" vs "+T[n.k][2*n.i+1].n+". Hit FIGHT when you're ready.")}
+}
+function quick(a,b){let s=0;for(let r=0;r<3;r++)s+=(a.p+Math.random()*70)-(b.p+Math.random()*70);return s>=0?a:b}
+function tSim(){
+  if(fighting||busy||!T)return;
+  let m;while(m=tFind()){const a=T[m.k][2*m.i],b=T[m.k][2*m.i+1],w=quick(a,b);T[m.k+1][m.i]=w;
+    st[w.side==="V"?"v":"h"]++;if(w.p<(w===a?b:a).p-8)st.u++;
+    st.hist.unshift({a:a.n,b:b.n,w:w.n,f:"SIM"});record(w,w===a?b:a);}
+  st.hist=st.hist.slice(0,5);save();board();
+  tCheckChamp();tRender();tGoText();
+}
+function tCheckChamp(){
+  const c=T&&T[3][0];if(!c||T.crowned)return;T.crowned=true;
+  const f=T[2][0]===c?T[2][1]:T[2][0];
+  st.champs=[c.n].concat(st.champs||[]).slice(0,5);save();board();
+  addLog("Champion",`${c.n} is your tournament champion! Three fights, three wins, and the belt goes back to ${c.s}.`);
+  const res=$("res");res.textContent="";
+  res.append(document.createTextNode(`${c.n} wins the tournament!`));
+  const sm=document.createElement("small");sm.textContent=`Beat ${f.n} in the grand final. Start another one or head back to single fights.`;
+  res.append(sm);res.className="res on";
+  last=`FIGHT NIGHT TOURNAMENT: ${c.n} takes the belt, beating ${f.n} in the grand final.`;
+  $("go").textContent="FIGHT!";
+}
+function tExit(){
+  if(fighting||busy)return;
+  T=null;$("tSim").hidden=true;$("tExit").hidden=true;$("tStart").textContent="Start a tournament";
+  $("rH").disabled=$("rV").disabled=false;$("go").textContent="FIGHT!";
+  h=v=null;tRender();roll();
+}
+$("tStart").addEventListener("click",tStart);
+$("tSim").addEventListener("click",tSim);
+$("tExit").addEventListener("click",tExit);
+
+let side="H";
+const setSide=s=>{side=s;$("sideH").classList.toggle("on",s==="H");$("sideV").classList.toggle("on",s==="V")};
+$("sideH").addEventListener("click",()=>setSide("H"));
+$("sideV").addEventListener("click",()=>setSide("V"));
+$("fP").addEventListener("input",e=>$("fPo").textContent=e.target.value);
+function chips(){
+  const box=$("chips");box.innerHTML="";
+  st.custom.forEach((c,i)=>{const d=document.createElement("span");d.className="chip "+(c.side==="H"?"h":"v");
+    d.append(document.createTextNode(c.n+" ("+c.p+")"));
+    const x=document.createElement("button");x.type="button";x.textContent="x";x.setAttribute("aria-label","Remove "+c.n);
+    x.addEventListener("click",()=>{const arr=c.side==="H"?H:V,k=arr.indexOf(c);if(k>-1)arr.splice(k,1);
+      st.custom.splice(i,1);save();chips()});
+    d.append(x);box.append(d)});
+}
+$("addF").addEventListener("submit",e=>{
+  e.preventDefault();
+  const n=$("fN").value.trim();$("fErr").style.color="";
+  if(!n){$("fErr").textContent="Give your fighter a name first.";return}
+  const all=H.concat(V);
+  if(all.some(f=>f.n.toLowerCase()===n.toLowerCase())){$("fErr").textContent=n+" is already on the roster.";return}
+  const f={n,s:$("fS").value.trim()||"Your roster",m:$("fM").value.trim()||"a wild haymaker",p:+$("fP").value,side,t:"",q:$("fQ").value.trim()||"Let's do this.",w:$("fW").value.trim()||"overconfidence",e:"walks out to a big home-crowd reaction"};
+  (side==="H"?H:V).push(f);st.custom.push(f);save();chips();
+  if(busy)return;
+  resetBars();
+  if(side==="H"){h=f;show("H",f);if(!lockH)toggle("H")}else{v=f;show("V",f);if(!lockV)toggle("V")}
+  $("fErr").textContent=f.n+" added and locked in. Hit FIGHT.";$("fErr").style.color="var(--gold)";
+  $("fN").value="";$("fS").value="";$("fM").value="";$("fQ").value="";$("fW").value="";
+  $("cH").scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"});
+});
+chips();
+board();
+}
+</script>
+</body>
+</html>
