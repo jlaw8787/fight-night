@@ -52,6 +52,12 @@ header p{margin:6px 0 0;color:var(--dim)}
 @keyframes win{50%{transform:scale(1.05)}}
 .hp{height:14px;border-radius:99px;background:rgba(0,0,0,.4);overflow:hidden;margin-top:12px}
 .hp i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#7dff6a,#ffd23f);transition:width .6s ease}
+.art{position:relative;width:min(118px,74%);aspect-ratio:2/3;margin:10px auto 0;border-radius:10px;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.45),0 0 0 2px rgba(255,210,63,.75)}
+.art canvas,.art img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.art img{opacity:0;transition:opacity .35s}.art img.on{opacity:1}
+.art .tm{position:absolute;right:4px;bottom:4px;font:800 10px/1 Rubik,sans-serif;letter-spacing:.04em;padding:3px 5px;border-radius:5px;background:#0d253f;color:#90cea1;display:none}
+.art.poster .tm{display:block}
+.corner.lose .art{filter:none}
 .pw{font-size:13px;margin-top:6px;color:#ffe9c7}
 .vs{align-self:center;font-family:Bungee,Impact,sans-serif;font-size:clamp(30px,8vw,64px);color:var(--gold);text-shadow:0 4px 0 #8a3b00;transform:rotate(-8deg)}
 .hint{text-align:center;font-size:13px;color:var(--dim);margin:10px 0 0}
@@ -60,6 +66,7 @@ header p{margin:6px 0 0;color:var(--dim)}
   <div class="corner h" id="cH" role="button" tabindex="0" aria-label="Good guy, tap to lock">
     <span class="lock">LOCKED</span>
     <div class="tag">GOOD GUY</div>
+    <div class="art" id="aH" aria-hidden="true"><canvas width="240" height="360"></canvas><img alt="" decoding="async"><span class="tm">TMDB</span></div>
     <div><div class="name" id="nH">Press fight</div><div class="src" id="sH">&nbsp;</div></div>
     <div><div class="hp"><i id="hpH"></i></div><div class="pw" id="pH">&nbsp;</div></div>
   </div>
@@ -67,6 +74,7 @@ header p{margin:6px 0 0;color:var(--dim)}
   <div class="corner v" id="cV" role="button" tabindex="0" aria-label="Bad guy, tap to lock">
     <span class="lock">LOCKED</span>
     <div class="tag">BAD GUY</div>
+    <div class="art" id="aV" aria-hidden="true"><canvas width="240" height="360"></canvas><img alt="" decoding="async"><span class="tm">TMDB</span></div>
     <div><div class="name" id="nV">Press fight</div><div class="src" id="sV">&nbsp;</div></div>
     <div><div class="hp"><i id="hpV"></i></div><div class="pw" id="pV">&nbsp;</div></div>
   </div>
@@ -274,6 +282,7 @@ header p{margin:6px 0 0;color:var(--dim)}
   </div>
 </section>
 <p class="tiny" style="text-align:center;margin-top:22px">Just for laughs. Power ratings are made up, so argue about them at the pub.</p>
+<p class="tiny" style="text-align:center;margin-top:6px;opacity:.8">Posters from <a href="https://www.themoviedb.org/" target="_blank" rel="noopener" style="color:#90cea1">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
 </div>
 
 <script>
@@ -865,6 +874,7 @@ const save=()=>{try{localStorage.setItem("fightnight",JSON.stringify(st))}catch(
 function show(side,f){$("c"+side).querySelector(".tag").textContent=f.side==="V"?"BAD GUY":"GOOD GUY";
   $("n"+side).textContent=f.n;$("s"+side).textContent=f.s;
   $("p"+side).textContent="Power "+f.p;
+  setArt(side,f);
 }
 function resetBars(){$("hpH").style.width="100%";$("hpV").style.width="100%";
   $("cH").classList.remove("win","lose");$("cV").classList.remove("win","lose");}
@@ -1697,6 +1707,64 @@ function footer(c,W,H,n,N){c.font=`400 28px ${BF}`;c.textBaseline="middle";c.tex
   if(N){c.textAlign="right";c.fillStyle=PC.dim;c.font=`800 28px ${RF}`;c.fillText(n+" / "+N,W-80,H-78)}}
 function arrow(c,x,y,s,col){c.fillStyle=col;c.beginPath();c.moveTo(x,y-s*.55);c.lineTo(x+s*.75,y);c.lineTo(x,y+s*.55);c.closePath();c.fill();c.fillRect(x-s*.9,y-s*.18,s*.95,s*.36)}
 
+/* FIGHTER ART: TMDB posters on the cards, drawn badges for everyone else and in the posts */
+const TMDB_KEY="b3ef656753f83d5a6a6b71babb12419d";
+const TMDB={"Teenage Mutant Ninja Turtles":"m1498","Ken and Ryu":"m11667","RoboCop":"m5548","Batman":"m268","Superman":"m1924","Wonder Woman":"m297762","Spider-Man":"m557","Iron Man":"m1726","Captain America":"m1771","The Hulk":"m1724","Thor":"m10195","Wolverine":"m263115","Black Panther":"m284054","Luke Skywalker":"m11","Indiana Jones":"m85","John McClane":"m562","Rocky Balboa":"m1366","Rambo":"m1368","Ellen Ripley":"m348","Sarah Connor":"m280","The T-800 (good one)":"m280","Neo":"m603","Mad Max":"m9659","Crocodile Dundee":"m9671","The Ghostbusters":"m620","Buffy Summers":"t95","Optimus Prime":"m1858","He-Man":"t931","Mario":"m502356","Sonic":"m454626","Master Chief":"t52814","Lara Croft":"m1995","Pikachu":"m447404","Goku":"t12971","Harry Potter":"m671","Hermione Granger":"m671","Gandalf":"m120","Aragorn":"m120","Matilda":"m10830","Shrek":"m808","Buzz Lightyear":"m862","Bandit Heeler":"t82728","Paddington Bear":"m116149","Wallace and Gromit":"m533","Daniel LaRusso":"m1885","Marty McFly":"m105","Lloyd and Harry":"m8467","The Dude":"m115","Mulan":"m10674","Godzilla":"m940721","King Kong":"m244","Ace Ventura":"m3049","Deadpool":"m293660","The Flash":"t60735","Aquaman":"m297802","Captain Marvel":"m299537","Doctor Strange":"m284052","Ant-Man":"m102899","Groot":"m118340","Star-Lord":"m118340","Ash Ketchum":"t60572","Geralt of Rivia":"t71912","The Mandalorian":"t82856","Obi-Wan Kenobi":"t92830","Yoda":"m1891","Han Solo":"m11","Ethan Hunt":"m954","James Bond":"m658","John Wick":"m245891","Xena":"t4616","Tarzan":"m37135","Popeye":"m11335","Scooby-Doo and Shaggy":"t926","Kevin McCallister":"m771","The Bride":"m24","Maverick":"m361743","Black Widow":"m497698","Storm":"m36657","Power Rangers":"t2328","Hercules":"m11970","Simba":"m8587","Peter Pan":"m10693","Ash Williams":"m765","Chun-Li":"m11667","Samwise Gamgee":"m120","Captain Kirk":"t253","Stitch":"m11544","Miss Honey":"m10830","Sister Mary Clarence":"m2005","Ferris Bueller":"m9377","Mrs Doubtfire":"m788","Dalton":"m10135","Johnny Castle":"m88","Forrest Gump":"m13","Elle Woods":"m8835","Mary Poppins":"m433","Willy Wonka":"m252","Mr Miyagi":"m1885","Babe":"m9598","Doc Brown":"m105","Bill and Ted":"m1648","Wednesday Addams":"m2907","Austin Powers":"m816","Marge Gunderson":"m275","Chief Brody":"m578","The Iron Giant":"m10386","Totoro":"m8392","Sully and Mike":"m585","Dory":"m12","Hercule Poirot":"t790","Sherlock Holmes":"m10528","Rafiki":"m8587","Ron Swanson":"t8592","Michael Scott":"t2316","Darryl Kerrigan":"m13852","Mr Bean":"t4327","Jack Sparrow":"m22","Inigo Montoya":"m2493","Fezzik":"m2493","The Goonies":"m9340","Lassie":"m2202","Furiosa":"m786892","Leeloo":"m18","Shaun":"m747","Kermit the Frog":"t4459","Ted Lasso":"t97546","Homer Simpson":"t456","SpongeBob SquarePants":"t387","Chewbacca":"m11","Gizmo":"m927","E.T.":"m601","Captain Picard":"t655","Edward Scissorhands":"m162","Uncle Buck":"m2616","Clark Griswold":"m5825","Danny Zuko":"m621","Dutch":"m106","Mr Incredible":"m9806","Paul Atreides":"m438631","Kim Possible":"t2345","Don Corleone":"m238","Miss Trunchbull":"m10830","Beetlejuice":"m4011","Darth Vader":"m1891","Kylo Ren":"m140607","The Joker":"m155","Lex Luthor":"m1924","Bane":"m49026","Thanos":"m299536","Loki":"t84958","Hela":"m284053","Green Goblin":"m557","Magneto":"m36657","Shredder":"m1498","M. Bison":"m11667","Bowser":"m502356","Dr Robotnik":"m454626","Sauron":"m120","Lord Voldemort":"m12445","Dolores Umbridge":"m675","Agent Smith":"m603","The T-1000":"m280","Hans Gruber":"m562","Ivan Drago":"m1374","Clubber Lang":"m1371","The Xenomorph":"m348","The Predator":"m106","Freddy Krueger":"m377","Michael Myers":"m948","Pennywise":"m346364","Megatron":"m1858","Skeletor":"t931","Frieza":"t12971","Lord Farquaad":"m808","Cruella de Vil":"m12230","Scar":"m8587","Ursula":"m10144","Jafar":"m812","Hannibal Lecter":"m274","Immortan Joe":"m76341","Jaws":"m578","Biff Tannen":"m105","The Wicked Witch of the West":"m630","Count Dracula":"m138","Mr Burns":"t456","Dr Evil":"m816","Plankton":"t387","Mojo Jojo":"t607","The Terminator (bad one)":"m218","Godzilla (angry era)":"m399566","Doctor Doom":"m9738","Ultron":"m99861","Venom":"m335983","Darkseid":"m791373","General Zod":"m49521","Harley Quinn":"t74440","Emperor Palpatine":"m1892","Boba Fett":"t115036","Jabba the Hutt":"m1892","Chucky":"m10585","Jason Voorhees":"m4488","Ghostface":"m4232","The Night King":"t1399","Maleficent":"m10882","Hades":"m11970","Captain Hook":"m10693","Gaston":"m10020","HAL 9000":"m62","Draco Malfoy":"m671","The Grinch":"m8871","Kingpin":"m324857","Doctor Octopus":"m558","The Penguin":"t194764","King Joffrey":"t1399","Emperor Zurg":"m863","Vecna":"t66732","Rita Repulsa":"t2328","Khan":"m154","Gollum":"m121","Sabretooth":"m36657","Cheetah":"m464052","Team Rocket":"t60572","The Deadites":"m765","Syndrome":"m9806","Pinhead":"m9003","Gargamel":"t5687","Ed Rooney":"m9377","Nurse Ratched":"m510","Annie Wilkes":"m1700","Regina George":"m10625","Gordon Gekko":"m10673","Bill Lumbergh":"m1542","Miranda Priestly":"m350","Dennis Nedry":"m329","Tyrannosaurus Rex":"m329","Commodus":"m98","The Wet Bandits":"m771","Anton Ego":"m2062","Hopper":"m9487","Lotso":"m10193","Randall":"m585","Mother Gothel":"m38757","Dr Facilier":"m10198","Prince John":"m11886","Shere Khan":"m9325","Kaa":"m9325","Medusa":"m10323","Candyman":"m9529","Samara":"m565","The Babadook":"m242224","Stripe":"m927","The Grand High Witch":"m10166","Miss Hannigan":"m15739","The Other Mother":"m14836","The Borg Queen":"m199","Oddjob":"m658","Mr Potter":"m1585","Ebenezer Scrooge":"m13188","Jack Torrance":"m694","Vizzini":"m2493","Count Rugen":"m2493","Judge Doom":"m856","Davy Jones":"m58","Baron Harkonnen":"m438631","Zorg":"m18","Dr Claw":"t4035","John Kreese":"m1885","The Evil Queen":"m408","Count Olaf":"t65294","Sideshow Bob":"t456","The Kurgan":"m8009","The Sheriff of Nottingham":"m8367","Mr Hyde":"m3022","Mysterio":"m429617","The Riddler":"m414906","ED-209":"m5548","Mr Freeze":"m415","Scorpion":"m9312"};
+const TAGN={G:"GIANT",M:"MAGIC",T:"TECH",H:"GRIT",K:"TOON",U:"SPOOKY",X:"TEAM"};
+const initials=n=>{const w=String(n).replace(/\(.*?\)/g,"").split(/[\s-]+/).filter(x=>x&&!/^(the|mr|mrs|miss|dr|doctor|captain|king|lord|count|general|emperor|sister|chief|agent|of|and)$/i.test(x));
+  const u=(w.length?w:String(n).split(/\s+/)).map(x=>x.replace(/[^A-Za-z0-9]/g,"")).filter(Boolean);return(u.length>1?u[0][0]+u[1][0]:(u[0]||"?").slice(0,1)).toUpperCase()};
+function emblem(c,k){c.lineJoin="round";c.lineCap="round";c.fillStyle="#ffd23f";c.strokeStyle="#3b1d00";c.lineWidth=6;
+  const go=()=>{c.fill();c.stroke()};c.beginPath();
+  if(k==="M"){const st=(x,y,r)=>{c.moveTo(x,y-r);c.quadraticCurveTo(x+r*.16,y-r*.16,x+r,y);c.quadraticCurveTo(x+r*.16,y+r*.16,x,y+r);c.quadraticCurveTo(x-r*.16,y+r*.16,x-r,y);c.quadraticCurveTo(x-r*.16,y-r*.16,x,y-r);c.closePath()};
+    st(-6,4,44);st(32,-30,16);st(30,32,11);go()}
+  else if(k==="T"){for(let i=0;i<8;i++){const a=i*Math.PI/4;c.save();c.rotate(a);c.rect(-8,-46,16,14);c.restore()}go();
+    c.beginPath();c.arc(0,0,36,0,7);go();c.beginPath();c.fillStyle="#3b1d00";
+    c.moveTo(6,-28);c.lineTo(-16,4);c.lineTo(-1,4);c.lineTo(-8,28);c.lineTo(16,-6);c.lineTo(1,-6);c.closePath();c.fill()}
+  else if(k==="G"){c.ellipse(0,14,24,34,-.12,0,7);go();[[-22,-30,9],[-6,-38,10],[10,-36,9],[23,-27,8],[31,-14,7]].forEach(([x,y,r])=>{c.beginPath();c.arc(x,y,r,0,7);go()})}
+  else if(k==="H"){rr(c,-34,-6,64,44,14);go();for(let i=0;i<4;i++){rr(c,-34+i*16,-34,17,36,8);c.fill();c.stroke()}
+    rr(c,-46,-4,22,30,10);go();c.beginPath();c.moveTo(-30,26);c.lineTo(22,26);c.lineWidth=4;c.stroke()}
+  else if(k==="K"){for(let i=0;i<24;i++){const a=i*Math.PI/12,r=i%2?32:52;c.lineTo(Math.cos(a)*r*1.1,Math.sin(a)*r)}c.closePath();go();
+    c.fillStyle="#3b1d00";c.font=`400 24px ${BF}`;c.textAlign="center";c.textBaseline="middle";c.fillText("POW",0,2)}
+  else if(k==="U"){c.arc(0,-8,36,Math.PI*.82,Math.PI*2.18);c.lineTo(20,34);c.lineTo(-20,34);c.closePath();go();
+    c.fillStyle="#3b1d00";c.beginPath();c.ellipse(-14,-8,10,12,0,0,7);c.ellipse(14,-8,10,12,0,0,7);c.fill();
+    c.beginPath();c.moveTo(0,6);c.lineTo(-6,16);c.lineTo(6,16);c.closePath();c.fill();for(let i=-1;i<=1;i++)c.fillRect(i*10-2,24,4,10)}
+  else if(k==="X"){[[-30,6,.8],[30,6,.8],[0,-4,1]].forEach(([x,y,s])=>{c.beginPath();c.arc(x,y-14*s,15*s,0,7);go();c.beginPath();c.arc(x,y+30*s,26*s,Math.PI,0);c.closePath();go()})}
+  else{for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?20:46;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.closePath();go()}}
+/* badge drawn in a 200 x 300 box, scaled to fit w x h */
+function drawBadge(c,x,y,w,h,f){const s=Math.min(w/200,h/300),hero=f.side!=="V";c.save();c.translate(x+(w-200*s)/2,y+(h-300*s)/2);c.scale(s,s);
+  rr(c,0,0,200,300,18);c.save();c.clip();
+  let g=c.createLinearGradient(0,0,120,300);g.addColorStop(0,hero?"#2f8bff":"#ff3b4e");g.addColorStop(1,hero?"#0b2a66":"#5e0716");c.fillStyle=g;c.fillRect(0,0,200,300);
+  c.save();c.translate(100,128);c.fillStyle="rgba(255,210,63,.1)";for(let i=0;i<16;i+=2){c.beginPath();c.moveTo(0,0);c.arc(0,0,260,i*Math.PI/8,(i+1)*Math.PI/8);c.closePath();c.fill()}
+  g=c.createRadialGradient(0,0,0,0,0,80);g.addColorStop(0,"rgba(255,246,230,.28)");g.addColorStop(1,"rgba(255,246,230,0)");c.fillStyle=g;c.fillRect(-100,-128,200,300);
+  const k=(()=>{for(const ch of "GUXTMKH")if((f.t||"").includes(ch))return ch;return null})();
+  c.scale(1.05,1.05);emblem(c,k);c.restore();
+  const tl=k?TAGN[k]:(hero?"HERO":"VILLAIN");c.font=`800 15px ${RF}`;const tw=c.measureText(tl).width+20;
+  rr(c,100-tw/2,186,tw,24,12);c.fillStyle="rgba(10,3,20,.7)";c.fill();c.fillStyle="#fff6e6";c.textAlign="center";c.textBaseline="middle";c.fillText(tl,100,199);
+  /* monogram crest */
+  c.save();c.translate(14,14);c.beginPath();c.moveTo(0,0);c.lineTo(52,0);c.lineTo(52,36);c.quadraticCurveTo(52,56,26,66);c.quadraticCurveTo(0,56,0,36);c.closePath();
+  c.fillStyle=hero?"#0b2a66":"#5e0716";c.fill();c.lineWidth=4;c.strokeStyle="#ffd23f";c.stroke();
+  const ini=initials(f.n);c.fillStyle="#fff6e6";c.font=`400 ${ini.length>1?20:26}px ${BF}`;c.textAlign="center";c.textBaseline="middle";c.fillText(ini,26,30);c.restore();
+  if(f.side==="V"&&f.p>=90){c.save();c.translate(200,0);c.rotate(Math.PI/4);c.fillStyle="#ffd23f";c.fillRect(-60,26,120,26);c.fillStyle="#3b1d00";c.font=`400 16px ${BF}`;c.textAlign="center";c.textBaseline="middle";c.fillText("BOSS",0,40);c.restore()}
+  /* from strip */
+  c.fillStyle="#ffd23f";c.fillRect(0,226,200,74);c.fillStyle="#8a3b00";c.fillRect(0,226,200,4);
+  c.fillStyle="#8a3b00";c.font=`800 12px ${RF}`;c.textAlign="center";c.textBaseline="top";c.fillText("FROM",100,236);
+  c.fillStyle="#2a1200";const F=fitT(c,(f.s||"House fighter").toUpperCase(),z=>`400 ${z}px ${BF}`,180,46,22,11,1.05,2);drawL(c,F,100,252+(44-F.L.length*F.s*1.05)/2,1.05);
+  c.restore();rr(c,2,2,196,296,16);c.lineWidth=4;c.strokeStyle="rgba(255,210,63,.9)";c.stroke();c.restore()}
+/* poster lookup, cached on the device for 30 days */
+let tmc={};try{tmc=JSON.parse(localStorage.getItem("fn_tmdb")||"{}")}catch(e){}
+const tmGet=id=>{const e=tmc[id];if(e&&Date.now()-e[1]<2592e6)return Promise.resolve(e[0]);
+  return fetch(`https://api.themoviedb.org/3/${id[0]==="t"?"tv":"movie"}/${id.slice(1)}?api_key=${TMDB_KEY}`).then(r=>r.ok?r.json():null)
+    .then(j=>{const p=j&&j.poster_path||"";tmc[id]=[p,Date.now()];try{localStorage.setItem("fn_tmdb",JSON.stringify(tmc))}catch(e){}return p}).catch(()=>"")};
+const bdC={};
+function badgeImg(f,w,h){const k=f.n+"|"+f.side+"|"+w+"x"+h;if(!bdC[k]){const b=mkC(w,h);drawBadge(b.getContext("2d"),0,0,w,h,f);bdC[k]=b}return bdC[k]}
+const artTok={};
+function setArt(side,f){const a=$("a"+side);if(!a)return;const cv=a.querySelector("canvas"),im=a.querySelector("img"),x=cv.getContext("2d");
+  x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);drawBadge(x,0,0,cv.width,cv.height,f);
+  const t=artTok[side]=(artTok[side]||0)+1;if(!document.fonts.check("16px Bungee"))loadFonts().then(()=>{if(artTok[side]===t){x.clearRect(0,0,cv.width,cv.height);drawBadge(x,0,0,cv.width,cv.height,f)}});im.classList.remove("on");a.classList.remove("poster");
+  const id=TMDB[f.n];if(!id||$("c"+side).classList.contains("spin"))return;
+  tmGet(id).then(p=>{if(!p||artTok[side]!==t)return;im.onload=()=>{if(artTok[side]===t){im.classList.add("on");a.classList.add("poster")}};
+    im.alt=f.n+" poster";im.src="https://image.tmdb.org/t/p/w342"+p})}
+
 /* PICK THE BEST LINES */
 function bestLines(rd,max){const L=rd.lines.filter(l=>l.t&&l.t.length<=260),seen=new Set();
   const top=L.slice().sort((a,b)=>b.s-a.s).filter(l=>!seen.has(l.t)&&seen.add(l.t)).slice(0,max);return top.sort((a,b)=>a.i-b.i)}
@@ -1711,9 +1779,10 @@ function drawSlide(c,p,kind,n,N){const W=SW,H=SH,P=[p.a,p.b],w=P[p.wi],l=P[1-p.w
     c.fillStyle=PC.dim;let F=fitT(c,"Live from "+p.ven,s=>`600 ${s}px ${RF}`,W-220,80,34,24,1.2,2);drawL(c,F,W/2,212,1.2);
     const bx=110,bw=W-220;
     for(let i=0;i<2;i++){const y=i?790:330,f=P[i];panel(c,bx,y,bw,270,i?"V":"H");
-      c.fillStyle=PC.cream;c.font=`800 28px ${RF}`;c.textAlign="center";c.textBaseline="top";c.fillText(i?"BAD GUY":"GOOD GUY",W/2,y+30);
-      c.fillStyle=PC.ink;F=fitT(c,f.n.toUpperCase(),s=>`400 ${s}px ${BF}`,bw-80,140,88,40,1.05,2);drawL(c,F,W/2,y+70+(140-F.L.length*F.s*1.05)/2,1.05);
-      c.fillStyle=PC.cream;F=fitT(c,f.s,s=>`600 ${s}px ${RF}`,bw-80,36,30,20,1.1,1);drawL(c,F,W/2,y+222,1.1)}
+      c.drawImage(badgeImg(f,160,240),bx+26,y+15);const cx=bx+206+(bw-236)/2,tw=bw-256;
+      c.fillStyle=PC.cream;c.font=`800 28px ${RF}`;c.textAlign="center";c.textBaseline="top";c.fillText(i?"BAD GUY":"GOOD GUY",cx,y+30);
+      c.fillStyle=PC.ink;F=fitT(c,f.n.toUpperCase(),s=>`400 ${s}px ${BF}`,tw,140,80,34,1.05,2);drawL(c,F,cx,y+70+(140-F.L.length*F.s*1.05)/2,1.05);
+      c.fillStyle=PC.cream;F=fitT(c,f.s,s=>`600 ${s}px ${RF}`,tw,36,30,20,1.1,1);drawL(c,F,cx,y+222,1.1)}
     c.save();c.translate(W/2,700);c.rotate(-.14);gold(c,"VS",0,0,170);c.restore();
     if(p.grudge||p.rematch)pill(c,p.grudge?"GRUDGE MATCH":"REMATCH",W/2,1082,30,PC.vil,"#fff");
     gold(c,"WHO WINS?",W/2,1185,84);
@@ -1766,9 +1835,9 @@ function drawSlide(c,p,kind,n,N){const W=SW,H=SH,P=[p.a,p.b],w=P[p.wi],l=P[1-p.w
     footer(c,W,H,n,N);return}
   if(kind==="winner"){const ws=p.wi?"V":"H";
     c.font=`800 34px ${RF}`;c.fillStyle=PC.dim;c.textAlign="center";c.textBaseline="middle";c.fillText("AND YOUR WINNER IS",W/2,130);
-    panel(c,110,180,W-220,330,ws);
-    c.fillStyle=PC.ink;let F=fitT(c,w.n.toUpperCase(),s=>`400 ${s}px ${BF}`,W-300,190,104,44,1.05,2);drawL(c,F,W/2,205+(190-F.L.length*F.s*1.05)/2,1.05);
-    c.fillStyle=PC.cream;F=fitT(c,howTxt(p).toUpperCase(),s=>`800 ${s}px ${RF}`,W-300,44,34,22,1.1,1);drawL(c,F,W/2,430,1.1);
+    panel(c,110,180,W-220,330,ws);c.drawImage(badgeImg(w,196,294),134,198);const cx=(350+W-140)/2,tw=W-140-350-20;
+    c.fillStyle=PC.ink;let F=fitT(c,w.n.toUpperCase(),s=>`400 ${s}px ${BF}`,tw,190,96,36,1.05,2);drawL(c,F,cx,205+(190-F.L.length*F.s*1.05)/2,1.05);
+    c.fillStyle=PC.cream;F=fitT(c,howTxt(p).toUpperCase(),s=>`800 ${s}px ${RF}`,tw,44,34,20,1.1,1);drawL(c,F,cx,430,1.1);
     let y=550;if(p.upset){pill(c,"UPSET!",W/2,y,34,PC.gold,"#3b1d00");y+=90}
     const qh=H-140-y-(p.loseT?190:20);rr(c,90,y,W-180,qh,26);c.fillStyle="rgba(10,3,20,.62)";c.fill();c.lineWidth=3;c.strokeStyle="rgba(255,210,63,.45)";c.stroke();
     gold(c,"“",150,y+70,120,{align:"left"});
@@ -1816,8 +1885,8 @@ function drawFrame(c,p,pl,t){const W=VW,Hh=VH,P=pl.P;bg(c,W,Hh);
       if(t<stop){const reel=i?pl.reelB:pl.reelA,sp=Math.max(.15,1-t/stop),pos=t*22*sp+t*6,idx=Math.floor(pos),fr=pos-idx;
         for(let k=-1;k<=1;k++){const nm=reel[(idx+k+reel.length)%reel.length];c.globalAlpha=k?.35:.9;vName(c,nm,W/2,y+90+(k-fr+.5)*170-60,W-260,170,78)}
         c.globalAlpha=1}
-      else{const k=ease((t-stop)/.25);c.translate(W/2,y+210);c.scale(1.25-.25*k,1.25-.25*k);c.translate(-W/2,-(y+210));vName(c,P[i].n,W/2,y+110,W-260,200,92);
-        c.fillStyle=PC.cream;const F=fitT(c,P[i].s,s=>`600 ${s}px ${RF}`,W-260,40,34,22,1.1,1);drawL(c,F,W/2,y+300,1.1)}
+      else{const k=ease((t-stop)/.25);c.translate(W/2,y+210);c.scale(1.25-.25*k,1.25-.25*k);c.translate(-W/2,-(y+210));c.drawImage(badgeImg(P[i],156,234),124,y+94);const cx=(300+W-110)/2;vName(c,P[i].n,cx,y+110,W-440,200,84);
+        c.fillStyle=PC.cream;const F=fitT(c,P[i].s,s=>`600 ${s}px ${RF}`,W-440,40,34,20,1.1,1);drawL(c,F,cx,y+300,1.1)}
       c.restore()}
     if(t>2.6){const k=ease((t-2.6)/.3),s=4-3*k;c.save();c.translate(W/2,960);c.rotate(-.14);c.scale(s,s);c.globalAlpha=Math.min(1,k*2);gold(c,"VS",0,0,210);c.restore();
       if(t<2.85){c.fillStyle=`rgba(255,246,230,${(2.85-t)/.25*.8})`;c.fillRect(-50,-50,W+100,Hh+100)}}
@@ -1914,6 +1983,7 @@ $("pSaveV").addEventListener("click",async()=>{if(!vid)return;const r=await shar
 
 chips();
 board();
+setArt("H",{n:"?",s:"Press fight",side:"H",t:""});setArt("V",{n:"?",s:"Press fight",side:"V",t:""});
 }
 </script>
 </body>
