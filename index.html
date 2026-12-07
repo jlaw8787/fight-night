@@ -1374,9 +1374,10 @@ const STIPS=[
  {pre:`Winner gets their face on the arena's coffee mugs.`,post:(w,l)=>`The coffee mugs are going to print tonight with ${ps(w)} face on them.`}];
 
 /* PRE-FIGHT */
+const same=f=>{const a=f.n.toLowerCase().replace(/^the /,""),b=String(f.s||"").toLowerCase().replace(/^the /,"");return !b||b!=="marvel"&&b!=="dc"&&(a.includes(b)||b.includes(a))};
 const INTRO=[
- (a,b,g)=>`Live from ${g.ven.n}! In the blue corner, all the way from ${a.s}, ${a.n}! And in the red corner, straight out of ${b.s}, ${b.n}!`,
- (a,b,g)=>`Good evening and welcome to ${g.ven.n}! Tonight's main event: ${a.n} from ${a.s} against ${b.n} from ${b.s}.`,
+ (a,b,g)=>`Live from ${g.ven.n}! In the blue corner, ${same(a)?"the one and only":"all the way from "+a.s+","} ${a.n}! And in the red corner, ${same(b)?"the one and only":"straight out of "+b.s+","} ${b.n}!`,
+ (a,b,g)=>`Good evening and welcome to ${g.ven.n}! Tonight's main event: ${a.n}${same(a)?"":" from "+a.s} against ${b.n}${same(b)?"":" from "+b.s}.`,
  (a,b,g)=>`Nobody asked for ${a.n} vs ${b.n}. Everybody bought a ticket anyway. Welcome to ${g.ven.n}!`,
  (a,b,g)=>`${g.ven.n[0].toUpperCase()+g.ven.n.slice(1)} is full. Half of them came to see ${a.n}. The other half are just scared of ${b.n}.`,
  (a,b,g)=>`Ladies and gentlemen, children of all ages, we come to you tonight from ${g.ven.n}. ${a.n}. ${b.n}. Let's go!`,
@@ -1876,7 +1877,7 @@ function buildFight(a,b,label){
   const rw=recOf(w.n);say(cn,`${w.n} moves to ${rw[0]+1}-${rw[1]} this season. ${chance(.5)?"Goodnight, everybody!":"What a night. Drive home safe."}`);
   const when=!S.cards&&f!=="FORFEIT"&&f!=="DISQUALIFICATION"||f==="FORFEIT"||f==="DISQUALIFICATION"?` in round ${end.r}`:"";
   const post={a,b,wi:end.w,how:f,r:end.r,dec:!!S.cards,cards:S.cards?S.cards.map(c=>c.slice()):null,rounds:PR,fin,ko:(f==="KNOCKOUT"||f==="TKO")?C.ko:"",
-    quote:cap(qv.replace(/^"|"$/g,"")),loseT,story:storyT,upset,next:g.next?g.next.n:"",ven:ven.n,ref:ref.n,cn,kn,stip:stip?stip.pre:"",odds:[odds(pa),odds(1-pa)],rec:[ra.slice(),rb.slice()],
+    quote:w.act?"...":cap(qv.replace(/^"|"$/g,"")),loseT,story:storyT,upset,next:g.next?g.next.n:"",ven:ven.n,ref:ref.n,cn,kn,stip:stip?stip.pre:"",odds:[odds(pa),odds(1-pa)],rec:[ra.slice(),rb.slice()],
     grudge:isRival(a,b),rematch:!!prev,label:label||"",hpEnd:[F[0].hp,F[1].hp],pre:PRE};
   return {E,w,l,f,when,upset,cards:S.cards?S.cards.map(c=>end.w===0?c[0]+"-"+c[1]:c[1]+"-"+c[0]):null,ref,ven,post};
 }
