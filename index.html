@@ -2015,6 +2015,17 @@ function matchup(a,b){
 
 /* IN THE ROUNDS */
 const ps=f=>/s$/i.test(f.n)?f.n+"'":f.n+"'s";
+/* plural fighters: groups and tag teams take plural verbs ("The Daleks cop it", not "cops") */
+const isPl=f=>!!f&&/X/.test(f.t||"")&&!/^(The A-Team|Team Rocket)$/.test(f.n);
+const PLV={is:"are",has:"have",was:"were",does:"do",goes:"go","doesn't":"don't","isn't":"aren't","hasn't":"haven't","wasn't":"weren't"};
+const PLSTOP=/^(vs|as|us|thus|this|his|hers|its|always|perhaps|sometimes|plus|less|across|bonus|fans|supporters|odds|chances|hopes|chaos|nervous|famous|serious|glorious)$/;
+const plVerb=w=>PLV[w]||(/(ch|sh|x|ss|zz)es$/.test(w)?w.slice(0,-2):/[^aeiou]ies$/.test(w)?w.slice(0,-3)+"y":w.slice(0,-1));
+const PLADV="just|never|finally|still|suddenly|actually|completely|only|both|maybe|once|already|really|always|clearly|instantly|immediately|now|somehow|calmly|quietly|simply";
+const reEsc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+const plFix=(t,L)=>{for(const f of L)if(isPl(f))for(const n of new Set([f.n,f.sn].filter(Boolean))){
+  const ok=w=>!(/ss$/.test(w)||PLSTOP.test(w)||(/n't$/.test(w)&&!PLV[w])),hd="(\\b"+reEsc(n)+"(?: (?:"+PLADV+"))?) ([a-z]+s|[a-z]+n't)\\b";
+  t=t.replace(new RegExp(hd+"([^.!?;:\"]{0,45}? and )([a-z]+s)\\b","g"),(m,a,w,mid,w2)=>ok(w)?a+" "+plVerb(w)+mid+(ok(w2)?plVerb(w2):w2):m);
+  t=t.replace(new RegExp(hd,"g"),(m,a,w)=>ok(w)?a+" "+plVerb(w):m)}return t};
 const fill=(t,y)=>t.split("@'s").join(ps(y)).split("@").join(y.n);
 const noQ=a=>a.filter(f=>!/\.q\b/.test(String(f)));
 const HYPE=[
@@ -2363,7 +2374,7 @@ function buildFight(a,b,label){
   const g={ref,ven},RA="Ring announcer",cn=C.n,kn=K.n,P=[a,b];
   const said=new Set();let curHP=[100,100],short=false;const canShort=(a.sn||a.n)!==(b.sn||b.n);
   const shorten=t=>{if(!short||!canShort)return t;for(const f of P)if(f.sn&&f.sn!==f.n){if(/s$/i.test(f.n))t=t.split(f.n+"'").join(ps({n:f.sn}));t=t.split(f.n).join(f.sn)}return t};
-  const say=(who,t,o)=>{if(o&&o.cls==="rd")short=true;const c=cap(who==="Ring announcer"?t:shorten(t));if(c.length>25&&said.has(c))return "";said.add(c);E.push(Object.assign({who,t:c},o||{}));if(o&&o.hp)curHP=o.hp.slice();return c};
+  const say=(who,t,o)=>{if(o&&o.cls==="rd")short=true;t=plFix(t,P);const c=cap(who==="Ring announcer"?t:shorten(t));if(c.length>25&&said.has(c))return "";said.add(c);E.push(Object.assign({who,t:c},o||{}));if(o&&o.hp)curHP=o.hp.slice();return c};
   const PR=[];let pr=null;const hl=(t,sc,tag)=>{if(pr&&t){const e=E[E.length-1];if(e&&e.t===t&&tag!=="EXCHANGE")e.tag=tag;pr.lines.push({t,s:sc+Math.random()*3,tag,i:pr.lines.length,who:e&&e.t===t?e.who:"",hp:curHP.slice()})}};
   const S=simulate(a,b),F=S.F;
   const pa=probA(a,b),fav=pa>=.5?a:b,dog=fav===a?b:a;
@@ -2674,7 +2685,7 @@ function buildTag(A,B){
   const said=new Set();let curHP=[100,100],short=false;const canShort=new Set(P.map(f=>f.sn||f.n)).size===4;
   const shorten=t=>{if(!short||!canShort)return t;for(const f of P)if(f.sn&&f.sn!==f.n){if(/s$/i.test(f.n))t=t.split(f.n+"'").join(ps({n:f.sn}));t=t.split(f.n).join(f.sn)}return t};
   const avg=h=>[Math.round((h[0]+h[1])/2),Math.round((h[2]+h[3])/2)];
-  const say=(who,t,o)=>{if(o&&o.cls==="rd")short=true;const c=cap(who==="Ring announcer"?t:shorten(t));if(c.length>25&&said.has(c))return "";said.add(c);const e=Object.assign({who,t:c},o||{});if(e.h4){e.hp=avg(e.h4);curHP=e.hp.slice()}E.push(e);return c};
+  const say=(who,t,o)=>{if(o&&o.cls==="rd")short=true;t=plFix(t,TT.concat(P));const c=cap(who==="Ring announcer"?t:shorten(t));if(c.length>25&&said.has(c))return "";said.add(c);const e=Object.assign({who,t:c},o||{});if(e.h4){e.hp=avg(e.h4);curHP=e.hp.slice()}E.push(e);return c};
   const PR=[];let pr=null;const hl=(t,sc,tag)=>{if(pr&&t){const e=E[E.length-1];if(e&&e.t===t&&tag!=="EXCHANGE")e.tag=tag;pr.lines.push({t,s:sc+Math.random()*3,tag,i:pr.lines.length,who:e&&e.t===t?e.who:"",hp:curHP.slice()})}};
   const S=simTag(A,B),F=S.F,mateOf=f=>P[P.indexOf(f)^1],sideOf=f=>P.indexOf(f)<2?0:1;
   const pa=probA(TA,TB),fav=pa>=.5?TA:TB,dog=fav===TA?TB:TA;
