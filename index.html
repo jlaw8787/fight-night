@@ -2024,7 +2024,7 @@ const PLADV="just|never|finally|still|suddenly|actually|completely|only|both|may
 const reEsc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
 const plFix=(t,L)=>{for(const f of L)if(isPl(f))for(const n of new Set([f.n,f.sn].filter(Boolean))){
   const ok=w=>!(/ss$/.test(w)||PLSTOP.test(w)||(/n't$/.test(w)&&!PLV[w])),hd="(\\b"+reEsc(n)+"(?: (?:"+PLADV+"))?) ([a-z]+s|[a-z]+n't)\\b";
-  t=t.replace(new RegExp(hd+"([^.!?;:\"]{0,45}? and )([a-z]+s)\\b","g"),(m,a,w,mid,w2)=>ok(w)?a+" "+plVerb(w)+mid+(ok(w2)?plVerb(w2):w2):m);
+  t=t.replace(new RegExp(hd+"([^.!?;:\"]{0,45}? and )([a-z]+s)\\b","g"),(m,a,w,mid,w2)=>ok(w)?a+" "+plVerb(w)+mid.replace(/(, )([a-z]+s)(?=,| and )/g,(q,c,v)=>ok(v)?c+plVerb(v):q)+(ok(w2)?plVerb(w2):w2):m);
   t=t.replace(new RegExp(hd,"g"),(m,a,w)=>ok(w)?a+" "+plVerb(w):m)}return t};
 const fill=(t,y)=>t.split("@'s").join(ps(y)).split("@").join(y.n);
 const noQ=a=>a.filter(f=>!/\.q\b/.test(String(f)));
