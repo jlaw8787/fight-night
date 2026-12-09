@@ -3432,11 +3432,17 @@ function dl(blob,name){const a=document.createElement("a"),u=URL.createObjectURL
 async function shareFiles(list){const files=list.map(f=>new File([f.blob],f.name,{type:f.blob.type}));
   try{if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files});return"shared"}}catch(e){if(e&&e.name==="AbortError")return"cancel"}
   return null}
+/* Inside the Claude artifact viewer, files go through its own save prompt */
+let CDL=null;try{if(window.claude&&typeof window.claude.use==="function")window.claude.use("downloads").then(d=>{CDL=d||null;if(CDL&&!$("posts").hidden)$("pFrame").hidden=true}).catch(()=>{})}catch(e){}
+async function cSave(blob,name){if(!CDL)return null;
+  try{await CDL.save({filename:name,data:blob});return"saved"}
+  catch(e){const c=e&&e.code;if(c==="declined")return"cancel";if(c==="rate_limited"){pmsg("A save is already waiting. Finish that one, then try again.");return"cancel"}
+    if(c==="host_unavailable"){pmsg("This app can't save files. Open the artifact in a browser or on a computer to save it.");return"cancel"}return null}}
 
 /* THE POSTS PANEL */
 let slides=[],vid=null;
 const pmsg=t=>{$("pMsg").textContent=t};
-async function openPosts(){if(!post)return;const pn=$("posts");pn.hidden=false;let framed=false;try{framed=window.top!==window}catch(e){framed=true}$("pFrame").hidden=!framed;document.body.style.overflow="hidden";
+async function openPosts(){if(!post)return;const pn=$("posts");pn.hidden=false;let framed=false;try{framed=window.top!==window}catch(e){framed=true}$("pFrame").hidden=!framed||!!CDL;document.body.style.overflow="hidden";
   $("pTitle").textContent=post.a.n+" vs "+post.b.n;$("pGrid").innerHTML="";pmsg("Drawing the slides...");
   vid=null;$("pVid").hidden=true;$("pVidBox").hidden=true;for(const [id,tx] of [["pRec","Record the quick one"],["pFull","Record the full fight"]]){$(id).disabled=false;$(id).textContent=tx}$("pSaveV").hidden=true;
   for(const s of slides)URL.revokeObjectURL(s.url);slides=await makeSlides(post);
@@ -3447,7 +3453,7 @@ async function openPosts(){if(!post)return;const pn=$("posts");pn.hidden=false;l
 function closePosts(){$("posts").hidden=true;$("pBig").hidden=true;document.body.style.overflow=""}
 let bigI=0;
 function bigSlide(i){bigI=i;$("pBigImg").src=slides[i].url;$("pBigN").textContent=(i+1)+" / "+slides.length;$("pBig").hidden=false}
-async function saveOne(f){const r=await shareFiles([f]);if(r==="shared"||r==="cancel")return;dl(f.blob,f.name);pmsg("Saved "+f.name+". If nothing downloaded, press and hold the big picture and pick Save to Photos.")}
+async function saveOne(f){const c=await cSave(f.blob,f.name);if(c==="saved"){pmsg("Saved "+f.name+".");return}if(c==="cancel")return;const r=await shareFiles([f]);if(r==="shared"||r==="cancel")return;dl(f.blob,f.name);pmsg("Saved "+f.name+". If nothing downloaded, press and hold the big picture and pick Save to Photos.")}
 $("mk").addEventListener("click",openPosts);
 $("pClose").addEventListener("click",closePosts);
 $("posts").addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("pBig").hidden)$("pBig").hidden=true;else closePosts()}});
@@ -3455,10 +3461,12 @@ $("pBigClose").addEventListener("click",()=>$("pBig").hidden=true);
 $("pPrev").addEventListener("click",()=>bigSlide((bigI+slides.length-1)%slides.length));
 $("pNext").addEventListener("click",()=>bigSlide((bigI+1)%slides.length));
 $("pSave1").addEventListener("click",()=>saveOne(slides[bigI]));
-$("pAll").addEventListener("click",async()=>{if(!slides.length)return;const r=await shareFiles(slides);
+$("pAll").addEventListener("click",async()=>{if(!slides.length)return;
+  if(CDL){const c=await cSave(await zipFiles(slides),"fight-night-slides.zip");if(c==="saved"){pmsg("Saved a zip with all "+slides.length+" slides.");return}if(c==="cancel")return}
+  const r=await shareFiles(slides);
   if(r==="shared"){pmsg("Sent to your share sheet. Pick Save Images to put them in Photos.");return}if(r==="cancel")return;
   dl(await zipFiles(slides),"fight-night-slides.zip");pmsg("Downloaded a zip with all "+slides.length+" slides.")});
-$("pZip").addEventListener("click",async()=>{if(!slides.length)return;dl(await zipFiles(slides),"fight-night-slides.zip");pmsg("Downloaded a zip with all "+slides.length+" slides.")});
+$("pZip").addEventListener("click",async()=>{if(!slides.length)return;const z=await zipFiles(slides);const c=await cSave(z,"fight-night-slides.zip");if(c==="saved"){pmsg("Saved a zip with all "+slides.length+" slides.");return}if(c==="cancel")return;dl(z,"fight-night-slides.zip");pmsg("Downloaded a zip with all "+slides.length+" slides.")});
 async function recVid(full){SFX.unlock();const b=$(full?"pFull":"pRec"),o=$(full?"pRec":"pFull");if(b.disabled||o.disabled)return;b.disabled=o.disabled=true;
   if(vid){URL.revokeObjectURL(vid.url);vid=null}$("pVid").hidden=true;$("pSaveV").hidden=true;$("pVidBox").hidden=false;
   const label=full?"Record the full fight":"Record the quick one";
@@ -3474,7 +3482,9 @@ $("pFull").addEventListener("click",()=>recVid(true));
   show();$("slw").onclick=()=>mv(-1);$("fst").onclick=()=>mv(1);
   $("pp").onclick=()=>{paused=!paused;$("pp").textContent=paused?"Play":"Pause";$("ring").classList.toggle("paused",paused)}}
 $("sv").addEventListener("click",async()=>{if(!post)return;SFX.unlock();await openPosts();$("pFull").scrollIntoView({block:"center"});recVid(true)});
-$("pSaveV").addEventListener("click",async()=>{if(!vid)return;const r=await shareFiles([vid]);
+$("pSaveV").addEventListener("click",async()=>{if(!vid)return;
+  const c=await cSave(vid.blob,vid.name);if(c==="saved"){pmsg("Saved "+vid.name+". On a phone, pick Save Video to put it in Photos.");return}if(c==="cancel")return;
+  const r=await shareFiles([vid]);
   if(r==="shared"){pmsg("Pick Save Video to put it in Photos.");return}if(r==="cancel")return;
   dl(vid.blob,vid.name);pmsg(/iPhone|iPad|iPod/.test(navigator.userAgent)?"Saved to the Files app. Open Files, tap the video, tap Share, then Save Video to put it in Photos.":"Downloaded "+vid.name+". On Android it's in your Downloads folder and shows in Gallery.")});
 
