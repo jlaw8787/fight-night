@@ -261,7 +261,7 @@ header{position:relative}
   </section>
   <section class="psec">
    <h3>Video</h3>
-   <p>9:16 for Reels, TikTok or Stories. Quick one is about 15 seconds. Full fight is the spin, then the Ringside calls round by round, then the result, about 45 to 70 seconds. Both record live, so keep this screen open until it finishes.</p>
+   <p>9:16 for Reels, TikTok or Stories. Quick one is about 15 seconds. Full fight is the spin, then the Ringside calls round by round, then the result, up to 59 seconds. Both record live, so keep this screen open until it finishes.</p>
    <div class="pbtns"><button class="main" id="pFull">Record the full fight</button><button class="sm" id="pRec">Record the quick one</button><button class="sm" id="pSaveV" hidden>Save the video</button></div>
    <div class="precbox" id="pVidBox" hidden><canvas id="pCan" width="1080" height="1920"></canvas><div class="pbar"><i id="pBar"></i></div></div>
    <video class="pvid" id="pVid" hidden controls playsinline loop muted></video>
@@ -3565,8 +3565,8 @@ function drawFrame(c,p,pl,t){const W=VW,Hh=VH,P=pl.P;bg(c,W,Hh);
     arrow(c,W/2+Math.sin(lt*8)*30,1340,90,PC.ink);
     c.font=`600 38px ${RF}`;c.fillStyle=PC.dim;c.textAlign="center";c.textBaseline="middle";c.fillText(p.a.n+" vs "+p.b.n,W/2,1520);c.globalAlpha=1}
   c.restore()}
-/* FULL FIGHT VIDEO: the spin, then the Ringside feed round by round, then the result (about 45 to 70 seconds) */
-const FULL_MAX=72,F_IN=4.2,F_FIN=4,F_WIN=4,F_END=3,FT=700,FB=1770;
+/* FULL FIGHT VIDEO: the spin, then the Ringside feed round by round, then the result (capped at 59 seconds) */
+const FULL_MAX=58.8,F_IN=4.2,F_FIN=4,F_WIN=4,F_END=3,FT=700,FB=1770;
 const lineDur=t=>Math.max(2.2,Math.min(5,1.3+t.length/28));
 const itDur=x=>x.kind==="rd"?1.3:lineDur(x.t);
 function fullPlan(p){const base=vidPlan(p),it=[];
@@ -3579,7 +3579,9 @@ function fullPlan(p){const base=vidPlan(p),it=[];
     for(let i=0;i<it.length;i++){const x=it[i];if(x.kind!=="line"||x.s>=99||RED.has(x.tag))continue;
       if(it.filter(y=>y.kind==="line"&&y.r===x.r&&y.s<99).length<=2)continue;if(wi<0||x.s<it[wi].s)wi=i}
     if(wi<0)break;it.splice(wi,1)}
-  let t=F_IN,prev=[100,100];for(const x of it){x.t0=t;x.d=itDur(x);t+=x.d;x.prev=prev;if(x.kind==="line")prev=x.hp;else x.hp=prev}
+  /* still over after trimming? speed every line up a touch so the whole video stays under the cap */
+  const sq=Math.min(1,room/Math.max(1,tot()));
+  let t=F_IN,prev=[100,100];for(const x of it){x.t0=t;x.d=itDur(x)*sq;t+=x.d;x.prev=prev;if(x.kind==="line")prev=x.hp;else x.hp=prev}
   return{base,it,fe:t,total:t+F_FIN+F_WIN+F_END,P:base.P}}
 function feedLay(c,x){if(x.h)return x.h;
   if(x.kind==="rd")return x.h=120;
