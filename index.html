@@ -3402,7 +3402,25 @@ const tmGet=id=>{const e=tmc[id];if(e&&Date.now()-e[1]<2592e6)return Promise.res
   return fetch(`https://api.themoviedb.org/3/${id[0]==="t"?"tv":"movie"}/${id.slice(1)}?api_key=${TMDB_KEY}`).then(r=>r.ok?r.json():null)
     .then(j=>{const p=j&&j.poster_path||"";tmc[id]=[p,Date.now()];try{localStorage.setItem("fn_tmdb",JSON.stringify(tmc))}catch(e){}return p}).catch(()=>"")};
 const bdC={};
-function badgeImg(f,w,h){const k=f.n+"|"+f.side+"|"+w+"x"+h;if(!bdC[k]){const b=mkC(w,h);drawBadge(b.getContext("2d"),0,0,w,h,f);bdC[k]=b}return bdC[k]}
+/* POSTERS IN POSTS: loaded before slides or a video are made. No poster (or no internet) = drawn badge */
+const pImg={};
+function posterFor(f){const id=TMDB[f.n];if(!id)return Promise.resolve(null);if(pImg[f.n])return Promise.resolve(pImg[f.n]);
+  return new Promise(res=>{let done=false;const fin=v=>{if(done)return;done=true;if(v)pImg[f.n]=v;res(v)};setTimeout(()=>fin(null),8000);
+    tmGet(id).then(pp=>{if(!pp)return fin(null);const im=new Image();im.crossOrigin="anonymous";im.onload=()=>fin(im.naturalWidth?im:null);im.onerror=()=>fin(null);
+      im.src="https://image.tmdb.org/t/p/w500"+pp}).catch(()=>fin(null))})}
+const postFighters=p=>[p.a,p.b].flatMap(f=>f.mem||[f]);
+async function loadPosters(p){try{await Promise.all(postFighters(p).map(posterFor))}catch(e){}}
+function coverImg(c,im,x,y,w,h){const r=Math.max(w/im.naturalWidth,h/im.naturalHeight),iw=im.naturalWidth*r,ih=im.naturalHeight*r;c.drawImage(im,x+(w-iw)/2,y+(h-ih)/2,iw,ih)}
+function badgeImg(f,w,h){const M=f.mem||[f],have=M.map(m=>pImg[m.n]||null),k=f.n+"|"+f.side+"|"+w+"x"+h+"|"+have.map(x=>x?1:0).join("");
+  if(!bdC[k]){const b=mkC(w,h),c=b.getContext("2d");
+    if(!have.some(Boolean))drawBadge(c,0,0,w,h,f);
+    else{const s=w/200,R=16*s;c.save();rr(c,0,0,w,h,R);c.clip();c.fillStyle="#140726";c.fillRect(0,0,w,h);
+      const cw=w/M.length;M.forEach((m,i)=>{c.save();c.beginPath();c.rect(i*cw,0,cw,h);c.clip();
+        if(have[i])coverImg(c,have[i],i*cw,0,cw,h);else drawBadge(c,i*cw,0,cw,h,Object.assign({},m,{side:f.side}));c.restore()});
+      if(M.length>1){c.fillStyle="rgba(255,210,63,.95)";c.fillRect(cw-1.5*s,0,3*s,h)}
+      c.restore();rr(c,2*s,2*s,w-4*s,h-4*s,R);c.lineWidth=4*s;c.strokeStyle="rgba(255,210,63,.9)";c.stroke();
+      try{c.getImageData(0,0,1,1)}catch(e){M.forEach(m=>delete pImg[m.n]);return badgeImg(f,w,h)}}
+    bdC[k]=b}return bdC[k]}
 const artTok={};
 function setArt(side,f){const a=$("a"+side),cn=$("c"+side[0]);if(!a)return;const cv=a.querySelector("canvas"),im=a.querySelector("img"),x=cv.getContext("2d");
   x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);drawBadge(x,0,0,cv.width,cv.height,f);
@@ -3505,7 +3523,7 @@ function drawSlide(c,p,kind,n,N){const W=SW,H=SH,P=[p.a,p.b],w=P[p.wi],l=P[1-p.w
 }
 const slug=t=>String(t).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,30);
 const NAMES={cover:"cover",tape:"tale-of-the-tape",r1:"round-1",r2:"round-2",r3:"round-3",finish:"the-finish",winner:"winner",next:"who-next"};
-async function makeSlides(p){await loadFonts();const L=slideList(p),out=[],base="fight-night-"+slug(p.a.n)+"-vs-"+slug(p.b.n);
+async function makeSlides(p){await loadFonts();await loadPosters(p);const L=slideList(p),out=[],base="fight-night-"+slug(p.a.n)+"-vs-"+slug(p.b.n);
   for(let i=0;i<L.length;i++){const c=mkC(SW,SH);drawSlide(c.getContext("2d"),p,L[i],i+1,L.length);
     const blob=await new Promise(r=>c.toBlob(r,"image/png"));out.push({name:`${base}-${i+1}-${NAMES[L[i]]}.png`,blob,url:URL.createObjectURL(blob)})}
   return out}
@@ -3650,7 +3668,7 @@ async function h264(){if(typeof VideoEncoder==="undefined"||typeof VideoFrame===
     const cfg={codec,width:VW,height:VH,bitrate:8e6,framerate:FPS,avc:{format:"avc"}};
     try{const r=await VideoEncoder.isConfigSupported(cfg);if(r&&r.supported)return cfg}catch(e){}}
   return null}
-async function encodeVideo(p,canvas,onProg,full,cfg){await loadFonts();
+async function encodeVideo(p,canvas,onProg,full,cfg){await loadFonts();await loadPosters(p);
   const c=canvas.getContext("2d"),pl=full?fullPlan(p):vidPlan(p),DUR=full?pl.total:VDUR,draw=full?fullFrame:drawFrame,N=Math.ceil(DUR*FPS)+4;
   const target=new Mp4Muxer.ArrayBufferTarget(),mux=new Mp4Muxer.Muxer({target,video:{codec:"avc",width:VW,height:VH,frameRate:FPS},fastStart:"in-memory"});
   let err=null;const enc=new VideoEncoder({output:(ch,meta)=>mux.addVideoChunk(ch,meta),error:e=>{err=e}});enc.configure(cfg);
@@ -3663,7 +3681,7 @@ async function encodeVideo(p,canvas,onProg,full,cfg){await loadFonts();
   await enc.flush();if(err)throw err;enc.close();mux.finalize();onProg&&onProg(1);
   return new Blob([target.buffer],{type:"video/mp4"})}
 /* fallback for older browsers: live recording, also silent */
-async function liveVideo(p,canvas,onProg,full){await loadFonts();const type=vidType(false);if(!type||!canvas.captureStream)throw new Error("no-recorder");
+async function liveVideo(p,canvas,onProg,full){await loadFonts();await loadPosters(p);const type=vidType(false);if(!type||!canvas.captureStream)throw new Error("no-recorder");
   const c=canvas.getContext("2d"),pl=full?fullPlan(p):vidPlan(p),DUR=full?pl.total:VDUR,draw=full?fullFrame:drawFrame;draw(c,p,pl,0);
   const stream=canvas.captureStream(FPS),rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:8e6}),chunks=[];
   rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
