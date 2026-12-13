@@ -128,6 +128,27 @@ header{position:relative}
   <button class="sm" id="rV">New bad guy</button>
   <button class="sm" id="cp">Copy result</button>
 </div>
+<style>
+.holdrow{display:flex;justify-content:center;margin:-8px 0 18px}
+.hold{min-height:40px;padding:0 16px;border-radius:99px;background:rgba(0,0,0,.35);color:var(--gold);font:800 13px/1 Rubik,sans-serif;letter-spacing:.04em;box-shadow:0 0 0 2px rgba(255,210,63,.45) inset}
+.hold[aria-pressed=false]{color:var(--dim);box-shadow:0 0 0 2px rgba(201,184,220,.35) inset}
+.go.bell{animation:bell 1.1s ease-in-out infinite}
+@keyframes bell{50%{box-shadow:0 6px 0 #a35a00,0 0 70px rgba(255,210,63,.85)}}
+.fo{margin:0 0 6px;padding:16px;border-radius:16px;background:radial-gradient(ellipse at 50% 0%,rgba(255,210,63,.16),rgba(10,3,20,.7) 70%);box-shadow:0 0 0 2px rgba(255,210,63,.45) inset;animation:pop .35s ease-out}
+.fo-t{font-family:Bungee,Impact,sans-serif;color:var(--gold);text-align:center;font-size:22px;letter-spacing:.06em}
+.fo-g{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;margin:12px 0}
+.fo-s{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;font-size:13px;color:#ffe9c7}
+.fo-s.h{background:rgba(47,139,255,.18);box-shadow:0 0 0 2px rgba(90,166,255,.5) inset;text-align:left}
+.fo-s.v{background:rgba(255,59,78,.18);box-shadow:0 0 0 2px rgba(255,123,136,.5) inset;text-align:right}
+.fo-s b{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:clamp(14px,3vw,19px);line-height:1.1;color:var(--ink);overflow-wrap:anywhere;margin-bottom:2px}
+.fo-s i{font-style:normal;color:var(--gold);font-weight:800;font-size:11px;letter-spacing:.05em;text-transform:uppercase}
+.fo-vs{font-family:Bungee,Impact,sans-serif;color:var(--gold);font-size:26px;transform:rotate(-8deg)}
+.fo p{margin:6px 0 0;text-align:center}
+.fo .fo-h{color:var(--gold);font-weight:800;margin-top:12px}
+.live.fo-on{display:inline-flex}
+.live.fo-on::before{background:var(--gold);animation:none}
+</style>
+<div class="holdrow"><button class="hold" id="hold" aria-pressed="true">FACE-OFF PAUSE: ON</button></div>
 
 <style>
 .ring{background:var(--bg2);border-radius:20px;padding:clamp(16px,3vw,24px);box-shadow:0 0 0 2px #3a1f55 inset;min-height:150px}
@@ -168,6 +189,7 @@ header{position:relative}
 <section class="ring" id="ring" aria-live="polite">
   <div class="rhead"><h2>Ringside</h2><span class="live">LIVE</span><span class="rnd" id="rnd"></span></div>
   <div class="pb" role="group" aria-label="Playback"><button class="sm" id="pp">Pause</button><button class="sm" id="slw" aria-label="Slower">Slower</button><span class="spd" id="spd">1x</span><button class="sm" id="fst" aria-label="Faster">Faster</button></div>
+  <div class="fo" id="fo" hidden></div>
   <ol id="log"><li class="empty">The crowd is waiting. Hit FIGHT to start the first bout.</li></ol>
   <div class="res" id="res"></div>
   <div class="mkrow" id="mkrow" hidden><button class="mk sv" id="sv">Save fight video</button><button class="mk" id="mk">Make posts</button></div>
@@ -2172,7 +2194,7 @@ async function roll(which){
   if(which!=="H"&&!lockV){jobs.push(reel("V").then(()=>{v=fair(V,"V",v?[v.n]:[]);show("V",v)}))}
   await Promise.all(jobs);
   if(!h){h=fair(H,"H");show("H",h)}if(!v){v=fair(V,"V");show("V",v)}
-  busy=false;
+  busy=false;if(gate)faceShow();
 }
 
 const isRival=(a,b)=>RIVALS.some(([x,y])=>(x===a.n&&y===b.n)||(x===b.n&&y===a.n));
@@ -2882,7 +2904,8 @@ async function fight(pair,label){
   if(busy)return;
   fighting=true;skip=false;$("go").textContent="SKIP";SFX.unlock();
   $("res").className="res";$("log").innerHTML="";$("mkrow").hidden=true;
-  if(pair){h=pair[0];v=pair[1];show("H",h);show("V",v);resetBars()}else await roll();busy=true;
+  if(pair){h=pair[0];v=pair[1];show("H",h);show("V",v);resetBars()}else await roll();
+  if(hold&&!skip)await faceOff();busy=true;
   const a=h,b=v,R=buildFight(a,b,label);
   let ph=[100,100];
   const rg=$("ring");rg.classList.add("on");if(!reduce&&innerWidth<900){const y=rg.getBoundingClientRect().top+scrollY-innerHeight*.45;if(y>scrollY+20)scrollTo({top:y,behavior:"smooth"})}$("rnd").textContent="The walkout";
@@ -3279,13 +3302,14 @@ async function rollTag(which){
   if(which!=="H"&&!lockV)jobs.push(tagReel("V").then(()=>{tV=fair2(V,"V",tV);tagShowTeam("V",tV)}));
   await Promise.all(jobs);
   if(!tH){tH=fair2(H,"H");tagShowTeam("H",tH)}if(!tV){tV=fair2(V,"V");tagShowTeam("V",tV)}
-  busy=false}
+  busy=false;if(gate)faceShow()}
 async function tagRun(){
   if(fighting){skip=true;return}
   if(busy)return;
   fighting=true;skip=false;$("go").textContent="SKIP";SFX.unlock();
   $("res").className="res";$("log").innerHTML="";$("mkrow").hidden=true;
-  await rollTag();busy=true;
+  await rollTag();
+  if(hold&&!skip)await faceOff();busy=true;
   const A=tH,B=tV,R=buildTag(A,B),nA=A.map(f=>f.n),nB=B.map(f=>f.n);
   let ph=[100,100,100,100],pa=[0,2];
   const rg=$("ring");rg.classList.add("on");if(!reduce&&innerWidth<900){const y=rg.getBoundingClientRect().top+scrollY-innerHeight*.45;if(y>scrollY+20)scrollTo({top:y,behavior:"smooth"})}$("rnd").textContent="The walkout";
@@ -3343,6 +3367,26 @@ function board(){
     const em=document.createElement("em");em.textContent=`${x.w} (${x.f.toLowerCase()})`;li.append(em);ul.append(li)}
 }
 
+/* FACE-OFF PAUSE: fighters show up, everything waits until someone rings the bell */
+let hold=true,gate=null;try{hold=localStorage.getItem("fn_hold")!=="off"}catch(e){}
+const holdUI=()=>{const b=$("hold");b.setAttribute("aria-pressed",hold);b.textContent="FACE-OFF PAUSE: "+(hold?"ON":"OFF")};holdUI();
+$("hold").addEventListener("click",()=>{hold=!hold;try{localStorage.setItem("fn_hold",hold?"on":"off")}catch(e){}holdUI()});
+const mk=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+function foSide(cls,f,team){const d=mk("div","fo-s "+cls);
+  if(team){d.append(mk("i",null,team.nick));for(const m of team.mem){d.append(mk("b",null,m.n),mk("span",null,m.s+", power "+m.p))}return d}
+  const r=(st.rec||{})[f.n];d.append(mk("i",null,cls==="h"?"Blue corner":"Red corner"),mk("b",null,f.n),mk("span",null,f.s),mk("span",null,"Power "+f.p),mk("span",null,r?"Record "+r[0]+"-"+r[1]:"Debut fight"));return d}
+function faceShow(){const fo=$("fo");fo.textContent="";fo.append(mk("div","fo-t","FACE-OFF"));const g=mk("div","fo-g");
+  if(TAG&&tH&&tV){const A=team(tH,"H"),B=team(tV,"V");A.nick="Good guys";B.nick="Bad guys";g.append(foSide("h",null,A),mk("div","fo-vs","VS"),foSide("v",null,B));fo.append(g);
+    const pa=Math.round((tH[0].p+tH[1].p)/2),pb=Math.round((tV[0].p+tV[1].p)/2);fo.append(mk("p",null,`Team power ${pa} against ${pb}. ${Math.abs(pa-pb)<=5?"Dead even.":(pa>pb?"Good guys":"Bad guys")+" on top, on paper."}`))}
+  else if(h&&v){g.append(foSide("h",h),mk("div","fo-vs","VS"),foSide("v",v));fo.append(g);fo.append(mk("p",null,tale(h,v)));
+    if(isRival(h,v))fo.append(mk("p",null,"And this one is personal. Real history between these two."));
+    const prev=st.meet&&st.meet[pkey(h,v)];if(prev)fo.append(mk("p",null,`They've met before. ${prev} walked out the winner last time.`))}
+  fo.append(mk("p","fo-h","Talk it over. Ring the bell when you're ready."));fo.hidden=false}
+function faceOff(){return new Promise(r=>{const rg=$("ring"),lv=rg.querySelector(".live");
+  faceShow();$("rnd").textContent="Face-off";lv.classList.add("fo-on");lv.textContent="ON HOLD";
+  const go=$("go");go.textContent="RING THE BELL";go.classList.add("bell");
+  if(!reduce&&innerWidth<900){const y=rg.getBoundingClientRect().top+scrollY-innerHeight*.45;if(y>scrollY+20)scrollTo({top:y,behavior:"smooth"})}
+  gate=()=>{if(busy)return;gate=null;$("fo").hidden=true;lv.classList.remove("fo-on");lv.textContent="LIVE";go.classList.remove("bell");go.textContent="SKIP";r()}})}
 function toggle(side){
   if(side==="H"){lockH=!lockH;$("cH").classList.toggle("locked",lockH)}
   else{lockV=!lockV;$("cV").classList.toggle("locked",lockV)}
@@ -3350,7 +3394,7 @@ function toggle(side){
 for(const s of ["H","V"]){const c=$("c"+s);
   c.addEventListener("click",()=>{if(T)return;if(TAG?(s==="H"?tH:tV):(s==="H"?h:v))toggle(s)});
   c.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();c.click()}})}
-$("go").addEventListener("click",()=>{if(fighting){skip=true;return}if(T&&!tDone())tNext();else if(TAG)tagRun();else fight()});
+$("go").addEventListener("click",()=>{if(fighting){if(gate){gate();return}skip=true;return}if(T&&!tDone())tNext();else if(TAG)tagRun();else fight()});
 $("rH").addEventListener("click",()=>{if(lockH)toggle("H");TAG?rollTag("H"):roll("H")});
 $("rV").addEventListener("click",()=>{if(lockV)toggle("V");TAG?rollTag("V"):roll("V")});
 $("cp").addEventListener("click",async()=>{
