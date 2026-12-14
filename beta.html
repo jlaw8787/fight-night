@@ -439,7 +439,14 @@ body{background:radial-gradient(ellipse 70% 45% at 50% -8%,rgba(255,210,63,.18),
 .tv-cap{position:absolute;left:20px;right:20px;top:calc(var(--h)*1% + 24px);bottom:110px;z-index:6;display:none;overflow:hidden;max-width:760px;margin:0 auto}
 .tv-who{font:900 11px/1 Rubik,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
 .tv-who.h{color:#8fc4ff}.tv-who.v{color:#ff9aa6}
-.tv-capt{margin:0;font:700 clamp(18px,5vw,24px)/1.3 Rubik,sans-serif;text-wrap:pretty}
+.tv-capt{margin:0;font:700 clamp(18px,5vw,24px)/1.32 Rubik,sans-serif;color:#fff;text-wrap:pretty;text-shadow:0 2px 0 rgba(0,0,0,.65),0 0 14px rgba(0,0,0,.6)}
+.tv-cap{background:linear-gradient(rgba(7,2,13,.55),rgba(7,2,13,.75));border-radius:14px;padding:12px 14px;box-sizing:border-box;cursor:pointer}
+.tv-cap.tapped{animation:tapd .25s}@keyframes tapd{50%{transform:scale(.98)}}
+.tv.tapm .tv-cap::after{content:"TAP FOR NEXT \25B8";position:absolute;right:12px;bottom:8px;font:800 10px/1 Rubik,sans-serif;letter-spacing:.18em;color:var(--gold);animation:blink 1.4s infinite}
+.tv.tapm .tv-cap{padding-bottom:24px}
+.tv-ctl{gap:12px}.tv-ctl #tvPP{min-width:34px;font-size:16px!important}
+.tv-ctl .tv-tapb{border:1.5px solid rgba(255,210,63,.5)!important;border-radius:99px;padding:0 12px!important;min-height:34px!important;color:var(--gold)!important}
+.tv-ctl .tv-tapb.on{background:var(--gold)!important;color:#3b1d00!important}
 .tv-capt b{color:var(--gold);font-weight:900}
 .tv-capt.long{font-size:clamp(16px,4.4vw,20px)}.tv-capt.xl{font-size:clamp(15px,4vw,18px)}
 .tv-capin{animation:capin .35s cubic-bezier(.2,.9,.3,1.1)}
@@ -528,7 +535,7 @@ body{background:radial-gradient(ellipse 70% 45% at 50% -8%,rgba(255,210,63,.18),
  <div class="tv-stamp" id="tvStamp"></div>
  <div class="tv-cap" id="tvCap" aria-live="polite"></div>
  <div class="tv-prog"><u id="tvProg"></u></div>
- <div class="tv-ctl"><button id="tvPP">❚❚ PAUSE</button><button id="tvSlw" aria-label="Slower">−</button><span class="tv-spd" id="tvSpd">1X</span><button id="tvFst" aria-label="Faster">+</button><button class="tv-go" id="tvGo">SKIP</button></div>
+ <div class="tv-ctl"><button id="tvPP" aria-label="Pause">❚❚</button><button id="tvSlw" aria-label="Slower">−</button><span class="tv-spd" id="tvSpd">1X</span><button id="tvFst" aria-label="Faster">+</button><button id="tvTap" class="tv-tapb" aria-pressed="false">AUTO</button><button class="tv-go" id="tvGo">SKIP</button></div>
  <div class="tv-tape" id="tvTape"></div>
  <div class="tv-walk" id="tvWalk"><div class="tv-wp tv-blue" id="tvWp"></div><div class="tv-beam"></div><div class="tv-wshade"></div><div class="tv-wt"><div class="tv-kick" id="tvWk"></div><div class="tv-big" id="tvWn"></div><div class="tv-meta" id="tvWm"></div></div><div class="tv-wtape"><span id="tvWtape"></span></div></div>
  <div class="tv-card" id="tvCard"><div class="k1"></div><div class="k2"></div><div class="k3"></div></div>
@@ -2314,8 +2321,10 @@ function resetBars(){$("hpH").style.width="100%";$("hpV").style.width="100%";
 const wait=ms=>new Promise(r=>setTimeout(r,(reduce||(typeof skip!=="undefined"&&skip))?0:ms));
 /* the Ringside feed: speed and pause */
 const SPEEDS=[.5,.75,1,1.5,2];let spd=1,paused=false;try{const x=+localStorage.getItem("fn_spd");if(SPEEDS.includes(x))spd=x}catch(e){}
-const fwait=ms=>new Promise(r=>{if(reduce||skip)return r();let done=0,last=performance.now();
-  const step=()=>{if(skip)return r();const now=performance.now();if(!paused)done+=(now-last)*spd;last=now;if(done>=ms)r();else setTimeout(step,40)};setTimeout(step,40)});
+let nudge=false,tapMode=false;try{tapMode=localStorage.getItem("fn_tap")==="on"}catch(e){}
+const tapHold=()=>{if(!tapMode)return false;const t=document.getElementById("tv");return !!(t&&!t.hidden&&t.classList.contains("m-fight"))};
+const fwait=ms=>new Promise(r=>{if(reduce||skip)return r();let done=0,last=performance.now();nudge=false;
+  const step=()=>{if(skip)return r();if(nudge){nudge=false;return r()}const now=performance.now();if(!paused&&!tapHold())done+=(now-last)*spd;last=now;if(done>=ms)r();else setTimeout(step,40)};setTimeout(step,40)});
 
 /* SOUND: all synthesised in the browser, no audio files */
 const SFX=(()=>{let bedN=null,ac=null,out=null,nb=null,on=true,comp=null,spk=null,dest=null,recOn=false;try{on=localStorage.getItem("fn_sound")!=="off"}catch(e){}
@@ -4300,7 +4309,10 @@ const TV=(()=>{
   const bgOf=(node,f,t)=>poster(f,u=>{if(t===tok)node.style.backgroundImage=`url("${u}")`});
   function pair(node,T,t){node.textContent="";node.style.backgroundImage="";if(T.length>1){node.classList.add("two");T.forEach(f=>{const i=document.createElement("i");node.append(i);bgOf(i,f,t)})}else{node.classList.remove("two");bgOf(node,T[0],t)}}
   const sides=()=>TAG?[tH,tV]:[[h],[v]];
-  const setSplit=(t,b,hh)=>{tv.style.setProperty("--t",t);tv.style.setProperty("--b",b);tv.style.setProperty("--h",hh)};
+  const fitCap=()=>{const c=el("tvCap"),p=c.querySelector(".tv-capt");if(!p)return;p.style.fontSize="";let f=parseFloat(getComputedStyle(p).fontSize);while(c.scrollHeight>c.clientHeight+1&&f>13){f-=1;p.style.fontSize=f+"px"}c.style.overflowY=c.scrollHeight>c.clientHeight+1?"auto":"hidden"};
+  addEventListener("resize",()=>{if(!tv.hidden)fitCap()});
+  const FH=()=>innerHeight<700?50:innerHeight<860?56:64;
+  const setSplit=(t,b,hh)=>{if(hh===66)hh=FH();tv.style.setProperty("--t",t);tv.style.setProperty("--b",b);tv.style.setProperty("--h",hh)};
   const card=(k1,k2,k3)=>{const c=el("tvCard");c.className="tv-card";c.querySelector(".k1").textContent=k1||"";c.querySelector(".k2").textContent=k2||"";c.querySelector(".k3").textContent=k3||"";void c.offsetWidth;c.className="tv-card on"};
   const uncard=()=>{el("tvCard").className="tv-card"};
   const shake=()=>{if(reduce)return;tv.classList.remove("shake");void tv.offsetWidth;tv.classList.add("shake")};
@@ -4320,11 +4332,14 @@ const TV=(()=>{
   const syncGo=()=>{el("tvGo").textContent=el("go").textContent};
   new MutationObserver(syncGo).observe(el("go"),{childList:true,characterData:true,subtree:true});
   el("tvGo").addEventListener("click",()=>{if(!fighting){close();return}el("go").click()});
-  const syncP=()=>{el("tvPP").textContent=(paused?"▶ PLAY":"❚❚ PAUSE");el("tvSpd").textContent=el("spd").textContent.toUpperCase()};
+  const syncP=()=>{el("tvPP").textContent=(paused?"▶":"❚❚");el("tvPP").setAttribute("aria-label",paused?"Play":"Pause");el("tvTap").textContent=tapMode?"TAP":"AUTO";el("tvTap").setAttribute("aria-pressed",tapMode);el("tvTap").classList.toggle("on",tapMode);tv.classList.toggle("tapm",tapMode);el("tvSpd").textContent=el("spd").textContent.toUpperCase()};
   el("tvPP").addEventListener("click",()=>{el("pp").click();syncP()});
   el("tvSlw").addEventListener("click",()=>{el("slw").click();syncP()});
   el("tvFst").addEventListener("click",()=>{el("fst").click();syncP()});
   el("tvX").addEventListener("click",()=>close());
+  el("tvTap").addEventListener("click",()=>{tapMode=!tapMode;try{localStorage.setItem("fn_tap",tapMode?"on":"off")}catch(e){}syncP()});
+  /* tap anywhere on the fight to jump to the next line */
+  tv.addEventListener("click",ev=>{if(!tv.classList.contains("m-fight")||ev.target.closest("button,a,.tv-ctl,.tv-card,.tv-walk"))return;nudge=true;const c=el("tvCap");c.classList.remove("tapped");void c.offsetWidth;c.classList.add("tapped")});
   function open(){on=false;if(!bc)return false;on=true;tok++;act=[0,2];HPA=HPB=100;
     tv.hidden=false;document.body.style.overflow="hidden";el("tvBack").classList.remove("on");
     mode("face");setSplit(76,24,100);el("tvWin").className="tv-win";el("tvWin").textContent="";el("tvWalk").className="tv-walk";uncard();
@@ -4363,8 +4378,8 @@ const TV=(()=>{
     if(R&&R.ven)el("tvVen").textContent="Live from "+R.ven.n;if(R&&R.E){const i=R.E.indexOf(e);if(i>-1)el("tvProg").style.width=((i+1)/R.E.length*100)+"%"}
     if(e.cls==="rd"){const n=(e.t.match(/\d+/)||[""])[0];el("tvRound").textContent=n;el("tvLive").textContent="LIVE";if(!skip&&!tv.hidden){card("",e.t,"");setTimeout(uncard,1000)}return}
     const side=nA().includes(e.who)?"h":nB().includes(e.who)?"v":"",red=e.tag==="KNOCKDOWN"||e.tag==="FINISHER"||e.tag==="ELIMINATED"||e.tag==="STOPPED";
-    const c=el("tvCap");c.textContent="";const box=document.createElement("div");box.className="tv-capin";const w=document.createElement("div");w.className="tv-who "+side;
-    w.textContent=e.who||"Ringside";const p=document.createElement("p");p.className="tv-capt"+(e.t.length>200?" xl":e.t.length>130?" long":"");capText(p,e.t);box.append(w,p);c.append(box);
+    const c=el("tvCap");c.textContent="";c.scrollTop=0;const box=document.createElement("div");box.className="tv-capin";const w=document.createElement("div");w.className="tv-who "+side;
+    w.textContent=e.who||"Ringside";const p=document.createElement("p");p.className="tv-capt"+(e.t.length>200?" xl":e.t.length>130?" long":"");capText(p,e.t);box.append(w,p);c.append(box);fitCap();
     if(e.tag)stamp(e.tag,!red);if(red&&!skip&&!tv.hidden){shake();white();SFX.swell(1)}
     if(e.hp)hp(e.hp[0],e.hp[1]);
     if(e.h4){const a=e.h4;if(e.act&&(e.act[0]!==act[0]||e.act[1]!==act[1])){act=e.act.slice();tok++;faces(tok);names()}hp((a[0]+a[1])/2,(a[2]+a[3])/2)}}
