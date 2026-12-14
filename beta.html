@@ -428,6 +428,18 @@ body{background:radial-gradient(ellipse 70% 45% at 50% -8%,rgba(255,210,63,.18),
 .tv-bell{width:100%;font:400 24px/1 Bungee,Impact,sans-serif!important;padding:17px;background:var(--gold)!important;color:#3b1d00!important;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);animation:bell 1.1s ease-in-out infinite}
 @keyframes bell{50%{filter:brightness(1.18)}}
 .tv-rr{display:flex;justify-content:space-between;margin-top:12px}
+.pk{margin:2px 0 14px}
+.pk-t{text-align:center;font:900 11px/1.3 Rubik,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.pk-r{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pk-b{font:800 14px/1.15 Rubik,sans-serif!important;min-height:48px;padding:10px 14px!important;color:#fff!important;border:0;border-radius:0!important;clip-path:polygon(5% 0,100% 0,95% 100%,0 100%);opacity:.85;transition:opacity .2s,transform .2s,filter .2s;text-wrap:balance}
+.pk-b.h{background:linear-gradient(160deg,var(--hero),#0b2a66)!important}.pk-b.v{background:linear-gradient(200deg,var(--vil),#6b0b17)!important}
+.pk-r:has(.on) .pk-b:not(.on){opacity:.35;filter:saturate(.5)}
+.pk-b.on{opacity:1;transform:scale(1.03);box-shadow:inset 0 -4px 0 var(--gold)}
+.pk-b.on::before{content:"\2605  ";color:var(--gold)}
+.tv-pick,.pk-res{display:inline-flex;align-items:center;gap:10px;margin-top:12px;font:400 16px/1 Bungee,Impact,sans-serif;padding:9px 16px;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);background:var(--gold);color:#3b1d00;letter-spacing:.02em}
+.tv-pick.no,.pk-res.no{background:rgba(255,255,255,.14);color:#fff}
+.tv-pick small,.pk-res span{font:900 11px/1 Rubik,sans-serif;letter-spacing:.18em;opacity:.8;text-transform:uppercase}
+.pk-res{display:flex;width:max-content;margin:12px auto 0;font-size:14px}
 .tv-rr button{font:800 13px/1 Rubik,sans-serif!important;color:var(--dim)!important;letter-spacing:.04em;min-height:36px;padding:0}
 .tv-hpA,.tv-hpB{position:absolute;z-index:6;display:none;transition:transform .3s}
 .tv-hpA{left:18px;top:calc(var(--h)*1% - 118px)}.tv-hpB{right:18px;top:64px;text-align:right}
@@ -3248,9 +3260,10 @@ async function fight(pair,label){
   res.append(document.createTextNode(`${w.n} wins by ${f}${when}!`));
   const sm=document.createElement("small");
   sm.textContent=upset?`Massive upset. ${w.n} was the underdog by ${l.p-w.p} power.`:cards?`Scorecards: ${cards.join(", ")}. Live from ${R.ven.n}.`:`${l.n} goes home with nothing but a sore head. Live from ${R.ven.n}.`;
-  res.append(sm);res.className="res on";
-  TV.end({w,l,f,when,upset,cards,heroWins,sub:sm.textContent});
-  last=`FIGHT NIGHT: ${a.n} vs ${b.n} at ${R.ven.n}. ${w.n} wins by ${fmtF(f)}${when}.${cards?" Cards: "+cards.join(", ")+".":""}${upset?" Huge upset!":""}`;
+  const pk=pickDone(heroWins);
+  res.append(sm);if(pk)res.append(pickNote(pk));res.className="res on";
+  TV.end({w,l,f,when,upset,cards,heroWins,sub:sm.textContent,pick:pk});
+  last=`FIGHT NIGHT: ${a.n} vs ${b.n} at ${R.ven.n}. ${w.n} wins by ${fmtF(f)}${when}.${cards?" Cards: "+cards.join(", ")+".":""}${upset?" Huge upset!":""}${pk?(pk.ok?" Called it.":" Got my pick wrong."):""}`;
   st[w.side==="V"?"v":"h"]++;if(upset)st.u++;record(w,l);
   st.hist.unshift({a:a.n,b:b.n,w:w.n,f}); st.hist=st.hist.slice(0,5);save();board();
   lastFin={w,l,f};post=R.post;$("mkrow").hidden=false;
@@ -3704,9 +3717,10 @@ async function tagRun(){
   res.append(document.createTextNode(`${W.n} win by ${f}${when}!`));
   const sm=document.createElement("small");
   sm.textContent=upset?`Massive upset. ${W.n} were the underdogs on paper.`:cards?`Scorecards: ${cards.join(", ")}. Live from ${R.ven.n}.`:`${L.n} go home with nothing but sore heads. Live from ${R.ven.n}.`;
-  res.append(sm);res.className="res on";
-  TV.end({w:W,l:L,f,when,upset,cards,heroWins,sub:sm.textContent});
-  last=`FIGHT NIGHT TAG TEAM: ${tj(A)} vs ${tj(B)} at ${R.ven.n}. ${W.n} win by ${fmtF(f)}${when}.${cards?" Cards: "+cards.join(", ")+".":""}${upset?" Huge upset!":""}`;
+  const pk=pickDone(heroWins);
+  res.append(sm);if(pk)res.append(pickNote(pk));res.className="res on";
+  TV.end({w:W,l:L,f,when,upset,cards,heroWins,sub:sm.textContent,pick:pk});
+  last=`FIGHT NIGHT TAG TEAM: ${tj(A)} vs ${tj(B)} at ${R.ven.n}. ${W.n} win by ${fmtF(f)}${when}.${cards?" Cards: "+cards.join(", ")+".":""}${upset?" Huge upset!":""}${pk?(pk.ok?" Called it.":" Got my pick wrong."):""}`;
   st[heroWins?"h":"v"]++;if(upset)st.u++;
   st.rec=st.rec||{};for(const w of W.mem)(st.rec[w.n]=st.rec[w.n]||[0,0])[0]++;for(const l of L.mem)(st.rec[l.n]=st.rec[l.n]||[0,0])[1]++;
   st.hist.unshift({a:A[0].n+" & "+A[1].n,b:B[0].n+" & "+B[1].n,w:W.mem[0].n+" & "+W.mem[1].n,f});st.hist=st.hist.slice(0,5);save();board();
@@ -3745,6 +3759,18 @@ let hold=true,gate=null;try{hold=localStorage.getItem("fn_hold")!=="off"}catch(e
 const holdUI=()=>{const b=$("hold");b.setAttribute("aria-pressed",hold);b.textContent="FACE-OFF PAUSE: "+(hold?"ON":"OFF")};holdUI();
 $("hold").addEventListener("click",()=>{hold=!hold;try{localStorage.setItem("fn_hold",hold?"on":"off")}catch(e){}holdUI()});
 const mk=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+/* YOUR PICK: call the winner at the face-off. The fight stays random */
+let myPick=null;
+const pickNames=s=>TAG?((s==="H"?tH:tV)||[]).map(f=>f.n).join(" & "):((s==="H"?h:v)||{}).n||"";
+function pickSync(){document.querySelectorAll(".pk-b").forEach(b=>{const on=b.dataset.s===myPick;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
+  document.querySelectorAll(".pk-t").forEach(t=>t.textContent=myPick?"Your pick: "+(myPick==="H"?"blue corner":"red corner"):"Pick your winner")}
+function pickRow(){const w=mk("div","pk"),t=mk("div","pk-t"),r=mk("div","pk-r");w.append(t,r);
+  for(const s of ["H","V"]){const b=mk("button","pk-b "+(s==="H"?"h":"v"),pickNames(s));b.dataset.s=s;
+    b.addEventListener("click",ev=>{ev.stopPropagation();myPick=myPick===s?null:s;pickSync()});r.append(b)}
+  t.textContent=myPick?"Your pick: "+(myPick==="H"?"blue corner":"red corner"):"Pick your winner";for(const b of r.children){const on=b.dataset.s===myPick;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)}
+  return w}
+function pickDone(hw){if(!myPick)return null;const ok=(myPick==="H")===hw;st.picks=st.picks||[0,0];st.picks[ok?0:1]++;myPick=null;return {ok,rec:st.picks.slice()}}
+const pickNote=pk=>{const b=mk("b","pk-res "+(pk.ok?"ok":"no"),pk.ok?"You called it":"Wrong call");b.append(mk("span",null,"Picks "+pk.rec[0]+"-"+pk.rec[1]));return b};
 function foSide(cls,f,team){const d=mk("div","fo-s "+cls);
   if(team){d.append(mk("i",null,team.nick));for(const m of team.mem){d.append(mk("b",null,m.n),mk("span",null,m.s+", power "+m.p))}return d}
   const r=(st.rec||{})[f.n];d.append(mk("i",null,cls==="h"?"Blue corner":"Red corner"),mk("b",null,f.n),mk("span",null,f.s),mk("span",null,"Power "+f.p),mk("span",null,r?"Record "+r[0]+"-"+r[1]:"Debut fight"));return d}
@@ -3754,8 +3780,8 @@ function faceShow(){const fo=$("fo");fo.textContent="";fo.append(mk("div","fo-t"
   else if(h&&v){g.append(foSide("h",h),mk("div","fo-vs","VS"),foSide("v",v));fo.append(g);fo.append(mk("p",null,tale(h,v)));
     if(isRival(h,v))fo.append(mk("p",null,"And this one is personal. Real history between these two."));
     const prev=st.meet&&st.meet[pkey(h,v)];if(prev)fo.append(mk("p",null,`They've met before. ${prev} walked out the winner last time.`))}
-  fo.append(mk("p","fo-h","Talk it over. Ring the bell when you're ready."));fo.hidden=false}
-function faceOff(){return new Promise(r=>{const rg=$("ring"),lv=rg.querySelector(".live");
+  fo.append(pickRow(),mk("p","fo-h","Make your pick. Ring the bell when you're ready."));fo.hidden=false}
+function faceOff(){return new Promise(r=>{myPick=null;const rg=$("ring"),lv=rg.querySelector(".live");
   faceShow();TV.hold(true);$("rnd").textContent="Face-off";lv.classList.add("fo-on");lv.textContent="ON HOLD";
   const go=$("go");go.textContent="RING THE BELL";go.classList.add("bell");
   if(!reduce&&innerWidth<900){const y=rg.getBoundingClientRect().top+scrollY-innerHeight*.45;if(y>scrollY+20)scrollTo({top:y,behavior:"smooth"})}
@@ -4713,7 +4739,7 @@ const TV=(()=>{
     const r2=mk("div","tv-sr");r2.append(mk("span",null,rec(A)),mk("i"),mk("small",null,"RECORD"),mk("i"),mk("span",null,rec(B)));tw.append(r1,r2);
     let line;if(TAG)line=Math.abs(pa-pb)<=5?`${pa} against ${pb}. Dead even on paper.`:(pa>pb?"Good guys":"Bad guys")+" on top, on paper.";
     else{line=tale(A[0],B[0]);if(isRival(A[0],B[0]))line+=" And this one is personal.";const prev=st.meet&&st.meet[pkey(A[0],B[0])];if(prev)line+=` Last time, ${prev} walked out the winner.`}
-    tw.append(mk("div","tv-line",line));const bell=mk("button","tv-bell","RING THE BELL");bell.addEventListener("click",()=>el("go").click());tw.append(bell);
+    tw.append(mk("div","tv-line",line),pickRow());const bell=mk("button","tv-bell","RING THE BELL");bell.addEventListener("click",()=>el("go").click());tw.append(bell);
     if(!T){const rr=mk("div","tv-rr");for(const [k,lab] of [["H",(TAG?"↻ New good guys":"↻ New good guy")],["V",(TAG?"New bad guys ↻":"New bad guy ↻")]]){const b=mk("button",null,lab);b.addEventListener("click",()=>{if(!busy)el("r"+k).click()});rr.append(b)}tw.append(rr)}}
   function hold(x){if(!on)return;el("tvLive").className="tv-live"+(x?" onhold":"");el("tvLive").textContent=x?"ON HOLD":"LIVE";el("tvVen").textContent=x?"Face-off":"Fight Night";if(x){mode("face");setSplit(76,24,100);tape()}}
   function refresh(){if(!on)return;tok++;faces(tok);names();if(tv.classList.contains("m-face")&&el("tvTape").firstChild)tape()}
@@ -4753,6 +4779,7 @@ const TV=(()=>{
       const top=document.createElement("div");top.className="tv-top";const lv=document.createElement("span");lv.className="tv-live";lv.textContent="FINAL";const vn=document.createElement("span");vn.className="tv-ven";vn.textContent=el("tvVen").textContent;top.append(lv,vn);
       const tx=document.createElement("div");tx.className="tv-wint";const kk=document.createElement("div");kk.className="tv-kick";kk.textContent=TAG?"Your winners":"Your winner";
       const bn=document.createElement("div");bn.className="tv-big";fit(bn,o.w.n,80,.86);const hw=document.createElement("div");hw.className="tv-how";hw.textContent=`by ${fmtF(o.f)}${o.when}`;const sm=document.createElement("small");sm.textContent=o.sub;hw.append(sm);tx.append(kk,bn,hw);
+      if(o.pick){const pb=document.createElement("div");pb.className="tv-pick "+(o.pick.ok?"ok":"no");pb.textContent=o.pick.ok?"YOU CALLED IT":"WRONG CALL";const rc=document.createElement("small");rc.textContent="PICKS "+o.pick.rec[0]+"-"+o.pick.rec[1];pb.append(rc);tx.append(pb)}
       const acts=document.createElement("div");acts.className="tv-acts";const btn=(lab,c,fn)=>{const b=document.createElement("button");if(c)b.className=c;b.textContent=lab;b.addEventListener("click",fn);acts.append(b)};
       if(T&&!tDone())btn("NEXT BOUT","k",()=>el("go").click());else btn(T?"SEE THE BRACKET":"FIGHT AGAIN","k",()=>{close();if(!T)el("go").click()});
       btn("VIDEO","",()=>{close();el("sv").click()});btn("POSTS","",()=>{close();el("mk").click()});btn("ARENA","",()=>close());
