@@ -2498,7 +2498,7 @@ const STIPS=[
  {pre:`Falls count anywhere, including the car park.`,post:(w,l)=>`For the record, it never left the ring. Very disappointing for the people waiting in the car park.`},
  {pre:`The Intergalactic Belt is on the line.`,post:(w,l)=>`${w.n} straps on the Intergalactic Belt. It's heavier than it looks.`},
  {pre:`Loser has to say something nice about the winner on live TV.`,post:(w,l)=>`${l.n}, through gritted teeth: "${w.n} is... fine. Good, even." Painful to watch.`},
- {pre:`Winner gets their face on the arena's coffee mugs.`,post:(w,l)=>`The coffee mugs are going to print tonight with ${ps(w)} face on them.`}];
+ {pre:`Winner gets their face on the arena's coffee mugs.`,post:(w,l)=>`The coffee mugs are going to print tonight with ${ps(w)} face on every single one.`}];
 
 /* PRE-FIGHT */
 const same=f=>{const a=f.n.toLowerCase().replace(/^the /,""),b=String(f.s||"").toLowerCase().replace(/^the /,"");return !b||b!=="marvel"&&b!=="dc"&&(a.includes(b)||b.includes(a))};
@@ -2901,16 +2901,106 @@ const probA=(a,b)=>1/(1+Math.exp(-(a.p-b.p)/12));
 const odds=p=>"$"+Math.max(1.05,0.93/p).toFixed(2);
 const recOf=n=>(st.rec&&st.rec[n])||[0,0];
 const pkey=(a,b)=>[a.n,b.n].sort().join("|");
-function simulate(a,b){
+/* COMMENTARY 2.0: pronouns, hype that says what happened, setups, a real booth, story threads */
+const SHE=new Set(["Wonder Woman","Ellen Ripley","Sarah Connor","Buffy Summers","Lara Croft","Hermione Granger","Matilda","Mulan","Captain Marvel","Samus Aran","Xena","The Bride","Black Widow","Storm","Chun-Li","Miss Honey","Sister Mary Clarence","Mrs Doubtfire","Elle Woods","Mary Poppins","Wednesday Addams","Marge Gunderson","Dory","Lassie","Furiosa","Leeloo","Kim Possible","Princess Leia","Rey","Katniss Everdeen","Eleven","Elsa","Moana","Bluey","Arya Stark","Trinity","Aloy",
+ "Miss Trunchbull","Hela","Dolores Umbridge","Cruella de Vil","Ursula","The Wicked Witch of the West","Harley Quinn","Maleficent","Rita Repulsa","Cheetah","Nurse Ratched","Annie Wilkes","Regina George","Miranda Priestly","Mother Gothel","Medusa","Samara","The Grand High Witch","Miss Hannigan","The Other Mother","The Borg Queen","The Evil Queen","Mystique","Poison Ivy","Bellatrix Lestrange","Cersei Lannister","M3GAN","GLaDOS","Yzma"]);
+const IT=new Set(["The Xenomorph","Jaws","Tyrannosaurus Rex","HAL 9000","The Babadook","ED-209","The Thing","Pyramid Head","Nemesis","The Cyberdemon","Godzilla","Godzilla (angry era)"]);
+const GROUP=/ and |^(The (Daleks|Deadites|Wet Bandits|Goonies|Ghostbusters|A-Team)|Team Rocket|Power Rangers|Teenage Mutant Ninja Turtles)$/;
+const proK=f=>!f?"t":(isPl(f)||GROUP.test(f.n)||f.mem)?"t":SHE.has(f.n)?"f":IT.has(f.n)?"i":"m";
+const PW={m:{they:"he",them:"him",their:"his",theirs:"his",themselves:"himself",themself:"himself"},f:{they:"she",them:"her",their:"her",theirs:"hers",themselves:"herself",themself:"herself"},i:{they:"it",them:"it",their:"its",theirs:"its",themselves:"itself",themself:"itself"}};
+const he=f=>{const k=proK(f);return k==="t"?"they":PW[k].they},him=f=>{const k=proK(f);return k==="t"?"them":PW[k].them},his=f=>{const k=proK(f);return k==="t"?"their":PW[k].their};
+const BE={are:"is",were:"was",have:"has","don't":"doesn't","aren't":"isn't","weren't":"wasn't","haven't":"hasn't",do:"does"};
+const VB=new Set("look need want get go try know think keep say seem take make come feel hit swing land fall stand smile laugh wave shrug nod refuse insist blame walk start stop turn hold throw love hate like mean win lose spin grab lift tell ask stare reckon move put play run hear see bounce wobble wipe spit shake".split(" "));
+const keepCase=(src,out)=>src[0]===src[0].toUpperCase()?(src===src.toUpperCase()&&src.length>1?out.toUpperCase():out[0].toUpperCase()+out.slice(1)):out;
+const CROWDP=/\b(everyone|everybody|nobody|somebody|someone|anyone|fans|crowd|people|kids|a kid|a dad|a bloke|a fan|a woman|a man|grandma|a nan|punters|the front row|the whole (?:building|arena|place)|half the (?:crowd|arena|building)|both corners|both fighters|the pair|the judges|security|the medics)\b[^.!?]*?\b(their|theirs)\b/gi;
+function proForms(t,W){
+  t=t.replace(/\b(they|They|THEY)(\s+)(are|were|have|don't|aren't|weren't|haven't|do)\b/g,(m,p,s,v)=>keepCase(p,W.they)+s+(BE[v]||v));
+  t=t.replace(/\b(they|They|THEY)(\s+)([a-z]+)\b/g,(m,p,s,v)=>VB.has(v)?keepCase(p,W.they)+s+(/(s|sh|ch|x|o)$/.test(v)?v+"es":/[^aeiou]y$/.test(v)?v.slice(0,-1)+"ies":v+"s"):m);
+  t=t.replace(/\b(they|They|THEY)'(re|ve|ll|d)\b/g,(m,p,c)=>keepCase(p,W.they)+"'"+(c==="re"||c==="ve"?"s":c));
+  return t.replace(/\b(themselves|themself|theirs|their|them|they)\b/gi,m=>keepCase(m,W[m.toLowerCase()]))}
+const objForms=(t,W)=>t.replace(/\b(theirs|their|them)\b/gi,m=>keepCase(m,W[m.toLowerCase()]));
+function proFix(t,L){if(!t)return t;const fs=L.filter(Boolean);
+  const keys=[];fs.forEach((f,i)=>{for(const n of new Set([f.n,f.sn].filter(Boolean)))keys.push([n,i])});keys.sort((x,y)=>y[0].length-x[0].length);
+  const who=str=>{let best=null;for(const [n,i] of keys){const j=str.indexOf(n);if(j>-1&&(best===null||j<best[0]))best=[j,i]}return best?best[1]:-1};
+  const all=new Set(keys.filter(([n])=>t.includes(n)).map(([,i])=>i));if(!all.size||/\b(both|each other)\b/i.test(t))return t;
+  /* keep crowd lines alone: "everyone's on their feet" */
+  const masks=[],mk=m=>{masks.push(m);return "\u0001"+(masks.length-1)+"\u0002"};t=t.replace(CROWDP,mk).replace(/\b(neither|either|both|all|none|one|each|half|most|some|any|two) of them\b/gi,mk).replace(/\b(crowd|fans|front row)( and)? (points|waves|winks|bows|blows a kiss|grins) at them\b/gi,mk);
+  if(all.size===1){const k=proK(fs[[...all][0]]);if(k!=="t")t=proForms(t,PW[k])}
+  else if(all.size===2){const [i1,i2]=[...all];let subj=-1;
+    t=t.replace(/[^.!?]+[.!?"]*\s*/g,sen=>{const w=who(sen);if(w>-1)subj=w;if(subj<0)return sen;const o=subj===i1?i2:i1,k=proK(fs[o]),ks=proK(fs[subj]);
+      if(ks!=="t")sen=sen.replace(/\bthemselves\b/gi,m=>keepCase(m,PW[ks].themselves));
+      return k==="t"?sen:objForms(sen,PW[k])})}
+  return t.replace(/\u0001(\d+)\u0002/g,(m,i)=>masks[+i])}
+/* the shot that landed, so the hype always says what happened */
+const SHOTS=["short left hook","overhand right","uppercut from the floor","body shot to the ribs","spinning backfist","check hook on the way out","straight right down the middle","knee to the gut","lead uppercut","looping right hand","stiff jab that turned into a cross","hook to the liver"];
+const LANDS=[y=>`lifted ${y.n} clean off ${his(y)} feet.`,y=>`sent ${ps(y)} mouthguard into row three.`,y=>`turned ${y.n} sideways.`,y=>`buckled ${ps(y)} knees.`,y=>`snapped ${ps(y)} head back like a Pez dispenser.`,y=>`folded ${y.n} in half.`,y=>`and ${y.n} felt that one in ${his(y)} ancestors.`,y=>`and the sweat came off ${y.n} like a sprinkler.`,y=>`and ${ps(y)} eyes went somewhere else for a second.`,y=>`and ${y.n} took two steps backward without asking ${his(y)} legs.`];
+const impact=(x,y)=>{const l=rnd(LANDS)(y);return `That ${rnd(SHOTS)}${l.startsWith("and ")?", ":" "}${l}`};
+/* setups: the beat before a big moment */
+const SETUP=[
+ (x,y)=>`${x.n} has been touching the body all round. Watch ${ps(y)} hands start to drop.`,
+ (x,y)=>`${x.n} feints low. Feints again. ${y.n} bites on the second one.`,
+ (x,y)=>`${y.n} keeps throwing the same lazy jab, and ${x.n} has clocked it.`,
+ (x,y)=>`${x.n} backs up to the ropes on purpose. That's bait, ${y.n}. Don't take it.`,
+ (x,y)=>`Big swing from ${y.n}, all shoulder, nothing behind it. That leaves a door open.`,
+ (x,y)=>`${x.n} is walking ${y.n} down now. Small steps. Cutting the ring off.`,
+ (x,y)=>`${y.n} squares up, chin high, breathing through the mouth. That's a tired fighter.`,
+ (x,y)=>`${x.n} drops the hands and invites it. ${y.n} takes the invitation.`,
+ (x,y)=>`Double jab from ${x.n}. Then a third. ${y.n} is just reacting now.`,
+ (x,y)=>`${y.n} lunges and misses by a foot. ${x.n} is already loading up.`,
+ (x,y)=>`${x.n} switches stance. ${y.n} doesn't notice. That's a problem.`,
+ (x,y)=>`Clinch, ref breaks it, and ${x.n} comes off the break first.`];
+const BEAT=[
+ (x,y)=>`Jab. Jab. ${x.n} doubles up and walks ${y.n} onto the ropes.`,
+ (x,y)=>`${x.n} goes to the body, then the head, then the body again. Textbook.`,
+ (x,y)=>`Quick exchange in the centre. Two each, nobody blinks.`,
+ (x,y)=>`${y.n} slips one, eats the next. ${x.n} is finding the range.`,
+ (x,y)=>`${x.n} pumps the jab and circles left. Patient. Annoyingly patient.`,
+ (x,y)=>`Bit of a scrap against the ropes. ${x.n} gets the better of it.`,
+ (x,y)=>`${y.n} tries to tie ${x.n} up. The ref breaks it. Back to work.`,
+ (x,y)=>`${x.n} lands a quick one-two and gets out before ${y.n} can answer.`];
+/* the booth talking to each other */
+const ASK=[(k,x,y)=>`${k}, you've gone quiet. What are you seeing?`,(k,x,y)=>`${k}, what does ${y.n} do here?`,(k,x,y)=>`Talk to me, ${k}. How's ${y.n} feeling right now?`,(k,x,y)=>`${k}, have you ever been hit like that?`,(k,x,y)=>`${k}, be honest. Is ${y.n} still in this?`];
+const DRY=[
+ (x,y)=>`${y.n} is fighting like someone who's just been told the pub's closing early.`,
+ (x,y)=>`You can tell ${x.n} has never once read the terms and conditions on anything.`,
+ (x,y)=>`I respect ${y.n}. A lot of bad decisions in there, and ${he(y)} committed to every single one.`,
+ (x,y)=>`I've seen that exact face on a bloke whose ute just got towed.`,
+ (x,y)=>`${x.n} punches like someone who's been waiting years for permission.`,
+ (x,y)=>`My uncle fought like ${y.n}. Then he bought a boat. Never fought again. Boat ruined him.`,
+ (x,y)=>`${y.n} just looked at the corner like a kid dropped off at the wrong party.`,
+ (x,y)=>`This is the part of the night where every dad in here says "I could've taken that."`,
+ (x,y)=>`${x.n} has the energy of someone who brings their own speaker to the beach.`,
+ (x,y)=>`Not a lot going on upstairs for ${y.n} right now, but the legs still work, so that's nice.`,
+ (x,y)=>`I want whatever ${x.n} had for breakfast. Probably just violence. Big bowl of it.`,
+ (x,y)=>`${y.n} is negotiating now. Not with ${x.n}. With a higher power.`,
+ (x,y)=>`You know you're in trouble when the ref starts making small talk with you.`,
+ (x,y)=>`${x.n} isn't even angry. That's the scary part. That's someone doing a job.`,
+ (x,y)=>`${y.n} just tripped on nothing and looked back at the canvas like it's the canvas's fault.`,
+ (x,y)=>`Somewhere, ${ps(y)} mum is watching this and pretending she isn't.`,
+ (x,y)=>`That's a punch you feel in your tax return.`,
+ (x,y)=>`If that hit me I'd just stay down and start a new life on the canvas.`,
+ (x,y)=>`Every bloke in here just touched his own jaw to check it's still there.`,
+ (x,y)=>`${y.n} is going to tell a very different version of this at the barbecue.`,
+ (x,y)=>`${x.n} fights like ${he(x)} parked in a loading zone and wants to be home early.`,
+ (x,y)=>`Honestly? ${y.n} looks like someone who just remembered they left the oven on.`,
+ (x,y)=>`I've had that look. It was at a wedding. I'd just been told the bar was cash only.`];
+const MOMO=[(x,y,n)=>`That's three in a row for ${x.n}. ${y.n} can't find a way in.`,(x,y,n)=>`${x.n} has won the last three exchanges. This is turning into a shift at work for ${y.n}.`,(x,y,n)=>`Three straight for ${x.n}. Somebody in ${ps(y)} corner needs to say something smart, and quickly.`];
+const KD2=[(x,y,n)=>`That's ${n===2?"the second":"the third"} time ${y.n} has been down tonight. The legs are keeping score.`,(x,y,n)=>`${y.n} has seen the canvas ${n===2?"twice":"three times"} now. ${he(y)[0].toUpperCase()+he(y).slice(1)} knows it by first name.`];
+const FLAGMID=[f=>`Still waiting on ${f.w} to show up for ${f.n}. Trust me, it's coming.`,f=>`Everyone's watching the fists. I'm watching for ${f.w}. That's where this falls apart for ${f.n}.`];
+const GRUDGE=[(a,b)=>`You can feel the history in this one. ${a.n} and ${b.n} aren't boxing, they're settling an old bill.`,(a,b)=>`That's not technique from ${a.n}. That's years of stored-up grudge.`,(a,b)=>`Ref has stepped between ${a.n} and ${b.n} twice now just for staring. There's a lot of history here.`];
+const CALLBACK=[w=>`Remember the walkout? "${w.q}" Turns out that wasn't a catchphrase. That was a warning.`,w=>`${w.n} told us exactly how this would go before the bell. "${w.q}" Nobody listened.`];
+
+function simulate(a,b,fl){
   const F=[{f:a,hp:100,l:0,t:0,kd:0},{f:b,hp:100,l:0,t:0,kd:0}],R=[];let end=null,usedSig=[0,0],usedWeak=[0,0],usedOwn=[0,0],usedCtr=[0,0];
   for(let r=1;r<=3&&!end;r++){
     const rd={r,ex:[],dmg:[0,0],kd:[0,0]};R.push(rd);
-    const n=ri(2,3);
+    const n=ri(3,4);
     for(let i=0;i<n&&!end;i++){
       const sa=a.p+Math.random()*70,sb=b.p+Math.random()*70,ai=sa>=sb?0:1,di=1-ai,X=F[ai],Y=F[di],gap=Math.abs(sa-sb);
       let type,q=Math.random();
       const own=OWN[X.f.n]&&usedOwn[ai]<Math.min(7,OWN[X.f.n].length),ctr=CTR[X.f.n]&&usedCtr[ai]<2;
-      if(q<.08)type="chaos";
+      if(fl>-1&&di===fl&&r>=2&&!usedWeak[ai]&&chance(.55)){type="weak";usedWeak[ai]=1}
+      else if(q<.08)type="chaos";
       else if(q<.16&&!usedWeak[ai]){type="weak";usedWeak[ai]=1}
       else if(q<.24&&!usedSig[ai]){type="sig";usedSig[ai]=1}
       else if(gap<14&&ctr&&chance(.55)){type="ctr";usedCtr[ai]++}
@@ -2919,7 +3009,7 @@ function simulate(a,b){
       else if(gap<12)type="counter";
       else if(q<.66)type="flurry";
       else type="hit";
-      let d=Math.round(4+gap/3.5+Math.random()*10+(type==="weak"||type==="sig"?6:0));
+      let d=Math.round((4+gap/3.5+Math.random()*10+(type==="weak"||type==="sig"?6:0))*.74);
       const back=X.hp<Y.hp-20;
       Y.hp=Math.max(0,Y.hp-d);rd.dmg[ai]+=d;
       X.l+=ri(4,9);X.t+=ri(8,16);Y.l+=ri(0,4);Y.t+=ri(5,12);
@@ -2956,21 +3046,21 @@ function buildFight(a,b,label){
   const g={ref,ven},RA="Ring announcer",cn=C.n,kn=K.n,P=[a,b];
   const said=new Set();let curHP=[100,100],short=false;const canShort=(a.sn||a.n)!==(b.sn||b.n);
   const shorten=t=>{if(!short||!canShort)return t;for(const f of P)if(f.sn&&f.sn!==f.n){if(/s$/i.test(f.n))t=t.split(f.n+"'").join(ps({n:f.sn}));t=t.split(f.n).join(f.sn)}return t};
-  const say=(who,t,o)=>{if(o&&o.cls==="rd")short=true;t=plFix(t,P);const c=cap(who==="Ring announcer"?t:shorten(t));if(c.length>25&&said.has(c))return "";said.add(c);E.push(Object.assign({who,t:c},o||{}));if(o&&o.hp)curHP=o.hp.slice();return c};
+  const say=(who,t,o)=>{if(o&&o.cls==="rd")short=true;t=proFix(plFix(t,P),P);const c=cap(who==="Ring announcer"?t:shorten(t));if(c.length>25&&said.has(c))return "";said.add(c);E.push(Object.assign({who,t:c},o||{}));if(o&&o.hp)curHP=o.hp.slice();return c};
   const PR=[];let pr=null;const hl=(t,sc,tag)=>{if(pr&&t){const e=E[E.length-1];if(e&&e.t===t&&tag!=="EXCHANGE")e.tag=tag;pr.lines.push({t,s:sc+Math.random()*3,tag,i:pr.lines.length,who:e&&e.t===t?e.who:"",hp:curHP.slice()})}};
-  const S=simulate(a,b),F=S.F;
   const pa=probA(a,b),fav=pa>=.5?a:b,dog=fav===a?b:a;
   const kpick=chance(.72)?fav:dog,kpc=Math.round((kpick===a?pa:1-pa)*100);
-  const flag=chance(.5)?(kpick===a?b:a):null;
+  const flag=chance(.6)?(kpick===a?b:a):null;
+  const S=simulate(a,b,flag?P.indexOf(flag):-1),F=S.F;
   let tics=0;const ctx=i=>({l:F[i].l,pct:Math.max(31,Math.min(78,Math.round(F[i].l/Math.max(1,F[i].t)*100)))});
-  const tic=(x,y,i,p)=>{if(tics<3&&chance(p)){tics++;hl(say(kn,pt(K.tic)(x,y,ctx(i))),9,"THE BOOTH")}};
+  const tic=(x,y,i,p)=>{if(tics<6&&chance(p)){tics++;hl(say(kn,chance(.5)?pt(DRY)(x,y):pt(K.tic)(x,y,ctx(i))),9,"THE BOOTH")}};
 
   if(label)say("Tournament",label+(label==="Grand final"?". This is it. Winner takes the belt.":". Winner moves on, loser goes home."));
   const PRE=[];const introT=say(RA,pt(INTRO)(a,b,g));if(introT)PRE.push({who:RA,t:introT});
   say(cn,pt(BOOTH)(C,K));
   if(stip)say(RA,"Tonight's special rule: "+stip.pre);
   const ra=recOf(a.n),rb=recOf(b.n);
-  say("Tale of the tape",`${a.n} ${ra[0]}-${ra[1]} this season, paying ${odds(pa)}. ${b.n} ${rb[0]}-${rb[1]}, paying ${odds(1-pa)}. `+tale(a,b));
+  say("Tale of the tape",(ra[0]+ra[1]+rb[0]+rb[1]?`${a.n} is ${ra[0]}-${ra[1]} this season, ${b.n} ${rb[0]}-${rb[1]}. `:"")+tale(a,b));
   if(T&&T.notes){for(const f of P)if(T.notes[f.n])say(cn,`${f.n} is here after ${T.notes[f.n]} in the last round. ${chance(.5)?"Confidence is sky high.":"They'll need to be even better tonight."}`)}
   const prev=st.meet&&st.meet[pkey(a,b)];
   if(prev)say(cn,`This is a rematch! Last time these two met, ${prev} got the win. ${prev===a.n?b.n:a.n} has been waiting for this.`);
@@ -2984,16 +3074,21 @@ function buildFight(a,b,label){
   if(chance(.35))say(b.n,pt(TRASH)(b).replace(b.n+": ",""));
   say("Ref",pt(STARE)(a,b,g));
 
-  let venUsed=0,flagHit=0,kdN=ri(0,3),quirk=0;const rec0=new Set(st.recent||[]),ownOrd=P.map(f=>{const L=OWN[f.n]||[];return shuffle(L.map((_,i)=>i)).sort((i,j)=>rec0.has(hk(L[i]))-rec0.has(hk(L[j])))}),hurtOwn=new Set();const reacted=new Set();const end=S.end;
+  let venUsed=0,flagHit=0,kdN=ri(0,3),quirk=0,streak=0,sk0=-1,asked=0;const kdc=[0,0];const rec0=new Set(st.recent||[]),ownOrd=P.map(f=>{const L=OWN[f.n]||[];return shuffle(L.map((_,i)=>i)).sort((i,j)=>rec0.has(hk(L[i]))-rec0.has(hk(L[j])))}),hurtOwn=new Set();const reacted=new Set();const end=S.end;
   for(const rd of S.R){
-    say("","ROUND "+rd.r,{cls:"rd"});
+    say("","ROUND "+rd.r,{cls:"rd"});asked=0;
     pr={r:rd.r,lines:[],hp:rd.ex.length?rd.ex[rd.ex.length-1].hp.slice():[F[0].hp,F[1].hp],kd:rd.kd.slice()};PR.push(pr);
     if(rd.r===2&&chance(.5))hl(say(cn,pt(R2)(a,b)),4,"ROUND 2");
     if(rd.r===3)hl(say(cn,pt(R3)(a,b)),4,"FINAL ROUND");
     let hurtSaid=0;
+    if(rd.r===2&&flag&&!flagHit&&chance(.6))say(kn,pt(FLAGMID)(flag));
+    if(rd.r===2&&isRival(a,b)&&chance(.7))hl(say(cn,pt(GRUDGE)(a,b)),6,"GRUDGE");
     rd.ex.forEach((ex,i)=>{
       const x=P[ex.ai],y=P[ex.di],last=i===rd.ex.length-1&&end.r===rd.r&&!S.cards;
       if(rd.r===1&&i===0&&chance(.5))hl(say(cn,pt(OPENER)(x,y)),6,"OPENING BELL");
+      streak=ex.ai===sk0?streak+1:1;sk0=ex.ai;
+      if((ex.d>=13||ex.kd||ex.out)&&chance(.55))say(cn,pt(SETUP)(x,y));
+      else if(chance(.22))say(cn,pt(BEAT)(x,y));
       let line;
       if(ex.type==="chaos"){line=!venUsed&&chance(.75)?(venUsed=1,ven.fx(x,y)):pt(CHAOS)(x,y,g)}
       else if(ex.type==="weak"){line=pt(WEAK)(x,y);if(flag===y)flagHit=1}
@@ -3011,20 +3106,22 @@ function buildFight(a,b,label){
       if(ex.type==="weak"&&flag===y&&chance(.8))hl(say(kn,`There it is. I told you: ${y.w}. Called it.`),9,"CALLED IT");
       if(ex.back)hl(say(cn,pt(COMEBACK)(x)),14,"COMEBACK");
       if(ex.kd){
-        hl(say(cn,pt(KD)(x,y)),30,"KNOCKDOWN");
+        hl(say(cn,pt(KD)(x,y)),30,"KNOCKDOWN");kdc[ex.di]++;if(kdc[ex.di]>=2)hl(say(cn,pt(KD2)(x,y,kdc[ex.di])),14,"MOMENTUM");
         if(last&&end.two){hl(say("Ref",`That's two knockdowns in the round. ${ref.n} waves it off!`),26,"STOPPED");return}
         const q=!quirk&&ref.cnt&&ref.cnt(y,ex.kd);if(q)quirk=1;
         if(q)hl(say("Ref",q),16,"THE REF");
         else{const cnt=["One","two","three","four","five","six","seven","eight","nine"].slice(0,ex.kd).join(", ")+"...";say("Ref",[`${ref.n}: "${cnt}"`,`${ref.n} picks up the count. "${cnt}"`,`"${cnt}" ${ref.n} is right on top of them.`,`${ref.n} waves the other fighter to a neutral corner and counts. "${cnt}"`][(kdN++)%4]);hl(say(cn,pt(UP)(y,ex.kd)),10,"BACK UP")}
-        if(chance(.7)&&tics<3){tics++;hl(say(kn,pt(K.kd)(x,y)),12,"THE BOOTH")}
-      }else if(ex.d>=17){if(chance(.35))hl(say(cn,pt(HYPE)(x,y)),8,"BIG SHOT");tic(x,y,ex.ai,.3)}
+        if(chance(.85)&&tics<6){tics++;hl(say(kn,chance(.35)?pt(DRY)(x,y):pt(K.kd)(x,y)),12,"THE BOOTH")}
+      }else if(ex.d>=13){if(chance(.6))hl(say(cn,pt(HYPE)(x,y)+" "+impact(x,y)),9,"BIG SHOT");tic(x,y,ex.ai,.35)}
       if(last)return;
+      if(streak===3&&!ex.kd)hl(say(cn,pt(MOMO)(x,y,3)),10,"MOMENTUM");
+      if(i===1&&!asked&&chance(.55)){asked=1;say(cn,pt(ASK)(kn,x,y));tics++;hl(say(kn,chance(.6)?pt(DRY)(x,y):pt(K.tic)(x,y,ctx(ex.ai))),9,"THE BOOTH")}
       if(!hurtSaid&&ex.hp[ex.di]<35&&!ex.kd){hurtSaid=1;if(FL[y.n]&&!hurtOwn.has(y)){hurtOwn.add(y);hl(say(cn,fill(FL[y.n][2],x)),18,"IN TROUBLE")}else hl(say(cn,pt(y.act?noQ(HURT):HURT)(y)),11,"IN TROUBLE")}
       else if(chance(.25)&&ptag(y)&&!reacted.has(y)){reacted.add(y);hl(say(cn,REACT[ptag(y)](y)),7,"REACTION")}
     });
     if(end.r===rd.r&&!S.cards)break;
     const rw=rd.dmg[0]>=rd.dmg[1]?0:1,x=P[rw],y=P[1-rw],cl=rd.kd[1-rw]?"kd":Math.abs(rd.dmg[0]-rd.dmg[1])>14?"clear":"close";
-    hl(say(cn,pt(RSUM)(x,y,cl)),5,"ROUND WRAP");
+    if(cl!=="close"||chance(.4))hl(say(cn,pt(RSUM)(x,y,cl)),5,"ROUND WRAP");
     if(rd.r<3){
       if(end.dq&&end.r===rd.r)break;
       say("Between rounds",chance(.6)?pt(BREAK)(x,y):pt(CROWD)(x,y));
@@ -3049,6 +3146,7 @@ function buildFight(a,b,label){
     say(RA,`Ladies and gentlemen, referee ${ref.n} stops it ${end.r===3?"in the third and final round":"in round "+end.r}. Your winner by ${f.toLowerCase()}... ${w.n}!`);
   }
   const upset=w.p<l.p-8;
+  if(!S.cards&&!w.act&&w.q&&chance(.5))say(cn,pt(CALLBACK)(w));
   if(upset)say("Shock",pt(UPSET)(w,l));
   const story=end.r===1&&!S.cards?"quick":F[1-end.w].kd===0&&S.R.every(rd=>rd.dmg[end.w]>=rd.dmg[1-end.w])?"dom":(S.R[0].dmg[1-end.w]>S.R[0].dmg[end.w]||F[end.w].kd)?"back":F[0].kd&&F[1].kd||S.cards&&f!=="UNANIMOUS DECISION"?"war":null;
   const storyT=story?say(cn,pt(STORY[story])(w,l)):"";
@@ -3058,7 +3156,7 @@ function buildFight(a,b,label){
   if(FL[w.n])say(cn,fill(FL[w.n][3],l));
   if(stip)say(RA,stip.post(w,l));
   const qv=isRival(w,l)?`"Same result as always, ${l.n}. See you next time."`:!w.act&&chance(.35)?`"${w.q}"`:pt(WINQ)(w,l,g);
-  say("Interview",w.act?`${w.n} gets handed the mic. Stares at it. Hands it back. That's the interview.`:`${w.n}, ${qv===`"${w.q}"`?"still catching their breath: ":""}${qv}`);
+  say("Interview",w.act?`${w.n} gets handed the mic. Stares at it. Hands it back. That's the interview.`:`${w.n}, ${qv===`"${w.q}"`?`still catching ${his(w)} breath: `:""}${qv}`);
   const loseT=say("Interview",l.act?`${l.n} leaves without a word. Obviously.`:pt(LOSEQ)(l));
   const rw=recOf(w.n);say(cn,`${w.n} moves to ${rw[0]+1}-${rw[1]} this season. ${chance(.5)?"Goodnight, everybody!":"What a night. Drive home safe."}`);
   const when=!S.cards&&f!=="FORFEIT"&&f!=="DISQUALIFICATION"||f==="FORFEIT"||f==="DISQUALIFICATION"?` in round ${end.r}`:"";
@@ -3333,21 +3431,21 @@ function buildTag(A,B){
   const said=new Set();let curHP=[100,100],short=false;const canShort=new Set(P.map(f=>f.sn||f.n)).size===4;
   const shorten=t=>{if(!short||!canShort)return t;for(const f of P)if(f.sn&&f.sn!==f.n){if(/s$/i.test(f.n))t=t.split(f.n+"'").join(ps({n:f.sn}));t=t.split(f.n).join(f.sn)}return t};
   const avg=h=>[Math.round((h[0]+h[1])/2),Math.round((h[2]+h[3])/2)];
-  const say=(who,t,o)=>{if(o&&o.cls==="rd")short=true;t=plFix(t,TT.concat(P));const c=cap(who==="Ring announcer"?t:shorten(t));if(c.length>25&&said.has(c))return "";said.add(c);const e=Object.assign({who,t:c},o||{});if(e.h4){e.hp=avg(e.h4);curHP=e.hp.slice()}E.push(e);return c};
+  const say=(who,t,o)=>{if(o&&o.cls==="rd")short=true;t=proFix(plFix(t,TT.concat(P)),P);const c=cap(who==="Ring announcer"?t:shorten(t));if(c.length>25&&said.has(c))return "";said.add(c);const e=Object.assign({who,t:c},o||{});if(e.h4){e.hp=avg(e.h4);curHP=e.hp.slice()}E.push(e);return c};
   const PR=[];let pr=null;const hl=(t,sc,tag)=>{if(pr&&t){const e=E[E.length-1];if(e&&e.t===t&&tag!=="EXCHANGE")e.tag=tag;pr.lines.push({t,s:sc+Math.random()*3,tag,i:pr.lines.length,who:e&&e.t===t?e.who:"",hp:curHP.slice()})}};
   const S=simTag(A,B),F=S.F,mateOf=f=>P[P.indexOf(f)^1],sideOf=f=>P.indexOf(f)<2?0:1;
   const pa=probA(TA,TB),fav=pa>=.5?TA:TB,dog=fav===TA?TB:TA;
   const kpick=chance(.72)?fav:dog,kpc=Math.round((kpick===TA?pa:1-pa)*100);
   const flag=chance(.5)?rnd((kpick===TA?TB:TA).mem):null;
   let tics=0;const ctx=i=>({l:F[i].l,pct:Math.max(31,Math.min(78,Math.round(F[i].l/Math.max(1,F[i].t)*100)))});
-  const tic=(x,y,i,p)=>{if(tics<3&&chance(p)){tics++;hl(say(kn,pt(K.tic)(x,y,ctx(i))),9,"THE BOOTH")}};
+  const tic=(x,y,i,p)=>{if(tics<6&&chance(p)){tics++;hl(say(kn,chance(.5)?pt(DRY)(x,y):pt(K.tic)(x,y,ctx(i))),9,"THE BOOTH")}};
   const sum=T=>T.mem[0].p+T.mem[1].p,rsum=T=>T.mem.reduce((s,f)=>{const r=recOf(f.n);return[s[0]+r[0],s[1]+r[1]]},[0,0]);
   const ttale=()=>{const d=sum(TA)-sum(TB),f=d>0?TA:TB,o=f===TA?TB:TA;return Math.abs(d)<=10?`Dead even on paper. Pure coin flip.`:Math.abs(d)>=50?`${f.n} have a massive edge. Someone check on ${o.n}.`:`${f.n} have the edge on paper. Fights aren't won on paper.`};
 
   const PRE=[];const introT=say(RA,pt(TINTRO)(TA,TB,g));if(introT)PRE.push({who:RA,t:introT});
   say(cn,pt(BOOTH)(C,K));
   if(stip)say(RA,"Tonight's special rule: "+stip.pre);
-  say("Tale of the tape",`${TA.n}: combined power ${sum(TA)}, paying ${odds(pa)}. ${TB.n}: combined power ${sum(TB)}, paying ${odds(1-pa)}. `+ttale());
+  say("Tale of the tape",`${TA.n}: combined power ${sum(TA)}. ${TB.n}: combined power ${sum(TB)}. `+ttale());
   {const T0=chance(.5)?A:B;say(kn,pt(PARTNER)(T0[0],T0[1]))}
   {let gr=0;for(const a of A)for(const b of B)if(!gr&&isRival(a,b)){gr=1;say(cn,pt(TGRUDGE)(a,b))}}
   say("Walkout",`${B[0].n} ${B[0].e}. Then ${B[1].n} ${B[1].e}. `+rnd(BOO));
@@ -3398,8 +3496,8 @@ function buildTag(A,B){
         const q=!quirk&&ref.cnt&&ref.cnt(y,ex.kd);if(q)quirk=1;
         if(q)hl(say("Ref",q),16,"THE REF");
         else{const cnt=["One","two","three","four","five","six","seven","eight","nine"].slice(0,ex.kd).join(", ")+"...";say("Ref",[`${ref.n}: "${cnt}"`,`${ref.n} picks up the count. "${cnt}"`,`"${cnt}" ${ref.n} is right on top of them.`,`${ref.n} sends ${x.n} to a neutral corner and counts. "${cnt}"`][(kdN++)%4]);hl(say(cn,pt(UP)(y,ex.kd)),10,"BACK UP")}
-        if(chance(.7)&&tics<3){tics++;hl(say(kn,pt(K.kd)(x,y)),12,"THE BOOTH")}
-      }else if(ex.d>=17){if(chance(.35))hl(say(cn,pt(HYPE)(x,y)),8,"BIG SHOT");tic(x,y,ex.ai,.3)}
+        if(chance(.85)&&tics<6){tics++;hl(say(kn,chance(.35)?pt(DRY)(x,y):pt(K.kd)(x,y)),12,"THE BOOTH")}
+      }else if(ex.d>=13){if(chance(.6))hl(say(cn,pt(HYPE)(x,y)+" "+impact(x,y)),9,"BIG SHOT");tic(x,y,ex.ai,.35)}
       if(last)return;
       const my=mateOf(y),solo=[0,1].find(s=>P.filter((f,j)=>(j<2?0:1)===s&&!outNow.has(f)).length===1);
       if(!hurtSaid.has(y)&&ex.hp[ex.di]<35&&!ex.kd){hurtSaid.add(y);if(FL[y.n]&&!hurtOwn.has(y)){hurtOwn.add(y);hl(say(cn,fill(FL[y.n][2],x)),18,"IN TROUBLE")}else hl(say(cn,pt(y.act?noQ(HURT):HURT)(y)),11,"IN TROUBLE")}
