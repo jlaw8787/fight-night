@@ -2947,12 +2947,20 @@ function proFix(t,L){if(!t)return t;const fs=L.filter(Boolean);
   const who=str=>{let best=null;for(const [n,i] of keys){const j=str.indexOf(n);if(j>-1&&(best===null||j<best[0]))best=[j,i]}return best?best[1]:-1};
   const all=new Set(keys.filter(([n])=>t.includes(n)).map(([,i])=>i));if(!all.size||/\b(both|each other)\b/i.test(t))return t;
   /* keep crowd lines alone: "everyone's on their feet" */
-  const masks=[],mk=m=>{masks.push(m);return "\u0001"+(masks.length-1)+"\u0002"};t=t.replace(CROWDP,mk).replace(/\b(neither|either|both|all|none|one|each|half|most|some|any|two) of them\b/gi,mk).replace(/\b(crowd|fans|front row)( and)? (points|waves|winks|bows|blows a kiss|grins) at them\b/gi,mk);
+  const masks=[],mk=m=>{masks.push(m);return "\u0001"+(masks.length-1)+"\u0002"};t=t.replace(CROWDP,mk).replace(/\b(neither|either|both|all|none|one|each|half|most|some|any|two) of them\b/gi,mk).replace(/\b(crowd|fans|front row)( and)? (points|waves|winks|bows|blows a kiss|grins) at them\b/gi,mk).replace(/\blets? them have it\b/gi,mk);
   if(all.size===1){const k=proK(fs[[...all][0]]);if(k!=="t")t=proForms(t,PW[k])}
   else if(all.size===2){const [i1,i2]=[...all];let subj=-1;
     t=t.replace(/[^.!?]+[.!?"]*\s*/g,sen=>{const w=who(sen);if(w>-1)subj=w;if(subj<0)return sen;const o=subj===i1?i2:i1,k=proK(fs[o]),ks=proK(fs[subj]);
       if(ks!=="t")sen=sen.replace(/\bthemselves\b/gi,m=>keepCase(m,PW[ks].themselves));
       return k==="t"?sen:objForms(sen,PW[k])})}
+  else{/* three or four fighters in one line: sort it out sentence by sentence */
+    t=t.replace(/[^.!?]+[.!?"]*\s*/g,sen=>{if(/\b(both|each other)\b/i.test(sen))return sen;const seen=[];let r=sen;
+      for(const [n,i] of keys){const j=r.indexOf(n);if(j>-1){if(!seen.some(z=>z[1]===i))seen.push([j,i]);r=r.split(n).join("\u0003".repeat(n.length))}}
+      seen.sort((u,v)=>u[0]-v[0]);
+      if(seen.length===1){const k=proK(fs[seen[0][1]]);return k==="t"?sen:proForms(sen,PW[k])}
+      if(seen.length===2&&/ (and|&) /.test(sen)&&/\u0003+ (and|&) \u0003/.test(r))return sen;
+      if(seen.length===2){const ks=proK(fs[seen[0][1]]),k=proK(fs[seen[1][1]]);if(ks!=="t")sen=sen.replace(/\bthemselves\b/gi,m=>keepCase(m,PW[ks].themselves));return k==="t"?sen:objForms(sen,PW[k])}
+      return sen})}
   return t.replace(/\u0001(\d+)\u0002/g,(m,i)=>masks[+i])}
 /* the shot that landed, so the hype always says what happened */
 const SHOTS=["short left hook","overhand right","uppercut from the floor","body shot to the ribs","spinning backfist","check hook on the way out","straight right down the middle","knee to the gut","lead uppercut","looping right hand","stiff jab that turned into a cross","hook to the liver"];
@@ -3389,6 +3397,41 @@ const TWINQOUT=[
  (m,s)=>`${m.n}, eyes still crossed: "Teamwork. Mostly yours. But teamwork."`,
  (m,s)=>`${m.n} waves from the back of the ambulance. The whole crowd waves back.`];
 
+/* TAG TEAM COMMENTARY 2.0: partner setups, team runs, booth talks tags, payback, grudges that come back */
+const TSETUP=[
+ (x,p,y)=>`${p.n} is screaming from the apron: "Go downstairs!" ${x.n} listens for once.`,
+ (x,p,y)=>`${x.n} keeps steering ${y.n} toward ${ps(p)} side of the ring. ${p.n} is right there. That's on purpose.`,
+ (x,p,y)=>`${p.n} spotted something from the apron and yelled it across. ${x.n} nods. Uh oh.`,
+ (x,p,y)=>`${y.n} has been chasing ${x.n} for a while. Fresh legs on the apron, tired legs in the ring. Watch this.`,
+ (x,p,y)=>`${x.n} backs into the corner like they want a tag. ${y.n} rushes in. Nope. Bait.`,
+ (x,p,y)=>`${p.n} has been watching ${y.n} for two rounds from the apron. Notes have been passed on.`,
+ (x,p,y)=>`${y.n} is fighting ${x.n} and keeping one eye on ${p.n}. You can't do both. Something's about to give.`];
+const TMOMO=[
+ (X,Y,x,y)=>`That's three in a row for ${X.n}. ${Y.n} need to make a tag, change something, anything.`,
+ (X,Y,x,y)=>`${X.n} have won the last three exchanges. ${y.n} is looking at the corner like it owes them money.`,
+ (X,Y,x,y)=>`Three straight for ${X.n}. This is a team firing on every cylinder.`,
+ (X,Y,x,y)=>`${X.n} are on a roll. ${Y.n} haven't landed anything worth mentioning in a while.`];
+const TASK=[
+ (k,x,y,p)=>`${k}, should ${y.n} be tagging out here?`,
+ (k,x,y,p)=>`${k}, ${p.n} has had a hand out for ages. What's ${y.n} waiting for?`,
+ (k,x,y,p)=>`Talk to me, ${k}. Is ${y.n} being brave or being stubborn?`,
+ (k,x,y,p)=>`${k}, who's the brains of the ${x.n} team? Be honest.`];
+const TANS=[
+ (x,y,p)=>`If I'm ${y.n}, I'm crawling to that corner right now. ${p.n} is fresh and looks bored.`,
+ (x,y,p)=>`Pride. That's what's stopping ${y.n}. Pride has lost more tag matches than anything.`,
+ (x,y,p)=>`${y.n} doesn't want to tag because then ${p.n} gets the glory. Classic.`,
+ (x,y,p)=>`${y.n} should tag. ${y.n} won't tag. I've known blokes like that my whole life.`,
+ (x,y,p)=>`Honestly? ${p.n} would do better in there. ${y.n} knows it too, which is half the problem.`];
+const PAYBACK=[
+ (x,y,m)=>`That one was for ${m.n}! ${x.n} hasn't forgotten who put their partner out!`,
+ (x,y,m)=>`${x.n} is fighting for two now, and ${y.n} is paying for what happened to ${m.n}.`,
+ (x,y,m)=>`PAYBACK! ${y.n} took out ${m.n}, and ${x.n} has come to collect.`,
+ (x,y,m)=>`${x.n} points at the empty corner where ${m.n} should be, then lets ${y.n} have it.`];
+const TGRUDGEMID=[
+ (a,b)=>`There it is. ${a.n} and ${b.n} finally in the ring together. The tag partners can relax, this is personal.`,
+ (a,b)=>`${a.n} and ${b.n} are face to face at last. Forget the team, those two have unfinished business.`,
+ (a,b)=>`The whole night has been building to this. ${a.n} against ${b.n}. Old bill, finally getting paid.`];
+
 function simTag(A,B){
   const F=[A[0],A[1],B[0],B[1]].map((f,i)=>({f,i,side:i<2?0:1,hp:100,l:0,t:0,kd:0,out:0,kr:0,kc:0}));
   const act=[0,2],R=[],uS=[0,0,0,0],uW=[0,0,0,0],uO=[0,0,0,0],uC=[0,0,0,0];let end=null;
@@ -3479,7 +3522,7 @@ function buildTag(A,B){
   say("Ref",pt(TRULES)(g));
   say(cn,`${A[0].n} and ${B[0].n} start us off. ${A[1].n} and ${B[1].n} take their spots on the apron.`,{h4:[100,100,100,100],act:[0,2]});
 
-  let venUsed=0,flagHit=0,kdN=ri(0,3),quirk=0,apron=0,alone=0,opened=0;const rec0=new Set(st.recent||[]),ownOrd=P.map(f=>{const L=OWN[f.n]||[];return shuffle(L.map((_,i)=>i)).sort((i,j)=>rec0.has(hk(L[i]))-rec0.has(hk(L[j])))}),hurtOwn=new Set(),reacted=new Set();const end=S.end;
+  let venUsed=0,flagHit=0,kdN=ri(0,3),quirk=0,apron=0,alone=0,opened=0,streak=0,sk0=-1,asked=0,grMid=0;const kdc=[0,0,0,0],outBy=new Map(),paid=new Set();const rec0=new Set(st.recent||[]),ownOrd=P.map(f=>{const L=OWN[f.n]||[];return shuffle(L.map((_,i)=>i)).sort((i,j)=>rec0.has(hk(L[i]))-rec0.has(hk(L[j])))}),hurtOwn=new Set(),reacted=new Set();const end=S.end;
   const outNow=new Set();
   for(const rd of S.R){
     say("","ROUND "+rd.r,{cls:"rd"});
@@ -3488,11 +3531,17 @@ function buildTag(A,B){
     const a0=P[rd.act0[0]],b0=P[rd.act0[1]];
     if(rd.r===2&&chance(.5))hl(say(cn,pt(R2)(a0,b0)),4,"ROUND 2");
     if(rd.r===3)hl(say(cn,pt(R3)(a0,b0)),4,"FINAL ROUND");
+    asked=0;
+    if(rd.r===2&&flag&&!flagHit&&!outNow.has(flag)&&chance(.6))say(kn,pt(FLAGMID)(flag));
     const hurtSaid=new Set();
     rd.ev.forEach((ex,i)=>{
       if(ex.k==="tag"){const o=P[ex.from],n=P[ex.to],y=P[ex.opp];hl(say(cn,pt(ex.hot?HOTTAG:TAGIN)(o,n,y),{h4:ex.hp,act:ex.act}),ex.hot?17:5,ex.hot?"HOT TAG":"TAG");return}
       const x=P[ex.ai],y=P[ex.di],m=mateOf(x),last=i===rd.ev.length-1&&end.r===rd.r&&!S.cards;
       if(!opened){opened=1;if(chance(.5))hl(say(cn,pt(OPENER)(x,y)),6,"OPENING BELL")}
+      streak=ex.as===sk0?streak+1:1;sk0=ex.as;
+      if(!grMid&&isRival(x,y)){grMid=1;hl(say(cn,pt(TGRUDGEMID)(x,y)),8,"GRUDGE")}
+      if((ex.d>=13||ex.kd||ex.out)&&chance(.55))say(cn,!outNow.has(m)&&chance(.4)?pt(TSETUP)(x,m,y):pt(SETUP)(x,y));
+      else if(chance(.2))say(cn,pt(BEAT)(x,y));
       let line;
       if(ex.type==="chaos"){line=!venUsed&&chance(.75)?(venUsed=1,ven.fx(x,y)):pt(CHAOS)(x,y,g)}
       else if(ex.type==="double")line=pt(DOUBLE)(x,m,y);
@@ -3505,16 +3554,17 @@ function buildTag(A,B){
       else if(ex.type==="flurry")line=pt(FLURRY)(x,y);
       else line=pt(HIT)(x,y);
       const tg={ctr:["COUNTER",12],own:["SIGNATURE",12],sig:["SIGNATURE MOVE",14],weak:["WEAK SPOT",14],chaos:["CHAOS",10],double:["DOUBLE TEAM",13]}[ex.type]||[ex.d>=17?"BIG SHOT":"EXCHANGE",0];
-      const elim=()=>{outNow.add(y);if(last)return;hl(say(cn,pt(ELIM)(x,y,mateOf(y)),{h4:ex.hp,act:ex.act}),16,"2 ON 1")};
+      const elim=()=>{outNow.add(y);outBy.set(y,x);if(last)return;hl(say(cn,pt(ELIM)(x,y,mateOf(y)),{h4:ex.hp,act:ex.act}),16,"2 ON 1")};
       if(ex.out&&!ex.two){
         if(last){hl(say(cn,line,{h4:ex.hp,act:ex.act0}),ex.d+60,"FINISHER");outNow.add(y);return}
         hl(say(cn,line,{h4:ex.hp,act:ex.act0}),ex.d+tg[1]+16,"BIG SHOT");
         hl(say(cn,pt(ELHOW[ex.out])(x,y)),26,"ELIMINATED");elim();return}
       hl(say(cn,line,{h4:ex.hp,act:ex.act0}),ex.d+tg[1]+(ex.kd?14:0),ex.kd?"KNOCKDOWN":tg[0]);
       if(ex.type==="weak"&&flag===y&&chance(.8))hl(say(kn,`There it is. I told you: ${y.w}. Called it.`),9,"CALLED IT");
-      if(ex.back)hl(say(cn,pt(COMEBACK)(x)),14,"COMEBACK");
+      if(outNow.has(m)&&outBy.get(m)===y&&!paid.has(x)&&ex.d>=9){paid.add(x);hl(say(cn,pt(PAYBACK)(x,y,m)),15,"PAYBACK")}
+      else if(ex.back)hl(say(cn,pt(COMEBACK)(x)),14,"COMEBACK");
       if(ex.kd){
-        hl(say(cn,pt(KD)(x,y)),30,"KNOCKDOWN");
+        hl(say(cn,pt(KD)(x,y)),30,"KNOCKDOWN");kdc[ex.di]++;if(kdc[ex.di]>=2&&!ex.two)hl(say(cn,pt(KD2)(x,y,Math.min(3,kdc[ex.di]))),14,"MOMENTUM");
         if(ex.two){hl(say("Ref",`That's two knockdowns in the round for ${y.n}. ${ref.n} waves it off!`),26,last?"STOPPED":"ELIMINATED");elim();return}
         const q=!quirk&&ref.cnt&&ref.cnt(y,ex.kd);if(q)quirk=1;
         if(q)hl(say("Ref",q),16,"THE REF");
@@ -3522,6 +3572,9 @@ function buildTag(A,B){
         if(chance(.85)&&tics<6){tics++;hl(say(kn,chance(.35)?pt(DRY)(x,y):pt(K.kd)(x,y)),12,"THE BOOTH")}
       }else if(ex.d>=13){if(chance(.6))hl(say(cn,pt(HYPE)(x,y)+" "+impact(x,y)),9,"BIG SHOT");tic(x,y,ex.ai,.35)}
       if(last)return;
+      if(streak===3&&!ex.kd)hl(say(cn,pt(TMOMO)(TT[ex.as],TT[1-ex.as],x,y)),10,"MOMENTUM");
+      if(i>=1&&!asked&&tics<6&&chance(.5)){asked=1;tics++;const yp=mateOf(y),tq=!outNow.has(yp)&&ex.hp[ex.di]<70&&chance(.6);
+        say(cn,tq?pt(TASK)(kn,x,y,yp):pt(ASK)(kn,x,y));hl(say(kn,tq?pt(TANS)(x,y,yp):chance(.6)?pt(DRY)(x,y):pt(K.tic)(x,y,ctx(ex.ai))),9,"THE BOOTH")}
       const my=mateOf(y),solo=[0,1].find(s=>P.filter((f,j)=>(j<2?0:1)===s&&!outNow.has(f)).length===1);
       if(!hurtSaid.has(y)&&ex.hp[ex.di]<35&&!ex.kd){hurtSaid.add(y);if(FL[y.n]&&!hurtOwn.has(y)){hurtOwn.add(y);hl(say(cn,fill(FL[y.n][2],x)),18,"IN TROUBLE")}else hl(say(cn,pt(y.act?noQ(HURT):HURT)(y)),11,"IN TROUBLE")}
       else if(apron<3&&!outNow.has(my)&&ex.hp[ex.di]<65&&chance(.3)){apron++;hl(say(cn,pt(APRON)(my,y,x)),8,"ON THE APRON")}
@@ -3558,6 +3611,7 @@ function buildTag(A,B){
   const wo=W.mem.filter(m=>F[P.indexOf(m)].out),lostOne=wo.length>0;
   const story=end.r===1&&!S.cards?"quick":lostOne?"solo":!L.mem.some(m=>F[P.indexOf(m)].kd)&&S.R.every(rd=>rd.dmg[end.w]>=rd.dmg[1-end.w])?"dom":S.R[0].dmg[1-end.w]>S.R[0].dmg[end.w]?"back":(L.mem.some(m=>F[P.indexOf(m)].out)&&W.mem.some(m=>F[P.indexOf(m)].kd))||S.cards&&f!=="UNANIMOUS DECISION"?"war":null;
   const star=W.mem.slice().sort((a,b)=>F[P.indexOf(b)].hp-F[P.indexOf(a)].hp)[0],mate=mateOf(star);
+  if(!S.cards&&!star.act&&star.q&&chance(.5))say(cn,pt(CALLBACK)(star));
   const storyT=story==="solo"?say(cn,pt(TSTORY.solo)(star)):story?say(cn,pt(TSTORY[story])(W,L)):"";
   const lt=T=>T.mem.reduce((s,m)=>{const x=F[P.indexOf(m)];return[s[0]+x.l,s[1]+x.t]},[0,0]),sw=lt(W),sl=lt(L);
   say("Stats",`${W.n} landed ${sw[0]} of ${sw[1]} shots between them. ${L.n} landed ${sl[0]} of ${sl[1]}.`);
@@ -3576,7 +3630,7 @@ function buildTag(A,B){
   const comp=T=>({n:T.mem[0].n+" & "+T.mem[1].n,s:T.s,side:T.side,p:T.p,t:"X",mem:T.mem});
   const post={a:comp(TA),b:comp(TB),tag:1,aN:A.map(f=>f.n),bN:B.map(f=>f.n),wi:end.w,how:f,r:end.r,dec:!!S.cards,cards:S.cards?S.cards.map(c=>c.slice()):null,rounds:PR,fin,ko:(f==="KNOCKOUT"||f==="TKO")?C.ko:"",
     quote:star.act?"...":cap(qv.replace(/^"|"$/g,"")),qwho:star.n,loseT,story:storyT,upset,next:g.next.n,ven:ven.n,ref:ref.n,cn,kn,stip:stip?stip.pre:"",odds:[odds(pa),odds(1-pa)],rec:[rsum(TA),rsum(TB)],
-    grudge:false,rematch:false,label:"Tag team",hpEnd:avg(fh),pre:PRE};
+    grudge:A.some(a=>B.some(b=>isRival(a,b))),rematch:false,label:"Tag team",hpEnd:avg(fh),pre:PRE};
   return {E,W,L,f,when,upset,cards:S.cards?S.cards.map(c=>end.w===0?c[0]+"-"+c[1]:c[1]+"-"+c[0]):null,ref,ven,post,fh};
 }
 
