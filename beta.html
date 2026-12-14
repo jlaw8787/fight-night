@@ -462,11 +462,11 @@ body{background:radial-gradient(ellipse 70% 45% at 50% -8%,rgba(255,210,63,.18),
 .tv-ctl .tv-tapb.on{background:var(--gold)!important;color:#3b1d00!important}
 .tv-capt b{color:var(--gold);font-weight:900}
 .tv-capt.long{font-size:clamp(16px,4.4vw,20px)}.tv-capt.xl{font-size:clamp(15px,4vw,18px)}
-.tv-capin{animation:capin .42s cubic-bezier(.22,.8,.3,1) .06s backwards}
+.tv-capin{animation:capin .4s cubic-bezier(.22,.8,.3,1) .2s backwards}
 @keyframes capin{from{opacity:0;transform:translateY(10px)}}
-.tv-capin.out{position:absolute;left:14px;right:14px;top:12px;animation:capout .26s ease-in forwards;pointer-events:none}
+.tv-capin.out{position:absolute;left:14px;right:14px;top:12px;animation:capout .18s ease-in forwards;pointer-events:none}
 @keyframes capout{to{opacity:0;transform:translateY(-8px)}}
-.tv-capin.big{animation:capbig .5s cubic-bezier(.2,.9,.3,1) .04s backwards}
+.tv-capin.big{animation:capbig .5s cubic-bezier(.2,.9,.3,1) .2s backwards}
 @keyframes capbig{from{opacity:0;transform:scale(1.07)}}
 .tv.brace .tv-capin{opacity:.28;transition:opacity .35s}
 .tv.brace .tv-cap{box-shadow:0 0 0 1.5px rgba(255,210,63,.6),0 0 26px rgba(255,210,63,.25);transition:box-shadow .35s}
@@ -2349,8 +2349,9 @@ const fwait=ms=>new Promise(r=>{if(reduce||skip)return r();let done=0,last=perfo
 const BIGT=new Set(["KNOCKDOWN","FINISHER","ELIMINATED","STOPPED"]),STORYT=new Set(["THE BOOTH","ROUND WRAP","REACTION","GRUDGE","REMATCH","FINAL ROUND","IN TROUBLE","COMEBACK"]);
 const beatMs=e=>{if(e.cls)return 1600;const w=e.t.split(/\s+/).length;
   if(BIGT.has(e.tag))return Math.min(6500,Math.max(2200,500+w*190))+600;
-  if(STORYT.has(e.tag))return Math.min(6500,Math.max(1800,500+w*180));
-  return Math.min(4500,Math.max(1300,250+w*130))};
+  if(STORYT.has(e.tag))return Math.min(7000,Math.max(2000,600+w*190));
+  return Math.min(5000,Math.max(1500,350+w*150))};
+const fmtF=f=>f.toLowerCase().replace(/\btko\b/,"TKO");
 /* SOUND: all synthesised in the browser, no audio files */
 const SFX=(()=>{let bedN=null,ac=null,out=null,nb=null,on=true,comp=null,spk=null,dest=null,recOn=false;try{on=localStorage.getItem("fn_sound")!=="off"}catch(e){}
   const ok=()=>ac&&(recOn||on&&!(typeof skip!=="undefined"&&skip));
@@ -2738,7 +2739,7 @@ const TAGHIT={
   (x,y)=>`The ref has lost count of how many of ${x.n} are actually in the ring.`,(x,y)=>`${x.n} pile on ${y.n} all at once. The ref has given up trying to count them.`,(x,y)=>`${x.n} run the set play. One goes high, one goes low, and ${y.n} goes nowhere.`]};
 const REACT={
  G:y=>`${y.n} wobbles like a building in an earthquake.`,
- M:y=>`${ps(y)} powers flicker for a second. That's not good.`,
+ M:y=>pick([`${ps(y)} powers flicker for a second. That's not good.`,`${y.n} tries to call up the magic. Nothing. Just a little puff of smoke.`,`Something just went out behind ${ps(y)} eyes. The glow is fading.`]),
  T:y=>`Warning lights are flashing all over ${y.n}.`,
  H:y=>`${y.n} spits out the mouthguard, shoves it back in, and gets back in stance.`,
  K:y=>`Little birds are circling ${ps(y)} head. Actual birds.`,
@@ -2914,7 +2915,7 @@ const LOSEQ=[
  l=>`${l.n} walks straight past the media without a word.`,
  l=>`${l.n}: "I'll be back." Security escorts them out anyway.`,
  l=>`${l.n} limps off muttering "${l.q}" to nobody in particular.`,
- l=>`${l.n} says they "let them win" as a favour. Bold.`,
+ l=>`${l.n} says the whole thing was a favour. "I went easy." Bold.`,
  l=>`${l.n} is already blaming ${l.w}.`,
  l=>`${l.n} takes it on the chin, shakes hands and wishes them well. Class.`,
  l=>`${l.n} demands a replay. The replay is not kind to ${l.n}.`,
@@ -2959,11 +2960,15 @@ function proFix(t,L){if(!t)return t;const fs=L.filter(Boolean);
   const who=str=>{let best=null;for(const [n,i] of keys){const j=str.indexOf(n);if(j>-1&&(best===null||j<best[0]))best=[j,i]}return best?best[1]:-1};
   const all=new Set(keys.filter(([n])=>t.includes(n)).map(([,i])=>i));if(!all.size||/\b(both|each other)\b/i.test(t))return t;
   /* keep crowd lines alone: "everyone's on their feet" */
-  const masks=[],mk=m=>{masks.push(m);return "\u0001"+(masks.length-1)+"\u0002"};t=t.replace(CROWDP,mk).replace(/\b(neither|either|both|all|none|one|each|half|most|some|any|two) of them\b/gi,mk).replace(/\b(crowd|fans|front row)( and)? (points|waves|winks|bows|blows a kiss|grins) at them\b/gi,mk).replace(/\blets? them have it\b/gi,mk);
+  const masks=[],mk=m=>{masks.push(m);return "\u0001"+(masks.length-1)+"\u0002"};t=t.replace(CROWDP,mk).replace(/\b(neither|either|both|all|none|one|each|half|most|some|any|two) of them\b/gi,mk).replace(/\b(crowd|fans|front row)( and)? (points|waves|winks|bows|blows a kiss|grins) at them\b/gi,mk).replace(/\blets? them have it\b/gi,mk).replace(/\bleast of all them\b/gi,mk);
   if(all.size===1){const k=proK(fs[[...all][0]]);if(k!=="t")t=proForms(t,PW[k])}
   else if(all.size===2){const [i1,i2]=[...all];let subj=-1;
+    /* the two named fighters are one team ("Katniss and Link"): leave their/them as the team */
+    {let r=t;for(const [n] of keys)r=r.split(n).join("\u0003".repeat(n.length));if(/\u0003+ (and|&) \u0003/.test(r))return t.replace(/\u0001(\d+)\u0002/g,(m,i)=>masks[+i])}
     t=t.replace(/[^.!?]+[.!?"]*\s*/g,sen=>{const w=who(sen);if(w>-1)subj=w;if(subj<0)return sen;const o=subj===i1?i2:i1,k=proK(fs[o]),ks=proK(fs[subj]);
       if(ks!=="t")sen=sen.replace(/\bthemselves\b/gi,m=>keepCase(m,PW[ks].themselves));
+      /* "their own corner" belongs to whoever the sentence is about */
+      sen=sen.replace(/\b(their) own\b/gi,(m,w)=>mk(keepCase(w,ks==="t"?"their":PW[ks].their)+" own"));
       return k==="t"?sen:objForms(sen,PW[k])})}
   else{/* three or four fighters in one line: sort it out sentence by sentence */
     t=t.replace(/[^.!?]+[.!?"]*\s*/g,sen=>{if(/\b(both|each other)\b/i.test(sen))return sen;const seen=[];let r=sen;
@@ -3089,7 +3094,7 @@ function buildFight(a,b,label){
   const g={ref,ven},RA="Ring announcer",cn=C.n,kn=K.n,P=[a,b];
   const said=new Set();let curHP=[100,100],short=false;const canShort=(a.sn||a.n)!==(b.sn||b.n);
   const shorten=t=>{if(!short||!canShort)return t;for(const f of P)if(f.sn&&f.sn!==f.n){if(/s$/i.test(f.n))t=t.split(f.n+"'").join(ps({n:f.sn}));t=t.split(f.n).join(f.sn)}return t};
-  const say=(who,t,o)=>{if(o&&o.cls==="rd")short=true;t=proFix(plFix(t,P),P);const c=cap(who==="Ring announcer"?t:shorten(t));if(c.length>25&&said.has(c))return "";said.add(c);E.push(Object.assign({who,t:c},o||{}));if(o&&o.hp)curHP=o.hp.slice();return c};
+  const say=(who,t,o)=>{if(t)t=t.replace(/([^.])\.\.(?=[\s"]|$)/g,"$1.");if(o&&o.cls==="rd")short=true;t=proFix(plFix(t,P),P);const c=cap(who==="Ring announcer"?t:shorten(t));if(c.length>25&&said.has(c))return "";said.add(c);E.push(Object.assign({who,t:c},o||{}));if(o&&o.hp)curHP=o.hp.slice();return c};
   const PR=[];let pr=null;const hl=(t,sc,tag)=>{if(pr&&t){const e=E[E.length-1];if(e&&e.t===t&&tag!=="EXCHANGE")e.tag=tag;pr.lines.push({t,s:sc+Math.random()*3,tag,i:pr.lines.length,who:e&&e.t===t?e.who:"",hp:curHP.slice()})}};
   const pa=probA(a,b),fav=pa>=.5?a:b,dog=fav===a?b:a;
   const kpick=chance(.72)?fav:dog,kpc=Math.round((kpick===a?pa:1-pa)*100);
@@ -3180,13 +3185,13 @@ function buildFight(a,b,label){
   if(f.includes("DECISION")){
     say(cn,"That's the final bell! We're going to the judges' scorecards.");
     const cs=S.cards.map(c=>end.w===0?c[0]+"-"+c[1]:c[1]+"-"+c[0]);
-    say(RA,`Ladies and gentlemen, after three rounds, we go to the cards. Judge one scores it ${cs[0]}. Judge two, ${cs[1]}. Judge three, ${cs[2]}. Your winner by ${f.toLowerCase()}... ${w.n}!`);
+    say(RA,`Ladies and gentlemen, after three rounds, we go to the cards. Judge one scores it ${cs[0]}. Judge two, ${cs[1]}. Judge three, ${cs[2]}. Your winner by ${fmtF(f)}... ${w.n}!`);
     if(F[1-end.w].hp>F[end.w].hp+12)fin=say(cn,pt(ROBBED)(w,l));
-    else fin=say(cn,f==="SPLIT DECISION"?`Split decision. Could've gone either way, and one judge clearly thought it did.`:f==="MAJORITY DECISION"?`Majority decision. One judge had it even. The other two saw ${w.n}.`:`No complaints there. ${w.n} did enough in every round.`);
+    else fin=say(cn,f==="SPLIT DECISION"?`Split decision. Could've gone either way, and one judge clearly thought it did.`:f==="MAJORITY DECISION"?`Majority decision. One judge had it even. The other two saw ${w.n}.`:`No complaints there. ${w.n} was the better fighter on the night.`);
   }else{
     fin=say("Result",pt(FIN[f])(w,l),{hp:end.w===0?[F[0].hp,0]:[0,F[1].hp]});
     if(f==="KNOCKOUT")say("Ref",`${ref.n} doesn't even bother counting. Waves it off.`);
-    say(RA,`Ladies and gentlemen, referee ${ref.n} stops it ${end.r===3?"in the third and final round":"in round "+end.r}. Your winner by ${f.toLowerCase()}... ${w.n}!`);
+    say(RA,f==="FORFEIT"?`Ladies and gentlemen, ${l.n} has thrown in the towel ${end.r===3?"in the third and final round":"in round "+end.r}. Your winner by forfeit... ${w.n}!`:`Ladies and gentlemen, referee ${ref.n} stops it ${end.r===3?"in the third and final round":"in round "+end.r}. Your winner by ${fmtF(f)}... ${w.n}!`);
   }
   const upset=w.p<l.p-8;
   if(!S.cards&&!w.act&&w.q&&chance(.5))say(cn,pt(CALLBACK)(w));
@@ -3224,8 +3229,9 @@ async function fight(pair,label){
   const a=h,b=v,R=buildFight(a,b,label);
   let ph=[100,100];
   const rg=$("ring");rg.classList.add("on");if(!reduce&&innerWidth<900){const y=rg.getBoundingClientRect().top+scrollY-innerHeight*.45;if(y>scrollY+20)scrollTo({top:y,behavior:"smooth"})}$("rnd").textContent="The walkout";
+  let pbig=false;
   for(const e of R.E){
-    if(BIGT.has(e.tag)&&!skip){TV.brace();await fwait(700)}
+    if(BIGT.has(e.tag)&&!pbig&&!skip&&!tapMode){TV.brace();await fwait(700)}pbig=BIGT.has(e.tag);
     addLog(e.who,e.t,e.cls,e.tag,e.who===a.n?"h":e.who===b.n?"v":"");TV.ev(e,R);
     if(e.tag==="KNOCKDOWN"||e.tag==="FINISHER"){rg.classList.remove("flash");void rg.offsetWidth;rg.classList.add("flash")}
     if(e.cls==="rd")SFX.bell(2);
@@ -3244,7 +3250,7 @@ async function fight(pair,label){
   sm.textContent=upset?`Massive upset. ${w.n} was the underdog by ${l.p-w.p} power.`:cards?`Scorecards: ${cards.join(", ")}. Live from ${R.ven.n}.`:`${l.n} goes home with nothing but a sore head. Live from ${R.ven.n}.`;
   res.append(sm);res.className="res on";
   TV.end({w,l,f,when,upset,cards,heroWins,sub:sm.textContent});
-  last=`FIGHT NIGHT: ${a.n} vs ${b.n} at ${R.ven.n}. ${w.n} wins by ${f.toLowerCase()}${when}.${cards?" Cards: "+cards.join(", ")+".":""}${upset?" Huge upset!":""}`;
+  last=`FIGHT NIGHT: ${a.n} vs ${b.n} at ${R.ven.n}. ${w.n} wins by ${fmtF(f)}${when}.${cards?" Cards: "+cards.join(", ")+".":""}${upset?" Huge upset!":""}`;
   st[w.side==="V"?"v":"h"]++;if(upset)st.u++;record(w,l);
   st.hist.unshift({a:a.n,b:b.n,w:w.n,f}); st.hist=st.hist.slice(0,5);save();board();
   lastFin={w,l,f};post=R.post;$("mkrow").hidden=false;
@@ -3305,7 +3311,7 @@ const TAGIN=[
  (o,n,y)=>`${o.n} slaps the hand so hard the front row winces. ${n.n} is in and fired up.`,
  (o,n,y)=>`${n.n} has been stuck on the apron for two minutes and was furious about it. Not anymore. Tag!`,
  (o,n,y)=>`${o.n} rolls out, ${n.n} rolls in. ${y.n} has been fighting the whole time and now gets a fresh one. Rough.`,
- (o,n,y)=>`Tag! ${n.n} is in. ${y.n} looks over at their own corner. Their partner looks away.`];
+ (o,n,y)=>`Tag! ${n.n} is in. ${y.n} looks over for help. The partner on the apron looks away.`];
 const HOTTAG=[
  (o,n,y)=>`HOT TAG! ${o.n} crawls across the canvas, gets the hand there, and ${n.n} comes in like a house on fire!`,
  (o,n,y)=>`${o.n} is barely moving, reaches, reaches, TAG! ${n.n.toUpperCase()} IS IN AND THE ROOF IS COMING OFF!`,
@@ -3510,7 +3516,7 @@ function buildTag(A,B){
   const said=new Set();let curHP=[100,100],short=false;const canShort=new Set(P.map(f=>f.sn||f.n)).size===4;
   const shorten=t=>{if(!short||!canShort)return t;for(const f of P)if(f.sn&&f.sn!==f.n){if(/s$/i.test(f.n))t=t.split(f.n+"'").join(ps({n:f.sn}));t=t.split(f.n).join(f.sn)}return t};
   const avg=h=>[Math.round((h[0]+h[1])/2),Math.round((h[2]+h[3])/2)];
-  const say=(who,t,o)=>{if(o&&o.cls==="rd")short=true;t=proFix(plFix(t,TT.concat(P)),P);const c=cap(who==="Ring announcer"?t:shorten(t));if(c.length>25&&said.has(c))return "";said.add(c);const e=Object.assign({who,t:c},o||{});if(e.h4){e.hp=avg(e.h4);curHP=e.hp.slice()}E.push(e);return c};
+  const say=(who,t,o)=>{if(t)t=t.replace(/([^.])\.\.(?=[\s"]|$)/g,"$1.");if(o&&o.cls==="rd")short=true;t=proFix(plFix(t,TT.concat(P)),P);const c=cap(who==="Ring announcer"?t:shorten(t));if(c.length>25&&said.has(c))return "";said.add(c);const e=Object.assign({who,t:c},o||{});if(e.h4){e.hp=avg(e.h4);curHP=e.hp.slice()}E.push(e);return c};
   const PR=[];let pr=null;const hl=(t,sc,tag)=>{if(pr&&t){const e=E[E.length-1];if(e&&e.t===t&&tag!=="EXCHANGE")e.tag=tag;pr.lines.push({t,s:sc+Math.random()*3,tag,i:pr.lines.length,who:e&&e.t===t?e.who:"",hp:curHP.slice()})}};
   const S=simTag(A,B),F=S.F,mateOf=f=>P[P.indexOf(f)^1],sideOf=f=>P.indexOf(f)<2?0:1;
   const pa=probA(TA,TB),fav=pa>=.5?TA:TB,dog=fav===TA?TB:TA;
@@ -3609,15 +3615,15 @@ function buildTag(A,B){
   if(f.includes("DECISION")){
     say(cn,"That's the final bell! Both teams still have someone standing, so we go to the judges.");
     const cs=S.cards.map(c=>end.w===0?c[0]+"-"+c[1]:c[1]+"-"+c[0]);
-    say(RA,`Ladies and gentlemen, after three rounds, we go to the cards. Judge one scores it ${cs[0]}. Judge two, ${cs[1]}. Judge three, ${cs[2]}. Your winners by ${f.toLowerCase()}... ${W.n}!`);
+    say(RA,`Ladies and gentlemen, after three rounds, we go to the cards. Judge one scores it ${cs[0]}. Judge two, ${cs[1]}. Judge three, ${cs[2]}. Your winners by ${fmtF(f)}... ${W.n}!`);
     const tw=fh[end.w*2]+fh[end.w*2+1],tl=fh[(1-end.w)*2]+fh[(1-end.w)*2+1];
     if(tl>tw+25)fin=say(cn,pt(TROBBED)(W,L));
-    else fin=say(cn,f==="SPLIT DECISION"?`Split decision. Could've gone either way, and one judge clearly thought it did.`:f==="MAJORITY DECISION"?`Majority decision. One judge had it even. The other two saw ${W.n}.`:`No complaints there. ${W.n} did enough in every round.`);
+    else fin=say(cn,f==="SPLIT DECISION"?`Split decision. Could've gone either way, and one judge clearly thought it did.`:f==="MAJORITY DECISION"?`Majority decision. One judge had it even. The other two saw ${W.n}.`:`No complaints there. ${W.n} were the better team on the night.`);
   }else{
     const by=P[end.by],lo=P[end.who];
     fin=say("Result",pt(FIN[f])(by,lo),{h4:fh,act:[-1,-1]});
     if(f==="KNOCKOUT")say("Ref",`${ref.n} doesn't even bother counting. Waves it off.`);
-    say(RA,`Ladies and gentlemen, with both members of ${L.n} out of action, referee ${ref.n} stops it ${end.r===3?"in the third and final round":"in round "+end.r}. Your winners by ${f.toLowerCase()}... ${W.n}!`);
+    say(RA,`Ladies and gentlemen, with both members of ${L.n} out of action, referee ${ref.n} stops it ${end.r===3?"in the third and final round":"in round "+end.r}. Your winners by ${fmtF(f)}... ${W.n}!`);
   }
   const upset=W.p<L.p-8;
   if(upset)say("Shock",pt(TUPSET)(W,L));
@@ -3677,8 +3683,9 @@ async function tagRun(){
   const A=tH,B=tV,R=buildTag(A,B),nA=A.map(f=>f.n),nB=B.map(f=>f.n);
   let ph=[100,100,100,100],pa=[0,2];
   const rg=$("ring");rg.classList.add("on");if(!reduce&&innerWidth<900){const y=rg.getBoundingClientRect().top+scrollY-innerHeight*.45;if(y>scrollY+20)scrollTo({top:y,behavior:"smooth"})}$("rnd").textContent="The walkout";
+  let pbig=false;
   for(const e of R.E){
-    if(BIGT.has(e.tag)&&!skip){TV.brace();await fwait(700)}
+    if(BIGT.has(e.tag)&&!pbig&&!skip&&!tapMode){TV.brace();await fwait(700)}pbig=BIGT.has(e.tag);
     addLog(e.who,e.t,e.cls,e.tag,nA.includes(e.who)?"h":nB.includes(e.who)?"v":"");TV.ev(e,R);
     if(e.tag==="KNOCKDOWN"||e.tag==="FINISHER"||e.tag==="ELIMINATED"){rg.classList.remove("flash");void rg.offsetWidth;rg.classList.add("flash")}
     if(e.cls==="rd")SFX.bell(2);
@@ -3699,7 +3706,7 @@ async function tagRun(){
   sm.textContent=upset?`Massive upset. ${W.n} were the underdogs on paper.`:cards?`Scorecards: ${cards.join(", ")}. Live from ${R.ven.n}.`:`${L.n} go home with nothing but sore heads. Live from ${R.ven.n}.`;
   res.append(sm);res.className="res on";
   TV.end({w:W,l:L,f,when,upset,cards,heroWins,sub:sm.textContent});
-  last=`FIGHT NIGHT TAG TEAM: ${tj(A)} vs ${tj(B)} at ${R.ven.n}. ${W.n} win by ${f.toLowerCase()}${when}.${cards?" Cards: "+cards.join(", ")+".":""}${upset?" Huge upset!":""}`;
+  last=`FIGHT NIGHT TAG TEAM: ${tj(A)} vs ${tj(B)} at ${R.ven.n}. ${W.n} win by ${fmtF(f)}${when}.${cards?" Cards: "+cards.join(", ")+".":""}${upset?" Huge upset!":""}`;
   st[heroWins?"h":"v"]++;if(upset)st.u++;
   st.rec=st.rec||{};for(const w of W.mem)(st.rec[w.n]=st.rec[w.n]||[0,0])[0]++;for(const l of L.mem)(st.rec[l.n]=st.rec[l.n]||[0,0])[1]++;
   st.hist.unshift({a:A[0].n+" & "+A[1].n,b:B[0].n+" & "+B[1].n,w:W.mem[0].n+" & "+W.mem[1].n,f});st.hist=st.hist.slice(0,5);save();board();
@@ -3730,7 +3737,7 @@ function board(){
   if(!st.hist.length){ul.innerHTML='<li class="tiny">No fights yet.</li>';return}
   for(const x of st.hist){const li=document.createElement("li");
     li.append(document.createTextNode(`${x.a} vs ${x.b}: `));
-    const em=document.createElement("em");em.textContent=`${x.w} (${x.f.toLowerCase()})`;li.append(em);ul.append(li)}
+    const em=document.createElement("em");em.textContent=`${x.w} (${fmtF(x.f)})`;li.append(em);ul.append(li)}
 }
 
 /* FACE-OFF PAUSE: fighters show up, everything waits until someone rings the bell */
@@ -4642,7 +4649,9 @@ const TV=(()=>{
   const bgOf=(node,f,t)=>poster(f,u=>{if(t===tok)node.style.backgroundImage=`url("${u}")`});
   function pair(node,T,t){node.textContent="";node.style.backgroundImage="";if(T.length>1){node.classList.add("two");T.forEach(f=>{const i=document.createElement("i");node.append(i);bgOf(i,f,t)})}else{node.classList.remove("two");bgOf(node,T[0],t)}}
   const sides=()=>TAG?[tH,tV]:[[h],[v]];
-  const fitCap=()=>{const c=el("tvCap"),p=c.querySelector(".tv-capt");if(!p)return;p.style.fontSize="";let f=parseFloat(getComputedStyle(p).fontSize);while(c.scrollHeight>c.clientHeight+1&&f>13){f-=1;p.style.fontSize=f+"px"}c.style.overflowY=c.scrollHeight>c.clientHeight+1?"auto":"hidden"};
+  const fitCap=()=>{const c=el("tvCap"),bx=[...c.querySelectorAll(".tv-capin:not(.out)")].pop(),p=bx&&bx.querySelector(".tv-capt");if(!p||!c.clientHeight)return;
+    const cs=getComputedStyle(c),room=c.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),over=()=>bx.scrollHeight>room+1;
+    p.style.fontSize="";if(room<140){c.style.overflowY="hidden";return}/* box still opening: size it once it settles */let f=parseFloat(getComputedStyle(p).fontSize);while(over()&&f>14){f-=1;p.style.fontSize=f+"px"}c.style.overflowY=over()?"auto":"hidden"};
   addEventListener("resize",()=>{if(!tv.hidden)fitCap()});
   const FH=()=>innerHeight<700?50:innerHeight<860?56:64;
   const setSplit=(t,b,hh)=>{if(hh===66)hh=FH();tv.style.setProperty("--t",t);tv.style.setProperty("--b",b);tv.style.setProperty("--h",hh)};
@@ -4715,7 +4724,7 @@ const TV=(()=>{
     for(const part of t.split(re)){if(ns.includes(part)){const b=document.createElement("b");b.textContent=part;p.append(b)}else if(part)p.append(document.createTextNode(part))}}
   function ev(e,R){if(!on)return;if(tv.classList.contains("m-face")){mode("fight");setSplit(60,40,66);hp(100,100)}
     if(R&&R.ven)el("tvVen").textContent="Live from "+R.ven.n;if(R&&R.E){const i=R.E.indexOf(e);if(i>-1)el("tvProg").style.width=((i+1)/R.E.length*100)+"%"}
-    if(e.cls==="rd"){const n=(e.t.match(/\d+/)||[""])[0];el("tvRound").textContent=n;el("tvLive").textContent="LIVE";if(!skip&&!tv.hidden){card("",e.t,"");setTimeout(uncard,1400)}return}
+    if(e.cls==="rd"){const n=(e.t.match(/\d+/)||[""])[0];el("tvRound").textContent=n;el("tvLive").textContent="LIVE";if(!skip&&!tv.hidden){card("",e.t,"");setTimeout(uncard,1400/spd)}return}
     const side=nA().includes(e.who)?"h":nB().includes(e.who)?"v":"",red=e.tag==="KNOCKDOWN"||e.tag==="FINISHER"||e.tag==="ELIMINATED"||e.tag==="STOPPED";
     if(revHold){revHold=false;tv.classList.remove("rev")}drawCap(e,side);
     if(e.tag)stamp(e.tag,!red);if(red&&!skip&&!tv.hidden){shake();white();SFX.swell(1)}
@@ -4723,11 +4732,11 @@ const TV=(()=>{
     if(e.h4){const a=e.h4;if(e.act&&(e.act[0]!==act[0]||e.act[1]!==act[1])){act=e.act.slice();tok++;faces(tok);names()}hp((a[0]+a[1])/2,(a[2]+a[3])/2)}
     HIST.push({e,side,a:HPA,b:HPB});IX=HIST.length-1}
   /* commentary history: tap left to go back, right to go forward */
-  let HIST=[],IX=-1;
+  let HIST=[],IX=-1,fitT=0;
   function drawCap(e,side,tag){const c=el("tvCap");tv.classList.remove("brace");
-    for(const o of [...c.children]){if(reduce||skip||o.classList.contains("out")){o.remove();continue}o.classList.add("out");setTimeout(()=>o.remove(),280)}
+    for(const o of [...c.children]){if(reduce||skip||o.classList.contains("out")){o.remove();continue}o.classList.add("out");setTimeout(()=>o.remove(),200)}
     c.scrollTop=0;const box=document.createElement("div");box.className="tv-capin"+(BIGT.has(e.tag)&&!tag?" big":"");const w=document.createElement("div");w.className="tv-who "+side;
-    w.textContent=e.who||"Ringside";if(tag){const r=document.createElement("span");r.className="tv-rtag";r.textContent=tag;w.append(r)}const p=document.createElement("p");p.className="tv-capt"+(e.t.length>200?" xl":e.t.length>130?" long":"");capText(p,e.t);box.append(w,p);c.append(box);fitCap()}
+    w.textContent=e.who||"Ringside";if(tag){const r=document.createElement("span");r.className="tv-rtag";r.textContent=tag;w.append(r)}const p=document.createElement("p");p.className="tv-capt"+(e.t.length>200?" xl":e.t.length>130?" long":"");capText(p,e.t);box.append(w,p);c.append(box);fitCap();clearTimeout(fitT);fitT=setTimeout(fitCap,700)}
   function showH(i){const x=HIST[i];if(!x)return;const live=i===HIST.length-1&&!revHold;drawCap(x.e,x.side,live?"":"REPLAY "+(i+1)+" OF "+HIST.length);hp(x.a,x.b)}
   function tapFx(d){const f=el("tvTfx");f.className="tv-tfx "+d;void f.offsetWidth;f.className="tv-tfx on "+d}
   function back(){if(HIST.length<2)return;if(!revHold){revHold=true;IX=HIST.length-1;tv.classList.add("rev")}if(IX>0)IX--;tapFx("l");showH(IX)}
@@ -4743,7 +4752,7 @@ const TV=(()=>{
       const tp=document.createElement("div");tp.className="tv-ko"+(ko?"":" dec");tp.textContent=o.f;
       const top=document.createElement("div");top.className="tv-top";const lv=document.createElement("span");lv.className="tv-live";lv.textContent="FINAL";const vn=document.createElement("span");vn.className="tv-ven";vn.textContent=el("tvVen").textContent;top.append(lv,vn);
       const tx=document.createElement("div");tx.className="tv-wint";const kk=document.createElement("div");kk.className="tv-kick";kk.textContent=TAG?"Your winners":"Your winner";
-      const bn=document.createElement("div");bn.className="tv-big";fit(bn,o.w.n,80,.86);const hw=document.createElement("div");hw.className="tv-how";hw.textContent=`by ${o.f.toLowerCase()}${o.when}`;const sm=document.createElement("small");sm.textContent=o.sub;hw.append(sm);tx.append(kk,bn,hw);
+      const bn=document.createElement("div");bn.className="tv-big";fit(bn,o.w.n,80,.86);const hw=document.createElement("div");hw.className="tv-how";hw.textContent=`by ${fmtF(o.f)}${o.when}`;const sm=document.createElement("small");sm.textContent=o.sub;hw.append(sm);tx.append(kk,bn,hw);
       const acts=document.createElement("div");acts.className="tv-acts";const btn=(lab,c,fn)=>{const b=document.createElement("button");if(c)b.className=c;b.textContent=lab;b.addEventListener("click",fn);acts.append(b)};
       if(T&&!tDone())btn("NEXT BOUT","k",()=>el("go").click());else btn(T?"SEE THE BRACKET":"FIGHT AGAIN","k",()=>{close();if(!T)el("go").click()});
       btn("VIDEO","",()=>{close();el("sv").click()});btn("POSTS","",()=>{close();el("mk").click()});btn("ARENA","",()=>close());
