@@ -2359,6 +2359,7 @@ const fwait=ms=>new Promise(r=>{if(reduce||skip)return r();let done=0,last=perfo
 
 /* AFTER DARK: [[uncensored|cheeky]] in any line. Off by default so it's safe to share */
 let AD=false;try{AD=localStorage.getItem("fn_ad")==="on"}catch(e){}
+const KT=K=>AD&&K.ad&&chance(.7)?K.ad:K.tic;
 const spice=t=>String(t).replace(/\[\[([^|\]]*)\|([^\]]*)\]\]/g,(m,a,b)=>AD?a:b);
 /* FLOW: hold each line for as long as it takes to read. Quick punch lines move, story lines breathe, big moments get a build-up */
 const BIGT=new Set(["KNOCKDOWN","FINISHER","ELIMINATED","STOPPED"]),STORYT=new Set(["THE BOOTH","ROUND WRAP","REACTION","GRUDGE","REMATCH","FINAL ROUND","IN TROUBLE","COMEBACK"]);
@@ -2441,13 +2442,13 @@ const pt=a=>{const rec=new Set(st.recent||[]);let c=a.filter(f=>!used.has(f)&&!r
 
 /* THE BOOTH */
 const CALLERS=[
- {n:"Rex Holloway",ko:"AND THAT IS THAT!"},
- {n:"Joanne Pike",ko:"SHUT. IT. DOWN!"},
- {n:"Mick Santos",ko:"GOODNIGHT, IRENE!"},
- {n:"Terry Vance",ko:"LIGHTS OUT! LIGHTS OUT!"},
- {n:"Priya Shah",ko:"IT'S OVER! IT IS ALL OVER!"}];
+ {n:"Rex Holloway",ad:"AND THAT IS THAT! GOODNIGHT, YOU POOR BASTARD!",ko:"AND THAT IS THAT!"},
+ {n:"Joanne Pike",ad:"SHUT. IT. THE FUCK. DOWN!",ko:"SHUT. IT. DOWN!"},
+ {n:"Mick Santos",ad:"GOODNIGHT, IRENE! GOODNIGHT, EVERYBODY! HOLY SHIT!",ko:"GOODNIGHT, IRENE!"},
+ {n:"Terry Vance",ad:"LIGHTS OUT! LIGHTS FUCKING OUT!",ko:"LIGHTS OUT! LIGHTS OUT!"},
+ {n:"Priya Shah",ad:"IT'S OVER! IT IS ALL OVER! JESUS CHRIST, IT'S OVER!",ko:"IT'S OVER! IT IS ALL OVER!"}];
 const COLOUR=[
- {n:"Big Merv",intro:"former heavyweight champ Big Merv Tolley, who has been punched in the head more than anyone in this building",
+ {n:"Big Merv",ad:[(x,y)=>`I've been punched by better. I've been punched by WORSE. But I've never been punched by anyone as shit as ${y.n}.`,(x,y)=>`Back in my day, if you fought like ${y.n}, your trainer took you out the back and fuckin' retired you himself.`,(x,y)=>`${y.n}, mate, I've got knees older than you and they'd still do a better job. My knees are fucked. Still better.`],intro:"former heavyweight champ Big Merv Tolley, who has been punched in the head more than anyone in this building",
   pick:(p,o)=>p.p>=o.p?`I'm going ${p.n}. I've seen this a hundred times. The bigger engine wins.`:`Call me mad, but I like ${p.n}. Hungry fighters are dangerous fighters.`,
   tic:[(x,y)=>`Back in my day we'd have called that a love tap. Mind you, back in my day I couldn't feel my face.`,
    (x,y)=>`I fought a bloke like ${y.n} once. Lost a tooth. Won the fight. Worth it.`,
@@ -2456,7 +2457,7 @@ const COLOUR=[
    (x,y)=>`You can't teach what ${x.n} just did. Well, you can, but it takes about twenty years.`],
   kd:[(x,y)=>`I've been where ${y.n} is right now. The ceiling looks lovely from down there.`,(x,y)=>`Stay down, son. Stay down. Nobody's watching your highlights reel tomorrow.`],
   right:p=>`Told you. Big Merv knows. Big Merv always knows.`,wrong:p=>`Well, Big Merv got that one wrong. I bet my hat on ${p.n}, and I'm a man of my word.`},
- {n:"Dr Liz Hart",intro:"fight statistician Dr Liz Hart, who has a spreadsheet for everything",
+ {n:"Dr Liz Hart",ad:[(x,y)=>`Statistically, ${y.n} is the worst fighter I've ever recorded. I've had to make a new column. It's called "what the fuck".`,(x,y)=>`My model says ${y.n} has a two per cent chance. I'm rounding up out of pity.`,(x,y)=>`I've run the numbers. ${y.n} is fucked. That's the technical term. It's in the spreadsheet.`],intro:"fight statistician Dr Liz Hart, who has a spreadsheet for everything",
   pick:(p,o,pc)=>`My model says ${p.n}, ${pc} per cent. The model has never been wrong. Well. Twice.`,
   tic:[(x,y,c)=>`${x.n} is landing ${c.pct} per cent of shots tonight. Those are frightening numbers.`,
    (x,y,c)=>`For the record, that's ${c.l} landed for ${x.n} so far. ${y.n} needs to start fixing that.`,
@@ -2464,7 +2465,7 @@ const COLOUR=[
    (x,y)=>`Interesting stat: nobody from ${y.s} has ever won a fight after looking at the camera mid-round. ${y.n} just looked at the camera.`],
   kd:[(x,y)=>`Historically, fighters who get dropped like that come back to win about four per cent of the time.`,(x,y)=>`I'm updating the model. ${y.n} just went from "likely" to "best of luck".`],
   right:p=>`The model wins again. Numbers don't lie, people.`,wrong:p=>`Right. That fight is going in the "outliers" folder. Nobody touch my spreadsheet.`},
- {n:"Coach Tony",intro:"Coach Tony Reyes, who has trained more champions than he can remember",
+ {n:"Coach Tony",ad:[(x,y)=>`If ${y.n} was my fighter, I'd throw in the towel. Then I'd throw the bucket. Then I'd throw ${y.n}.`,(x,y)=>`${y.n} keeps dropping their hands like they're waiting for a fuckin' hug. Nobody's hugging you! Keep your hands up!`,(x,y)=>`That's lazy. That's lazy as shit. I'd have ${y.n} running hills till they puke.`],intro:"Coach Tony Reyes, who has trained more champions than he can remember",
   pick:(p,o)=>`${p.n}. Better fundamentals, better gas tank. Simple as that.`,
   tic:[(x,y)=>`Watch the feet. ${x.n} is cutting off the ring beautifully. ${y.n} has nowhere to go.`,
    (x,y)=>`${y.n} is dropping the left every time they throw. ${x.n} has spotted it.`,
@@ -2473,7 +2474,7 @@ const COLOUR=[
    (x,y)=>`If I was in ${ps(y)} corner I'd be screaming "move your head". Nobody is screaming that.`],
   kd:[(x,y)=>`That's what happens when you stand square in front of ${x.n}. You can't do it.`,(x,y)=>`${y.n} got lazy for half a second. Half a second is all it takes at this level.`],
   right:p=>`What did I say? Fundamentals. They win fights every single time.`,wrong:p=>`I had ${p.n}. Sometimes the fundamentals go out the window and chaos wins. Not often, but sometimes.`},
- {n:"Nan Doris",intro:"Nan Doris, our oldest season-ticket holder, who has not missed a fight since 1962",
+ {n:"Nan Doris",ad:[(x,y)=>`Oh, for fuck's sake, ${y.n}. Sorry, love. Nan's had a shandy. But honestly. For fuck's sake.`,(x,y)=>`I've seen better fighting at bingo, and at bingo Marjorie punched a man over a dabber. She was eighty-four. Glorious.`,(x,y)=>`${y.n} needs a cup of tea, a lie-down, and a good hard look at themselves. Silly bugger.`],intro:"Nan Doris, our oldest season-ticket holder, who has not missed a fight since 1962",
   pick:(p,o)=>`I'm going for ${p.n}, love. Lovely smile. And they wrote back to my letter.`,
   tic:[(x,y)=>`Oh, I don't like that at all. Somebody give poor ${y.n} a biscuit.`,
    (x,y)=>`I've knitted ${x.n} a scarf. I'll still give it to them if they lose. Probably.`,
@@ -2482,7 +2483,7 @@ const COLOUR=[
    (x,y)=>`${y.n} needs a cup of tea and a sit-down. Don't we all.`],
   kd:[(x,y)=>`Oh dear, oh dear. Is there a doctor in the house? Not a real one, a nice one.`,(x,y)=>`Get up, sweetheart! Not for the fight, just so I know you're alright.`],
   right:p=>`Nan's never wrong, dear. Write that down.`,wrong:p=>`Well I still think ${p.n} was the nicer one, and that's what counts.`},
- {n:"Dez Calloway",intro:"retired movie stuntman Dez Calloway, who has been set on fire for money eleven times",
+ {n:"Dez Calloway",ad:[(x,y)=>`I've been set on fire eleven times and none of it hurt as much as watching ${y.n} fight. Fuckin' painful.`,(x,y)=>`${y.n} just took a hit I'd charge triple for. And I'd want a helmet. And a lawyer.`,(x,y)=>`In the movies we'd cut there. Do another take. ${y.n} doesn't get another take. ${y.n} gets fucked.`],intro:"retired movie stuntman Dez Calloway, who has been set on fire for money eleven times",
   pick:(p,o)=>`${p.n}. Better stunt team. Trust me, it shows.`,
   tic:[(x,y)=>`I took that exact hit in a film in 1991. Did it in one take. It hurt for a month.`,
    (x,y)=>`Sell it! SELL IT! Oh. Hang on. They're not acting. Right.`,
@@ -2491,7 +2492,7 @@ const COLOUR=[
    (x,y)=>`Somebody should storyboard what ${x.n} just did. That's a poster shot.`],
   kd:[(x,y)=>`Now THAT is a fall. No crash mat, no wires. Respect.`,(x,y)=>`Where's the director? Somebody yell cut, please.`],
   right:p=>`Better stunt team. Called it from the trailer.`,wrong:p=>`Well. That's the ending nobody saw in the script. I'd ask for a reshoot.`},
- {n:"Kenji Ito",intro:"Kenji \"The Encyclopedia\" Ito, who has read every wiki page ever written",
+ {n:"Kenji Ito",ad:[(x,y)=>`According to every wiki I've ever read, ${y.n} has never been this embarrassed. I'll be updating the page. Under "humiliations".`,(x,y)=>`Fun fact: ${y.n} is currently the worst-performing fighter in recorded history. Not a fun fact for ${y.n}. Fuck that, it's fun for me.`,(x,y)=>`I've read the entire history of combat. Nobody has ever looked this shit. Not even the guy who fought a bear with a spoon.`],intro:"Kenji \"The Encyclopedia\" Ito, who has read every wiki page ever written",
   pick:(p,o)=>`${p.n}. Lore-wise, it isn't even close. I have receipts.`,
   tic:[(x,y)=>`In the official ${src(x)} timeline, ${x.n} has never lost to anyone from ${y.s}. Mostly because they've never met.`,
    (x,y)=>`The ${src(y)} fan forums are melting down right now. I can feel it.`,
@@ -2500,7 +2501,7 @@ const COLOUR=[
    (x,y)=>`Somewhere a ${src(y)} fan is typing a very long post about how that isn't canon.`],
   kd:[(x,y)=>`That's going straight onto the ${src(x)} wiki. I'm editing it right now.`,(x,y)=>`This is the most important moment in ${src(y)} history and it's happening on a Tuesday night.`],
   right:p=>`Lore wins. Lore always wins.`,wrong:p=>`I need to go and rewrite four wiki pages. Excuse me.`},
- {n:"Gaz Fenwick",intro:"Gaz Fenwick, a plumber who won his seat in a pub raffle and hasn't stopped talking since",
+ {n:"Gaz Fenwick",ad:[(x,y)=>`I've unblocked toilets with more grace than ${y.n} is showing right now. And those toilets were fucked.`,(x,y)=>`${y.n} is going down the drain faster than a Sunday roast. Let me get my plunger. Nah, let 'em go.`,(x,y)=>`Mate, I won this seat in a raffle and I'm still having a better night than ${y.n}. Fuckin' easily.`],intro:"Gaz Fenwick, a plumber who won his seat in a pub raffle and hasn't stopped talking since",
   pick:(p,o)=>`${p.n}. I don't know anything about either of them. ${p.n} just looks like they'd win a fight in a car park.`,
   tic:[(x,y)=>`See, that's a grown adult getting folded in half on live TV. Somebody's mum is watching this.`,
    (x,y)=>`I'm not saying ${y.n} is soft. I'm saying I've seen a meat pie take a hit better.`,
@@ -2513,7 +2514,7 @@ const COLOUR=[
   kd:[(x,y)=>`Yeah, that's a nap. That's a proper Sunday arvo nap.`,(x,y)=>`${y.n} is just lying there now, thinking about their life. Fair enough. Same.`,(x,y)=>`I'd stay down. No shame in it. Nobody gets a medal for standing up.`],
   right:p=>`See? Car park rules. Never fails.`,wrong:p=>`Well, I had ${p.n}, so I owe a bloke at the pub forty bucks. That's the real tragedy here tonight.`},
  /* COMEDY BOOTH: original lines in the spirit of the great stand-ups. [[after dark|cheeky]] picks the version for the After Dark switch */
- {n:"Lyle Pettibone",intro:"Lyle Pettibone, a man who once told a joke at a funeral and was asked to finish it",
+ {n:"Lyle Pettibone",ad:[(x,y)=>`${y.n} is fighting like a man who just found out his wife left him for the guy who fixed the pool. And honestly? Good for her. Look at this shit.`,(x,y)=>`I'm not saying ${y.n} is a disgrace. I'm saying if ${y.n} was a dog, they'd have taken them out the back of the farm by now. Lovely farm. Big shovel.`,(x,y)=>`That punch was so hard ${ps(y)} life insurance just went up. Fuckin' doubled. The beneficiary is thrilled.`,(x,y)=>`${y.n} is a piece of shit. I don't mean that as a joke. I mean that as a man who has looked at them for ten minutes.`],intro:"Lyle Pettibone, a man who once told a joke at a funeral and was asked to finish it",
   pick:(p,o)=>`I'm taking ${p.n}. Not for any reason. I just think ${o.n} has the face of [[a man who owes money to a pharmacist and a tattoo parlour|a man who owes money to a pharmacist]].`,
   tic:[(x,y)=>`So a fella walks into a hardware store and asks for a ladder. The clerk says "how tall?" Never mind. ${x.n} just hit ${y.n} [[so fuckin' hard|very hard]].`,
    (x,y)=>`I'm not saying ${y.n} is in trouble. I'm saying if ${y.n} were a house, I'd [[burn it down for the insurance|be checking the insurance]].`,
@@ -2523,7 +2524,7 @@ const COLOUR=[
    (x,y)=>`${y.n} has the fighting style of a man trying to return a lawnmower without a receipt. Lot of arm waving. No result.`],
   kd:[(x,y)=>`Well, ${y.n} is down. Which is a shame, because I had a whole bit about ${y.n} standing up. Wasted. [[Shit|Ruined]].`,(x,y)=>`Down goes ${y.n}. You know who else went down? The Titanic. At least the Titanic had a band.`,(x,y)=>`${y.n} is on the canvas, and frankly, I think the canvas is the better fighter.`],
   right:p=>`Told you. ${p.n}. I'd like to thank my pharmacist, and my other pharmacist.`,wrong:p=>`I had ${p.n}. I stand by it. I've been wrong before. I was wrong about the ladder too. [[Turns out it was a fuckin' stepladder|Turns out it was a stepladder]].`},
- {n:"Dane Kowalski",intro:"Dane Kowalski, podcaster, elk hunter and ice bath guy, who will tell you about all three",
+ {n:"Dane Kowalski",ad:[(x,y)=>`That's a fuckin' apex predator, man. ${x.n} would eat ${y.n} in the wild. Raw. No seasoning. That's how it goes out there.`,(x,y)=>`${y.n} is soft as shit, man. Soft. That's what happens when you sleep in a bed and drink tap water.`,(x,y)=>`Jesus fuckin' Christ! Did you hear that? That sounded like a car crash with a bone in it!`,(x,y)=>`I'm telling you, ${y.n} needs to get their testosterone checked. And their eyesight. And their fuckin' life.`],intro:"Dane Kowalski, podcaster, elk hunter and ice bath guy, who will tell you about all three",
   pick:(p,o)=>`${p.n}, a hundred per cent. Look at the cardio. That's a person who does cold plunges. ${o.n} looks like they eat [[seed oils and fuckin' cereal|seed oils]] for breakfast.`,
   tic:[(x,y)=>`That's a real thing, by the way. A chimp could rip ${ps(y)} arms off. [[A chimp would fuck ${y.n} up|A chimp would destroy ${y.n}]]. Look it up. Somebody pull up the footage.`,
    (x,y)=>`See, that's what elk meat does to you. ${x.n} is clearly eating wild game. ${y.n} is eating [[gas station hot dogs|microwave meals]]. You can see it in the eyes.`,
@@ -2533,7 +2534,7 @@ const COLOUR=[
    (x,y)=>`${y.n} needs to get in a sensory deprivation tank and think about [[what the fuck that was|what that was]]. For about a week.`],
   kd:[(x,y)=>`OH MY GOD! They're OUT! Somebody pull that up! Play it again! [[Holy shit|Holy moly]]!`,(x,y)=>`That's a brain thing, man. ${ps(y)} brain just did a hard reset. That's science. Look it up.`,(x,y)=>`That is the most [[fucked-up|insane]] thing I've seen since a bear opened a car door with its face. And I've seen that twice.`],
   right:p=>`Called it. ${p.n}. That's the sauna, man. Sauna every day. People don't listen.`,wrong:p=>`I had ${p.n}. Look, the gut said one thing and the [[mushrooms|vibes]] said another. I listened to the wrong one. [[I always listen to the wrong fuckin' one|Every time]].`},
- {n:"Tommy Gallo",intro:"Tommy Gallo, a man banned from three casinos and one Chinese restaurant",
+ {n:"Tommy Gallo",ad:[(x,y)=>`${y.n}, you useless piece of shit, I have my car on this! My CAR! I sleep in that car!`,(x,y)=>`I swear to God, ${y.n}, if you lose this I'm gonna find out where you live and leave a very angry voicemail. Twelve voicemails.`,(x,y)=>`Look at this fuckin' bum. ${y.n} couldn't beat a parking ticket. I've beaten parking tickets. I've beaten worse.`,(x,y)=>`This is like watching my money get punched in the face. Which, to be fair, is what my money's used to.`],intro:"Tommy Gallo, a man banned from three casinos and one Chinese restaurant",
   pick:(p,o)=>`I've got two grand on ${p.n}. Which is a problem, because I don't have two grand. So ${p.n}, please, [[for my fuckin' kneecaps|for my kneecaps]].`,
   tic:[(x,y)=>`${y.n} fights like a guy who still checks the lottery numbers every Saturday. [[Fuckin' loser|Pathetic]]. Beautiful. Pathetic.`,
    (x,y)=>`I'm not saying the fight's fixed. I'm saying I just got a text that said "relax" and I've never been less relaxed in my [[fuckin'|whole]] life.`,
@@ -2543,7 +2544,7 @@ const COLOUR=[
    (x,y)=>`${y.n} is throwing punches like a guy at the pokies at six in the morning. Same face. Same hope. Same [[shit|bad]] result.`],
   kd:[(x,y)=>`GET UP! GET UP! I've got the over! Do it for me! Do it for my kids, who don't talk to me!`,(x,y)=>`That's a sleeper. Somebody wake up ${y.n} and tell them they owe me money now. That's how this works. [[I don't make the fuckin' rules|I don't make the rules]].`,(x,y)=>`DOWN?! Are you [[fuckin'|bloody]] kidding me?! I just borrowed money from my nan for this!`],
   right:p=>`${p.n}! YES! Drinks are on me! Well, put them on my tab. I don't have money. I have vibes and a [[shitload|stack]] of IOUs.`,wrong:p=>`I had ${p.n}. I'm going to need everyone to act normal when the large men come to the booth. [[Nobody say a fuckin' word|Nobody say a word]].`},
- {n:"Deacon Earl",intro:"Deacon Earl Pryce, who preached for twelve years before he found out fighting paid better",
+ {n:"Deacon Earl",ad:[(x,y)=>`${y.n} getting their ass whupped in front of God and everybody! And God is LAUGHING! I can hear Him!`,(x,y)=>`Lord, forgive me, but ${y.n} is the sorriest motherfu... the sorriest child of God I ever seen in my life!`,(x,y)=>`Look at ${y.n}! Look at 'em! Got hit so hard they saw Jesus, and Jesus said "not yet, get your dumb ass back in there!"`,(x,y)=>`I been to funerals with more fight in the room than ${y.n}. And the dead man had more energy too!`],intro:"Deacon Earl Pryce, who preached for twelve years before he found out fighting paid better",
   pick:(p,o)=>`I'm riding with ${p.n}, and I'll tell you why. Because the Lord gave me eyes, and I SEE what ${o.n} been up to. [[Lying-ass|Lying]] face. Mm-hm.`,
   tic:[(x,y)=>`Hold on! HOLD ON! Did y'all see that? ${x.n} hit ${y.n} so hard their ancestors felt it! Their GREAT grandmama said "ow"!`,
    (x,y)=>`Look at ${y.n}! Looking around like they lost their car keys at the church picnic! Nobody gon' help you, baby! Not the Lord, not the ref, [[not a damn soul|not nobody]]!`,
@@ -2553,7 +2554,7 @@ const COLOUR=[
    (x,y)=>`${y.n} got the nerve to look confused! You walked in here! On your own legs! [[Ain't nobody make your dumb ass come|Ain't nobody make you come]]!`],
   kd:[(x,y)=>`DOWN! They DOWN! Somebody call the pastor! Somebody call [[their damn mama|their mama]]!`,(x,y)=>`Lay there, baby. Lay there and think about every decision you made today. Every last one. Start with the outfit.`,(x,y)=>`That's a baptism! ${y.n} just got BAPTISED! Went in a sinner, coming out [[stupid as hell|confused]]!`],
   right:p=>`What did I tell you! ${p.n}! The Deacon don't miss! Pass the plate! [[Pass the damn plate|Pass the plate]]!`,wrong:p=>`I had ${p.n}, and I'll be praying on that. I'll be praying real hard. And then I'll be [[cussing|complaining]] real hard. In that order.`},
- {n:"Ricky Dineen",intro:"Ricky Dineen, who grew up above a laundromat and has never eaten a vegetable on purpose",
+ {n:"Ricky Dineen",ad:[(x,y)=>`${y.n} looks like a guy who'd steal your car and then text you asking where the charger is. Absolute scumbag. Love it.`,(x,y)=>`That's a dirty fuckin' punch, man. That's a punch that's been in prison. That's a punch with a teardrop tattoo.`,(x,y)=>`${y.n} is getting beat like a rug in a Staten Island backyard. Dust everywhere. Mum yelling. Beautiful shit.`,(x,y)=>`Honestly, ${y.n} deserves this. I don't know what they did. But they did something. You can see it on their stupid face.`],intro:"Ricky Dineen, who grew up above a laundromat and has never eaten a vegetable on purpose",
   pick:(p,o)=>`${p.n}. I don't know. ${o.n} looks like a guy who'd sell you a used mattress and tell you the stain is a feature.`,
   tic:[(x,y)=>`${y.n} looks like my uncle at a wedding. Sweaty, confused, and about to start [[some shit|something]] with the DJ.`,
    (x,y)=>`That's a gross punch. I love it. That's a punch that smells like the back seat of a cab at 4am.`,
@@ -2563,7 +2564,7 @@ const COLOUR=[
    (x,y)=>`${y.n} has the energy of a guy who brings his own fork to a buffet. You know he's gonna lose. You know it.`],
   kd:[(x,y)=>`Oh, that's a nap. That's a nap on a dirty couch with the TV still on. Beautiful. [[Disgusting|Gross]]. Beautiful.`,(x,y)=>`${y.n} is down there looking at the lights going "yeah, this is fine, I live here now."`,(x,y)=>`Down. And honestly? Good. ${y.n} was getting [[cocky as shit|way too cocky]].`],
   right:p=>`Yeah. ${p.n}. I knew. I always know. I don't know anything else, but I know that.`,wrong:p=>`I had ${p.n}. Whatever. I've been wrong about worse. I once trusted gas station sushi. [[Shit myself on a bus|Rough bus ride]].`},
- {n:"Murray Pinch",intro:"Murray Pinch, who wrote all his notes on a napkin and then used the napkin",
+ {n:"Murray Pinch",ad:[(x,y)=>`${y.n} is getting hit so much I think they're running a subscription service. Monthly punches. Cancel any time. Can't find the fuckin' button.`,(x,y)=>`I was gonna get high before this, but then I watched ${y.n} take that hit. Now I don't need to. I'm high on their pain.`,(x,y)=>`${y.n} punches like a guy who left his weed in the other jacket. Distracted. Sad. Fuckin' lost.`],intro:"Murray Pinch, who wrote all his notes on a napkin and then used the napkin",
   pick:(p,o)=>`I like ${p.n}. ${o.n} has a nice hat. You can't punch with a hat. Well, you can. But only once.`,
   tic:[(x,y)=>`${x.n} hit ${y.n} with an uppercut. I've never seen a downercut. I think that's just a nap.`,
    (x,y)=>`${y.n} is backing up. I tried backing up once. Everybody said "beep beep." Very rude. [[Bunch of arseholes|Very rude]].`,
@@ -2573,7 +2574,7 @@ const COLOUR=[
    (x,y)=>`${y.n} is taking a lot of punches. I take a lot of naps. We're both just trying to get through the day.`],
   kd:[(x,y)=>`${y.n} is lying down. That's the best position. You can't fall down from there.`,(x,y)=>`Down goes ${y.n}. Up goes my blood pressure. It all balances out.`,(x,y)=>`${y.n} is on the floor. I'm on the floor most nights too. Usually by choice.`],
   right:p=>`${p.n}. I knew it. I wrote it on the napkin. Then I lost the napkin. You'll have to trust me.`,wrong:p=>`I had ${p.n}. I should've gone with my gut. My gut said nachos. I didn't listen to that either.`},
- {n:"Frank Mulcahy",intro:"Frank Mulcahy, who is not angry, he's just talking loud, okay?",
+ {n:"Frank Mulcahy",ad:[(x,y)=>`Oh, look at this. Look at this fuckin' guy. ${y.n} is losing and STILL has the nerve to look annoyed! YOU'RE annoyed?! I'M annoyed!`,(x,y)=>`${y.n} trained for six months for THIS?! I've seen better effort from a guy at the DMV! On a Friday! At ten to five!`,(x,y)=>`Every single person who bet on ${y.n} should be fuckin' ashamed of themselves. And I bet on ${y.n}! I'm ashamed! I'm FURIOUS!`,(x,y)=>`Shut up! Shut UP! Nobody wants to hear the crowd! The crowd doesn't know shit! I'M talking!`],intro:"Frank Mulcahy, who is not angry, he's just talking loud, okay?",
   pick:(p,o)=>`${p.n}. Obviously. Look at ${o.n}. Everybody's acting like ${o.n} is some kind of genius. It's a [[fuckin'|bloody]] nobody in a costume!`,
   tic:[(x,y)=>`Oh, here we go! Now everybody loves ${x.n}! Ten minutes ago nobody cared! Bandwagon! The whole [[fuckin'|bloody]] building!`,
    (x,y)=>`${y.n} is dancing around like it's a [[goddamn|bloody]] recital! It's a fight! Hit somebody!`,
@@ -2583,7 +2584,7 @@ const COLOUR=[
    (x,y)=>`Oh, ${y.n} wants a time-out? Wants a little juice box? A little nap? [[Get the fuck back in there|Get back in there]]!`],
   kd:[(x,y)=>`THANK YOU! Finally! Somebody in this building with a [[fuckin'|bloody]] spine!`,(x,y)=>`Stay down. Stay DOWN. You had your chance. You wanted to talk. Now you can lie there and think.`,(x,y)=>`Oh, NOW ${y.n} is quiet! Funny how that works! [[Not so fuckin' chatty now|Not so chatty now]]!`],
   right:p=>`${p.n}! Of COURSE! Because I know what I'm talking about! Not that anybody asks!`,wrong:p=>`I had ${p.n}, alright? And I'd pick ${p.n} again! The FIGHT was wrong! Not me! [[Fuckin' rigged|Rigged]]!`},
- {n:"Uncle Dre",intro:"Uncle Dre Whitfield, who always has a story and the story always goes somewhere",
+ {n:"Uncle Dre",ad:[(x,y)=>`${y.n} fighting like they owe the ref money. Like this is all part of some deal. Nah, baby. This shit is real.`,(x,y)=>`You know who ${y.n} reminds me of? That one cousin who shows up to the cookout with nothing and leaves with three plates. Useless as hell.`,(x,y)=>`Man, ${y.n} getting their ass kicked so bad, their phone just went to voicemail out of embarrassment.`,(x,y)=>`I been around a lot of dumb motherf... a lot of dumb people. ${y.n} might be in the top five. Top three.`],intro:"Uncle Dre Whitfield, who always has a story and the story always goes somewhere",
   pick:(p,o)=>`${p.n}. Lemme tell you why. I was at a party one time, and ${o.n} was there. I'm not gonna say what happened. But I picked ${p.n}. [[And I left early|And I left]].`,
   tic:[(x,y)=>`See, that's the thing. ${y.n} thought this was a fair fight. That's [[the funniest shit|the funniest thing]] I ever heard.`,
    (x,y)=>`Y'all laughing, but this is real. ${x.n} been training for this since they were a baby. A BABY. Punching the crib.`,
@@ -2593,7 +2594,7 @@ const COLOUR=[
    (x,y)=>`${y.n} is in what I like to call the "[[oh shit|uh oh]]" zone. Everybody been there. Nobody comes back the same.`],
   kd:[(x,y)=>`Oh, that's it. That's the one. ${y.n} gonna be telling this story at Thanksgiving and lying about it.`,(x,y)=>`Down! And you know what's crazy? ${y.n} still think they winning.`,(x,y)=>`That's a career-ender. Not the fight. The career. ${y.n} gonna sell real estate now.`],
   right:p=>`${p.n}. Like I told you. Uncle Dre been around. Uncle Dre seen things.`,wrong:p=>`I had ${p.n}. And I'm gonna be honest, I don't know what happened. I was in the bathroom. I came back and it was over. [[Shit happens|Things happen]].`},
- {n:"Chad Kowalczyk",intro:"Chad \"The Party\" Kowalczyk, who has already taken his shirt off",
+ {n:"Chad Kowalczyk",ad:[(x,y)=>`I'm so fuckin' drunk right now and ${y.n} STILL looks blurrier than everything else! That's a talent, baby!`,(x,y)=>`If ${y.n} loses this I'm doing a keg stand in their honour. Actually I'm doing one either way. Somebody get the keg!`,(x,y)=>`${x.n} just hit ${y.n} so hard I threw up a little. That's the hot dogs, man. Four hot dogs. No regrets. Some regrets.`,(x,y)=>`WHAT THE FUCK! WHAT THE FUCK! I LOVE THIS SPORT! I LOVE THIS COUNTRY! WHAT COUNTRY ARE WE IN!`],intro:"Chad \"The Party\" Kowalczyk, who has already taken his shirt off",
   pick:(p,o)=>`${p.n}, BABY! LET'S GO! I don't even know who ${o.n} is! I'm three beers deep and I LOVE ${p.n}!`,
   tic:[(x,y)=>`YEAH! YEAH! That's what I'm TALKING about! Somebody get ${x.n} a beer! Get ME a beer! Get EVERYBODY a beer!`,
    (x,y)=>`I did that move once on a cruise. I was [[shit-faced|hammered]]. I broke a buffet. Best night of my life. Got banned from the Bahamas.`,
@@ -2603,7 +2604,7 @@ const COLOUR=[
    (x,y)=>`My doctor said lay off the beers. So I switched to [[tequila|shandies]]. Feeling GREAT. ${x.n} is feeling GREAT. Everybody's GREAT!`],
   kd:[(x,y)=>`OHHHHH! CHUG! CHUG! CHUG! Wait, is ${y.n} okay? Okay, CHUG!`,(x,y)=>`That's a man who's gonna wake up tomorrow and go "what happened?" I know that feeling, buddy. I know it well.`,(x,y)=>`DOWN! I just spilled my beer on a stranger! Worth it! [[Sorry, mate! Not sorry!|Sorry, mate!]]`],
   right:p=>`${p.n}! I KNEW IT! Shots! Everybody! Doesn't matter if you're working!`,wrong:p=>`I had ${p.n}? Did I? I don't remember. I'm gonna go ahead and say I had the other one. [[I don't remember my own fuckin' name|I don't remember much]].`},
- {n:"Beau Thibodeaux",intro:"Beau Thibodeaux, from deep in the bayou, where he says they settle disputes with gators",
+ {n:"Beau Thibodeaux",ad:[(x,y)=>`${y.n} just got hit so hard they're gonna wake up speaking Cajun French. Ain't nobody gonna understand a damn word.`,(x,y)=>`That's an ass-whuppin' you could sell tickets to. In fact somebody did. That's why we're all here.`,(x,y)=>`Boy, ${y.n} dumber than a bag of hammers that failed hammer school. And them hammers was slow.`,(x,y)=>`My granddaddy wrestled a gator for a pickup truck. Lost an arm. Kept the truck. ${y.n} ain't got that dog in 'em. Ain't got shit.`],intro:"Beau Thibodeaux, from deep in the bayou, where he says they settle disputes with gators",
   pick:(p,o)=>`I'm taking ${p.n}. ${o.n} got a look about 'em like a possum that found the good trash. Can't trust that.`,
   tic:[(x,y)=>`Boy, ${x.n} hit ${y.n} so hard I heard a church bell in Shreveport.`,
    (x,y)=>`${y.n} wobbling around like a baby deer on a waterbed. Somebody hold that baby, gentle now.`,
@@ -2613,7 +2614,7 @@ const COLOUR=[
    (x,y)=>`${y.n} looks like a raccoon caught in a [[shitter|outhouse]] with the light on. Just frozen. Just thinking about their choices.`],
   kd:[(x,y)=>`Down goes ${y.n}, like a sack of crawfish off a pickup truck. Ain't nobody picking that up.`,(x,y)=>`${y.n} is laying there like they just seen a ghost and the ghost owed 'em money.`,(x,y)=>`Lord, ${y.n} went down like my uncle's trailer in a stiff breeze. [[Folded like a cheap-ass lawn chair|Folded right up]].`],
   right:p=>`${p.n}! Told ya! Mama always said I could see things. Course she said that about the dog too.`,wrong:p=>`I had ${p.n}, and I'm gonna go sit in my truck and think about that for a while. Don't come knock. [[I got a gun in there|I got a gator in there]].`},
- {n:"Tony Vela",intro:"Tony Vela, who thinks everything is insane and has the dead eyes to prove it",
+ {n:"Tony Vela",ad:[(x,y)=>`${y.n} is the kind of person who claps when the plane lands. Disgusting. Absolutely fuckin' disgusting. They deserve every punch.`,(x,y)=>`I've never wanted to see someone lose more. And I watched my own brother at his wedding.`,(x,y)=>`This is so fucked. This is the most fucked thing I've ever seen. I'm actually having a great time.`,(x,y)=>`${y.n} probably says "let's circle back" in meetings. Hit them again. Hit them for every meeting.`],intro:"Tony Vela, who thinks everything is insane and has the dead eyes to prove it",
   pick:(p,o)=>`${p.n}. Because ${o.n} walks like a guy who sends voice notes. You can't win a fight if you send voice notes. [[Fuckin' psychopath|Psychopath]].`,
   tic:[(x,y)=>`That's insane. That's actually insane. Nobody's talking about how [[fucked|insane]] that was.`,
    (x,y)=>`${y.n} looks like a guy at an airport who just found out his gate changed. Pure panic. Love it.`,
@@ -2623,7 +2624,7 @@ const COLOUR=[
    (x,y)=>`${y.n} fights like a guy who has a "live, laugh, love" sign in the kitchen. Weak. [[Fuckin' weak|So weak]].`],
   kd:[(x,y)=>`Oh no. Oh no, no. That's the worst thing I've ever seen. Play it again. Slower.`,(x,y)=>`${y.n} is face down. Respectfully, that's what you get for wearing that outfit.`,(x,y)=>`Down. Which, honestly, is the most relaxed ${y.n} has looked all night.`],
   right:p=>`${p.n}. Easy. It's not hard. People make it hard. It's not hard.`,wrong:p=>`I had ${p.n}. Which is insane. I'm insane. We're all [[fucked|insane]]. Goodnight.`},
- {n:"Walter Quill",intro:"Walter Quill, who speaks in a monotone and once fell asleep during his own wedding",
+ {n:"Walter Quill",ad:[(x,y)=>`I once lost a staring contest to a painting. ${y.n} is losing worse than that. And the painting was a duck.`,(x,y)=>`${y.n} is fighting like the batteries are dying. Slowly. Then all at once. Then nothing. Fuck.`,(x,y)=>`I went to a fortune teller once. She said I'd see something sad. I thought she meant my marriage. It was ${y.n}.`],intro:"Walter Quill, who speaks in a monotone and once fell asleep during his own wedding",
   pick:(p,o)=>`I'll take ${p.n}. I once bet on ${o.n}. Then I woke up. It was Tuesday. I don't know which Tuesday.`,
   tic:[(x,y)=>`${x.n} hit ${y.n} with a jab. I own a jab. It's in a drawer. I don't know how it got there.`,
    (x,y)=>`I bought a clock with no hands. Now I just know it's now. Anyway, ${y.n} is losing.`,
@@ -2633,7 +2634,7 @@ const COLOUR=[
    (x,y)=>`I asked ${y.n} for directions before the fight. They pointed at the floor. Now I understand.`],
   kd:[(x,y)=>`${y.n} is down. I'm also down. Emotionally. This chair is too low.`,(x,y)=>`Gravity has won again. It's undefeated. Nobody ever talks about that.`,(x,y)=>`${y.n} has stopped moving. I stopped moving in 1994. It's nice. They'll like it.`],
   right:p=>`${p.n}. I predicted this. I also predicted I'd be here. I was right twice. Unusual.`,wrong:p=>`I had ${p.n}. Then again, I also own a dog that only barks at Tuesdays.`},
- {n:"Sal Benedetto",intro:"Sal Benedetto, who gets no respect, none, not even from his own microphone",
+ {n:"Sal Benedetto",ad:[(x,y)=>`I tell ya, ${y.n} is such a loser, their own mother bet against them! She told me! I was there! I lost money too!`,(x,y)=>`${y.n} gets less respect than me! Than ME! I didn't think that was fuckin' possible!`,(x,y)=>`My wife hits harder than ${y.n}. And she does it with a wooden spoon. While cooking. Without looking.`,(x,y)=>`${y.n} is the kind of fighter who'd lose a fight to a revolving door. I know because I did. Twice. Same door.`],intro:"Sal Benedetto, who gets no respect, none, not even from his own microphone",
   pick:(p,o)=>`${p.n}. Nobody listens to me. My own dog picks ${o.n}. My own dog! [[He pisses on my shoes|He bites me]]!`,
   tic:[(x,y)=>`${y.n} gets no respect! I know the feeling! I went to my own surprise party. They were surprised I came.`,
    (x,y)=>`I tell ya, that punch was so hard ${ps(y)} family felt it. Mine didn't. Mine felt relieved.`,
@@ -2643,7 +2644,7 @@ const COLOUR=[
    (x,y)=>`My psychiatrist said I'm crazy. I said I want a second opinion. He said "fine, you're also [[a pain in the arse|cheap]]."`],
   kd:[(x,y)=>`Down they go! I know how ${y.n} feels! I fell over at my own retirement party. Nobody noticed!`,(x,y)=>`${y.n} is on the canvas! At least the canvas respects them! It's holding them up! Kind of!`,(x,y)=>`Down! I tell ya, when I got knocked out, the ref counted to ten and then asked who I was.`],
   right:p=>`${p.n}! I was right! Write it down! Nobody'll read it, but write it down!`,wrong:p=>`I had ${p.n}. Of course. Even the fight doesn't respect me. [[Fuckin' typical|Typical]].`},
- {n:"Screamin' Gus Hollander",intro:"Screamin' Gus Hollander, who has been asked to use his indoor voice and declined",
+ {n:"Screamin' Gus Hollander",ad:[(x,y)=>`${y.n}! YOU USELESS SACK OF SHIT! WHAT ARE YOU DOING! WHAT ARE YOU DOING WITH YOUR LIFE! AAAAAAAAH!`,(x,y)=>`I HAVEN'T SEEN AN ASS-KICKING LIKE THIS SINCE MY DIVORCE! AND I WAS THE ASS! AAAAAAAAH!`,(x,y)=>`SOMEBODY GET ME OUT OF THIS FUCKING BOOTH BEFORE I GET IN THAT RING MYSELF! AAAAAAH!`,(x,y)=>`OH GOD! OH GOD! THAT'S THE MOST BEAUTIFUL VIOLENCE I'VE EVER SEEN! I'M FUCKING WEEPING! AAAAAAAAH!`],intro:"Screamin' Gus Hollander, who has been asked to use his indoor voice and declined",
   pick:(p,o)=>`${p.n}! ${p.n}! AAAAAH! Because ${o.n} NEVER CALLED ME BACK! [[NEVER FUCKIN' CALLED|NEVER CALLED]]! AAAAAAH!`,
   tic:[(x,y)=>`OH! OHHHH! AAAAAAAH! ${x.n}, YOU BEAUTIFUL [[SON OF A BITCH|MONSTER]]! AAAAAAAH!`,
    (x,y)=>`${y.n}! WHY?! WHY WOULD YOU STAND THERE?! IT'S A FIGHT! [[MOVE YOUR ASS|MOVE]]! AAAAAH!`,
@@ -2653,7 +2654,7 @@ const COLOUR=[
    (x,y)=>`I CAN'T FEEL MY FACE! ${x.n} DIDN'T EVEN HIT ME! [[WHAT THE FUCK|WHAT THE HECK]]! AAAAAH!`],
   kd:[(x,y)=>`DOWN! DOWN! AAAAAAAAAAAAH! THEY'RE DOWN! I'M DOWN TOO! I FELL OFF MY CHAIR! AAAAH!`,(x,y)=>`LAY THERE! LAY THERE AND THINK ABOUT IT! AAAAAAH!`,(x,y)=>`OH [[SHIT|NO]]! OH [[SHIT|NO]]! OH [[SHIIIIT|NOOOOO]]! AAAAAAAAH!`],
   right:p=>`${p.n}! I KNEW IT! AAAAAAAAAH!`,wrong:p=>`I HAD ${p.n}! WHYYYYY! WHY GOD! [[WHY THE FUCK|WHY]]! AAAAAAAAAAH!`},
- {n:"Davo Kerr",intro:"Davo Kerr, from Wagga, who has been kicked out of better venues than this one",
+ {n:"Davo Kerr",ad:[(x,y)=>`${y.n} is the biggest flog I've seen since the bloke at the pub who brought his own pool cue. Absolute fuckin' flog.`,(x,y)=>`Mate, ${y.n} is copping a hiding that'd make a drop bear blush. Fair dinkum, get the poor bastard a beer.`,(x,y)=>`That's the sort of punch that gets you banned from the RSL for life. I know. I've got the letter. It's framed.`,(x,y)=>`${y.n} looks like they just got told the pub's out of beer. That's the look of a broken person, folks. Fuckin' shattered.`],intro:"Davo Kerr, from Wagga, who has been kicked out of better venues than this one",
   pick:(p,o)=>`${p.n}, mate. Easy. ${o.n} looks like a bloke who'd bring a salad to a barbie and expect a [[fuckin'|bloody]] round of applause.`,
   tic:[(x,y)=>`Oh, that's a [[cracking fuckin'|cracking]] shot. ${y.n} felt that in their tax return.`,
    (x,y)=>`Look, I'm not a doctor. I'm not even a good bloke. But ${y.n} needs to sit down. [[Sit down, you fuckin' galah|Sit down, you galah]].`,
@@ -2663,7 +2664,7 @@ const COLOUR=[
    (x,y)=>`${y.n} has the fighting skills of a seagull at a servo. All noise. Steals a chip. [[Shits on your car|Flies off]].`],
   kd:[(x,y)=>`Yeah, nah. ${y.n} is gone. Absolutely cooked. Pack 'em up, send 'em home.`,(x,y)=>`Down goes ${y.n}. Somebody get 'em a Bundy and a lie-down.`,(x,y)=>`[[Fuck me dead|Strewth]]. That's the best thing I've seen since the meat raffle.`],
   right:p=>`Told ya. ${p.n}. I'll take my winnings in beer, thanks.`,wrong:p=>`I had ${p.n}. Yeah, well. I've also backed a horse that stopped to eat grass. Mid race. [[Fuckin' thing|The bloody thing]] had a nap.`},
- {n:"Greg Moffat",intro:"Greg Moffat, who just thinks out loud about stuff, you know?",
+ {n:"Greg Moffat",ad:[(x,y)=>`Have you ever noticed ${y.n} gets dumber with every punch? I've noticed. I think we're at about goldfish now. Dead goldfish.`,(x,y)=>`Why do we say someone got their arse kicked? It's never the arse. It's always the face. ${y.n} is getting their face arsed.`,(x,y)=>`I've been thinking about ${y.n}. And I've decided they're a bit of a dickhead. That's all. Just a thought I had.`],intro:"Greg Moffat, who just thinks out loud about stuff, you know?",
   pick:(p,o)=>`${p.n}. I dunno. Have you ever noticed ${o.n} never looks at you when they talk? I've noticed.`,
   tic:[(x,y)=>`Why do they call it a ring? It's a square. I've been thinking about that for about twenty years. Nobody's got back to me.`,
    (x,y)=>`Have you ever been hit like that? Me neither. I got hit by a shopping trolley once. Self-checkout. Long story.`,
@@ -2673,7 +2674,7 @@ const COLOUR=[
    (x,y)=>`Isn't it weird that ${y.n} is getting paid for this? I get paid to sit here. Who's winning really? Me. I'm winning.`],
   kd:[(x,y)=>`And down goes ${y.n}. Lying there, wondering if they left the iron on. We've all been there.`,(x,y)=>`Isn't it funny, the floor's always there for you? Like a mate. A hard mate.`,(x,y)=>`Have you noticed when you fall over, you always look around to see who saw? ${y.n}, mate. Everyone saw.`],
   right:p=>`${p.n}. See? Sometimes thinking about nothing pays off.`,wrong:p=>`I had ${p.n}. Huh. Funny old world. Who knew. Not me.`},
- {n:"Patrick Glum",intro:"Patrick Glum, who believes society is collapsing and is weirdly excited about it",
+ {n:"Patrick Glum",ad:[(x,y)=>`${y.n} is getting destroyed the way the middle class got destroyed. Slowly, then violently, while everyone on TV said it was fine.`,(x,y)=>`This is beautiful. This is America. One person beating the shit out of another while a billionaire sells the ad space.`,(x,y)=>`Honestly, ${y.n} getting their ass kicked is the only honest thing I've seen on television in fifteen years.`,(x,y)=>`We're all ${y.n}. Every one of us. Getting punched in the face by the economy and calling it a career.`],intro:"Patrick Glum, who believes society is collapsing and is weirdly excited about it",
   pick:(p,o)=>`${p.n}. Not that it matters. By the time this fight ends, the housing market will have collapsed. We're all going to live in vans. [[Shitty vans|Damp vans]].`,
   tic:[(x,y)=>`This is what the elites want. They want us watching ${x.n} hit ${y.n} while they buy up the beaches.`,
    (x,y)=>`${y.n} is going down like a regional shopping mall. Slowly, then all at once, and everybody saw it coming.`,
@@ -2683,7 +2684,7 @@ const COLOUR=[
    (x,y)=>`${y.n} has the strategy of a man who invests in crypto because a guy at the gym said so. [[Fucked|Doomed]]. Beautifully [[fucked|doomed]].`],
   kd:[(x,y)=>`And there it is. The fall of Rome. ${y.n} is Rome.`,(x,y)=>`Down they go. Just like the dollar. Just like all of us, eventually.`,(x,y)=>`Wonderful. Another institution collapses. ${y.n} joins the post office and the middle class.`],
   right:p=>`${p.n}. Of course. The house always wins. And I don't own a house.`,wrong:p=>`I had ${p.n}. Rigged. Everything's rigged. Enjoy your evening. [[It's all fucked|It's all over]].`},
- {n:"Kenny Park",intro:"Kenny Park, who has been let go from four booths and is very excited to be here",
+ {n:"Kenny Park",ad:[(x,y)=>`OH SHIT! OH SHIT! I'M SO SORRY! I'M NOT SORRY! I'M SO HAPPY! WHAT'S WRONG WITH ME!`,(x,y)=>`${y.n} looks like my uncle after karaoke. Wrecked. Crying. Owes the bar three hundred dollars. Fuckin' legend.`,(x,y)=>`I just shit my pants a little. That's the truth. I'm an honest man. Can somebody get me new pants? Medium. Okay, large.`,(x,y)=>`If I got hit like that I'd die and then come back as a ghost just to tell everyone how much it fuckin' hurt.`],intro:"Kenny Park, who has been let go from four booths and is very excited to be here",
   pick:(p,o)=>`${p.n}! ${p.n}! Because ${o.n} looks like my dad when I tell him I'm a comedian! Disappointed! [[Fuckin' disappointed|So disappointed]]!`,
   tic:[(x,y)=>`OH! Oh no! Oh no no no! I love it! I'm sorry! I love it! [[I'm a sick fuck|I'm sick]]!`,
    (x,y)=>`${y.n} is moving like my grandma at the casino buffet. Slow. Determined. Dangerous with a tray.`,
@@ -2693,7 +2694,7 @@ const COLOUR=[
    (x,y)=>`I peed a little. I'm being honest. I'm always honest. [[It's more than a little|Just a little]].`],
   kd:[(x,y)=>`DOWN! I'm crying! I'm actually crying! Somebody hold me! Not you! Somebody else!`,(x,y)=>`${y.n}! Are you okay? Blink twice! Blink twice if you want me to call your mum!`,(x,y)=>`[[HOLY SHIT|OH MY GOD]]! That's the best night of my LIFE! I'm getting a tattoo of this!`],
   right:p=>`${p.n}! I WAS RIGHT! I'm never right! Call my dad! Tell him!`,wrong:p=>`I had ${p.n}. Of course I did. Classic Kenny. Classic [[fuckin'|stupid]] Kenny.`},
- {n:"Lil' Rico Banks",intro:"Lil' Rico Banks, who is a very large person on the inside",
+ {n:"Lil' Rico Banks",ad:[(x,y)=>`${y.n} getting beat like they stole something! Did they steal something? I feel like they stole something! Look at that guilty-ass face!`,(x,y)=>`Man, if ${x.n} hit ME like that, I'd fly into the fuckin' cheap seats! I'd land in somebody's nachos! I'm small, people!`,(x,y)=>`${y.n} looking like a dude who just found out his DNA test came back "mostly disappointment"!`,(x,y)=>`I'm not saying ${y.n} is weak. I'm saying I could beat ${y.n}. And I lost a fight to a revolving door!`],intro:"Lil' Rico Banks, who is a very large person on the inside",
   pick:(p,o)=>`${p.n}. I'm not scared of ${o.n}. I'm NOT. I'm just saying I'll be sitting further back today. Like, in the car park.`,
   tic:[(x,y)=>`Oh, see, I'd never let that happen to me. I'd have seen that coming. Probably. From a distance. From my car.`,
    (x,y)=>`${y.n} is getting BEAT! BEAT! Like a rug! Like a drum! Like my cousin at Monopoly!`,
@@ -2703,7 +2704,7 @@ const COLOUR=[
    (x,y)=>`${y.n} looking at their corner like "help me!" Your corner ain't helping! Your corner [[scared as hell|scared too]]!`],
   kd:[(x,y)=>`NOPE! NOPE! I'm out! I'm leaving! Nah, I'm staying. I wanna see this. But I'm scared.`,(x,y)=>`${y.n} went down like my credit score after Christmas!`,(x,y)=>`DOWN! And I want everybody to know I saw that coming! I didn't! But tell people I did!`],
   right:p=>`${p.n}! TOLD YOU! Little man, BIG brain!`,wrong:p=>`I had ${p.n}. Whatever. I'm still taller than my bank balance. [[Barely, but shit|Barely]].`},
- {n:"Big Ray Toussaint",intro:"Big Ray Toussaint, who will tell you the truth whether you want it or not",
+ {n:"Big Ray Toussaint",ad:[(x,y)=>`${y.n} is a fraud. I'm sorry. Somebody had to say it. Fraud. Fake. Built in a factory that makes losers.`,(x,y)=>`People gonna be mad I said that. Let 'em be mad. ${y.n} is getting their ass beat and they earned every second.`,(x,y)=>`You know why ${y.n} losing? Because everybody around them lied. Told 'em they was good. Shit, I'd have told 'em the truth for free.`],intro:"Big Ray Toussaint, who will tell you the truth whether you want it or not",
   pick:(p,o)=>`${p.n}. And I don't care what y'all think. ${o.n} is a nice person. Nice people lose fights.`,
   tic:[(x,y)=>`See, nobody wants to say it, so I'll say it. ${y.n} don't wanna be here. And that's okay. But they here. [[So fuckin' fight|So fight]].`,
    (x,y)=>`${x.n} is doing what a fighter's supposed to do. Hurt people. That's the job. We forget that.`,
@@ -2713,7 +2714,7 @@ const COLOUR=[
    (x,y)=>`${y.n} trained for this fight on the internet. You can tell. [[That's some bullshit|That's not training]].`],
   kd:[(x,y)=>`And that's the truth. That right there. ${y.n} is laying on the truth.`,(x,y)=>`Down. And everybody acting surprised. Ain't nobody surprised. Stop it.`,(x,y)=>`Lay down. You earned that. Not in a good way. In a [["what the hell were you doing"|"what were you doing"]] way.`],
   right:p=>`${p.n}. I don't guess. I observe.`,wrong:p=>`I had ${p.n}. And I'll own that. I'm not one of these people who's never wrong. I'm wrong sometimes. Like right now.`},
- {n:"Uncle Clarence",intro:"Uncle Clarence Mack, who talks straight to America, even when we're not in America",
+ {n:"Uncle Clarence",ad:[(x,y)=>`America, ${y.n} is getting their ass handed to 'em on a silver platter! And the platter's embarrassed too!`,(x,y)=>`I'm gonna be honest with you, America. If ${y.n} was my child, I'd disown 'em right now. On television. With the lights on.`,(x,y)=>`Look at ${y.n}! LOOK at 'em! Lookin' like a man who just got his own lunch stolen out the office fridge! By the boss!`],intro:"Uncle Clarence Mack, who talks straight to America, even when we're not in America",
   pick:(p,o)=>`America, I'm taking ${p.n}. And ${o.n}, I'm not mad at you. I'm just disappointed. Like your daddy.`,
   tic:[(x,y)=>`America, let me tell you something. ${y.n} is getting whupped. Whupped! And I ain't scared to say it!`,
    (x,y)=>`I'd have had ${y.n} in the corner writing an apology letter to the whole family by now! That's how my mama did it!`,
@@ -2723,7 +2724,7 @@ const COLOUR=[
    (x,y)=>`${y.n} got hit so hard, I felt it in my back pocket! My wallet said "[[oh hell no|oh no]]"!`],
   kd:[(x,y)=>`DOWN! America! Did you see that! I'm gonna need a minute! Give me a minute!`,(x,y)=>`That's what happens when you don't listen! Nobody listens! Not my kids! Not ${y.n}!`,(x,y)=>`America, that's a [[damn|real]] shame. A shame! And I loved every second of it!`],
   right:p=>`America, ${p.n}! Who called it? Uncle Clarence called it! Write it on my tombstone!`,wrong:p=>`I had ${p.n}. America, I apologise. That's the first and last time. Don't get used to it.`},
- {n:"Lenny Fisk",intro:"Lenny Fisk, who has not slept since 2009 and came straight from a 24-hour diner",
+ {n:"Lenny Fisk",ad:[(x,y)=>`${y.n} is the human version of a public toilet at a music festival. Nobody wants to go in. Everybody leaves worse.`,(x,y)=>`I've seen better fights in a hospital car park at 3am. And one of those guys was in a gown. Ass out. Still winning.`,(x,y)=>`This is filthy. This is the filthiest shit I've ever seen. I'm gonna need a shower. And a priest. And a nap I'll never take.`,(x,y)=>`${y.n} looks like they just woke up in a motel and found out they got married. To ${x.n}. Who also took their kidney.`],intro:"Lenny Fisk, who has not slept since 2009 and came straight from a 24-hour diner",
   pick:(p,o)=>`${p.n}. ${o.n} looks like the kind of person who returns a shopping trolley. Weak.`,
   tic:[(x,y)=>`This is the most fun I've had since the bus station at four in the morning. That place had a vibe.`,
    (x,y)=>`${y.n} is sweating like a guy buying a [[pregnancy test|lottery ticket]] at a servo. Real nervous energy.`,
@@ -2733,7 +2734,7 @@ const COLOUR=[
    (x,y)=>`${y.n} smells like [[a motel shower drain|a motel hallway]] and regret. I can smell it from here. I love it.`],
   kd:[(x,y)=>`Down goes ${y.n}. That's the most sleep anyone's had around me in a decade.`,(x,y)=>`Lying on the canvas like a hot dog on a roller grill. You know it's been there a while. Nobody's touching it.`,(x,y)=>`[[Oh, that's filthy|Oh, that's nasty]]. I'm going to think about that in the shower. Crying.`],
   right:p=>`${p.n}. Of course. I'm always right after midnight.`,wrong:p=>`I had ${p.n}. I need a coffee. Then another coffee. Then a nap I'll never take.`},
- {n:"Nigel Thorne",intro:"Nigel Thorne, who flew in from London to be smug at you in person",
+ {n:"Nigel Thorne",ad:[(x,y)=>`${y.n} is the most pathetic thing I've seen since my own brother. And he collects stamps. With his mum. At forty-five.`,(x,y)=>`I'd say ${y.n} is a waste of space, but that would be unfair to space. Space has done nothing wrong.`,(x,y)=>`This isn't a fight anymore. This is just a nice man having a sit on a very stupid one. Bloody wonderful.`,(x,y)=>`If ${y.n} had any shame they'd leave now. But they don't, do they? That's the whole fucking problem.`],intro:"Nigel Thorne, who flew in from London to be smug at you in person",
   pick:(p,o)=>`${p.n}, obviously. ${o.n} has the face of someone who says "no offence" and then is [[bloody|very]] offensive.`,
   tic:[(x,y)=>`Oh, I'm not laughing at ${y.n}. I'm laughing near ${y.n}. Very different thing. Legally.`,
    (x,y)=>`Look, I'm not saying ${y.n} is bad at this. I'm saying if this was a job, they'd be on a warning. [[And a shit one|And a final one]].`,
@@ -2743,7 +2744,7 @@ const COLOUR=[
    (x,y)=>`I'd offer ${y.n} some advice, but I don't think they could afford it. [[Poor sod|Bless them]].`],
   kd:[(x,y)=>`Oh, dear. Oh, that's a shame. No, it isn't. That was hilarious.`,(x,y)=>`And there goes ${y.n}. Don't worry, I'm sure their mum still thinks they won.`,(x,y)=>`Down. I'll be honest, I'd pay to see that again. I won't, obviously. I'm not paying for anything.`],
   right:p=>`${p.n}. Naturally. I'd say I'm surprised, but I'm never surprised. It's very tiring.`,wrong:p=>`I had ${p.n}. Which tells you everything about this sport, and nothing about me.`},
- {n:"Jamie Whitcomb",intro:"Jamie Whitcomb, who was a very polite child and is now a very polite adult at a cage fight",
+ {n:"Jamie Whitcomb",ad:[(x,y)=>`Oh, fuck! Oh, I'm sorry! Oh, fuck! I'm saying it a lot now! I can't stop! FUCK! This is incredible!`,(x,y)=>`${y.n} is getting hurt so badly that I've stopped being polite. ${y.n}, you're a disgrace! There! I said it! I feel amazing!`,(x,y)=>`I've never been in a fight but I'm pretty sure I could beat ${y.n} right now. Me! A man who irons his socks!`],intro:"Jamie Whitcomb, who was a very polite child and is now a very polite adult at a cage fight",
   pick:(p,o)=>`I'm going to say ${p.n}, and I'm going to say it with the confidence of a man who has never been in a fight. Ever. Not once.`,
   tic:[(x,y)=>`When I was seven, a boy pushed me at recess and I said "I'll be telling the principal," and he said "okay." That's my whole fighting history.`,
    (x,y)=>`${y.n} just got hit so hard I apologised. I don't know why. It felt like the right thing to do.`,
@@ -2753,7 +2754,7 @@ const COLOUR=[
    (x,y)=>`I'm having a wonderful time, and I'd like to be very clear, I'm also terrified.`],
   kd:[(x,y)=>`Oh, my goodness. Oh no. ${y.n} is on the floor and I've never been more alive.`,(x,y)=>`${y.n} is down, and I'm sorry, but that's the most exciting thing that has happened to me since I got a new couch.`,(x,y)=>`I said a swear! I said a swear on the broadcast! [[I said "holy shit"|I said "heck"]]! Mum, I'm sorry!`],
   right:p=>`${p.n}! I'm thrilled! I'm going to tell everyone at brunch!`,wrong:p=>`I had ${p.n}. I'm going to need to lie down. On a nice couch. In a quiet room.`},
- {n:"Neecy Washington",intro:"Neecy Washington, who brought snacks for everybody and a lot of opinions",
+ {n:"Neecy Washington",ad:[(x,y)=>`${y.n} getting their ass beat so bad I'm putting my snacks down! I do NOT put my snacks down! That's how you know it's serious!`,(x,y)=>`Oh, hell no! ${y.n} just looked at the crowd for help! Ain't nobody in here gonna help your sorry ass, baby!`,(x,y)=>`I'd slap ${y.n} myself if I could get up there. I'd slap 'em, then I'd hug 'em, then I'd slap 'em again for making me hug 'em!`,(x,y)=>`Girl, ${y.n} fights like they got a refund coming. Like they gonna get their dignity back at the counter. Nope! Store's closed!`],intro:"Neecy Washington, who brought snacks for everybody and a lot of opinions",
   pick:(p,o)=>`${p.n}, girl! Because ${o.n} walked in here like they own the place and they don't even own a car!`,
   tic:[(x,y)=>`OOOH! Did you see that? I'm sorry, I'm not supposed to stand up, but I'm STANDING UP!`,
    (x,y)=>`${y.n} looking like they owe me money! You owe me money? Then why you looking at me like that!`,
@@ -2763,7 +2764,7 @@ const COLOUR=[
    (x,y)=>`${y.n} fighting like they got somewhere else to be! Where you going? [[Sit your ass down|Sit down]] and get hit!`],
   kd:[(x,y)=>`GET UP! GET UP, BABY! No, stay down. No, get up! I don't know! I'm emotional!`,(x,y)=>`Oh, ${y.n} is SLEEP. Sleep sleep. Like a baby on a road trip.`,(x,y)=>`DOWN! Somebody pass me the chips! I need the chips! This is [[too damn good|too good]]!`],
   right:p=>`${p.n}! Told y'all! Pay me! In snacks!`,wrong:p=>`I had ${p.n}? No, I didn't. I don't remember that. You can't prove nothing.`},
- {n:"Lou Pinkerton",intro:"Lou Pinkerton, a very gentle man from a very quiet town, here by mistake",
+ {n:"Lou Pinkerton",ad:[(x,y)=>`Oh, gosh. ${y.n} is really getting the absolute shit kicked out of them. Sorry. That's the only way to say it.`,(x,y)=>`I don't usually use strong language, but ${y.n} is being a real dipshit tonight. I'm sorry. I'm so sorry. It's true though.`,(x,y)=>`I brought a little card for ${y.n} in case they lost. I'm going to keep it. I think they're a bit of an arsehole.`],intro:"Lou Pinkerton, a very gentle man from a very quiet town, here by mistake",
   pick:(p,o)=>`Oh, I think ${p.n}. They seem like they'd help you carry groceries. ${o.n} seems like they'd eat the groceries.`,
   tic:[(x,y)=>`Oh, that looked like it hurt. I hope ${y.n} has some frozen peas at home. Peas are good for that. And for dinner.`,
    (x,y)=>`You know, when I get stressed, I like to sit by a lake. I don't think there's a lake here. I checked.`,
@@ -2773,7 +2774,7 @@ const COLOUR=[
    (x,y)=>`Oh, gosh. I think ${y.n} just lost a tooth. If they put it under their pillow tonight, that's a nice little bonus.`],
   kd:[(x,y)=>`Oh, dear. ${y.n} is lying down. That's okay. We all need a rest sometimes.`,(x,y)=>`Down goes ${y.n}. Let's all just take a deep breath. In. And out. Okay, now cheer.`,(x,y)=>`Oh, my. That was a lot. I'm going to have a little sit in the car after this.`],
   right:p=>`${p.n}! Oh, that's lovely. I'll tell my wife. She won't care, but I'll tell her.`,wrong:p=>`I had ${p.n}. That's alright. Being wrong is how we learn. I've learned so much.`},
- {n:"Wendell Booker",intro:"Wendell Booker, who sees two kinds of everything",
+ {n:"Wendell Booker",ad:[(x,y)=>`There's two kinds of people in this world. People who get their ass whupped, and people who sell tickets to it. ${y.n}, you're one of them. Guess which.`,(x,y)=>`${y.n} got the fighting style of a man arguing with the self-checkout. Loud. Wrong. Losing to a fuckin' machine.`,(x,y)=>`You know who's proud of ${y.n} right now? Nobody. Not a soul. Not even their mama, and mamas gotta be proud by law.`],intro:"Wendell Booker, who sees two kinds of everything",
   pick:(p,o)=>`There's two kinds of fighters. There's ${p.n}, and there's people who lose to ${p.n}. ${o.n}, you know which one you are.`,
   tic:[(x,y)=>`There's two kinds of people in a fight. People who get hit, and ${x.n}. That's it. That's the list.`,
    (x,y)=>`${y.n} is not fighting. ${y.n} is SURVIVING. There's a difference. Ask anybody with a mortgage.`,
@@ -3387,7 +3388,7 @@ function buildFight(a,b,label){
   const flag=chance(.6)?(kpick===a?b:a):null;
   const S=simulate(a,b,flag?P.indexOf(flag):-1),F=S.F;
   let tics=0;const ctx=i=>({l:F[i].l,pct:Math.max(31,Math.min(78,Math.round(F[i].l/Math.max(1,F[i].t)*100)))});
-  const tic=(x,y,i,p)=>{if(tics<6&&chance(p)){tics++;hl(say(kn,chance(.5)?pt(DRY)(x,y):pt(K.tic)(x,y,ctx(i))),9,"THE BOOTH")}};
+  const tic=(x,y,i,p)=>{if(tics<(AD?9:6)&&chance(AD?Math.min(1,p*1.5):p)){tics++;hl(say(kn,chance(AD?.15:.5)?pt(DRY)(x,y):pt(KT(K))(x,y,ctx(i))),9,"THE BOOTH")}};
 
   if(label)say("Tournament",label+(label==="Grand final"?". This is it. Winner takes the belt.":". Winner moves on, loser goes home."));
   const PRE=[];const introT=say(RA,pt(INTRO)(a,b,g));if(introT)PRE.push({who:RA,t:introT});
@@ -3445,11 +3446,11 @@ function buildFight(a,b,label){
         const q=!quirk&&ref.cnt&&ref.cnt(y,ex.kd);if(q)quirk=1;
         if(q)hl(say("Ref",q),16,"THE REF");
         else{const cnt=["One","two","three","four","five","six","seven","eight","nine"].slice(0,ex.kd).join(", ")+"...";say("Ref",[`${ref.n}: "${cnt}"`,`${ref.n} picks up the count. "${cnt}"`,`"${cnt}" ${ref.n} is right on top of them.`,`${ref.n} waves the other fighter to a neutral corner and counts. "${cnt}"`][(kdN++)%4]);hl(say(cn,pt(UP)(y,ex.kd)),10,"BACK UP")}
-        if(chance(.85)&&tics<6){tics++;hl(say(kn,chance(.35)?pt(DRY)(x,y):pt(K.kd)(x,y)),12,"THE BOOTH")}
+        if(chance(.85)&&tics<(AD?9:6)){tics++;hl(say(kn,chance(AD?.1:.35)?pt(DRY)(x,y):pt(K.kd)(x,y)),12,"THE BOOTH")}
       }else if(ex.d>=13){if(chance(.6))hl(say(cn,pt(HYPE)(x,y)+" "+impact(x,y)),9,"BIG SHOT");tic(x,y,ex.ai,.35)}
       if(last)return;
       if(streak===3&&!ex.kd)hl(say(cn,pt(MOMO)(x,y,3)),10,"MOMENTUM");
-      if(i===1&&!asked&&chance(.55)){asked=1;say(cn,pt(ASK)(kn,x,y));tics++;hl(say(kn,chance(.6)?pt(DRY)(x,y):pt(K.tic)(x,y,ctx(ex.ai))),9,"THE BOOTH")}
+      if(i===1&&!asked&&chance(.55)){asked=1;say(cn,pt(ASK)(kn,x,y));tics++;hl(say(kn,chance(AD?.2:.6)?pt(DRY)(x,y):pt(KT(K))(x,y,ctx(ex.ai))),9,"THE BOOTH")}
       if(!hurtSaid&&ex.hp[ex.di]<35&&!ex.kd){hurtSaid=1;if(FL[y.n]&&!hurtOwn.has(y)){hurtOwn.add(y);hl(say(cn,fill(FL[y.n][2],x)),18,"IN TROUBLE")}else hl(say(cn,pt(y.act?noQ(HURT):HURT)(y)),11,"IN TROUBLE")}
       else if(chance(.25)&&ptag(y)&&!reacted.has(y)){reacted.add(y);hl(say(cn,REACT[ptag(y)](y)),7,"REACTION")}
     });
@@ -3466,7 +3467,7 @@ function buildFight(a,b,label){
   const w=P[end.w],l=P[1-end.w],f=end.how;
   g.next=pick((w.side==="H"?V:H).filter(o=>o.n!==l.n));
   if(f==="DISQUALIFICATION")say(cn,"Hang on, something's happening in the corner...");
-  if(f==="KNOCKOUT"||f==="TKO")say(cn,C.ko);
+  if(f==="KNOCKOUT"||f==="TKO")say(cn,AD&&C.ad?C.ad:C.ko);
   pr=null;let fin="";
   if(f.includes("DECISION")){
     say(cn,"That's the final bell! We're going to the judges' scorecards.");
@@ -3810,7 +3811,7 @@ function buildTag(A,B){
   const kpick=chance(.72)?fav:dog,kpc=Math.round((kpick===TA?pa:1-pa)*100);
   const flag=chance(.5)?rnd((kpick===TA?TB:TA).mem):null;
   let tics=0;const ctx=i=>({l:F[i].l,pct:Math.max(31,Math.min(78,Math.round(F[i].l/Math.max(1,F[i].t)*100)))});
-  const tic=(x,y,i,p)=>{if(tics<6&&chance(p)){tics++;hl(say(kn,chance(.5)?pt(DRY)(x,y):pt(K.tic)(x,y,ctx(i))),9,"THE BOOTH")}};
+  const tic=(x,y,i,p)=>{if(tics<(AD?9:6)&&chance(AD?Math.min(1,p*1.5):p)){tics++;hl(say(kn,chance(AD?.15:.5)?pt(DRY)(x,y):pt(KT(K))(x,y,ctx(i))),9,"THE BOOTH")}};
   const sum=T=>T.mem[0].p+T.mem[1].p,rsum=T=>T.mem.reduce((s,f)=>{const r=recOf(f.n);return[s[0]+r[0],s[1]+r[1]]},[0,0]);
   const ttale=()=>{const d=sum(TA)-sum(TB),f=d>0?TA:TB,o=f===TA?TB:TA;return Math.abs(d)<=10?`Dead even on paper. Pure coin flip.`:Math.abs(d)>=50?`${f.n} have a massive edge. Someone check on ${o.n}.`:`${f.n} have the edge on paper. Fights aren't won on paper.`};
 
@@ -3875,12 +3876,12 @@ function buildTag(A,B){
         const q=!quirk&&ref.cnt&&ref.cnt(y,ex.kd);if(q)quirk=1;
         if(q)hl(say("Ref",q),16,"THE REF");
         else{const cnt=["One","two","three","four","five","six","seven","eight","nine"].slice(0,ex.kd).join(", ")+"...";say("Ref",[`${ref.n}: "${cnt}"`,`${ref.n} picks up the count. "${cnt}"`,`"${cnt}" ${ref.n} is right on top of them.`,`${ref.n} sends ${x.n} to a neutral corner and counts. "${cnt}"`][(kdN++)%4]);hl(say(cn,pt(UP)(y,ex.kd)),10,"BACK UP")}
-        if(chance(.85)&&tics<6){tics++;hl(say(kn,chance(.35)?pt(DRY)(x,y):pt(K.kd)(x,y)),12,"THE BOOTH")}
+        if(chance(.85)&&tics<(AD?9:6)){tics++;hl(say(kn,chance(AD?.1:.35)?pt(DRY)(x,y):pt(K.kd)(x,y)),12,"THE BOOTH")}
       }else if(ex.d>=13){if(chance(.6))hl(say(cn,pt(HYPE)(x,y)+" "+impact(x,y)),9,"BIG SHOT");tic(x,y,ex.ai,.35)}
       if(last)return;
       if(streak===3&&!ex.kd)hl(say(cn,pt(TMOMO)(TT[ex.as],TT[1-ex.as],x,y)),10,"MOMENTUM");
       if(i>=1&&!asked&&tics<6&&chance(.5)){asked=1;tics++;const yp=mateOf(y),tq=!outNow.has(yp)&&ex.hp[ex.di]<70&&chance(.6);
-        say(cn,tq?pt(TASK)(kn,x,y,yp):pt(ASK)(kn,x,y));hl(say(kn,tq?pt(TANS)(x,y,yp):chance(.6)?pt(DRY)(x,y):pt(K.tic)(x,y,ctx(ex.ai))),9,"THE BOOTH")}
+        say(cn,tq?pt(TASK)(kn,x,y,yp):pt(ASK)(kn,x,y));hl(say(kn,tq?pt(TANS)(x,y,yp):chance(AD?.2:.6)?pt(DRY)(x,y):pt(KT(K))(x,y,ctx(ex.ai))),9,"THE BOOTH")}
       const my=mateOf(y),solo=[0,1].find(s=>P.filter((f,j)=>(j<2?0:1)===s&&!outNow.has(f)).length===1);
       if(!hurtSaid.has(y)&&ex.hp[ex.di]<35&&!ex.kd){hurtSaid.add(y);if(FL[y.n]&&!hurtOwn.has(y)){hurtOwn.add(y);hl(say(cn,fill(FL[y.n][2],x)),18,"IN TROUBLE")}else hl(say(cn,pt(y.act?noQ(HURT):HURT)(y)),11,"IN TROUBLE")}
       else if(apron<3&&!outNow.has(my)&&ex.hp[ex.di]<65&&chance(.3)){apron++;hl(say(cn,pt(APRON)(my,y,x)),8,"ON THE APRON")}
@@ -3897,7 +3898,7 @@ function buildTag(A,B){
   }
   const W=TT[end.w],L=TT[1-end.w],f=end.how,fh=F.map(x=>x.hp);
   const nx=pick2((W.side==="H"?V:H).filter(o=>!L.mem.includes(o)));g.next={n:nx[0].n+" and "+nx[1].n};
-  if(f==="KNOCKOUT"||f==="TKO")say(cn,C.ko);
+  if(f==="KNOCKOUT"||f==="TKO")say(cn,AD&&C.ad?C.ad:C.ko);
   pr=null;let fin="";
   if(f.includes("DECISION")){
     say(cn,"That's the final bell! Both teams still have someone standing, so we go to the judges.");
