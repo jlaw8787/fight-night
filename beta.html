@@ -101,6 +101,7 @@ header{position:relative}
     <div class="solo"><div class="name" id="nH">Press fight</div><div class="src" id="sH">&nbsp;</div></div>
     <div class="solo"><div class="hp"><i id="hpH"></i></div><div class="pw" id="pH">&nbsp;</div></div>
   </div>
+  <div class="vig" aria-hidden="true"></div><div class="slw" aria-hidden="true"><i></i></div>
   <div class="vs">VS</div>
   <div class="corner v" id="cV" role="button" tabindex="0" aria-label="Bad guy, tap to lock">
     <span class="lock">LOCKED</span>
@@ -4582,5 +4583,103 @@ const TV=(()=>{
 
 }
 </script>
+<style>
+/* ARENA 2.0: cinematic home page. Posters are the fighters, no boxes */
+header{margin-bottom:14px}
+header::before{content:"LIVE FROM THE ARENA";display:block;font:900 11px/1 Rubik,sans-serif;letter-spacing:.3em;color:var(--vil);margin-bottom:10px}
+header h1{font-size:clamp(40px,11vw,72px);letter-spacing:.01em}
+header p{font-size:14px;letter-spacing:.02em}
+.mode{background:transparent;box-shadow:none;border-bottom:2px solid rgba(255,210,63,.25);border-radius:0;padding:0;max-width:420px}
+.mode button{border-radius:0;font:900 12px/1 Rubik,sans-serif;letter-spacing:.2em;text-transform:uppercase;min-height:44px}
+.mode button.on{background:transparent;color:var(--gold);box-shadow:inset 0 -3px 0 var(--gold)}
+
+/* the stage: one split poster frame, same as the broadcast */
+.arena{display:block;position:relative;width:auto;margin:0 calc(-1*max(4vw,14px));aspect-ratio:4/5;max-height:min(78vh,640px);padding:0;overflow:hidden;background:#07020d;isolation:isolate}
+@media(min-width:700px){.arena{margin:0;aspect-ratio:16/10;border-radius:4px}}
+.arena::after{display:none}
+.arena .corner{position:absolute;inset:0;min-height:0;border-radius:0;box-shadow:none;padding:18px 20px;display:flex;flex-direction:column;gap:0;text-align:left;justify-content:flex-start;transition:filter .5s}
+.arena .corner:active{transform:none}
+.corner.h{clip-path:polygon(0 0,58% 0,42% 100%,0 100%);background:linear-gradient(160deg,#1c5fd1,#0b2a66 70%)}
+.corner.v{clip-path:polygon(58% 0,100% 0,100% 100%,42% 100%);background:linear-gradient(200deg,#d11c34,#5e0716 70%);justify-content:flex-end;text-align:right;align-items:flex-end}
+.corner.h>*{max-width:56%}.corner.v>*{max-width:56%}
+.corner .art.solo{position:absolute;top:0;bottom:0;width:58%;max-width:none;aspect-ratio:auto;margin:0;border-radius:0;box-shadow:none;z-index:0}
+.corner.h .art.solo{left:0}.corner.v .art.solo{right:0}
+.corner .art.solo img,.corner .art.solo canvas{object-position:center 22%;filter:brightness(1.1) contrast(1.06) saturate(1.12)}
+.corner .art.solo::after{content:"";position:absolute;inset:0;mix-blend-mode:multiply;pointer-events:none;z-index:1}
+.corner.h .art.solo::after{background:linear-gradient(170deg,rgba(120,175,255,.30),rgba(40,95,200,.40) 60%,rgba(11,42,102,.62))}
+.corner.v .art.solo::after{background:linear-gradient(190deg,rgba(255,130,145,.30),rgba(200,40,60,.40) 60%,rgba(94,7,22,.62))}
+.corner .art.solo .tm{z-index:2;top:auto;bottom:10px}.corner.h .art.solo .tm{left:12px;right:auto;bottom:auto;top:12px;display:none}
+.corner.v .art.solo .tm{display:none}
+.corner.h::before,.corner.v::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none}
+.corner.h::before{background:linear-gradient(rgba(7,2,13,.8),transparent 42%,transparent 70%,rgba(7,2,13,.55))}
+.corner.v::before{background:linear-gradient(rgba(7,2,13,.45),transparent 30%,transparent 48%,rgba(7,2,13,.9) 85%)}
+.corner>*:not(.art){position:relative;z-index:2}
+.corner .lock{position:absolute}
+.corner .tag{font:900 11px/1 Rubik,sans-serif;letter-spacing:.3em;opacity:1}
+.corner.h .tag{color:#8fc4ff}.corner.v .tag{color:#ff9aa6}
+.corner .name{font-size:clamp(24px,7vw,44px);line-height:.92;margin:8px 0 4px;text-shadow:0 5px 0 rgba(0,0,0,.45)}
+.corner .src{font-size:13px;color:rgba(255,246,230,.85);text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.corner .solo .hp{height:5px;border-radius:0;margin-top:10px;background:rgba(255,255,255,.18);width:min(220px,100%)}
+.corner.v .solo .hp{margin-left:auto}.corner.v .solo .hp i{margin-left:auto}
+.corner .pw{font:800 11px/1 Rubik,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-top:7px}
+.corner.h .lock{top:auto;bottom:16px;left:16px;right:auto}
+.corner.v .lock{top:16px;right:16px}
+.corner .lock{border-radius:0;letter-spacing:.2em;font-size:10px;padding:5px 8px}
+.corner.win{animation:none}.corner.win .art.solo img,.corner.win .art.solo canvas{animation:wglow .7s ease-out 2}
+@keyframes wglow{50%{filter:brightness(1.5) saturate(1.3)}}
+.corner.lose{filter:grayscale(.85) brightness(.55)}
+.corner.hit{animation:none}.corner.hit .art{animation:phit .38s}
+@keyframes phit{20%{transform:translate(-10px,3px)}45%{transform:translate(8px,-3px)}70%{transform:translate(-4px,1px)}}
+.corner.spin .art.solo{filter:blur(2px) brightness(.8)}
+.arena .vs{position:absolute;left:50%;top:50%;z-index:6;transform:translate(-50%,-50%) rotate(-10deg);font-size:clamp(72px,22vw,140px);text-shadow:0 8px 0 #8a3b00,0 0 70px rgba(255,210,63,.75);pointer-events:none;animation:vsin .6s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes vsin{from{transform:translate(-50%,-50%) rotate(-10deg) scale(2.2);opacity:0}}
+.slw{position:absolute;inset:0;z-index:5;pointer-events:none;filter:drop-shadow(0 0 10px rgba(255,210,63,.9)) drop-shadow(0 0 2px #fff)}
+.slw i{position:absolute;inset:0;background:var(--gold);clip-path:polygon(57.3% 0,58.7% 0,42.7% 100%,41.3% 100%)}
+.arena .vig{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(5,1,10,.5) 100%)}
+
+/* tag team on the stage */
+.arena.tag .corner .duo{max-width:56%;gap:8px;margin-top:10px}
+.arena.tag .corner.v .duo{margin:10px 0 0}
+.arena.tag .mem{background:rgba(7,2,13,.55);box-shadow:none;border-radius:0;padding:6px;backdrop-filter:blur(3px)}
+.arena.tag .corner.h .mem{border-left:3px solid var(--hero)}
+.arena.tag .corner.v .mem{border-right:3px solid var(--vil);flex-direction:row-reverse;text-align:right}
+.arena.tag .mem .art{width:56px;border-radius:2px;box-shadow:none}
+.arena.tag .mem .hp{border-radius:0;height:4px;background:rgba(255,255,255,.18)}
+.arena.tag .mem.on{box-shadow:0 0 0 2px var(--gold) inset,0 0 18px rgba(255,210,63,.35)}
+.arena.tag .mem .st{border-radius:0;letter-spacing:.15em}
+@media(max-width:640px){.arena.tag{display:block}.arena.tag .vs{margin:0}}
+.hint{font-size:12px;letter-spacing:.04em;margin-top:12px}
+
+/* fight button and controls */
+.ctrl{gap:8px 18px;margin:18px 0}
+.go{border-radius:0;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);box-shadow:none;padding:17px 36px;font-size:clamp(24px,6vw,32px);animation:bell 1.6s ease-in-out infinite}
+.go:active{transform:translateY(2px);box-shadow:none}
+@keyframes bell{50%{filter:brightness(1.12) drop-shadow(0 0 18px rgba(255,210,63,.7))}}
+.ctrl .sm{background:transparent;box-shadow:none;border-radius:0;padding:8px 2px;min-height:44px;font:800 12px/1 Rubik,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);border-bottom:2px solid rgba(201,184,220,.3)}
+.ctrl #rH{color:#8fc4ff;border-color:rgba(90,166,255,.5)}.ctrl #rV{color:#ff9aa6;border-color:rgba(255,123,136,.5)}
+.hold{border-radius:0;box-shadow:none;background:transparent;border:1px solid rgba(255,210,63,.45);font-size:11px;letter-spacing:.16em}
+.hold[aria-pressed=false]{box-shadow:none;border-color:rgba(201,184,220,.3)}
+.snd{border-radius:0;box-shadow:none;background:transparent;border:1px solid rgba(255,210,63,.45);font-size:10px;letter-spacing:.18em;min-height:34px}
+.snd[aria-pressed=false]{box-shadow:none;border-color:rgba(201,184,220,.3)}
+
+/* sections below: open editorial bands with a gold rule, not boxes */
+.ring,.add,.tour,.tile{background:transparent;box-shadow:none;border-radius:0;padding:22px 0 6px;border-top:2px solid rgba(255,210,63,.35)}
+.ring h2,.add h2,.tour h2,.tile h2{font-size:clamp(22px,5vw,28px);color:var(--ink)}
+.ring h2::before,.add h2::before,.tour h2::before,.tile h2::before{display:block;font:900 11px/1 Rubik,sans-serif;letter-spacing:.3em;color:var(--gold);margin-bottom:8px}
+.ring h2::before{content:"CALLED LIVE"}.add h2::before{content:"NEW CHALLENGER"}.tour h2::before{content:"8 ENTER, 1 LEAVES"}
+.board .tile:first-child h2::before{content:"THE SCORE"}.board .tile:last-child h2::before{content:"RECENT CARD"}
+.board{gap:0 28px}
+.add input,.add select{border-radius:0;border-width:0 0 2px;background:rgba(0,0,0,.25)}
+.seg button{border-radius:0}.addbtn,.tbtns .start,.mk.sv{border-radius:0;clip-path:polygon(3% 0,100% 0,97% 100%,0 100%)}
+.tbtns .sm,.pb .sm{border-radius:0}
+.match{border-radius:0;background:rgba(0,0,0,.3);box-shadow:none;border-left:3px solid #34204a}
+.match.now{box-shadow:none;border-left-color:var(--gold);background:rgba(255,210,63,.08)}
+.champ{border-radius:0;box-shadow:none;border-top:3px solid var(--gold)}
+.res{border-radius:0;background:transparent;border-top:2px solid var(--gold);border-bottom:2px solid var(--gold);font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:20px;color:var(--gold)}
+.res small{font-family:Rubik,sans-serif}
+.chip{border-radius:0}
+@media(max-width:600px){.board{grid-template-columns:minmax(0,1fr)}}
+</style>
+
 </body>
 </html>
