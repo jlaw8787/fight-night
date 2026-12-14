@@ -3637,7 +3637,7 @@ async function fight(pair,label){
   res.append(document.createTextNode(`${w.n} wins by ${f}${when}!`));
   const sm=document.createElement("small");
   sm.textContent=upset?`Massive upset. ${w.n} was the underdog by ${l.p-w.p} power.`:cards?`Scorecards: ${cards.join(", ")}. Live from ${R.ven.n}.`:`${l.n} goes home with nothing but a sore head. Live from ${R.ven.n}.`;
-  const pk=pickDone(heroWins);
+  const pk=pickDone(heroWins);if(R.post)R.post.pick=pk;
   res.append(sm);if(pk)res.append(pickNote(pk));res.className="res on";
   TV.end({w,l,f,when,upset,cards,heroWins,sub:sm.textContent,pick:pk});
   last=`FIGHT NIGHT: ${a.n} vs ${b.n} at ${R.ven.n}. ${w.n} wins by ${fmtF(f)}${when}.${cards?" Cards: "+cards.join(", ")+".":""}${upset?" Huge upset!":""}${pk?(pk.ok?" Called it.":" Got my pick wrong."):""}`;
@@ -4094,7 +4094,7 @@ async function tagRun(){
   res.append(document.createTextNode(`${W.n} win by ${f}${when}!`));
   const sm=document.createElement("small");
   sm.textContent=upset?`Massive upset. ${W.n} were the underdogs on paper.`:cards?`Scorecards: ${cards.join(", ")}. Live from ${R.ven.n}.`:`${L.n} go home with nothing but sore heads. Live from ${R.ven.n}.`;
-  const pk=pickDone(heroWins);
+  const pk=pickDone(heroWins);if(R.post)R.post.pick=pk;
   res.append(sm);if(pk)res.append(pickNote(pk));res.className="res on";
   TV.end({w:W,l:L,f,when,upset,cards,heroWins,sub:sm.textContent,pick:pk});
   last=`FIGHT NIGHT TAG TEAM: ${tj(A)} vs ${tj(B)} at ${R.ven.n}. ${W.n} win by ${fmtF(f)}${when}.${cards?" Cards: "+cards.join(", ")+".":""}${upset?" Huge upset!":""}${pk?(pk.ok?" Called it.":" Got my pick wrong."):""}`;
@@ -4355,6 +4355,12 @@ function hpBar(c,x,y,w,h,pct,side){rr(c,x,y,w,h,h/2);c.fillStyle="rgba(0,0,0,.5)
   const fw=Math.max(0,Math.min(1,pct/100))*(w-8);if(fw>2){const g=c.createLinearGradient(x,0,x+w,0);
     if(pct<35){g.addColorStop(0,"#ff3b4e");g.addColorStop(1,"#ff9a3b")}else{g.addColorStop(0,"#7dff6a");g.addColorStop(1,"#ffd23f")}
     rr(c,x+4,y+4,fw,h-8,(h-8)/2);c.fillStyle=g;c.fill()}}
+/* result pills on slides and video: upset, your pick and your picks record */
+function resPills(c,p,x,y,s,align,step,maxW){const L=[];if(p.upset)L.push(["UPSET!",PC.gold,"#3b1d00"]);
+  if(p.pick){L.push([p.pick.ok?"YOU CALLED IT":"WRONG CALL",p.pick.ok?PC.gold:PC.vil,p.pick.ok?"#3b1d00":"#fff"]);L.push(["PICKS "+p.pick.rec[0]+"-"+p.pick.rec[1],"rgba(7,2,13,.8)",PC.cream])}
+  if(!L.length)return y;const m=()=>{c.font=`800 ${s}px ${RF}`;const ws=L.map(q=>c.measureText(q[0]).width+s*1.3);return [ws,ws.reduce((a,b)=>a+b,0)+s*.5*(L.length-1)]};
+  let [ws,tot]=m();if(tot>maxW){s=Math.floor(s*maxW/tot);[ws,tot]=m()}
+  let cx=align==="left"?x:x-tot/2;L.forEach((q,i)=>{pill(c,q[0],cx,y,s,q[1],q[2],"left");cx+=ws[i]+s*.5});return y+step}
 function pill(c,t,x,y,s,bgc,fg,align){c.font=`800 ${s}px ${RF}`;const w=c.measureText(t).width+s*1.3,h=s*1.7;const x0=align==="left"?x:x-w/2;
   rr(c,x0,y,w,h,h/2);c.fillStyle=bgc;c.fill();c.fillStyle=fg;c.textAlign="center";c.textBaseline="middle";c.fillText(t,x0+w/2,y+h/2+1);return w}
 function hpRow(c,P,hp,y,W){
@@ -4521,7 +4527,7 @@ function drawSlideClassic(c,p,kind,n,N){const W=SW,H=SH,P=[p.a,p.b],w=P[p.wi],l=
     panel(c,110,180,W-220,330,ws);c.drawImage(badgeImg(w,196,294),134,198);const cx=(350+W-140)/2,tw=W-140-350-20;
     c.fillStyle=PC.ink;let F=fitT(c,w.n.toUpperCase(),s=>`400 ${s}px ${BF}`,tw,190,96,36,1.05,2);drawL(c,F,cx,205+(190-F.L.length*F.s*1.05)/2,1.05);
     c.fillStyle=PC.cream;F=fitT(c,howTxt(p).toUpperCase(),s=>`800 ${s}px ${RF}`,tw,44,34,20,1.1,1);drawL(c,F,cx,430,1.1);
-    let y=550;if(p.upset){pill(c,"UPSET!",W/2,y,34,PC.gold,"#3b1d00");y+=90}
+    let y=550;y=resPills(c,p,W/2,y,34,"center",90,W-120);
     const qh=H-140-y-(p.loseT?190:20);rr(c,90,y,W-180,qh,26);c.fillStyle="rgba(10,3,20,.62)";c.fill();c.lineWidth=3;c.strokeStyle="rgba(255,210,63,.45)";c.stroke();
     gold(c,"“",150,y+70,120,{align:"left"});
     c.fillStyle=PC.ink;F=fitT(c,p.quote,s=>`600 ${s}px ${RF}`,W-300,qh-170,54,28,1.25);drawL(c,F,W/2,y+90+(qh-170-F.L.length*F.s*1.25)/2,1.25);
@@ -4613,7 +4619,7 @@ function drawSlide(c,p,kind,n,N){const W=SW,H=SH,P=[p.a,p.b],w=P[p.wi],names=bcN
     c.font=`900 30px ${RF}`;c.fillStyle=PC.gold;c.textAlign="left";c.textBaseline="top";c.fillText(p.tag?"AND YOUR WINNERS ARE":"AND YOUR WINNER IS",60,500);
     c.save();c.shadowColor="rgba(0,0,0,.6)";c.shadowOffsetY=8;c.fillStyle="#fff";let F=fitT(c,w.n,s=>`400 ${s}px ${BF}`,W-120,200,120,52,.95,2);c.font=`400 ${F.s}px ${BF}`;drawL(c,F,60,544,.95,"left");c.restore();
     let y=556+F.L.length*F.s*.95+10;c.font=`800 34px ${RF}`;c.fillStyle=PC.cream;c.textAlign="left";c.textBaseline="top";c.fillText(howTxt(p).toUpperCase(),60,y);y+=60;
-    if(p.upset){pill(c,"UPSET!",60,y,30,PC.gold,"#3b1d00","left");y+=76}
+    y=resPills(c,p,60,y,30,"left",76,W-120);
     const room=H-150-y-(p.loseT?120:0);
     if(p.quote&&room>200){const QF=fitT(c,p.quote,s=>`700 ${s}px ${RF}`,W-200,room-160,50,26,1.28),qh=Math.min(room,QF.L.length*QF.s*1.28+170);
       rr(c,60,y,W-120,qh,30);c.fillStyle="rgba(7,2,13,.7)";c.fill();c.lineWidth=3;c.strokeStyle="rgba(255,210,63,.4)";c.stroke();
@@ -4738,7 +4744,7 @@ function fullFrame(c,p,fp,t){const W=VW,Hh=VH,P=fp.P,it=fp.it;
       c.font=`800 38px ${RF}`;c.fillStyle=PC.dim;c.textAlign="center";c.textBaseline="middle";c.fillText("POST-FIGHT",W/2,190);
       panel(c,90,250,W-180,300,p.wi?"V":"H");c.drawImage(badgeImg(w,160,240),120,280);vName(c,w.n,(300+W-120)/2,290,W-460,170,84);
       c.fillStyle=PC.cream;let F=fitT(c,howTxt(p).toUpperCase(),s=>`800 ${s}px ${RF}`,W-460,40,32,20,1.1,1);drawL(c,F,(300+W-120)/2,480,1.1);
-      let y=610;if(p.upset){pill(c,"UPSET!",W/2,y,38,PC.gold,"#3b1d00");y+=100}
+      let y=610;y=resPills(c,p,W/2,y,38,"center",100,W-180);
       const qh=Math.min(760,Hh-y-(p.loseT?420:200));rr(c,90,y,W-180,qh,30);c.fillStyle="rgba(10,3,20,.7)";c.fill();c.lineWidth=4;c.strokeStyle="rgba(255,210,63,.5)";c.stroke();
       gold(c,"“",150,y+80,140,{align:"left"});c.fillStyle=PC.ink;F=fitT(c,p.quote,s=>`600 ${s}px ${RF}`,W-300,qh-200,62,32,1.25);drawL(c,F,W/2,y+110+(qh-200-F.L.length*F.s*1.25)/2,1.25);
       c.font=`400 34px ${BF}`;c.fillStyle=PC.gold;c.textAlign="center";c.textBaseline="top";c.fillText((p.qwho||w.n).toUpperCase().slice(0,36),W/2,y+qh-70);
@@ -4908,7 +4914,7 @@ function bcFrame(c,p,pl,t){const W=VW,P=pl.P,HS=1150;c.setTransform(1,0,0,1,0,0)
     c.font=`900 34px ${RF}`;c.fillStyle=PC.gold;c.textAlign="left";c.textBaseline="top";c.fillText(p.tag?"AND YOUR WINNERS ARE":"AND YOUR WINNER IS",70,960);
     c.save();c.shadowColor="rgba(0,0,0,.6)";c.shadowOffsetY=8;c.fillStyle="#fff";let F=fitT(c,w.n,s=>`400 ${s}px ${BF}`,W-140,240,140,60,.95,2);c.font=`400 ${F.s}px ${BF}`;drawL(c,F,70,1008,.95,"left");c.restore();
     let y=1020+F.L.length*F.s*.95+14;c.font=`800 38px ${RF}`;c.fillStyle=PC.cream;c.fillText(howTxt(p).toUpperCase(),70,y);y+=70;
-    if(p.upset){pill(c,"UPSET!",70,y,34,PC.gold,"#3b1d00","left");y+=86}
+    y=resPills(c,p,70,y,34,"left",86,W-140);
     if(p.quote){const room=VH-y-200,QF=fitT(c,p.quote,s=>`700 ${s}px ${RF}`,W-220,room-170,58,30,1.28),qh=Math.min(room,QF.L.length*QF.s*1.28+190);rr(c,60,y,W-120,qh,32);c.fillStyle="rgba(7,2,13,.7)";c.fill();c.lineWidth=3;c.strokeStyle="rgba(255,210,63,.4)";c.stroke();
       gold(c,"“",110,y+70,120,{align:"left"});F=fitT(c,p.quote,s=>`700 ${s}px ${RF}`,W-220,qh-170,58,30,1.28);c.font=`700 ${F.s}px ${RF}`;c.fillStyle="#fff";drawL(c,F,110,y+100,1.28,"left");
       c.font=`400 32px ${BF}`;c.fillStyle=PC.gold;c.textAlign="left";c.textBaseline="top";c.fillText((p.qwho||w.n).toUpperCase().slice(0,34),110,y+qh-64)}
@@ -4918,7 +4924,7 @@ function bcFrame(c,p,pl,t){const W=VW,P=pl.P,HS=1150;c.setTransform(1,0,0,1,0,0)
   c.fillStyle="#07020d";c.fillRect(0,0,W,VH);bcPoster(c,w,ws,0,0,W,VH,1.04);c.fillStyle="rgba(7,2,13,.8)";c.fillRect(0,0,W,VH);
   c.globalAlpha=Math.min(1,lt/.35);
   if(!pl.full){gold(c,"SWIPE",W/2,760,190);gold(c,"FOR THE",W/2,950,110);gold(c,"FIGHT NOTES",W/2,1110,120);arrow(c,W/2+Math.sin(lt*8)*30,1340,90,PC.ink);
-    c.font=`600 40px ${RF}`;c.fillStyle=PC.dim;c.textAlign="center";c.textBaseline="middle";c.fillText(p.a.n+" vs "+p.b.n,W/2,1520)}
+    c.font=`600 40px ${RF}`;c.fillStyle=PC.dim;c.textAlign="center";c.textBaseline="middle";c.fillText(p.a.n+" vs "+p.b.n,W/2,1520);resPills(c,{pick:p.pick},W/2,1600,40,"center",0,W-160)}
   else{let F=fitT(c,"WHO SHOULD "+w.n.toUpperCase()+" FIGHT NEXT?",s=>`400 ${s}px ${BF}`,W-160,520,120,56,1.08,5);
     const th=F.L.length*F.s*1.08;c.font=`400 ${F.s}px ${BF}`;c.fillStyle=PC.gd;drawL(c,F,W/2,420+F.s*.07+(520-th)/2,1.08);c.fillStyle=PC.gold;drawL(c,F,W/2,420+(520-th)/2,1.08);
     pill(c,"COMMENT BELOW",W/2,1060,52,PC.gold,"#3b1d00");
