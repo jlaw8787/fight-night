@@ -329,14 +329,25 @@ header{position:relative}
 @media(max-width:420px){.bracket{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="tour" id="tour">
-  <h2>Tournament</h2>
-  <p>8 fighters, 4 good guys and 4 bad guys, in knockout rounds down to one champion. Your own fighters can get drawn too. Hit FIGHT to play each bout, or sim the rest if you're in a hurry.</p>
+  <h2 data-k="8 ENTER, 1 LEAVES">Tournament</h2>
+  <p>8 or 16 fighters, half good guys and half bad guys, seeded by power and knocked out round by round until one is left with the belt. Your own fighters can get drawn too. Hit FIGHT to play each bout, or sim the rest if you're in a hurry.</p>
   <div class="tbtns">
+    <div class="tsz" id="tSz" role="group" aria-label="Bracket size"><button data-n="8">8 fighters</button><button data-n="16">16 fighters</button></div>
     <button class="start" id="tStart">Start a tournament</button>
     <button class="sm" id="tSim" hidden>Sim the rest</button>
     <button class="sm" id="tExit" hidden>Back to single fights</button>
   </div>
-  <div class="bracket" id="bracket"><p class="tempty">No tournament running. Start one to draw the bracket.</p></div>
+  <div class="bracket" id="bracket"><p class="tempty">No tournament running. Pick 8 or 16 fighters, then start one to draw the bracket.</p></div>
+  <div class="tshare" id="tShare" hidden>
+    <h3>Share the tournament</h3>
+    <p id="tShTxt"></p>
+    <div class="tbtns"><button class="sm" id="tImg">Save the bracket picture</button><button class="start" id="tVid" disabled>Record the tournament video</button></div>
+    <div id="tVBox" hidden><div class="pbar"><i id="tBar"></i></div></div>
+    <video id="tVidEl" playsinline controls muted hidden></video>
+    <button class="start" id="tSaveV" hidden>Save the video</button>
+    <p class="tmsg" id="tMsg" aria-live="polite"></p>
+    <canvas id="tCan" width="1080" height="1920" hidden></canvas>
+  </div>
 </section>
 
 <style>
@@ -3980,7 +3991,7 @@ async function fight(pair,label){
   last=`FIGHT NIGHT: ${a.n} vs ${b.n} at ${R.ven.n}. ${w.n} wins by ${fmtF(f)}${when}.${cards?" Cards: "+cards.join(", ")+".":""}${upset?" Huge upset!":""}${pk?(pk.ok?" Called it.":" Got my pick wrong."):""}`;
   st[w.side==="V"?"v":"h"]++;if(upset)st.u++;record(w,l);
   st.hist.unshift({a:a.n,b:b.n,w:w.n,f}); st.hist=st.hist.slice(0,5);save();board();
-  lastFin={w,l,f};post=R.post;$("mkrow").hidden=false;
+  lastFin={w,l,f,r:R.post?R.post.r:0};post=R.post;$("mkrow").hidden=false;
   fighting=false;busy=false;if(pair)tAfter(w);else $("go").textContent="FIGHT!";
 }
 
@@ -4517,106 +4528,240 @@ $("cp").addEventListener("click",async()=>{
   try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch(e){b.textContent="Copy blocked"}
   setTimeout(()=>b.textContent="Copy result",1500)});
 let T=null;
-const RN=["Quarterfinals","Semifinals","Grand final"];
+let TSZ=8;try{if(+localStorage.getItem("fn_tsize")===16)TSZ=16}catch(e){}
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const tDone=()=>T&&T[3][0];
-function tFind(){
-  for(let k=0;k<3;k++)for(let i=0;i<T[k+1].length;i++)if(!T[k+1][i]&&T[k][2*i]&&T[k][2*i+1])return{k,i};
-  return null;
-}
-function tLabel(m){return m.k===2?"Grand final":(m.k===0?"Quarterfinal ":"Semifinal ")+(m.i+1)}
-function tGoText(){
-  if(!T)return;
-  const m=tFind();$("go").textContent=m?"FIGHT: "+tLabel(m):"FIGHT!";
-}
-function tRender(){
-  const br=$("bracket");br.innerHTML="";
-  if(!T){br.innerHTML='<p class="tempty">No tournament running. Start one to draw the bracket.</p>';return}
-  const cur=tFind();
-  for(let k=0;k<3;k++){
-    const col=document.createElement("div");col.className="bcol";
-    const h3=document.createElement("h3");h3.textContent=RN[k];col.append(h3);
-    for(let i=0;i<T[k+1].length;i++){
-      const m=document.createElement("div");m.className="match"+(cur&&cur.k===k&&cur.i===i?" now":"");
-      const win=T[k+1][i];
-      for(const f of [T[k][2*i],T[k][2*i+1]]){
-        const row=document.createElement("div");
-        if(!f){row.className="tbd";row.textContent="To be decided"}
-        else{
-          const d=document.createElement("span");d.className="dot "+f.side;
-          const n=document.createElement("span");n.textContent=f.n+" ("+f.p+")";
-          if(win)n.className=win===f?"w":"l";
-          row.append(d,n);
-        }
-        m.append(row);
-      }
-      col.append(m);
-    }
-    br.append(col);
-  }
-  const col=document.createElement("div");col.className="bcol";
-  const h3=document.createElement("h3");h3.textContent="Champion";col.append(h3);
-  const c=document.createElement("div");c.className="champ"+(T[3][0]?" on":"");
-  const s=document.createElement("span");s.textContent=T[3][0]?"Winner of the belt":"Still up for grabs";
-  const n=document.createElement("div");n.className="disp";n.textContent=T[3][0]?T[3][0].n:"?";
-  c.append(s,n);col.append(c);br.append(col);
-}
+const NUMW=["zero","one","two","three","four","five"];
+const RNAME=(k,L)=>{const n=L-k;return n===1?"Grand final":n===2?"Semifinals":n===3?"Quarterfinals":"Round of "+(2**n)};
+const tDone=()=>T&&T[T.L][0];
+function tFind(){if(!T)return null;for(let k=0;k<T.L;k++)for(let i=0;i<T[k+1].length;i++)if(!T[k+1][i]&&T[k][2*i]&&T[k][2*i+1])return{k,i};return null}
+function tLabel(m){const n=T.L-m.k;return n===1?"Grand final":n===2?"Semifinal "+(m.i+1):n===3?"Quarterfinal "+(m.i+1):"Round of "+(2**n)+", bout "+(m.i+1)}
+const STOP=/^(KNOCKOUT|TKO|FORFEIT|DISQUALIFICATION)$/;
+const tHow=r=>!r?"":({KNOCKOUT:"KO",TKO:"TKO","UNANIMOUS DECISION":"UD","SPLIT DECISION":"SD","MAJORITY DECISION":"MD",FORFEIT:"FORFEIT",DISQUALIFICATION:"DQ"}[r.f]||r.f)+(r.r&&STOP.test(r.f)?" R"+r.r:"");
+const tHowBig=r=>!r?"":r.f+(r.r&&STOP.test(r.f)?", ROUND "+r.r:"");
+const tPair=(k,i)=>[T[k][2*i],T[k][2*i+1]];
+const tLoser=(k,i)=>{const w=T[k+1][i],[a,b]=tPair(k,i);return w?(w===a?b:a):null};
+const tUpset=(k,i)=>{const w=T[k+1][i],l=tLoser(k,i);return !!(w&&l&&w.p<l.p-8)};
+function tGoText(){if(!T)return;const m=tFind();$("go").textContent=m?"FIGHT: "+tLabel(m):"FIGHT!"}
+const tSeed=f=>T&&f&&T.seed?T.seed[f.n]:0;
+/* bracket thumbnails: small TMDB posters, initials until they load */
+function tThumb(f,big){const d=mk("div","tb-th"+(big?" big":"")+(f?" "+f.side:""));if(!f){d.textContent="?";return d}
+  d.textContent=initials(f.n);const id=TMDB[f.n];
+  if(id)tmGet(id).then(p=>{if(!p)return;const im=new Image();im.alt="";im.decoding="async";im.onload=()=>{d.textContent="";d.append(im);d.classList.add("pic")};im.src="https://image.tmdb.org/t/p/"+(big?"w342":"w92")+p}).catch(()=>{});
+  return d}
+function tMatch(k,i,cur){const[a,b]=tPair(k,i),w=T[k+1][i],r=T.res[k][i];
+  const m=mk("div","tb-m"+(cur&&cur.k===k&&cur.i===i?" now":"")+(w?" done":""));
+  for(const f of [a,b]){const row=mk("div","tb-f"+(f?" "+f.side:" tbd")+(w&&f?(w===f?" w":" l"):""));
+    if(!f)row.append(tThumb(null),mk("span","tb-n","To be decided"));
+    else{row.append(tThumb(f),mk("span","tb-s",String(tSeed(f))),mk("span","tb-n",f.n));
+      if(w===f&&r)row.append(mk("span","tb-how",tHow(r)));
+      if(w===f&&tUpset(k,i))row.title="Upset";}
+    m.append(row)}
+  if(w&&tUpset(k,i))m.append(mk("span","tb-up","UPSET"));
+  return m}
+function tRender(){const br=$("bracket");br.innerHTML="";tShareUI();
+  const h2=document.querySelector("#tour h2");if(h2)h2.dataset.k=(T?T.N:TSZ)+" ENTER, 1 LEAVES";
+  document.querySelectorAll("#tSz button").forEach(b=>b.classList.toggle("on",+b.dataset.n===TSZ));
+  if(!T){br.innerHTML='<p class="tempty">No tournament running. Pick 8 or 16 fighters, then start one to draw the bracket.</p>';return}
+  const cur=tFind(),tree=mk("div","tb");
+  for(let k=0;k<T.L;k++){const col=mk("div","tb-col"),body=mk("div","tb-body");col.append(mk("h3","",RNAME(k,T.L)));
+    for(let i=0;i<T[k+1].length;i+=2){const pr=mk("div","tb-pair"+(T[k+1].length===1?" solo":""));
+      for(let j=i;j<Math.min(i+2,T[k+1].length);j++)pr.append(tMatch(k,j,cur));body.append(pr)}
+    col.append(body);tree.append(col)}
+  const ch=T[T.L][0],cc=mk("div","tb-col tb-last"),cb=mk("div","tb-body"),cr=mk("div","tb-crown"+(ch?" on":""));
+  cc.append(mk("h3","","Champion"));cr.append(tThumb(ch,true),mk("small","",ch?"Winner of the belt":"Still up for grabs"),mk("div","disp",ch?ch.n:"?"));cb.append(cr);cc.append(cb);tree.append(cc);
+  br.append(tree);
+  const tgt=cur?tree.children[cur.k]:ch?cc:null;if(tgt)requestAnimationFrame(()=>{br.scrollLeft=Math.max(0,tgt.offsetLeft-16)})}
 function tStart(){
   if(fighting||busy)return;
   if(TAG){setMode(false,true);tagReset()}
-  const hs=shuffle(H).slice(0,4),vs=shuffle(V).slice(0,4);
-  const r0=[];for(let i=0;i<4;i++)r0.push(hs[i],vs[i]);
-  T=[r0,[null,null,null,null],[null,null],[null]];T.notes={};
+  const N=TSZ,L=Math.log2(N),M=N/2;
+  const hs=shuffle(H).slice(0,M).sort((a,b)=>b.p-a.p),vs=shuffle(V).slice(0,M).sort((a,b)=>b.p-a.p);
+  const all=shuffle(hs.concat(vs)).sort((a,b)=>b.p-a.p),seed={};all.forEach((f,i)=>seed[f.n]=i+1);
+  /* standard seeding: the top good guys and top bad guys sit in different halves */
+  let ord=[0];while(ord.length<M){const n=ord.length*2,nx=[];for(const x of ord)nx.push(x,n-1-x);ord=nx}
+  const r0=[];for(const j of ord)r0.push(hs[j],vs[M-1-j]);
+  T=[r0];for(let k=1;k<=L;k++)T.push(Array(N>>k).fill(null));
+  T.L=L;T.N=N;T.seed=seed;T.res=[];for(let k=0;k<L;k++)T.res.push(Array(N>>(k+1)).fill(null));T.notes={};T.when=new Date();
   lockH=lockV=false;$("cH").classList.remove("locked");$("cV").classList.remove("locked");
   $("tSim").hidden=false;$("tExit").hidden=false;$("tStart").textContent="Redraw the bracket";
   $("rH").disabled=$("rV").disabled=true;
   $("log").innerHTML="";const li=document.createElement("li");li.className="empty";
-  li.textContent="The bracket is drawn. Hit FIGHT to start Quarterfinal 1.";$("log").append(li);
+  li.textContent=`The bracket is drawn: ${N} fighters, seeded by power. Hit FIGHT to start ${tLabel(tFind())}.`;$("log").append(li);
   $("res").className="res";$("mkrow").hidden=true;
-  const m=tFind();h=T[0][0];v=T[0][1];show("H",h);show("V",v);resetBars();
-  tRender();tGoText();
+  const m=tFind();[h,v]=tPair(m.k,m.i);show("H",h);show("V",v);resetBars();
+  tVidReset();tRender();tGoText();
   $("tour").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
 }
-function tNext(){
-  const m=tFind();if(!m)return;
-  fight([T[m.k][2*m.i],T[m.k][2*m.i+1]],tLabel(m));
-}
+function tNext(){const m=tFind();if(!m)return;fight(tPair(m.k,m.i),tLabel(m))}
 function tAfter(w){
-  const m=tFind();if(m)T[m.k+1][m.i]=w;
+  const m=tFind();if(m){T[m.k+1][m.i]=w;T.res[m.k][m.i]=lastFin&&lastFin.w===w?{f:lastFin.f,r:lastFin.r||0}:tSimHow(w,tLoser(m.k,m.i))}
   if(lastFin&&lastFin.w===w)T.notes[w.n]="beating "+lastFin.l.n+" by "+lastFin.f.toLowerCase();
   tCheckChamp();tRender();tGoText();
-  if(!tDone()){const n=tFind();addLog("Up next",tLabel(n)+": "+T[n.k][2*n.i].n+" vs "+T[n.k][2*n.i+1].n+". Hit FIGHT when you're ready.")}
+  if(!tDone()){const n=tFind(),[a,b]=tPair(n.k,n.i);addLog("Up next",tLabel(n)+`: ${a.n} (seed ${tSeed(a)}) vs ${b.n} (seed ${tSeed(b)}). Hit FIGHT when you're ready.`)}
 }
 function quick(a,b){let s=0;for(let r=0;r<3;r++)s+=(a.p+Math.random()*70)-(b.p+Math.random()*70);return s>=0?a:b}
+function tSimHow(w,l){const g=l?(w.p-l.p)/60:0;if(Math.random()<.4+g)return{f:chance(.6)?"KNOCKOUT":"TKO",r:ri(1,3),sim:1};
+  return{f:rnd(["UNANIMOUS DECISION","UNANIMOUS DECISION","SPLIT DECISION","MAJORITY DECISION"]),r:3,sim:1}}
 function tSim(){
   if(fighting||busy||!T)return;
-  let m;while(m=tFind()){const a=T[m.k][2*m.i],b=T[m.k][2*m.i+1],w=quick(a,b);T[m.k+1][m.i]=w;
-    st[w.side==="V"?"v":"h"]++;if(w.p<(w===a?b:a).p-8)st.u++;
-    st.hist.unshift({a:a.n,b:b.n,w:w.n,f:"SIM"});record(w,w===a?b:a);}
+  let m;while(m=tFind()){const[a,b]=tPair(m.k,m.i),w=quick(a,b),l=w===a?b:a;T[m.k+1][m.i]=w;T.res[m.k][m.i]=tSimHow(w,l);
+    st[w.side==="V"?"v":"h"]++;if(w.p<l.p-8)st.u++;
+    st.hist.unshift({a:a.n,b:b.n,w:w.n,f:"SIM"});record(w,l);}
   st.hist=st.hist.slice(0,5);save();board();$("mkrow").hidden=true;
   tCheckChamp();tRender();tGoText();
 }
+/* the champion's road: one line per round */
+function tPath(c){const out=[];for(let k=0;k<T.L;k++){const i=T[k].indexOf(c);if(i<0)continue;const j=i>>1,o=T[k][i^1];out.push({k,rn:RNAME(k,T.L),o,r:T.res[k][j]})}return out}
 function tCheckChamp(){
-  const c=T&&T[3][0];if(!c||T.crowned)return;T.crowned=true;
-  const f=T[2][0]===c?T[2][1]:T[2][0];
+  const c=T&&T[T.L][0];if(!c||T.crowned)return;T.crowned=true;
+  const f=tLoser(T.L-1,0),nw=NUMW[T.L]||T.L;
   st.champs=[c.n].concat(st.champs||[]).slice(0,5);save();board();
-  addLog("Champion",`${c.n} is your tournament champion! Three fights, three wins, and the belt goes back to ${c.s}.`);
+  addLog("Champion",`${c.n} is your tournament champion! ${nw[0].toUpperCase()+nw.slice(1)} fights, ${nw} wins${same(c)?". The belt is going home.":", and the belt goes back to "+c.s+"."}`);
   const res=$("res");res.textContent="";
   res.append(document.createTextNode(`${c.n} wins the tournament!`));
-  const sm=document.createElement("small");sm.textContent=`Beat ${f.n} in the grand final. Start another one or head back to single fights.`;
+  const sm=document.createElement("small");sm.textContent=`Beat ${f.n} in the grand final. Save the bracket or record the tournament video below.`;
   res.append(sm);res.className="res on";
-  last=`FIGHT NIGHT TOURNAMENT: ${c.n} takes the belt, beating ${f.n} in the grand final.`;
+  last=`FIGHT NIGHT TOURNAMENT: ${c.n} (seed ${tSeed(c)}) takes the belt out of ${T.N} fighters, beating ${f.n} in the grand final.`;
   $("go").textContent="FIGHT!";
 }
 function tExit(){
   if(fighting||busy)return;
   T=null;$("tSim").hidden=true;$("tExit").hidden=true;$("tStart").textContent="Start a tournament";
   $("rH").disabled=$("rV").disabled=false;$("go").textContent="FIGHT!";
-  h=v=null;tRender();roll();
+  h=v=null;tVidReset();tRender();roll();
 }
 $("tStart").addEventListener("click",tStart);
 $("tSim").addEventListener("click",tSim);
 $("tExit").addEventListener("click",tExit);
+document.querySelectorAll("#tSz button").forEach(b=>b.addEventListener("click",()=>{TSZ=+b.dataset.n;try{localStorage.setItem("fn_tsize",TSZ)}catch(e){}
+  if(!T)tRender();else{document.querySelectorAll("#tSz button").forEach(x=>x.classList.toggle("on",x===b));tMsg(`Next bracket will have ${TSZ} fighters. Hit Redraw the bracket to start it now.`)}}));
+
+/* SHARING THE TOURNAMENT: bracket image and recap video, 1080 x 1920, silent */
+let tVid=null;
+const tMsg=t=>{const m=$("tMsg");if(m)m.textContent=t};
+function tVidReset(){if(tVid){URL.revokeObjectURL(tVid.url);tVid=null}const v=$("tVidEl");if(v){v.hidden=true;v.removeAttribute("src")}const s=$("tSaveV");if(s)s.hidden=true;tMsg("")}
+function tShareUI(){const sh=$("tShare");if(!sh)return;sh.hidden=!T;if(!T)return;const done=!!tDone(),b=$("tVid");
+  if(!b.dataset.busy){b.disabled=!done;b.textContent=done?(tVid?"Record the video again":"Record the tournament video"):"Video unlocks when a champion is crowned"}
+  $("tShTxt").textContent=done?`${T[T.L][0].n} is the champion. Save the bracket as a picture, or record a recap video (under a minute, no sound, so you can add music in Instagram).`:"Save the bracket as it stands right now, or finish the tournament to unlock the recap video."}
+async function tPosters(){await loadFonts();await Promise.all(T[0].map(posterFor))}
+const TEZ=t=>1-Math.pow(1-Math.max(0,Math.min(1,t)),3);
+function tGeo(){if(T.geo)return T.geo;const N=T.N,L=T.L,W=VW,top=262,bot=VH-52,rows=L-1,nameH=40,gap=40;
+  const bw=N===16?[118,150,176]:[200,236];let wf=N===16?280:320;
+  let tot=0;for(let k=0;k<rows;k++)tot+=bw[k]*1.5+nameH+gap;const fin=wf*1.5+nameH+120;const s=Math.min(1,(bot-top-fin-gap*2)/(tot*2));
+  const G={rows,nameH,slot:[]};let y=top;
+  for(let k=0;k<rows;k++){const w=Math.round(bw[k]*s),h=Math.round(w*1.5),n=(N>>k)/2,sp=(W-100)/n,xs=[];
+    for(let j=0;j<n;j++)xs.push(k===0?50+sp*(j+.5):(G.slot[k-1].xs[2*j]+G.slot[k-1].xs[2*j+1])/2);
+    G.slot.push({w,h,xs,yT:y,yB:top+bot-(y+h+nameH)});y+=h+nameH+Math.round(gap*s)}
+  const hf=Math.round(wf*s*1.5),cy=(top+bot)/2;wf=Math.round(wf*s);
+  G.fin={w:wf,h:hf,y:Math.round(cy-(hf+nameH+110)/2),xs:[W/2-wf/2-70,W/2+wf/2+70]};
+  return T.geo=G}
+/* where a fighter sits: level k, slot i */
+function tPos(k,i){const G=tGeo(),cnt=T.N>>k;
+  if(k===T.L-1){const F=G.fin;return{x:F.xs[i],y:F.y,w:F.w,h:F.h,up:i===1,fin:1}}
+  const S=G.slot[k],half=i<cnt/2?0:1,j=i%(cnt/2);return{x:S.xs[j],y:half?S.yB:S.yT,w:S.w,h:S.h,up:!!half}}
+function tSlotImg(c,f,P,st,a){const x=P.x-P.w/2,y=P.y;c.save();c.globalAlpha=a==null?1:a;
+  if(!f){rr(c,x,y,P.w,P.h,P.w*.08);c.fillStyle="rgba(10,3,20,.55)";c.fill();c.setLineDash([10,8]);c.lineWidth=3;c.strokeStyle="rgba(255,210,63,.35)";c.stroke();c.setLineDash([]);
+    gold(c,"?",P.x,y+P.h/2,P.w*.4);c.restore();return}
+  if(st==="w"){c.shadowColor="rgba(255,210,63,.9)";c.shadowBlur=P.w*.22}
+  c.drawImage(badgeImg(f,Math.round(P.w),Math.round(P.h)),x,y,P.w,P.h);c.shadowBlur=0;
+  if(st==="l"){rr(c,x,y,P.w,P.h,P.w*.08);c.fillStyle="rgba(12,4,22,.66)";c.fill()}
+  if(st==="w"){rr(c,x+2,y+2,P.w-4,P.h-4,P.w*.08);c.lineWidth=Math.max(4,P.w*.035);c.strokeStyle=PC.gold;c.stroke()}
+  if(P.w>=90){const sd="#"+tSeed(f),fs=Math.round(Math.max(15,P.w*.12));c.font=`800 ${fs}px ${RF}`;const tw=c.measureText(sd).width+fs*.9;
+    rr(c,x+6,y+6,tw,fs*1.5,fs*.4);c.fillStyle=f.side==="V"?"rgba(150,10,30,.92)":"rgba(10,50,140,.92)";c.fill();c.fillStyle="#fff";c.textAlign="center";c.textBaseline="middle";c.fillText(sd,x+6+tw/2,y+6+fs*.78)}
+  const F=fitT(c,f.n,z=>`800 ${z}px ${RF}`,P.w+24,40,P.fin?32:24,13,1.05,2);c.fillStyle=st==="l"?"#8d7aa3":PC.ink;drawL(c,F,P.x,y+P.h+6,1.05);
+  c.restore()}
+/* draw the bracket. vis(k,i) says if match (k,i) has a result yet */
+function tTree(c,vis,o){o=o||{};const W=VW,G=tGeo(),L=T.L;bg(c,W,VH);
+  gold(c,"FIGHT NIGHT",W/2,104,40);gold(c,"TOURNAMENT",W/2,172,84);
+  c.font=`800 26px ${RF}`;c.fillStyle=PC.cream;c.textAlign="center";c.textBaseline="middle";c.fillText(`${T.N} ENTER. 1 LEAVES.`,W/2,228);
+  /* connector lines first */
+  for(let k=0;k<L-1;k++)for(let i=0;i<(T.N>>(k+1));i++){const A=tPos(k,2*i),B=tPos(k,2*i+1),D=tPos(k+1,i),done=vis(k,i),w=done?T[k+1][i]:null;
+    const up=A.up,ya=up?A.y:A.y+A.h+G.nameH-4,yd=up?(D.fin?D.y+D.h+G.nameH+110:D.y+D.h+G.nameH-4):D.y,ym=up?(A.y+yd)/2:(A.y+A.h+G.nameH+D.y)/2;
+    for(const [P,f] of [[A,T[k][2*i]],[B,T[k][2*i+1]]]){const on=w&&w===f;c.beginPath();c.moveTo(P.x,ya);c.lineTo(P.x,ym);c.lineTo(D.x,ym);c.lineWidth=on?6:3;c.strokeStyle=on?PC.gold:"rgba(201,184,220,.35)";c.stroke()}
+    c.beginPath();c.moveTo(D.x,ym);c.lineTo(D.x,yd);c.lineWidth=w?6:3;c.strokeStyle=w?PC.gold:"rgba(201,184,220,.35)";c.stroke();
+    if(w&&T.res[k][i]){const t=tHow(T.res[k][i]),fs=k===0&&T.N===16?15:18;c.font=`800 ${fs}px ${RF}`;const tw=c.measureText(t).width+fs*1.1;rr(c,D.x-tw/2,ym-fs*.85,tw,fs*1.7,fs*.85);c.fillStyle="#2a1300";c.fill();c.lineWidth=2;c.strokeStyle=PC.gold;c.stroke();c.fillStyle=PC.gold;c.textAlign="center";c.textBaseline="middle";c.fillText(t,D.x,ym+1)}}
+  /* fighters */
+  for(let k=0;k<L;k++)for(let i=0;i<(T.N>>k);i++){const f=T[k][i],P=tPos(k,i);if(k>0&&!vis(k-1,i>>1)){tSlotImg(c,null,P,"");continue}
+    let a=1;if(k===0&&o.pop!=null){a=Math.max(0,Math.min(1,o.pop*T.N*1.3-i*1.1));if(a<=0)continue}
+    const m=i>>1,st=vis(k,m)?(T[k+1][m]===f?"w":"l"):"";
+    if(o.flash&&o.flash[0]===k&&o.flash[1]===i){c.save();const r=P.w*.62+o.flash[2]*40;c.globalAlpha=Math.max(0,1-o.flash[2]);c.beginPath();c.arc(P.x,P.y+P.h/2,r,0,7);c.lineWidth=10;c.strokeStyle=PC.gold;c.stroke();c.restore()}
+    tSlotImg(c,f,P,st,a)}
+  /* the final */
+  const F=tGeo().fin,vy=F.y+F.h/2;gold(c,"VS",W/2,vy,64);
+  const ch=vis(L-1,0)?T[L][0]:null,by=F.y+F.h+G.nameH+26;
+  if(ch){c.save();c.shadowColor="rgba(255,210,63,.6)";c.shadowBlur=30;c.fillStyle=PC.gold;c.beginPath();c.moveTo(70,by);c.lineTo(W-50,by);c.lineTo(W-70,by+84);c.lineTo(50,by+84);c.closePath();c.fill();c.restore();
+    const t="CHAMPION: "+ch.n.toUpperCase(),FF=fitT(c,t,z=>`400 ${z}px ${BF}`,W-170,60,44,20,1,1);c.fillStyle="#3b1d00";drawL(c,FF,W/2,by+42-FF.s/2,1)}
+  else{c.font=`800 28px ${RF}`;c.fillStyle=PC.dim;c.textAlign="center";c.textBaseline="middle";c.fillText("THE BELT IS UP FOR GRABS",W/2,by+40)}}
+const tVisAll=(k,i)=>!!T[k+1][i];
+function tImage(){const cv=mkC(VW,VH),c=cv.getContext("2d");tTree(c,tVisAll);return new Promise(r=>cv.toBlob(b=>r(b),"image/png"))}
+/* video plan */
+function tPlan(){const ms=[];for(let k=0;k<T.L;k++)for(let i=0;i<T[k+1].length;i++)ms.push({k,i});
+  const per=T.N===16?2.2:3.2,intro=2.4,rev=2.6;let t=intro+rev;const idx={};
+  ms.forEach((m,n)=>{m.t0=t;idx[m.k+"_"+m.i]=n;t+=per});return{ms,idx,per,intro,rev,champ:t,end:t+5.6,total:t+5.6+3.2}}
+function tCard(c,pl,m,p){const W=VW,[a,b]=tPair(m.k,m.i),w=T[m.k+1][m.i],r=T.res[m.k][m.i],up=tUpset(m.k,m.i);
+  const fi=TEZ(p/.1);c.save();c.globalAlpha=fi;c.fillStyle="rgba(8,2,16,.92)";c.fillRect(0,0,W,VH);c.restore();
+  const lab=tLabel(m).toUpperCase();const LF=fitT(c,lab,z=>`400 ${z}px ${BF}`,W-140,80,64,30,1,1);c.save();c.globalAlpha=fi;c.fillStyle=PC.gold;drawL(c,LF,W/2,300,1);c.restore();
+  const rv=Math.max(0,Math.min(1,(p-.4)/.08)),pw=440,ph=660,py=440;
+  [[a,70,-1],[b,570,1]].forEach(([f,x0,dir])=>{const x=x0+dir*(1-TEZ(p/.14))*600,won=rv>0&&w===f,lost=rv>0&&w!==f;
+    c.save();if(won){c.shadowColor="rgba(255,210,63,.9)";c.shadowBlur=60}c.drawImage(badgeImg(f,pw,ph),x,py,pw,ph);c.shadowBlur=0;
+    if(lost){rr(c,x,py,pw,ph,36);c.fillStyle=`rgba(10,3,20,${.7*rv})`;c.fill();
+      c.save();c.translate(x+pw/2,py+ph/2);c.rotate(-.2);c.globalAlpha=rv;c.font=`400 110px ${BF}`;c.textAlign="center";c.textBaseline="middle";c.lineWidth=10;c.strokeStyle="#3b0010";c.strokeText("OUT",0,0);c.fillStyle=PC.vil;c.fillText("OUT",0,0);c.restore()}
+    if(won){rr(c,x+3,py+3,pw-6,ph-6,34);c.lineWidth=12;c.strokeStyle=PC.gold;c.stroke()}
+    c.restore();
+    const sd="SEED "+tSeed(f);pill(c,sd,x+pw/2,py+ph+20,24,f.side==="V"?PC.vil:PC.hero,"#fff");
+    const NF=fitT(c,f.n,z=>`400 ${z}px ${BF}`,pw,120,54,26,1.05,2);c.fillStyle=lost?"#8d7aa3":PC.ink;drawL(c,NF,x+pw/2,py+ph+78,1.05)});
+  const vs=1+.25*Math.max(0,1-Math.abs(p-.14)/.06);c.save();c.translate(W/2,py+ph/2);c.scale(vs,vs);gold(c,"VS",0,0,96);c.restore();
+  if(rv>0){if(p<.5){c.save();c.globalAlpha=(1-(p-.4)/.1)*.55;c.fillStyle="#fff";c.fillRect(0,0,W,VH);c.restore()}
+    const HF=fitT(c,tHowBig(r),z=>`400 ${z}px ${BF}`,W-120,140,76,34,1.05,2);c.save();c.globalAlpha=rv;c.fillStyle=PC.gold;drawL(c,HF,W/2,1360,1.05);c.restore();
+    const wl=w.n+" moves on";c.font=`800 34px ${RF}`;c.save();c.globalAlpha=rv;c.fillStyle=PC.cream;c.textAlign="center";c.textBaseline="top";c.fillText(m.k===T.L-1?w.n+" takes the belt":wl,W/2,1380+HF.L.length*HF.s*1.05,W-120);c.restore();
+    if(up){c.save();c.globalAlpha=rv;pill(c,"UPSET!",W/2,1560,40,PC.gold,"#3b1d00");c.restore()}}}
+function tConfetti(c,t){const cols=[PC.gold,PC.hero,PC.vil,"#fff"];for(let i=0;i<90;i++){const s=(i*9301+49297)%233280/233280,x=(s*1.7+t*.05*((i%5)-2))%1*VW,y=((i*.618)%1*-VH+t*(260+(i%7)*60))%(VH+80)-40;
+  c.save();c.translate((x+VW)%VW,y);c.rotate(t*(2+i%4)+i);c.fillStyle=cols[i%4];c.fillRect(-9,-4,18,8);c.restore()}}
+function tChamp(c,pl,t){const W=VW,ch=T[T.L][0],p=t;bg(c,W,VH);tConfetti(c,t);
+  const sc=1+.4*Math.max(0,1-p/.35);c.save();c.translate(W/2,250);c.scale(sc,sc);gold(c,"CHAMPION",0,0,118);c.restore();
+  const pw=560,ph=840,x=(W-pw)/2,y=360,ap=TEZ(p/.5);c.save();c.globalAlpha=ap;c.shadowColor="rgba(255,210,63,.85)";c.shadowBlur=80;c.drawImage(badgeImg(ch,pw,ph),x,y+(1-ap)*80,pw,ph);c.shadowBlur=0;
+  rr(c,x+3,y+3+(1-ap)*80,pw-6,ph-6,34);c.lineWidth=14;c.strokeStyle=PC.gold;c.stroke();c.restore();
+  const NF=fitT(c,ch.n,z=>`400 ${z}px ${BF}`,W-120,150,84,40,1.05,2);c.fillStyle=PC.ink;drawL(c,NF,W/2,1240,1.05);
+  let yy=1260+NF.L.length*NF.s*1.05;c.font=`800 30px ${RF}`;c.fillStyle=PC.cream;c.textAlign="center";c.textBaseline="top";c.fillText(`Seed ${tSeed(ch)} of ${T.N}. ${T.L} fights, ${T.L} wins.`,W/2,yy);yy+=62;
+  tPath(ch).forEach((s,n)=>{const a=Math.max(0,Math.min(1,(p-.9-n*.35)/.3));if(a<=0)return;c.save();c.globalAlpha=a;
+    const line=`${s.rn.toUpperCase()}: beat ${s.o.n}${s.r?" ("+tHow(s.r)+")":""}`;const LF=fitT(c,line,z=>`800 ${z}px ${RF}`,W-140,44,32,18,1,1);c.fillStyle=n===T.L-1?PC.gold:PC.ink;drawL(c,LF,W/2,yy,1);yy+=54;c.restore()})}
+function tFrame(c,pl,t){c.setTransform(1,0,0,1,0,0);const W=VW;
+  if(t<pl.intro){bg(c,W,VH);const p=t/pl.intro,s=1+.6*Math.max(0,1-p/.25);c.save();c.translate(W/2,VH/2-120);c.scale(s,s);gold(c,"FIGHT NIGHT",0,-120,70);gold(c,"TOURNAMENT",0,0,120);c.restore();
+    const a=Math.max(0,Math.min(1,(p-.3)/.2));c.save();c.globalAlpha=a;c.font=`800 46px ${RF}`;c.fillStyle=PC.cream;c.textAlign="center";c.textBaseline="middle";c.fillText(`${T.N} ENTER. 1 LEAVES.`,W/2,VH/2+60);
+    c.font=`800 30px ${RF}`;c.fillStyle=PC.dim;c.fillText(`Seeded by power. One belt.`,W/2,VH/2+130);c.restore();return}
+  if(t<pl.intro+pl.rev){tTree(c,()=>false,{pop:(t-pl.intro)/pl.rev});return}
+  if(t<pl.champ){const n=Math.min(pl.ms.length-1,Math.floor((t-pl.ms[0].t0)/pl.per)),m=pl.ms[n],p=(t-m.t0)/pl.per;
+    const vis=(k,i)=>{const j=pl.idx[k+"_"+i];return j<n||(j===n&&p>=.78)};
+    if(p<.78){tTree(c,vis);tCard(c,pl,m,p);return}
+    tTree(c,vis,{flash:[m.k+1,m.i,(p-.78)/.22]});return}
+  if(t<pl.end){tChamp(c,pl,t-pl.champ);return}
+  tTree(c,tVisAll,{flash:[T.L-1,T[T.L-1].indexOf(T[T.L][0]),((t-pl.end)%1.2)/1.2]})}
+async function tEnc(cv,pl,onProg,cfg){const c=cv.getContext("2d"),DUR=pl.total,N=Math.ceil(DUR*FPS)+4;
+  const target=new Mp4Muxer.ArrayBufferTarget(),mux=new Mp4Muxer.Muxer({target,video:{codec:"avc",width:VW,height:VH,frameRate:FPS},fastStart:"in-memory"});
+  let err=null;const enc=new VideoEncoder({output:(ch,meta)=>mux.addVideoChunk(ch,meta),error:e=>{err=e}});enc.configure(cfg);
+  const us=1e6/FPS;let ly=performance.now();
+  for(let i=0;i<N;i++){if(err)throw err;tFrame(c,pl,Math.min(i/FPS,DUR));
+    const fr=new VideoFrame(cv,{timestamp:Math.round(i*us),duration:Math.round(us)});enc.encode(fr,{keyFrame:i%(FPS*2)===0});fr.close();
+    while(enc.encodeQueueSize>4){await new Promise(r=>setTimeout(r,4));if(err)throw err}
+    if(performance.now()-ly>40){onProg(i/N);await new Promise(r=>setTimeout(r,0));ly=performance.now()}}
+  await enc.flush();if(err)throw err;enc.close();mux.finalize();onProg(1);return new Blob([target.buffer],{type:"video/mp4"})}
+async function tLive(cv,pl,onProg){const type=vidType(false);if(!type||!cv.captureStream)throw new Error("no-recorder");
+  const c=cv.getContext("2d"),DUR=pl.total;tFrame(c,pl,0);const stream=cv.captureStream(FPS),rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:8e6}),ch=[];
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};const done=new Promise(r=>rec.onstop=r);rec.start(250);const t0=performance.now();
+  await new Promise(res=>{const tick=()=>{const t=(performance.now()-t0)/1000;tFrame(c,pl,Math.min(t,DUR));onProg(Math.min(1,t/DUR));if(t<DUR+.15)requestAnimationFrame(tick);else res()};requestAnimationFrame(tick)});
+  rec.stop();await done;stream.getTracks().forEach(t=>t.stop());return new Blob(ch,{type:type.split(";")[0]})}
+const tName=ext=>`fight-night-tournament-${T[T.L][0]?slug(T[T.L][0].n)+"-champion":T.N+"-fighters"}.${ext}`;
+async function tSaveFile(f,hint){const c=await cSave(f.blob,f.name);if(c==="saved"){tMsg("Saved "+f.name+".");return}if(c==="cancel")return;
+  const r=await shareFiles([f]);if(r==="shared"||r==="cancel")return;dl(f.blob,f.name);tMsg("Saved "+f.name+". "+hint)}
+$("tImg").addEventListener("click",async()=>{if(!T)return;const b=$("tImg");b.disabled=true;try{await tPosters();T.geo=null;const blob=await tImage();await tSaveFile({blob,name:tName("png")},"If nothing downloaded, press and hold the picture and pick Save to Photos.")}catch(e){tMsg("Couldn't build the picture in this browser.")}b.disabled=false});
+$("tVid").addEventListener("click",async()=>{if(!T||!tDone())return;const b=$("tVid");if(b.dataset.busy)return;b.dataset.busy="1";b.disabled=true;tVidReset();$("tVBox").hidden=false;
+  try{await tPosters();T.geo=null;const pl=tPlan(),cv=$("tCan"),prog=k=>{b.textContent="Building... "+Math.round(k*100)+"%";$("tBar").style.width=(k*100)+"%"};
+    const cfg=await h264();let blob=null;if(cfg){try{blob=await tEnc(cv,pl,prog,cfg)}catch(e){blob=null}}if(!blob)blob=await tLive(cv,pl,prog);
+    const ext=blob.type.includes("mp4")?"mp4":"webm";tVid={blob,url:URL.createObjectURL(blob),name:tName(ext),ext};
+    const v=$("tVidEl");v.src=tVid.url;v.hidden=false;$("tSaveV").hidden=false;tMsg(`Tournament video done: ${Math.round(pl.total)} seconds, ${ext.toUpperCase()}, no sound so you can add music in Instagram. Tap Save the video.`)}
+  catch(e){tMsg("This browser can't record video. Try Safari on your iPhone, or Chrome on a computer.")}
+  $("tVBox").hidden=true;delete b.dataset.busy;tShareUI()});
+$("tSaveV").addEventListener("click",()=>{if(tVid)tSaveFile(tVid,"If nothing downloaded, press and hold the video and pick Save to Photos.")});
 
 let side="H";
 const setSide=s=>{side=s;$("sideH").classList.toggle("on",s==="H");$("sideV").classList.toggle("on",s==="V")};
@@ -5503,7 +5648,7 @@ const TV=(()=>{
       const bn=document.createElement("div");bn.className="tv-big";fit(bn,o.w.n,80,.86);const hw=document.createElement("div");hw.className="tv-how";hw.textContent=`by ${fmtF(o.f)}${o.when}`;const sm=document.createElement("small");sm.textContent=o.sub;hw.append(sm);tx.append(kk,bn,hw);
       if(o.pick){const pb=document.createElement("div");pb.className="tv-pick "+(o.pick.ok?"ok":"no");pb.textContent=o.pick.ok?"YOU CALLED IT":"WRONG CALL";const rc=document.createElement("small");rc.textContent="PICKS "+o.pick.rec[0]+"-"+o.pick.rec[1];pb.append(rc);tx.append(pb)}
       const acts=document.createElement("div");acts.className="tv-acts";const btn=(lab,c,fn)=>{const b=document.createElement("button");if(c)b.className=c;b.textContent=lab;b.addEventListener("click",fn);acts.append(b)};
-      if(T&&!tDone())btn("NEXT BOUT","k",()=>el("go").click());else btn(T?"SEE THE BRACKET":"FIGHT AGAIN","k",()=>{close();if(!T)el("go").click()});
+      if(T&&!tDone())btn("NEXT BOUT","k",()=>el("go").click());else btn(T?"SEE THE BRACKET":"FIGHT AGAIN","k",()=>{close();if(!T)el("go").click();else setTimeout(()=>el("tour").scrollIntoView({behavior:"smooth",block:"start"}),60)});
       btn("VIDEO","",()=>{close();el("sv").click()});btn("POSTS","",()=>{close();el("mk").click()});btn("ARENA","",()=>close());
       W.append(wp,g,cr,tp,top,tx,acts);mode("win");setTimeout(()=>SFX.bed(false),2500)};
     if(skip||reduce||tv.hidden){show();return}
@@ -5614,5 +5759,50 @@ header p{font-size:14px;letter-spacing:.02em}
 @media(max-width:600px){.board{grid-template-columns:minmax(0,1fr)}}
 </style>
 
+<style>
+/* TOURNAMENT 2.0: seeded bracket tree, 8 or 16 fighters, share panel */
+.tsz{display:inline-flex}
+.tsz button{padding:10px 14px;font-weight:800;background:rgba(0,0,0,.35);color:var(--dim);border-radius:0;box-shadow:0 0 0 2px #34204a inset}
+.tsz button.on{background:var(--gold);color:#3b1d00;box-shadow:none}
+.bracket{display:block!important;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:10px 2px 10px;scroll-behavior:smooth}
+.tb{display:flex;gap:30px;min-width:max-content;align-items:stretch}
+.tb-col{display:flex;flex-direction:column;width:188px}
+.tb-col h3{margin:0 0 10px;font:900 11px/1 Rubik,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.tb-body{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:12px}
+.tb-pair{position:relative;display:flex;flex-direction:column;justify-content:space-around;gap:16px;flex:1}
+.tb-pair:not(.solo)::after{content:"";position:absolute;right:-16px;top:25%;bottom:25%;width:15px;border:2px solid #5a3a7a;border-left:0}
+.tb-pair:not(.solo)::before{content:"";position:absolute;right:-31px;top:50%;width:15px;border-top:2px solid #5a3a7a}
+.tb-pair.solo::after{content:"";position:absolute;right:-31px;top:50%;width:30px;border-top:2px solid #5a3a7a}
+.tb-m{position:relative;background:rgba(0,0,0,.38);border-left:3px solid #34204a;padding:3px 7px}
+.tb-m.now{border-left-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset;animation:tbNow 1.6s ease-in-out infinite}
+@keyframes tbNow{50%{box-shadow:0 0 0 2px var(--gold) inset,0 0 18px rgba(255,210,63,.45)}}
+.tb-f{display:flex;align-items:center;gap:7px;padding:3px 0;font-size:13px;line-height:1.2;min-height:40px}
+.tb-f+.tb-f{border-top:1px dashed #34204a}
+.tb-th{flex:none;width:26px;height:38px;display:grid;place-items:center;font:400 10px Bungee,sans-serif;color:#fff;background:#34204a;overflow:hidden}
+.tb-th.H{background:#0b2a66}.tb-th.V{background:#5e0716}
+.tb-th img{width:100%;height:100%;object-fit:cover;display:block}
+.tb-s{flex:none;font:800 10px Rubik,sans-serif;color:var(--dim);min-width:14px;text-align:right}
+.tb-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tb-f.w .tb-n{color:var(--gold);font-weight:800}
+.tb-f.l{opacity:.45}.tb-f.l .tb-n{text-decoration:line-through}
+.tb-f.tbd .tb-n{color:#7d6a92;font-style:italic}
+.tb-how{flex:none;font:800 10px Rubik,sans-serif;color:#3b1d00;background:var(--gold);padding:2px 5px}
+.tb-up{position:absolute;top:-9px;right:6px;font:800 9px Rubik,sans-serif;letter-spacing:.12em;background:var(--vil);color:#fff;padding:2px 6px}
+.tb-last{width:160px}
+.tb-crown{text-align:center;padding:12px 8px;background:linear-gradient(160deg,#5a2d00,#2a1300);border-top:3px solid var(--gold)}
+.tb-crown .tb-th.big{width:112px;height:168px;margin:0 auto 10px;font-size:30px}
+.tb-crown small{display:block;font-size:12px;color:#ffe9c7}
+.tb-crown .disp{font:400 18px Bungee,sans-serif;color:var(--gold);margin-top:2px}
+.tb-crown.on{animation:win .6s ease-out 3}
+.tour h2::before{content:attr(data-k)!important}
+.tshare{margin-top:18px;padding-top:16px;border-top:2px solid rgba(255,210,63,.35)}
+.tshare h3{font:400 18px Bungee,sans-serif;color:var(--gold);margin:0 0 4px}
+.tshare p{font-size:14px;color:var(--dim);margin:0 0 12px}
+.tshare video{display:block;width:100%;max-width:260px;margin:12px 0;background:#000}
+.tshare .tmsg{font-size:13px;color:#ffe9c7;margin:10px 0 0}
+.tshare .tbtns{margin-bottom:0}
+.tshare [hidden]{display:none!important}
+.tshare button:disabled{opacity:.55;cursor:default}
+</style>
 </body>
 </html>
