@@ -5349,8 +5349,14 @@ const FTRK={X:[["Kickstart My Heart","Mötley Crüe"],["Thunderstruck","AC/DC"],
 const FSPEC={"Star Wars":["Duel of the Fates","John Williams"],"Mortal Kombat":["Techno Syndrome","The Immortals"],"Rocky":["Eye of the Tiger","Survivor"],"Street Fighter":["Guile's Theme","Yoko Shimomura"]};
 const tAnd=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
 const kHash=t=>[...String(t)].reduce((x,c)=>(x*31+c.charCodeAt(0))>>>0,7);
-function fightTrack(a,b,sv){const A=fInfo(a),B=fInfo(b);if(a&&b&&a.s&&a.s===b.s&&FSPEC[a.s])return FSPEC[a.s];
-  const pool=(FTRK[B.g]||FTRK.A).concat(FTRK[A.g]||FTRK.A).filter(t=>t[0]!==A.song&&t[0]!==B.song);return pool[(kHash(A.n+B.n)+(sv||0))%pool.length]}
+/* walkouts never share a song: if both fighters have the same theme, the bad guy walks out to a genre track instead */
+function walkPair(a,b){const A=fInfo(a),B=fInfo(b);if(!A.song||A.song!==B.song)return[A,B];
+  const vi=a&&a.side==="V"&&!(b&&b.side==="V")?0:1,X=vi?B:A,pool=(FTRK[X.g]||FTRK.A).concat(FTRK.A).filter(t=>t[0]!==X.song),t=pool[kHash(X.n)%pool.length],Y=Object.assign({},X,{song:t[0],by:t[1]});
+  return vi?[A,Y]:[Y,B]}
+function fightTrack(a,b,sv,ex){const [A,B]=walkPair(a,b),no=[A.song,B.song].concat(ex||[]);
+  if(a&&b&&a.s&&a.s===b.s&&FSPEC[a.s]&&!no.includes(FSPEC[a.s][0]))return FSPEC[a.s];
+  let pool=(FTRK[B.g]||FTRK.A).concat(FTRK[A.g]||FTRK.A,FTRK.A,FTRK.K).filter((t,i,z)=>!no.includes(t[0])&&z.findIndex(u=>u[0]===t[0])===i);
+  return pool[(kHash(A.n+B.n)+(sv||0))%pool.length]}
 const ts=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 const song=I=>I.song?`"${I.song}" (${I.by})`:"a song of your choice";
 const endP=t=>(t=String(t||"").trim(),/[.!?"')]$/.test(t)?t:t+".");
@@ -5358,16 +5364,17 @@ const capF=t=>t?t[0].toUpperCase()+t.slice(1):t;
 function camTag(t){const x=String(t||"").replace(/\(.*?\)/g,"").replace(/['\u2019.]/g,"").replace(/&/g," and ").replace(/[^A-Za-z0-9 ]+/g," ").trim().split(/\s+/).filter(Boolean).map(w=>w[0].toUpperCase()+w.slice(1)).join("");return x&&x.length<=30&&x!=="YourRoster"?"#"+x:""}
 /* two-line tagline playing on each fighter */
 function kTag(a,b,h){const A=fInfo(a),B=fInfo(b),R=(arr,o)=>arr[(h+(o||0))%arr.length],L=[];
-  const mA=R(A.ms,1),mB=R(B.ms,2);
-  if(mA&&mB)L.push(R([`One brings ${mA}. The other brings ${mB}.`,`One shows up with ${mA}. The other has ${mB} ready to go.`,`One plans on ${mA}. The other is counting on ${mB}.`]));
-  const v=h%2,say=(I,o,vb)=>I.qs.length?`${vb} "${endP(R(I.qs,o))}"`:I.act?`just ${I.act}.`:"";
-  const sA=say(A,3,v?"walks in with":"says"),sB=say(B,4,v?"answers with":"says");
+  const mA=R(A.ms,1),mB=R(B.ms,2),vl=m=>/^[a-z-]*ing\b/.test(m)||/^"/.test(m);
+  const SAFE=[`One plans on ${mA}. The other is counting on ${mB}.`,`One is betting on ${mA}. The other is banking on ${mB}.`,`One swears by ${mA}. The other is all about ${mB}.`,`One is all about ${mA}. The other swears by ${mB}.`,`One is going with ${mA}. The other is sticking with ${mB}.`];
+  if(mA&&mB)L.push(vl(mA)||vl(mB)?R(SAFE):R([`One brings ${mA}. The other brings ${mB}.`,`One shows up with ${mA}. The other has ${mB} ready to go.`].concat(SAFE.slice(0,3))));
+  const v=h%4,VB2=[["says","says"],["walks in with","answers with"],["opens with","fires back with"],["shows up saying","hits back with"]][v],say=(I,o,vb)=>I.qs.length?`${vb} "${endP(R(I.qs,o))}"`:I.act?`just ${I.act}.`:"";
+  const sA=say(A,3,VB2[0]),sB=say(B,4,VB2[1]);
   if(sA&&sB)L.push(`One ${sA} The other ${sB}`);
   else if(A.w&&B.w)L.push(`One can't handle ${A.w}. The other can't handle ${B.w}.`);
   return L}
-function kCorner(f,dot){const I=fInfo(f);if(f&&f.mem){const [m0,m1]=f.mem.map(fInfo),one=m=>/^[A-Z]/.test(m.e||"")?endP(m.e):endP(`${m.n} ${m.e||"walks out"}`);return `${dot} ${one(m0)} ${one(m1)}`}
+function kCorner(f,dot,h){const WS=["Weak spot","Kryptonite","Achilles heel"][(h||0)%3];const I=fInfo(f);if(f&&f.mem){const [m0,m1]=f.mem.map(fInfo),one=m=>/^[A-Z]/.test(m.e||"")?endP(m.e):endP(`${m.n} ${m.e||"walks out"}`);return `${dot} ${one(m0)} ${one(m1)}`}
   const e=I.e||"walks out to a big reaction",lead=/^[A-Z]/.test(e)?e:`${I.n} ${e}`;
-  return `${dot} ${endP(lead)}${I.w?` Weak spot: ${I.w}.`:""}`}
+  return `${dot} ${endP(lead)}${I.w?` ${WS}: ${I.w}.`:""}`}
 const bySide=(x,y)=>x&&y&&x.side==="V"&&y.side!=="V"?[y,x]:[x,y];
 function kTags(list){const out=[];for(const t of list){if(t&&!out.includes(t))out.push(t);if(out.length===5)break}return out.join(" ")}
 function kPlanList(id,items){const ol=$(id);ol.textContent="";items.forEach(t=>{const li=document.createElement("li");const i=t.indexOf(": ");if(i>0&&i<26){const b=document.createElement("b");b.textContent=t.slice(0,i+1);li.append(b,document.createTextNode(" "+t.slice(i+2)))}else li.textContent=t;ol.append(li)})}
@@ -5392,16 +5399,17 @@ function tCaption(rk,sv){const N=T.N,L=T.L,full=rk==null,out=[],h=kHash(String(T
   out.push(`🏆 FIGHT NIGHT TOURNAMENT: DAY ${d} 🏆`);
   out.push((rk===0?`${N} enter. 1 leaves.`:`${n} left. ${n/2} go home.`)+"\n"+R([`${n/2} fights today. No second chances.`,`${RN} day. ${n/2} go home tonight.`,`${n/2} fights, ${n/2} winners, ${n/2} long walks back to the change rooms.`]));
   out.push(`${A.em}${B.em} Main event: ${a.n} vs ${b.n}\n`+kTag(a,b,h).join("\n"));
-  out.push(kCorner(a,"🔵")+"\n"+kCorner(b,"🔴"));
+  out.push(kCorner(a,"🔵",h)+"\n"+kCorner(b,"🔴",h));
   out.push("Only one walks out of this arena.");out.push("👇 Who you got? Comment before you hit play.");out.push(`🎬 ${RN} in the Reel`);
   return out.join("\n\n")+"\n\n"+kTags(["#FightNight","#FightNightTournament",tRoundTag(rk),"#DreamMatchup","#WhoWins"])}
 function tMusic(rk,sv){let pl;try{pl=tPlan(rk)}catch(e){return[]}const L=[],full=rk==null;
-  const [a,b]=tMain(rk),A=fInfo(a),F=fightTrack(a,b,sv),start=pl.ms[0].t0,rev=m=>m.t0+pl.per*.4;
+  const [a,b]=tMain(rk),A=fInfo(a),pl3=f=>proK(f)==="t",is=f=>pl3(f)?"are":"is",wins=f=>pl3(f)?"win":"wins";
+  const endF=pl.fin?T[T.L][0]:tMain(rk+1)[0],F=fightTrack(a,b,sv,[fInfo(endF).song]),start=pl.ms[0].t0,rev=m=>m.t0+pl.per*.4;
   L.push(`0:00 to 0:02: Boxing bell ring. Search "boxing bell" in sounds.`);
-  L.push(`0:00 to ${ts(start)}: ${song(A)} for the ${full?"intro":"Day intro"} and the bracket. ${a.n} is the main event.`);
+  L.push(`0:00 to ${ts(start)}: ${song(A)} for the ${full?"intro":"Day intro"} and the bracket. ${a.n} ${is(a)} the main event.`);
   const ups=pl.ms.filter(m=>tUpset(m.k,m.i));const key=ups.length?ups[0]:pl.ms[pl.ms.length-1];const kw=T[key.k+1][key.i];
   L.push(`${ts(start)} to ${ts(pl.champ)}: "${F[0]}" (${F[1]}) ${pl.ms.length===1?"for the grand final bout card.":`for the ${pl.ms.length} bout cards. A new one lands about every ${Math.round(pl.per)} seconds, and each result shows ${pl.per*.4<1.6?"a second":"two seconds"} in.`}`);
-  L.push(`${ts(rev(key))}: ${ups.length?`Upset alert, ${kw.n} wins here.`:pl.ms.length===1?`${kw.n} wins it here.`:`${kw.n} wins the last bout here.`} Line the biggest hit of the song up with it.`);
+  L.push(`${ts(rev(key))}: ${ups.length?`Upset alert, ${kw.n} ${wins(kw)} here.`:pl.ms.length===1?`${kw.n} ${wins(kw)} it here.`:`${kw.n} ${wins(kw)} the last bout here.`} Line the biggest hit of the song up with it.`);
   if(pl.fin){const c=T[T.L][0],C=fInfo(c);L.push(`${ts(pl.champ)} to ${ts(pl.total)}: ${song(C)} for ${c.n}'s champion moment and the confetti.`)}
   else{const nx=tMain(rk+1),N=fInfo(nx[0]);L.push(`${ts(pl.champ)} to ${ts(pl.total)}: ${song(N)} under the bracket and the TOMORROW card. ${nx[0].n} vs ${nx[1].n} headlines tomorrow.`)}
   L.push(`One track only? Use "${F[0]}" on its own and start it so the drop lands at ${ts(rev(key))}.`);
@@ -6134,7 +6142,7 @@ let pCapSv=0,pKitFull=true;
 function pCaption(P,sv){const a=P.a,b=P.b,A=fInfo(a),B=fInfo(b),h=kHash(a.n+b.n)+sv,out=[];
   out.push(`${A.em}${B.em} ${a.n} vs ${b.n}`);
   const tg=kTag(a,b,h);if(tg.length)out.push(tg.join("\n"));
-  {const [x,y]=bySide(a,b);out.push(kCorner(x,"🔵")+"\n"+kCorner(y,"🔴"))}
+  {const [x,y]=bySide(a,b);out.push(kCorner(x,"🔵",h)+"\n"+kCorner(y,"🔴",h))}
   out.push("Only one walks out of this arena.");
   out.push("👇 Who you got? Comment before you hit play.");
   out.push("🎬 Full fight in the Reel");
@@ -6142,10 +6150,10 @@ function pCaption(P,sv){const a=P.a,b=P.b,A=fInfo(a),B=fInfo(b),h=kHash(a.n+b.n)
   return out.join("\n\n")+"\n\n"+kTags(tags)}
 function pTimes(P,full){try{const pl=bcPlan(P,full),fin=pl.it.find(x=>x.tag==="THE FINISH");
   return{IN:pl.IN,fe:pl.fe,fin:fin?fin.t0:Math.max(pl.IN,pl.fe-1.5),total:pl.total,rds:pl.it.filter(x=>x.kind==="rd"&&x.r>1).map(x=>[x.r,x.t0])}}catch(e){return null}}
-function pMusic(P,full,sv){const a=P.a,b=P.b,A=fInfo(a),B=fInfo(b),w=P.wi===0?a:b,W=fInfo(w),F=fightTrack(a,b,sv),T=pTimes(P,full);if(!T)return[];
+function pMusic(P,full,sv){const a=P.a,b=P.b,[A,B]=walkPair(a,b),w=P.wi===0?a:b,W=P.wi===0?A:B,F=fightTrack(a,b,sv),T=pTimes(P,full);if(!T)return[];
   const wd=T.IN*.37,L=[];
   L.push(`0:00 to 0:02: Boxing bell ring. Search "boxing bell" in sounds.`);
-  L.push(`0:00 to ${ts(T.IN)}: Walkouts. ${song(A)} for ${a.n}, then switch to ${song(B)} at ${ts(wd)} for ${b.n}.`);
+  L.push(`0:00 to ${ts(T.IN)}: Walkouts. ${song(A)} for ${a.n}, ${endP(`then switch to ${song(B)} at ${ts(wd)} for ${b.n}`)}`);
   const rd=T.rds.length?" Round "+T.rds.map(r=>`${r[0]} starts at ${ts(r[1])}`).join(", round ")+".":"";
   L.push(`${ts(T.IN)} to ${ts(T.fe)}: "${F[0]}" (${F[1]}) for the fight.${rd} Line the biggest hit of the song up with the finish at ${ts(T.fin)}.`);
   L.push(`${ts(T.fe)} to ${ts(T.total)}: ${song(W)} for ${w.n}'s win and the end card.`);
