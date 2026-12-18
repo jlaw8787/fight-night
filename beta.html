@@ -4420,6 +4420,16 @@ function tagShow4(h4,act){MK.forEach((k,i)=>{const m=$("m"+k),out=h4[i]<=0,on=!o
   m.classList.toggle("out",out);m.classList.toggle("on",on);$("st"+k).textContent=out?"OUT":on?"IN":""})}
 function tagShowTeam(side,T){$("c"+side).querySelector(".tag").textContent=side==="H"?"GOOD GUYS":"BAD GUYS";
   T.forEach((f,j)=>{$("n"+side+j).textContent=f.n;$("s"+side+j).textContent=f.s+", power "+f.p;setArt(side+j,f)})}
+/* tag mode: keep the VS in a clear gap between the two duos */
+function tagFit(){const a=$("arena"),vs=a&&a.querySelector(".vs");if(!vs)return;a.style.height="";a.style.maxHeight="";a.style.aspectRatio="";vs.style.top="";
+  if(!a.classList.contains("tag")||innerWidth>640)return;const hd=$("cH").querySelector(".duo"),vd=$("cV").querySelector(".duo");
+  const R=()=>{const ar=a.getBoundingClientRect();return{ar,hb:hd.getBoundingClientRect().bottom-ar.top,vt:vd.getBoundingClientRect().top-ar.top}};
+  let m=R();const vr=vs.getBoundingClientRect(),need=vr.height+12;
+  if(m.vt-m.hb<need){a.style.aspectRatio="auto";a.style.maxHeight="none";a.style.height=Math.ceil(m.ar.height+need-(m.vt-m.hb))+"px";m=R()}
+  vs.style.top=((m.hb+m.vt)/2/m.ar.height*100).toFixed(2)+"%"}
+let tagFitQ=0;const tagFitSoon=()=>{if(tagFitQ)return;tagFitQ=requestAnimationFrame(()=>{tagFitQ=0;tagFit()})};
+if(window.ResizeObserver){const ro=new ResizeObserver(tagFitSoon);requestAnimationFrame(()=>{["cH","cV"].forEach(k=>{const d=$(k)&&$(k).querySelector(".duo");if(d)ro.observe(d)})})}
+addEventListener("resize",tagFitSoon);if(document.fonts)document.fonts.ready.then(tagFitSoon);
 async function tagReel(side){const c=$("c"+side),arr=side==="H"?H:V;if(reduce)return;c.classList.add("spin");
   for(let i=0;i<12;i++){for(const j of [0,1]){const f=rnd(arr);$("n"+side+j).textContent=f.n;$("s"+side+j).textContent=f.s}if(side==="H"||lockH)SFX.tick();await wait(55+i*6)}
   c.classList.remove("spin")}
