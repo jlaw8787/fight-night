@@ -294,10 +294,10 @@ header{position:relative}
   </section>
   <section class="psec">
    <h3>Post kit</h3>
-   <p>Caption and a sound for this fight. Works for the carousel or the video. It never gives away the winner.</p>
+   <p>Caption in your Fight Night post layout, plus a music plan timed to this video. The caption never gives away the winner.</p>
    <pre class="tcap" id="pCap"></pre>
    <div class="pbtns"><button class="main" id="pCopy">Copy caption</button><button class="sm" id="pCapNew">Another caption</button></div>
-   <div class="tmus"><b>Music pick</b><span id="pMusV"></span><div class="tq" id="pMusQ"></div><small>In Instagram or TikTok, tap the music button and search one of these. Start the song so the beat kicks in as the fight starts.</small></div>
+   <div class="tmus"><b id="pPlanH">Music plan</b><ol class="tplan" id="pPlan"></ol></div>
   </section>
   <p class="pmsg" id="pMsg" aria-live="polite"></p>
   <p class="psec" id="pFrame" hidden style="color:var(--ink);font-size:15px">This preview window blocks saving files. To save the slides and video to your phone, open the live site: <a href="https://jlaw8787.github.io/fight-night" style="color:var(--gold)">jlaw8787.github.io/fight-night</a></p>
@@ -360,7 +360,7 @@ header{position:relative}
       <h4 class="tsub" id="tKitH">Post kit</h4>
       <pre class="tcap" id="tCap"></pre>
       <div class="tbtns"><button class="start" id="tCopy">Copy caption</button><button class="sm" id="tCapNew">Another caption</button></div>
-      <div class="tmus"><b>Music pick</b><span id="tMusV"></span><div class="tq" id="tMusQ"></div><small id="tMusT"></small></div>
+      <div class="tmus"><b id="tPlanH">Music plan</b><ol class="tplan" id="tPlan"></ol></div>
     </div>
     <canvas id="tCan" width="1080" height="1920" hidden></canvas>
   </div>
@@ -4807,43 +4807,608 @@ async function tMake(rk,b){if(!T||tBusy)return;if(rk==null?!tDone():!tRoundDone(
   try{await tPosters();T.geo=null;const pl=tPlan(rk),cv=$("tCan"),prog=k=>{b.textContent="Building... "+Math.round(k*100)+"%";$("tBar").style.width=(k*100)+"%"};
     const cfg=await h264();let blob=null;if(cfg){try{blob=await tEnc(cv,pl,prog,cfg)}catch(e){blob=null}}if(!blob)blob=await tLive(cv,pl,prog);
     const ext=blob.type.includes("mp4")?"mp4":"webm";tVid={blob,url:URL.createObjectURL(blob),name:tName(ext,rk),ext};
-    const v=$("tVidEl");v.src=tVid.url;v.hidden=false;$("tSaveV").hidden=false;tMsg(`${rk==null?"Whole tournament":"Day "+(rk+1)+": "+RNAME(rk,T.L)} video done: ${Math.round(pl.total)} seconds, ${ext.toUpperCase()}, no sound so you can add the music pick in Instagram. Tap Save the video, then Copy caption.`)}
+    const v=$("tVidEl");v.src=tVid.url;v.hidden=false;$("tSaveV").hidden=false;tMsg(`${rk==null?"Whole tournament":"Day "+(rk+1)+": "+RNAME(rk,T.L)} video done: ${Math.round(pl.total)} seconds, ${ext.toUpperCase()}, no sound, music plan is in the Post kit below. Tap Save the video, then Copy caption.`)}
   catch(e){tMsg("This browser can't record video. Try Safari on your iPhone, or Chrome on a computer.")}
   $("tVBox").hidden=true;tBusy=false;b.textContent=lab;tShareUI()}
-/* POST KIT: caption and music pick for each Day video, no spoilers */
-const TMUS={4:{v:"Retro arcade energy to kick things off.",q:["8 bit fight","arcade battle","retro game"]},
-  3:{v:"Punchy hype beat. The stakes are going up.",q:["boxing walkout","hype beat","workout trap"]},
-  2:{v:"Big dramatic build, movie trailer style.",q:["epic trailer","cinematic drums","dramatic build up"]},
-  1:{v:"Boss battle. Go as epic as it gets.",q:["epic orchestral","boss battle","final battle"]},
-  5:{v:"Classic arcade fight energy.",q:["8 bit fight","arcade battle","fighting game"]},
-  0:{v:"A victory anthem that builds to the champion.",q:["victory theme","epic anthem","champion"]}};
-let tKitRk=null,tKitSv=0;
+const FNMUS=`Teenage Mutant Ninja Turtles|🐢🍕|Turtle Power|Partners in Kryme|K
+Ken and Ryu|👊🔥|Ryu's Theme|Yoko Shimomura|G
+RoboCop|🤖👮|RoboCop Main Theme|Basil Poledouris|S
+Batman|🦇|Batman Theme|Danny Elfman|X
+Superman|🦸‍♂️|Superman March|John Williams|X
+Wonder Woman|🛡️|Is She With You?|Hans Zimmer and Junkie XL|X
+Spider-Man|🕷️|Spider-Man Theme|Paul Francis Webster and Bob Harris|X
+Iron Man|🦾|Back in Black|AC/DC|X
+Captain America|🛡️|The Avengers|Alan Silvestri|X
+The Hulk|💚|The Lonely Man Theme|Joe Harnell|X
+Thor|⚡|Immigrant Song|Led Zeppelin|X
+Wolverine|🐺|X-Men: The Animated Series Theme|Ron Wasserman|X
+Black Panther|🐾|Wakanda|Ludwig Göransson|X
+Luke Skywalker|🌌|Star Wars Main Title|John Williams|S
+Indiana Jones|🤠|Raiders March|John Williams|A
+John McClane|🔫🎄|Let It Snow! Let It Snow! Let It Snow!|Vaughn Monroe|A
+Rocky Balboa|🥊|Gonna Fly Now|Bill Conti|A
+Rambo|🏹|It's a Long Road|Dan Hill|A
+Ellen Ripley|👽🔥|Alien Main Title|Jerry Goldsmith|S
+Sarah Connor|🔫|The Terminator Theme|Brad Fiedel|S
+The T-800 (good one)|🤖🕶️|You Could Be Mine|Guns N' Roses|S
+Neo|🕶️💊|Clubbed to Death|Rob Dougan|S
+Mad Max|🚗🔥|Mad Max Main Title|Brian May (composer)|A
+Crocodile Dundee|🐊🔪|Crocodile Dundee Theme|Peter Best|C
+The Ghostbusters|👻|Ghostbusters|Ray Parker Jr.|C
+Buffy Summers|🧛‍♀️|Buffy the Vampire Slayer Theme|Nerf Herder|H
+Optimus Prime|🚛🤖|The Touch|Stan Bush|S
+He-Man|⚔️💪|What's Up?|4 Non Blondes|K
+Mario|🍄|Super Mario Bros. Theme|Koji Kondo|G
+Sonic|💨|Green Hill Zone|Masato Nakamura|G
+Link|🗡️🛡️|The Legend of Zelda Main Theme|Koji Kondo|G
+Master Chief|🪖|Halo Theme|Martin O'Donnell and Michael Salvatori|G
+Lara Croft|🏺|Tomb Raider Theme|Nathan McCree|G
+Pikachu|⚡🐭|Pokémon Theme|Jason Paige|K
+Goku|🐉|Rock the Dragon|Shuki Levy and Kussa Mahchi|K
+Harry Potter|⚡🧙|Hedwig's Theme|John Williams|F
+Hermione Granger|📚🪄|Hedwig's Theme|John Williams|F
+Gandalf|🧙‍♂️|The Bridge of Khazad-dûm|Howard Shore|F
+Aragorn|👑⚔️|The Breaking of the Fellowship|Howard Shore|F
+Matilda|📚✨|Send Me on My Way|Rusted Root|K
+Shrek|🧅|All Star|Smash Mouth|K
+Buzz Lightyear|🚀|I Will Go Sailing No More|Randy Newman|K
+Bandit Heeler|🐶|Bluey Theme Tune|Joff Bush|K
+Paddington Bear|🐻🧡|Paddington|Dario Marianelli|K
+Wallace and Gromit|🧀🐶|Wallace and Gromit Theme|Julian Nott|K
+Daniel LaRusso|🥋|You're the Best|Joe Esposito|A
+Marty McFly|🛹⚡|The Power of Love|Huey Lewis and the News|C
+Lloyd and Harry|🐶🚐|Mockingbird|Carly Simon and James Taylor|C
+The Dude|🎳|The Man in Me|Bob Dylan|C
+Mulan|🗡️🌸|I'll Make a Man Out of You|Donny Osmond|K
+Godzilla|🦖|Godzilla Main Title|Akira Ifukube|S
+King Kong|🦍|King Kong Main Title|Max Steiner|S
+Ace Ventura|🦜|Ace Ventura Main Theme|Ira Newborn|C
+Deadpool|⚔️❤️|Shoop|Salt-N-Pepa|X
+The Flash|⚡🏃|The Flash Theme|Danny Elfman|X
+Aquaman|🔱|Ocean to Ocean|Pitbull|X
+Captain Marvel|✨|Just a Girl|No Doubt|X
+Doctor Strange|🌀|Master of the Mystic Arts|Michael Giacchino|X
+Ant-Man|🐜|Ant-Man Theme|Christophe Beck|X
+Groot|🌱|I Want You Back|The Jackson 5|X
+Star-Lord|🎧|Hooked on a Feeling|Blue Swede|X
+Ash Ketchum|🧢|Pokémon Theme|Jason Paige|K
+Samus Aran|🚀🔫|Metroid Main Theme|Hirokazu Tanaka|G
+Geralt of Rivia|⚔️🐺|Toss a Coin to Your Witcher|Joey Batey|F
+The Mandalorian|🪖|The Mandalorian Theme|Ludwig Göransson|S
+Obi-Wan Kenobi|⚔️|Battle of the Heroes|John Williams|S
+Yoda|🟢|Yoda's Theme|John Williams|S
+Han Solo|🚀|Han Solo and the Princess|John Williams|S
+Ethan Hunt|💣|Mission: Impossible Theme|Lalo Schifrin|A
+James Bond|🍸🔫|James Bond Theme|Monty Norman|A
+John Wick|🐶🔫|LED Spirals|Le Castle Vania|A
+Xena|⚔️|Xena: Warrior Princess Theme|Joseph LoDuca|F
+Tarzan|🌴|You'll Be in My Heart|Phil Collins|K
+Popeye|🥫💪|I'm Popeye the Sailor Man|Sammy Lerner|K
+Scooby-Doo and Shaggy|🐕🥪|Scooby-Doo, Where Are You!|David Mook and Ben Raleigh|K
+Kevin McCallister|🏠|Somewhere in My Memory|John Williams|C
+The Bride|⚔️💛|Battle Without Honor or Humanity|Tomoyasu Hotei|A
+Maverick|✈️|Danger Zone|Kenny Loggins|A
+Pac-Man|🟡|Pac-Man Theme|Toshio Kai|G
+Black Widow|🕷️|Smells Like Teen Spirit|Malia J|X
+Storm|⛈️|X-Men: The Animated Series Theme|Ron Wasserman|X
+Power Rangers|🦖⚡|Go Go Power Rangers|Ron Wasserman|K
+Kratos|🪓|God of War|Bear McCreary|G
+Hercules|💪⚡|Zero to Hero|Lillias White and the Muses|K
+Simba|🦁|Circle of Life|Lebo M and Carmen Twillie|K
+Peter Pan|🧚|You Can Fly! You Can Fly! You Can Fly!|The Jud Conlon Chorus|K
+Ash Williams|🪚|Evil Dead Main Theme|Joseph LoDuca|H
+Chun-Li|🦵|Chun-Li's Theme|Yoko Shimomura|G
+Samwise Gamgee|🥔|Concerning Hobbits|Howard Shore|F
+Captain Kirk|🖖|Star Trek Theme|Alexander Courage|S
+Stitch|👽💙|Hawaiian Roller Coaster Ride|Mark Keali'i Ho'omalu|K
+Miss Honey|🍯|Send Me on My Way|Rusted Root|K
+Sister Mary Clarence|🎶|I Will Follow Him|Whoopi Goldberg and the Sister Act choir|C
+Ferris Bueller|🚗|Twist and Shout|The Beatles|C
+Mrs Doubtfire|👵|Dude (Looks Like a Lady)|Aerosmith|C
+Dalton|🥊🍺|Roadhouse Blues|The Doors|A
+Johnny Castle|💃|(I've Had) The Time of My Life|Bill Medley and Jennifer Warnes|D
+Forrest Gump|🏃|Running on Empty|Jackson Browne|D
+Elle Woods|💗|Perfect Day|Hoku|C
+Mary Poppins|☂️|Supercalifragilisticexpialidocious|Julie Andrews|K
+Willy Wonka|🍫|Pure Imagination|Gene Wilder|K
+Mr Miyagi|🥋🪴|The Moment of Truth|Survivor|A
+Babe|🐷|If I Had Words|Scott Fitzgerald and Yvonne Keeley|K
+Doc Brown|⏰⚡|Back to the Future Theme|Alan Silvestri|S
+Bill and Ted|🎸|God Gave Rock and Roll to You II|Kiss|C
+Wednesday Addams|🖤|Goo Goo Muck|The Cramps|H
+Austin Powers|🕺|Soul Bossa Nova|Quincy Jones|C
+Marge Gunderson|🚓❄️|Fargo Main Theme|Carter Burwell|D
+Chief Brody|🦈|Out to Sea|John Williams|A
+The Iron Giant|🤖|The Iron Giant|Michael Kamen|K
+Totoro|🌳|My Neighbor Totoro|Joe Hisaishi|K
+Sully and Mike|👹👁️|If I Didn't Have You|Billy Crystal and John Goodman|K
+Dory|🐟|Beyond the Sea|Robbie Williams|K
+Hercule Poirot|🥚🔍|Poirot Theme|Christopher Gunning|D
+Sherlock Holmes|🔍|Discombobulate|Hans Zimmer|D
+Rafiki|🐒|He Lives in You|Lebo M|K
+Ron Swanson|🥩|Parks and Recreation Theme|Gaby Moreno and Vincent Jones|C
+Michael Scott|📎|The Office Theme|The Scrantones|C
+Darryl Kerrigan|🏡|Down Under|Men at Work|C
+Mr Bean|🧸|Mr. Bean Theme|Howard Goodall|C
+Jack Sparrow|🏴‍☠️|He's a Pirate|Klaus Badelt and Hans Zimmer|F
+Inigo Montoya|🤺|Storybook Love|Mark Knopfler|F
+Fezzik|🪨|Storybook Love|Mark Knopfler|F
+The Goonies|🗺️|The Goonies 'R' Good Enough|Cyndi Lauper|K
+Lassie|🐕|Who Let the Dogs Out|Baha Men|C
+Furiosa|🚛🔥|Brothers in Arms|Junkie XL|A
+Leeloo|🧡|The Diva Dance|Inva Mula|S
+Shaun|🧟🏏|Don't Stop Me Now|Queen|C
+Kermit the Frog|🐸|Rainbow Connection|Kermit the Frog|K
+Ted Lasso|⚽|Yeah Yeah|Marcus Mumford and Tom Howe|C
+Homer Simpson|🍩|The Simpsons Theme|Danny Elfman|C
+SpongeBob SquarePants|🧽|SpongeBob SquarePants Theme Song|Painty the Pirate|K
+Chewbacca|🐻🚀|Cantina Band|John Williams|S
+Gizmo|🐾|Christmas (Baby Please Come Home)|Darlene Love|H
+E.T.|👽🚲|Flying|John Williams|S
+Captain Picard|🖖☕|Star Trek: The Next Generation Theme|Jerry Goldsmith|S
+Edward Scissorhands|✂️|Ice Dance|Danny Elfman|F
+Uncle Buck|🥞|Big Shot|Billy Joel|C
+Clark Griswold|🎄|Christmas Vacation|Mavis Staples|C
+Danny Zuko|🕶️🚗|Greased Lightnin'|John Travolta|C
+Dutch|💪🌴|Long Tall Sally|Little Richard|A
+Mr Incredible|💪|The Incredits|Michael Giacchino|X
+Paul Atreides|🏜️|Paul's Dream|Hans Zimmer|S
+Kim Possible|📟|Call Me, Beep Me!|Christina Milian|K
+Robin Hood|🏹|(Everything I Do) I Do It for You|Bryan Adams|A
+Zorro|🗡️|I Want to Spend My Lifetime Loving You|Marc Anthony and Tina Arena|A
+Maximus|⚔️🏛️|Now We Are Free|Hans Zimmer and Lisa Gerrard|A
+Leonidas|🛡️|To Victory|Tyler Bates|A
+Daredevil|😈⚖️|Daredevil Main Title|John Paesano|X
+Blade|🗡️🧛|Confusion|New Order|X
+Green Lantern|💚💍|Green Light|Lorde|X
+Shazam|⚡|Thunderstruck|AC/DC|X
+Rocket Raccoon|🦝🔫|Come and Get Your Love|Redbone|X
+Princess Leia|👑|Princess Leia's Theme|John Williams|S
+Rey|⚔️|Rey's Theme|John Williams|S
+Grogu|💚|The Mandalorian Theme|Ludwig Göransson|S
+Katniss Everdeen|🏹🔥|The Hanging Tree|James Newton Howard and Jennifer Lawrence|A
+Legolas and Gimli|🏹🪓|The Riders of Rohan|Howard Shore|F
+Jason Bourne|🕵️|Extreme Ways|Moby|A
+Jack Reacher|👊|Bad to the Bone|George Thorogood and the Destroyers|A
+Dominic Toretto|🚗💨|Tokyo Drift|Teriyaki Boyz|A
+The A-Team|🚐💥|The A-Team Theme|Mike Post and Pete Carpenter|A
+MacGyver|📎🔧|MacGyver Theme|Randy Edelman|A
+Inspector Gadget|🕵️‍♂️|Inspector Gadget Theme|Shuki Levy and Haim Saban|K
+The Doctor|🕰️💙|Doctor Who Theme|Ron Grainer and Delia Derbyshire|S
+Hellboy|👹🔫|Hells Bells|AC/DC|X
+Van Helsing|🧛‍♂️🔫|Transylvania 1887|Alan Silvestri|H
+Eleven|🧇|Running Up That Hill|Kate Bush|S
+Elsa|❄️|Let It Go|Idina Menzel|K
+Maui|🪝|You're Welcome|Dwayne Johnson|K
+Woody|🤠|You've Got a Friend in Me|Randy Newman|K
+Bugs Bunny|🥕|Merrily We Roll Along|Looney Tunes|K
+Po|🐼|Kung Fu Fighting|Carl Douglas|K
+Puss in Boots|🐈🗡️|La Bamba|Los Lobos|K
+Donkey Kong|🦍🍌|DK Rap|Grant Kirkhope|G
+Doom Slayer|💀🔫|Rip & Tear|Mick Gordon|G
+Liu Kang|🐉🔥|Techno Syndrome|The Immortals|G
+Apollo Creed|🇺🇸🥊|Living in America|James Brown|A
+Axel Foley|🚓|Axel F|Harold Faltermeyer|C
+John Matrix|💪🔫|We Fight for Love|The Power Station|A
+Jack Burton|🚚|Big Trouble in Little China|The Coupe De Villes|A
+Snake Plissken|🐍|Escape from New York Theme|John Carpenter|A
+Jon Snow|🐺❄️|Game of Thrones Main Title|Ramin Djawadi|F
+Rick Grimes|🤠🧟|The Walking Dead Theme|Bear McCreary|H
+Moana|🌊|How Far I'll Go|Auli'i Cravalho|K
+Bluey|🐶|Bluey Theme Tune|Joff Bush|K
+Hiccup and Toothless|🐉|Test Drive|John Powell|K
+Frodo Baggins|💍|In Dreams|Howard Shore|F
+Arya Stark|🗡️|Game of Thrones Main Title|Ramin Djawadi|F
+Trinity|🕶️|Spybreak!|Propellerheads|S
+Jesse Pinkman|🧪|Crystal Blue Persuasion|Tommy James and the Shondells|D
+Saul Goodman|⚖️|Better Call Saul Theme|Little Barrie|D
+Happy Gilmore|🏒⛳|Tuesday's Gone|Lynyrd Skynyrd|C
+Jake and Elwood|🕶️🎷|Everybody Needs Somebody to Love|The Blues Brothers|C
+Agents J and K|🕶️👽|Men in Black|Will Smith|S
+Joel and Ellie|🍄🔦|The Last of Us|Gustavo Santaolalla|G
+Nathan Drake|🗺️|Nate's Theme|Greg Edmonson|G
+Luigi|💚🍄|Luigi's Mansion Theme|Kazumi Totaka|G
+Crash Bandicoot|🦊🍎|N. Sanity Beach|Josh Mancell|G
+Kirby|🩷|Green Greens|Jun Ishikawa|G
+Lightning McQueen|🏎️|Life Is a Highway|Rascal Flatts|K
+Winnie the Pooh|🍯🐻|Winnie the Pooh|The Mellomen|K
+Dwight Schrute|🥬|The Office Theme|The Scrantones|C
+Mulder and Scully|👽🔦|The X-Files Theme|Mark Snow|S
+Rick and Morty|🧪🛸|Rick and Morty Theme|Ryan Elder|S
+Bumblebee|🐝🚗|Take on Me|a-ha|S
+Ned Flanders|👋|The Simpsons Theme|Danny Elfman|C
+Hank Hill|🔥🍖|King of the Hill Theme|The Refreshments|C
+Napoleon Dynamite|🕺|Canned Heat|Jamiroquai|C
+Shang-Chi|🐉🥋|Run It|DJ Snake, Rick Ross and Rich Brian|X
+Adonis Creed|🥊|Gonna Fly Now|Bill Conti|A
+Luke Hobbs|💪|We Will Rock You|Queen|A
+Sam and Dean|🚗👻|Carry On Wayward Son|Kansas|H
+Leon Kennedy|🧟🔫|Serenity|Misao Senbongi|G
+Hawkeye|🏹|Shooting Star|Bad Company|X
+Professor X|🧠|X-Men: The Animated Series Theme|Ron Wasserman|X
+Aloy|🏹🤖|Aloy's Theme|Joris de Man|G
+Frank Drebin|🚓|The Naked Gun Theme|Ira Newborn|C
+Miles Morales|🕷️|Sunflower|Post Malone and Swae Lee|X
+Baymax and Hiro|🤖|Immortals|Fall Out Boy|K
+WALL-E|🤖🌱|Put On Your Sunday Clothes|Michael Crawford|K
+Carl Fredricksen|🎈|Married Life|Michael Giacchino|K
+Rapunzel|🌼|I See the Light|Mandy Moore and Zachary Levi|K
+Merida|🏹|Touch the Sky|Julie Fowlis|K
+Naruto|🍥|Blue Bird|Ikimono-gakari|K
+Sailor Moon|🌙|Moonlight Densetsu|DALI|K
+Judge Dredd|⚖️🔫|Dredd|Paul Leonard-Morgan|A
+Ghost Rider|🔥💀|Ghost Riders in the Sky|Johnny Cash|X
+Snoopy|🐶✈️|Linus and Lucy|Vince Guaraldi Trio|K
+Megamind|🧠💙|Welcome to the Jungle|Guns N' Roses|K
+Westley|🗡️💘|Storybook Love|Mark Knopfler|F
+Conan the Barbarian|⚔️|Anvil of Crom|Basil Poledouris|F
+Connor MacLeod|⚔️|Princes of the Universe|Queen|F
+Flash Gordon|⚡|Flash|Queen|S
+Mega Man|🔵🤖|Mega Man 2 Title Theme|Takashi Tateishi|G
+Cloud Strife|☁️⚔️|Those Who Fight|Nobuo Uematsu|G
+Riggs and Murtaugh|🔫🚓|It's Probably Me|Sting and Eric Clapton|A
+Rick Deckard|🌃|Blade Runner Main Titles|Vangelis|S
+Dirty Harry|🔫|Dirty Harry Main Title|Lalo Schifrin|A
+Sarah Williams|🦉|As the World Falls Down|David Bowie|F
+Atreyu and Falkor|🐉|The NeverEnding Story|Limahl|F
+Buddy the Elf|🎄|Baby, It's Cold Outside|Zooey Deschanel and Leon Redbone|C
+Steve Harrington|🏏|Should I Stay or Should I Go|The Clash|S
+Wayne and Garth|🎸🚗|Bohemian Rhapsody|Queen|C
+Walter Sobchak|🎳|Run Through the Jungle|Creedence Clearwater Revival|C
+Ron Burgundy|🎺|Afternoon Delight|Starland Vocal Band|C
+Kath and Kim|💅|The Joker|Gina Riley|C
+Alf Stewart|🎣|Home and Away Theme|Mike Perjanik|D
+Skippy the Bush Kangaroo|🦘|Skippy the Bush Kangaroo Theme|Eric Jupp|K
+The Powerpuff Girls|💥|The Powerpuff Girls Theme|Bis|K
+Frozone|❄️|Ice Ice Baby|Vanilla Ice|X
+Edna Mode|👓|Vogue|Madonna|X
+Aang|🌀|Avatar: The Last Airbender Main Theme|Jeremy Zuckerman and Benjamin Wynn|K
+Remy|🐀🍳|Le Festin|Camille|K
+Silver Surfer|🏄|Surfing with the Alien|Joe Satriani|X
+Daryl Dixon|🏹🏍️|The Walking Dead Theme|Bear McCreary|H
+Sub-Zero|❄️|Techno Syndrome|The Immortals|G
+Jill Valentine|🔫|Free from Fear|Masami Ueda|G
+Nightcrawler|💨|X-Men: The Animated Series Theme|Ron Wasserman|X
+Michael Knight and KITT|🚗🔴|Knight Rider Theme|Stu Phillips|A
+Johnny 5|🤖|Who's Johnny|El DeBarge|S
+Lion-O|🦁⚔️|ThunderCats Theme|Bernard Hoffer|K
+Don Corleone|🍷|The Godfather Waltz|Nino Rota|D
+Miss Trunchbull|🏋️‍♀️|Chariots of Fire|Vangelis|K
+Beetlejuice|🪲|Day-O (The Banana Boat Song)|Harry Belafonte|C
+Darth Vader|⚫|The Imperial March|John Williams|S
+Kylo Ren|🔴⚔️|Kylo Ren Arrives at the Battle|John Williams|S
+The Joker|🃏|Why So Serious?|Hans Zimmer and James Newton Howard|X
+Lex Luthor|💼|Bad Guy|Billie Eilish|X
+Bane|💪😷|Gotham's Reckoning|Hans Zimmer|X
+Thanos|🟣🧤|Infinity War|Alan Silvestri|X
+Loki|🐍👑|Loki Green Theme|Natalie Holt|X
+Hela|🖤|Paint It Black|The Rolling Stones|X
+Green Goblin|🎃|Monster|Skillet|X
+Magneto|🧲|Magneto and Titanium Man|Paul McCartney and Wings|X
+Shredder|🔪|Ninja Rap|Vanilla Ice|K
+M. Bison|👑|M. Bison's Theme|Yoko Shimomura|G
+Bowser|🐢🔥|Peaches|Jack Black|K
+Dr Robotnik|🥚|Final Zone|Masato Nakamura|G
+Ganondorf|👿|Ganondorf Battle|Koji Kondo|G
+Sauron|👁️|Prologue: One Ring to Rule Them All|Howard Shore|F
+Lord Voldemort|🐍|Sympathy for the Devil|The Rolling Stones|F
+Dolores Umbridge|🎀|Professor Umbridge|Nicholas Hooper|F
+Agent Smith|🕶️|Burly Brawl|Don Davis|S
+The T-1000|💧🔫|Terminator 2 Main Title|Brad Fiedel|S
+Hans Gruber|💼🏢|Ode to Joy|Ludwig van Beethoven|A
+Ivan Drago|🥊|Burning Heart|Survivor|A
+Clubber Lang|🥊|Eye of the Tiger|Survivor|A
+The Xenomorph|👽|Alien Main Title|Jerry Goldsmith|H
+The Predator|👁️🔫|Predator Main Title|Alan Silvestri|S
+Freddy Krueger|🔪🧤|A Nightmare on Elm Street Theme|Charles Bernstein|H
+Michael Myers|🎃🔪|Halloween Theme|John Carpenter|H
+Pennywise|🎈🤡|Send in the Clowns|Judy Collins|H
+Megatron|🤖|Dare|Stan Bush|S
+Skeletor|💀|He-Man and the Masters of the Universe Theme|Shuki Levy and Haim Saban|K
+Frieza|👑|Cha-La Head-Cha-La|Hironobu Kageyama|K
+Lord Farquaad|🏰|Welcome to Duloc|Shrek cast|K
+Cruella de Vil|🐶🧥|Cruella de Vil|Bill Lee|K
+Scar|🦁|Be Prepared|Jeremy Irons|K
+Ursula|🐙|Poor Unfortunate Souls|Pat Carroll|K
+Jafar|🐍|Prince Ali (Reprise)|Jonathan Freeman|K
+Hannibal Lecter|🍷|Goldberg Variations|Glenn Gould|D
+Immortan Joe|💀🚗|Blood Bag|Junkie XL|A
+Jaws|🦈|Jaws Main Title|John Williams|H
+Biff Tannen|🚗|Mr. Sandman|The Four Aces|C
+The Wicked Witch of the West|🧹|Ding-Dong! The Witch Is Dead|The Munchkins|K
+Count Dracula|🧛|Toccata and Fugue in D Minor|Johann Sebastian Bach|H
+Mr Burns|💰|See My Vest|Mr. Burns|C
+Dr Evil|🌍💰|Just the Two of Us|Dr. Evil and Mini-Me|C
+Plankton|🦠|Short People|Randy Newman|K
+Mojo Jojo|🐵🧠|Monkey Wrench|Foo Fighters|K
+The Terminator (bad one)|🤖🔴|The Terminator Theme|Brad Fiedel|S
+Godzilla (angry era)|🦖🔥|Godzilla|Blue Öyster Cult|S
+Doctor Doom|🟢🛡️|The Number of the Beast|Iron Maiden|X
+Ultron|🤖|I've Got No Strings|Dickie Jones|X
+Venom|🖤👅|Venom|Eminem|X
+Darkseid|🪨|War Pigs|Black Sabbath|X
+General Zod|⚔️|Terraforming|Hans Zimmer|X
+Harley Quinn|🃏💖|Diamonds Are a Girl's Best Friend|Marilyn Monroe|X
+Emperor Palpatine|⚡👴|The Emperor's Throne Room|John Williams|S
+Boba Fett|🪖|The Book of Boba Fett Theme|Ludwig Göransson|S
+Jabba the Hutt|🐌|Lapti Nek|Max Rebo Band|S
+Chucky|🔪🧸|Child's Play Main Theme|Joe Renzetti|H
+Jason Voorhees|🏒🔪|Friday the 13th Theme|Harry Manfredini|H
+Ghostface|👻🔪|Red Right Hand|Nick Cave and the Bad Seeds|H
+The Night King|❄️👑|The Night King|Ramin Djawadi|F
+Maleficent|🐉🖤|Once Upon a Dream|Lana Del Rey|F
+Hades|🔥💙|Highway to Hell|AC/DC|K
+Captain Hook|🪝|The Flight to Neverland|John Williams|K
+Gaston|💪🦌|Gaston|Richard White and Jesse Corti|K
+HAL 9000|🔴|Also sprach Zarathustra|Richard Strauss|S
+Draco Malfoy|🐍|Mr. Brightside|The Killers|F
+The Grinch|💚🎄|You're a Mean One, Mr. Grinch|Thurl Ravenscroft|K
+Kingpin|🧱|Feeling Good|Nina Simone|X
+Doctor Octopus|🐙|Doc Ock Suite|Danny Elfman|X
+The Penguin|🐧☂️|Face to Face|Siouxsie and the Banshees|X
+King Joffrey|👑|The Rains of Castamere|Ramin Djawadi|F
+Emperor Zurg|🤖|Strange Things|Randy Newman|K
+Vecna|🕰️|Master of Puppets|Metallica|S
+Rita Repulsa|🔭|I Put a Spell on You|Screamin' Jay Hawkins|K
+Khan|🖖|Battle in the Mutara Nebula|James Horner|S
+Gollum|💍|Gollum's Song|Emilíana Torrini|F
+Zeus|⚡|O Fortuna|Carl Orff|G
+Sabretooth|🐯|Stray Cat Strut|Stray Cats|X
+Cheetah|🐆|Cat Scratch Fever|Ted Nugent|X
+Team Rocket|🚀|Trouble|Cage the Elephant|K
+The Deadites|💀📖|Evil Dead Main Theme|Joseph LoDuca|H
+Syndrome|🦹|Kronos Unveiled|Michael Giacchino|X
+Pinhead|📦⛓️|Hellraiser Main Title|Christopher Young|H
+Gargamel|🧪|The Smurf Song|Father Abraham|K
+Wario|💛💰|Money for Nothing|Dire Straits|G
+Ed Rooney|🏫|Oh Yeah|Yello|C
+Nurse Ratched|💉|One Flew Over the Cuckoo's Nest Opening Theme|Jack Nitzsche|D
+Annie Wilkes|🔨|I'll Be Seeing You|Liberace|D
+Regina George|💅|Mean|Taylor Swift|C
+Gordon Gekko|💵|Money|Pink Floyd|D
+Bill Lumbergh|☕|Damn It Feels Good to Be a Gangsta|Geto Boys|C
+Miranda Priestly|👠|Suddenly I See|KT Tunstall|C
+Dennis Nedry|🦖💾|Jurassic Park Theme|John Williams|S
+Tyrannosaurus Rex|🦖|Welcome to Jurassic Park|John Williams|S
+Commodus|👑🏛️|The Might of Rome|Hans Zimmer|A
+The Wet Bandits|🏠🔥|Run Rudolph Run|Chuck Berry|C
+Anton Ego|🍷|Anton Ego|Michael Giacchino|K
+Hopper|🦗|The Time of Your Life|Randy Newman|K
+Lotso|🧸🍓|Sweet Child o' Mine|Guns N' Roses|K
+Randall|🦎|Sneaky Snake|Tom T. Hall|K
+Mother Gothel|🌼|Mother Knows Best|Donna Murphy|K
+Dr Facilier|🎩|Friends on the Other Side|Keith David|K
+Prince John|👑🦁|The Phony King of England|Phil Harris|K
+Shere Khan|🐯|Tiger Feet|Mud|K
+Kaa|🐍|Trust in Me|Sterling Holloway|K
+Medusa|🐍🗿|Stone Cold|Rainbow|F
+Candyman|🐝|Candyman|Christina Aguilera|H
+Samara|📼|Television Rules the Nation|Daft Punk|H
+The Babadook|🎩|Bad Moon Rising|Creedence Clearwater Revival|H
+Stripe|😈|Gremlins Rag|Jerry Goldsmith|H
+The Grand High Witch|🐭|Witchy Woman|Eagles|H
+Miss Hannigan|🥃|Little Girls|Carol Burnett|K
+The Other Mother|🪡|Other Mother|They Might Be Giants|K
+The Borg Queen|🟩|First Contact|Jerry Goldsmith|S
+Oddjob|🎩|Goldfinger|Shirley Bassey|A
+Mr Potter|💰|Money (That's What I Want)|Barrett Strong|D
+Ebenezer Scrooge|🕯️|Thank You Very Much|Anthony Newley|D
+Jack Torrance|🪓|Midnight, the Stars and You|Al Bowlly|H
+Vizzini|🍷|Storybook Love|Mark Knopfler|F
+Count Rugen|🤺|Storybook Love|Mark Knopfler|F
+Judge Doom|🧪|Why Don't You Do Right?|Amy Irving|C
+Davy Jones|🐙🎹|Davy Jones|Hans Zimmer|F
+Baron Harkonnen|🏜️|Prophecy Theme|Toto|S
+Zorg|🔫|Mondoshawan|Eric Serra|S
+Dr Claw|😼|Inspector Gadget Theme|Shuki Levy and Haim Saban|K
+John Kreese|🥋🐍|The Final Countdown|Europe|A
+The Evil Queen|🍎🪞|Poison|Alice Cooper|K
+Count Olaf|🎭|Look Away|Neil Patrick Harris|K
+Sideshow Bob|🌴|Cape Fear Main Title|Bernard Herrmann|C
+The Kurgan|⚔️|Gimme the Prize|Queen|F
+The Sheriff of Nottingham|🏹|Robin Hood: Prince of Thieves Overture|Michael Kamen|A
+Mr Hyde|🧪|Psycho Killer|Talking Heads|H
+Mysterio|🫧|Smoke and Mirrors|Imagine Dragons|X
+The Riddler|❓|Something in the Way|Nirvana|X
+ED-209|🤖|Robot Rock|Daft Punk|S
+Mr Freeze|❄️|Cold as Ice|Foreigner|X
+Scorpion|🦂🔥|Techno Syndrome|The Immortals|G
+Shang Tsung|💀|Techno Syndrome|The Immortals|G
+Goro|💪|Techno Syndrome|The Immortals|G
+The Daleks|🛸|Exterminate!|Snap!|S
+Mystique|💙|Karma Chameleon|Culture Club|X
+Red Skull|💀|Ride of the Valkyries|Richard Wagner|X
+Killmonger|🐆|King's Dead|Jay Rock, Kendrick Lamar, Future and James Blake|X
+Sinestro|💛💍|Yellow|Coldplay|X
+Black Adam|⚡🖤|Black Skinhead|Kanye West|X
+Two-Face|🪙|Double Trouble|Lynyrd Skynyrd|X
+Poison Ivy|🌿|Poison Ivy|The Coasters|X
+Darth Maul|🔴|Duel of the Fates|John Williams|S
+General Grievous|🤖⚔️|Grievous Speaks to Lord Sidious|John Williams|S
+President Snow|🌹|Horn of Plenty|James Newton Howard|A
+The Witch-king|👑💀|The Black Rider|Howard Shore|F
+Saruman|🧙‍♂️|Isengard Unleashed|Howard Shore|F
+Smaug|🐉🔥|I See Fire|Ed Sheeran|F
+Bellatrix Lestrange|🖤|Toxic|Britney Spears|F
+Leatherface|🪚|The Texas Chain Saw Massacre Main Title|Wayne Bell and Tobe Hooper|H
+Tai Lung|🐆|Unstoppable|Sia|K
+Elmer Fudd|🔫🐰|What's Opera, Doc?|Looney Tunes|K
+Stinky Pete|🤠|Woody's Roundup|Riders in the Sky|K
+King K. Rool|🐊👑|Gang-Plank Galleon|David Wise|G
+Prince Hans|👑❄️|Love Is an Open Door|Kristen Bell and Santino Fontana|K
+Captain Barbossa|🏴‍☠️|Barbossa Is Hungry|Klaus Badelt|F
+Cipher|💻|Kernkraft 400|Zombie Nation|A
+Colonel Decker|🎖️|The A-Team Theme|Mike Post and Pete Carpenter|A
+Lord Humungus|💀⛓️|Mad Max 2 Main Title|Brian May (composer)|A
+Xerxes|👑|I'm Too Sexy|Right Said Fred|A
+Bullseye|🎯|Hit Me with Your Best Shot|Pat Benatar|X
+The Cyberdemon|👹🚀|BFG Division|Mick Gordon|G
+The Big Bad Wolf|🐺|Hungry Like the Wolf|Duran Duran|K
+The Mummy|🏺|Imhotep|Jerry Goldsmith|H
+Moff Gideon|⚫|The Imperial March|John Williams|S
+The High Evolutionary|🧬|Do You Realize??|The Flaming Lips|X
+Homelander|🦅|Superman (It's Not Easy)|Five for Fighting|X
+Negan|🏏|Easy Street|The Collapsable Hearts Club|H
+Lo Pan|⚡|Big Trouble in Little China|John Carpenter|A
+Mola Ram|🔥💀|Slave Children's Crusade|John Williams|A
+Cersei Lannister|🍷👑|Light of the Seven|Ramin Djawadi|F
+Tamatoa|🦀✨|Shiny|Jemaine Clement|K
+M3GAN|🤖💃|Titanium|David Guetta and Sia|S
+Norman Bates|🔪🚿|Psycho Prelude|Bernard Herrmann|H
+Heisenberg|🎩🧪|Baby Blue|Badfinger|D
+Anton Chigurh|🪙|Friend of the Devil|Grateful Dead|D
+Hans Landa|🥛|Cat People (Putting Out Fire)|David Bowie|D
+Patrick Bateman|💼🔪|Hip to Be Square|Huey Lewis and the News|D
+Tony Montana|💸|Push It to the Limit|Paul Engemann|D
+Gus Fring|🍗|DLZ|TV on the Radio|D
+Ramsay Bolton|🐕🗡️|Battle of the Bastards|Ramin Djawadi|F
+Jigsaw|🎲|Hello Zepp|Charlie Clouser|H
+Alonzo Harris|🚔|Still D.R.E.|Dr. Dre and Snoop Dogg|D
+Clarence Boddicker|💥|Raining Blood|Slayer|S
+Blofeld|🐈|You Only Live Twice|Nancy Sinatra|A
+Sephiroth|🗡️|One-Winged Angel|Nobuo Uematsu|G
+Albert Wesker|🕶️|The Beautiful People|Marilyn Manson|G
+GLaDOS|🎂|Still Alive|Jonathan Coulton|G
+Shao Kahn|👑💀|Techno Syndrome|The Immortals|G
+Yzma|🧪🦙|Perfect World|Tom Jones|K
+Lord Business|🧱|Everything Is Awesome|Tegan and Sara with The Lonely Island|K
+The Thing|👽❄️|The Thing Main Title|Ennio Morricone|H
+Kang the Conqueror|⏳|Time|Hans Zimmer|X
+Galactus|🌌|Planet Earth|Duran Duran|X
+Lord Shen|🦚|Firework|Katy Perry|K
+Scut Farkus|🧢|Jingle Bell Rock|Bobby Helms|C
+Bill the Butcher|🔪🎩|The Hands That Built America|U2|D
+Dr Doofenshmirtz|🔧|Gitchee Gitchee Goo|Phineas and Ferb|K
+Jareth the Goblin King|🔮|Magic Dance|David Bowie|F
+Krang|🧠|Brain Damage|Pink Floyd|K
+Pyramid Head|🔺|Promise (Reprise)|Akira Yamaoka|G
+Nemesis|🧟|Bodies|Drowning Pool|G
+Thulsa Doom|🐍|Riddle of Steel|Basil Poledouris|F
+Vigo the Carpathian|🖼️|On Our Own|Bobby Brown|C
+Cobra Commander|🐍|G.I. Joe Theme|Johnny Douglas|K
+Ivan Ooze|🟣|Higher Ground|Red Hot Chili Peppers|K
+Oogie Boogie|🎲|Oogie Boogie's Song|Ken Page|K
+Ra's al Ghul|🗡️|Molossus|Hans Zimmer and James Newton Howard|X
+Lord Zedd|🔴|Go Go Power Rangers|Ron Wasserman|K
+Kraven the Hunter|🦁|Hunter|Björk|X
+Electro|⚡|Electric Avenue|Eddy Grant|X
+Carnage|🔴|Killing in the Name|Rage Against the Machine|X
+Deathstroke|⚔️|Seek & Destroy|Metallica|X
+Brainiac|🧠👽|Mr. Roboto|Styx|X
+Dormammu|🔥|Ring of Fire|Johnny Cash|X
+Professor Ratigan|🐀|The World's Greatest Criminal Mind|Vincent Price|K
+Bellwether|🐑|Try Everything|Shakira|K
+Scarecrow|🌾|Fear of the Dark|Iron Maiden|X
+Prince Humperdinck|👑|Storybook Love|Mark Knopfler|F
+Ming the Merciless|👑|Ming's Theme (In the Court of Ming the Merciless)|Queen|S
+Dr Wily|💀🤖|Dr. Wily Stage 1|Takashi Tateishi|G
+Roy Batty|🕊️|Tears in Rain|Vangelis|S
+Gmork|🐺|Swamps of Sadness|Klaus Doldinger|F
+Fire Lord Ozai|🔥👑|Avatar: The Last Airbender Main Theme|Jeremy Zuckerman and Benjamin Wynn|K
+The Demogorgon|🌸|Stranger Things Theme|Kyle Dixon and Michael Stein|S
+The Nihilists|✂️|Lujon|Henry Mancini|C
+Wes Mantooth|🎙️|Bad Reputation|Joan Jett|C
+Shooter McGavin|⛳|U Can't Touch This|MC Hammer|C
+The Governor|👁️|Every Breath You Take|The Police|H
+Kano|🔴👁️|Techno Syndrome|The Immortals|G
+Ridley|🐉|Vs. Ridley|Kenji Yamamoto|G
+King Dedede|🔨|King Dedede's Theme|Jun Ishikawa|G
+Dr Neo Cortex|🧠|Weird Science|Oingo Boingo|G
+Juggernaut|🛑|Wrecking Ball|Miley Cyrus|X
+The Mandarin|💍|Ring Ring|ABBA|X
+Doomsday|💀|Indestructible|Disturbed|X
+Reverse-Flash|⚡🔴|Run Like Hell|Pink Floyd|X
+Black Manta|🦈|Under the Sea|Samuel E. Wright|X
+Mumm-Ra|🧟‍♂️|ThunderCats Theme|Bernard Hoffer|K
+Krampus|🎄👹|Christmas Eve/Sarajevo 12/24|Trans-Siberian Orchestra|H
+Count Dooku|⚔️|Across the Stars|John Williams|S
+Toecutter|🏍️|Mad Max Main Title|Brian May (composer)|A
+The Queen of Hearts|❤️👑|Painting the Roses Red|Alice in Wonderland cast|K
+Professor Moriarty|♟️|Staying Alive|Bee Gees|D
+Frankenstein's Monster|⚡🧟|Puttin' On the Ritz|Taco|H
+Sid Phillips|💣🧸|Blitzkrieg Bop|Ramones|K
+Goldfinger|🥇|Gold|Spandau Ballet|A
+KARR|🚗|Nightcall|Kavinsky|A
+Shan Yu|🦅|Hunting High and Low|a-ha|K
+Clayton|🔫|Son of Man|Phil Collins|K`;
+/* POST KITS: locked Fight Night post format plus a music plan timed to the real video */
+const MUSM={};FNMUS.split("\n").forEach(l=>{const x=l.split("|");if(x.length===5)MUSM[x[0]]={em:x[1],song:x[2],by:x[3],g:x[4]}});
+const RAWF={};(HERO+"\n"+VIL).split("\n").forEach(l=>{const x=l.split("|");if(!x[0]||!x[2])return;const q=x[5]||"";RAWF[x[0]]={ms:x[2].split("^"),qs:q&&q[0]!=="~"?q.split("^"):[],act:q[0]==="~"?q.slice(1):"",w:x[6]||"",e:x[7]||""}});
+function fInfo(f){if(!f)return{em:"🥊",song:"",by:"",g:"A",ms:[""],qs:[],act:"",w:"",e:""};const src=f.mem?f.mem[0]:f;
+  const r=RAWF[src.n]||{ms:[src.m||""],qs:src.q?[src.q]:[],act:src.act||"",w:src.w||"",e:src.e||""},mu=MUSM[src.n]||{em:src.side==="V"?"😈":"💪",song:"",by:"",g:"A"};
+  return Object.assign({n:f.n,side:f.side},r,mu,f.mem?{em:f.mem.map(m=>(MUSM[m.n]||{em:"💪"}).em.slice(0,2)).join("")}:{})}
+const FTRK={X:[["Kickstart My Heart","Mötley Crüe"],["Thunderstruck","AC/DC"],["Can't Hold Us","Macklemore and Ryan Lewis"]],
+  S:[["Sandstorm","Darude"],["Harder, Better, Faster, Stronger","Daft Punk"],["Firestarter","The Prodigy"]],
+  G:[["Through the Fire and Flames","DragonForce"],["Guile's Theme","Yoko Shimomura"],["Techno Syndrome","The Immortals"]],
+  K:[["Eye of the Tiger","Survivor"],["Kung Fu Fighting","Carl Douglas"],["Hey Ya!","OutKast"]],
+  H:[["Enter Sandman","Metallica"],["Bodies","Drowning Pool"],["Thriller","Michael Jackson"]],
+  A:[["Till I Collapse","Eminem"],["X Gon' Give It to Ya","DMX"],["Seven Nation Army","The White Stripes"]],
+  C:[["You're the Best","Joe Esposito"],["Holding Out for a Hero","Bonnie Tyler"],["Kung Fu Fighting","Carl Douglas"]],
+  F:[["O Fortuna","Carl Orff"],["Immigrant Song","Led Zeppelin"],["The Trooper","Iron Maiden"]],
+  D:[["In the Air Tonight","Phil Collins"],["Lose Yourself","Eminem"],["Seven Nation Army","The White Stripes"]]};
+const FSPEC={"Star Wars":["Duel of the Fates","John Williams"],"Mortal Kombat":["Techno Syndrome","The Immortals"],"Rocky":["Eye of the Tiger","Survivor"],"Street Fighter":["Guile's Theme","Yoko Shimomura"]};
 const tAnd=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
-function tCaption(rk,sv){const N=T.N,L=T.L,full=rk==null,h=Math.abs(Math.floor(Number(T.when)||0)/1000|0)%997+sv+(full?50:rk*7);
-  const P=(a,o)=>a[(h+(o||0))%a.length],tags=["#FightNight","#FightNightTournament","#WhoWouldWin"],out=[];
-  if(full){const s1=T[0].find(f=>tSeed(f)===1);
-    out.push(P([`The whole Fight Night Tournament, start to finish. ${N} fighters, one belt.`,`${N} fighters went in. One walked out with the belt. Here's every fight.`,`Fight Night Tournament, the full run. ${N} in, 1 out.`,`Every fight, every upset, one champion. ${N} fighters, start to finish.`]));
-    if(s1)out.push(P([`${s1.n} came in as the top seed. Did the favourite hold on?`,`Top seed was ${s1.n}. Guess the champion before the end.`,`${s1.n} was the one to beat. Was it enough?`],1));
-    out.push(P(["Watch to the end for the champion. Did you call it?","Call your champion in the comments before it ends.","Pick your champion now, then see if you're right."],2));
-    return out.join("\n\n")+"\n\n"+tags.join(" ")}
-  const RN=RNAME(rk,L),d=rk+1,n=T[rk].length,pairs=[];for(let i=0;i<n/2;i++)pairs.push(tPair(rk,i));
-  if(rk===L-1){const [a,b]=pairs[0],op=f=>tAnd(tPath(f).filter(s=>s.k<rk).map(s=>s.o.n));
-    out.push(P([`GRAND FINAL. ${a.n} vs ${b.n}. One belt.`,`Fight Night Tournament, Day ${d}: the grand final. Two left, one belt.`,`Day ${d}. This is it. ${a.n} vs ${b.n} for the belt.`,`${a.n} vs ${b.n}. Winner takes the belt home.`]));
-    out.push(`${a.n} (seed ${tSeed(a)}) got here past ${op(a)}. ${b.n} (seed ${tSeed(b)}) went through ${op(b)}.`);
-    out.push(P(["Watch to the end to see who takes it. Called it from Day 1? Prove it in the comments.","Who takes the belt? Lock in your pick in the comments before you watch.","Last chance to call it. Who's your champion?"],1));
-    return out.join("\n\n")+"\n\n"+tags.concat("#GrandFinal").join(" ")}
-  out.push(P([`Fight Night Tournament, Day ${d}: the ${RN.toLowerCase()}. ${n} fighters, ${n/2} go home.`,`Day ${d}. ${RN}. ${n} in, ${n/2} out.`,`${RN} day at the Fight Night Tournament. ${n/2} fights, no second chances.`,`Day ${d} of the Fight Night Tournament. ${RN}. Let's go.`,`${n} fighters left standing. After today, ${n/2}.`]));
-  if(rk===0){const tp=pairs.find(p=>tSeed(p[0])===1||tSeed(p[1])===1);if(tp){const [x,y]=tSeed(tp[0])===1?tp:[tp[1],tp[0]];out.push(`Top seed ${x.n} opens up against ${y.n} (seed ${tSeed(y)}).`)}}
-  else{const bp=pairs.slice().sort((p,q)=>(q[0].p+q[1].p)-(p[0].p+p[1].p))[0];out.push(P([`${bp[0].n} vs ${bp[1].n} is the one to watch.`,`Keep an eye on ${bp[0].n} vs ${bp[1].n}.`,`If you only watch one, make it ${bp[0].n} vs ${bp[1].n}.`],1))}
-  let u=0;for(let i=0;i<n/2;i++)if(tUpset(rk,i))u++;
-  out.push(u>1?P([`${u} results in here nobody saw coming.`,`${u} upsets in one day. The bracket's a mess.`],2):u===1?P(["One result in here nobody saw coming.","One fight in here flips the bracket."],2):P(["The top seeds had a job to do. Did they do it?","No easy fights at this stage.","Watch and see if the favourites earn it."],2));
-  {const nx=RNAME(rk+1,L).toLowerCase();out.push(P([`Stick around to the end for tomorrow's card. Who you got for the ${nx}? Comment below.`,`Tomorrow's card is at the end. Who's your pick for the ${nx}?`,`Watch to the end for who's fighting in the ${nx}. Call it in the comments.`],3))}
-  return out.join("\n\n")+"\n\n"+tags.join(" ")}
+const kHash=t=>[...String(t)].reduce((x,c)=>(x*31+c.charCodeAt(0))>>>0,7);
+function fightTrack(a,b,sv){const A=fInfo(a),B=fInfo(b);if(a&&b&&a.s&&a.s===b.s&&FSPEC[a.s])return FSPEC[a.s];
+  const pool=(FTRK[B.g]||FTRK.A).concat(FTRK[A.g]||FTRK.A).filter(t=>t[0]!==A.song&&t[0]!==B.song);return pool[(kHash(A.n+B.n)+(sv||0))%pool.length]}
+const ts=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const song=I=>I.song?`"${I.song}" (${I.by})`:"a song of your choice";
+const endP=t=>(t=String(t||"").trim(),/[.!?"')]$/.test(t)?t:t+".");
+const capF=t=>t?t[0].toUpperCase()+t.slice(1):t;
+function camTag(t){const x=String(t||"").replace(/\(.*?\)/g,"").replace(/['\u2019.]/g,"").replace(/&/g," and ").replace(/[^A-Za-z0-9 ]+/g," ").trim().split(/\s+/).filter(Boolean).map(w=>w[0].toUpperCase()+w.slice(1)).join("");return x&&x.length<=30&&x!=="YourRoster"?"#"+x:""}
+/* two-line tagline playing on each fighter */
+function kTag(a,b,h){const A=fInfo(a),B=fInfo(b),R=(arr,o)=>arr[(h+(o||0))%arr.length],L=[];
+  const mA=R(A.ms,1),mB=R(B.ms,2);
+  if(mA&&mB)L.push(R([`One brings ${mA}. The other brings ${mB}.`,`One shows up with ${mA}. The other has ${mB} ready to go.`,`One plans on ${mA}. The other is counting on ${mB}.`]));
+  const v=h%2,say=(I,o,vb)=>I.qs.length?`${vb} "${endP(R(I.qs,o))}"`:I.act?`just ${I.act}.`:"";
+  const sA=say(A,3,v?"walks in with":"says"),sB=say(B,4,v?"answers with":"says");
+  if(sA&&sB)L.push(`One ${sA} The other ${sB}`);
+  else if(A.w&&B.w)L.push(`One can't handle ${A.w}. The other can't handle ${B.w}.`);
+  return L}
+function kCorner(f,dot){const I=fInfo(f);if(f&&f.mem){const [m0,m1]=f.mem.map(fInfo),one=m=>/^[A-Z]/.test(m.e||"")?endP(m.e):endP(`${m.n} ${m.e||"walks out"}`);return `${dot} ${one(m0)} ${one(m1)}`}
+  const e=I.e||"walks out to a big reaction",lead=/^[A-Z]/.test(e)?e:`${I.n} ${e}`;
+  return `${dot} ${endP(lead)}${I.w?` Weak spot: ${I.w}.`:""}`}
+const bySide=(x,y)=>x&&y&&x.side==="V"&&y.side!=="V"?[y,x]:[x,y];
+function kTags(list){const out=[];for(const t of list){if(t&&!out.includes(t))out.push(t);if(out.length===5)break}return out.join(" ")}
+function kPlanList(id,items){const ol=$(id);ol.textContent="";items.forEach(t=>{const li=document.createElement("li");const i=t.indexOf(": ");if(i>0&&i<26){const b=document.createElement("b");b.textContent=t.slice(0,i+1);li.append(b,document.createTextNode(" "+t.slice(i+2)))}else li.textContent=t;ol.append(li)})}
+/* TOURNAMENT post kit: one per Day video, winner never in the caption */
+let tKitRk=null,tKitSv=0;
+const tRoundTag=rk=>rk==null?"#Tournament":camTag(RNAME(rk,T.L));
+function tMain(rk){const k=rk==null?0:rk,n=T[k].length;let best=null,bs=-1;for(let i=0;i<n/2;i++){const [x,y]=tPair(k,i),s=x.p+y.p-Math.abs(tSeed(x)-tSeed(y));if(s>bs){bs=s;best=[x,y]}}return bySide(best[0],best[1])}
+function tCaption(rk,sv){const N=T.N,L=T.L,full=rk==null,out=[],h=kHash(String(T.when)+rk)+sv,R=(arr,o)=>arr[(h+(o||0))%arr.length];
+  if(full){const t1=T[0].filter(f=>f.side!=="V").sort((x,y)=>tSeed(x)-tSeed(y))[0],v1=T[0].filter(f=>f.side==="V").sort((x,y)=>tSeed(x)-tSeed(y))[0];
+    out.push("🏆 FIGHT NIGHT TOURNAMENT 🏆");
+    out.push(`${N} enter. 1 leaves.\n`+R(["Every fight, start to finish, in one Reel.","The whole bracket in one go. No waiting a week."]));
+    if(t1&&v1)out.push(kCorner(t1,"🔵")+"\n"+kCorner(v1,"🔴"));
+    out.push("Only one walks out with the belt.");out.push("👇 Pick your champion before you hit play.");out.push("🎬 The whole tournament in the Reel");
+    return out.join("\n\n")+"\n\n"+kTags(["#FightNight","#FightNightTournament","#Tournament","#DreamMatchup","#WhoWins"])}
+  const RN=RNAME(rk,L),d=rk+1,n=T[rk].length,[a,b]=tMain(rk),A=fInfo(a),B=fInfo(b);
+  if(rk===L-1){out.push(`🏆 FIGHT NIGHT TOURNAMENT: GRAND FINAL 🏆`);out.push(`${A.em}${B.em} ${a.n} vs ${b.n}`);
+    const tg=kTag(a,b,h);if(tg.length)out.push(tg.join("\n"));
+    const road=f=>tPath(f).filter(s=>s.k<rk).map(s=>s.o.n);
+    out.push(kCorner(a,"🔵")+` Seed ${tSeed(a)}, through ${tAnd(road(a))}.\n`+kCorner(b,"🔴")+` Seed ${tSeed(b)}, through ${tAnd(road(b))}.`);
+    out.push("Only one walks out with the belt.");out.push("👇 Who you got? Comment before you hit play.");out.push("🎬 The grand final in the Reel");
+    return out.join("\n\n")+"\n\n"+kTags(["#FightNight","#FightNightTournament","#GrandFinal",camTag(a.n),camTag(b.n)])}
+  out.push(`🏆 FIGHT NIGHT TOURNAMENT: DAY ${d} 🏆`);
+  out.push((rk===0?`${N} enter. 1 leaves.`:`${n} left. ${n/2} go home.`)+"\n"+R([`${n/2} fights today. No second chances.`,`${RN} day. ${n/2} go home tonight.`,`${n/2} fights, ${n/2} winners, ${n/2} long walks back to the change rooms.`]));
+  out.push(`${A.em}${B.em} Main event: ${a.n} vs ${b.n}\n`+kTag(a,b,h).join("\n"));
+  out.push(kCorner(a,"🔵")+"\n"+kCorner(b,"🔴"));
+  out.push("Only one walks out of this arena.");out.push("👇 Who you got? Comment before you hit play.");out.push(`🎬 ${RN} in the Reel`);
+  return out.join("\n\n")+"\n\n"+kTags(["#FightNight","#FightNightTournament",tRoundTag(rk),"#DreamMatchup","#WhoWins"])}
+function tMusic(rk,sv){let pl;try{pl=tPlan(rk)}catch(e){return[]}const L=[],full=rk==null;
+  const [a,b]=tMain(rk),A=fInfo(a),F=fightTrack(a,b,sv),start=pl.ms[0].t0,rev=m=>m.t0+pl.per*.4;
+  L.push(`0:00 to 0:02: Boxing bell ring. Search "boxing bell" in sounds.`);
+  L.push(`0:00 to ${ts(start)}: ${song(A)} for the ${full?"intro":"Day intro"} and the bracket. ${a.n} is the main event.`);
+  const ups=pl.ms.filter(m=>tUpset(m.k,m.i));const key=ups.length?ups[0]:pl.ms[pl.ms.length-1];const kw=T[key.k+1][key.i];
+  L.push(`${ts(start)} to ${ts(pl.champ)}: "${F[0]}" (${F[1]}) ${pl.ms.length===1?"for the grand final bout card.":`for the ${pl.ms.length} bout cards. A new one lands about every ${Math.round(pl.per)} seconds, and each result shows ${pl.per*.4<1.6?"a second":"two seconds"} in.`}`);
+  L.push(`${ts(rev(key))}: ${ups.length?`Upset alert, ${kw.n} wins here.`:pl.ms.length===1?`${kw.n} wins it here.`:`${kw.n} wins the last bout here.`} Line the biggest hit of the song up with it.`);
+  if(pl.fin){const c=T[T.L][0],C=fInfo(c);L.push(`${ts(pl.champ)} to ${ts(pl.total)}: ${song(C)} for ${c.n}'s champion moment and the confetti.`)}
+  else{const nx=tMain(rk+1),N=fInfo(nx[0]);L.push(`${ts(pl.champ)} to ${ts(pl.total)}: ${song(N)} under the bracket and the TOMORROW card. ${nx[0].n} vs ${nx[1].n} headlines tomorrow.`)}
+  L.push(`One track only? Use "${F[0]}" on its own and start it so the drop lands at ${ts(rev(key))}.`);
+  return L}
 function tKitShow(rk){if(!T)return;if(rk!==tKitRk){tKitRk=rk;tKitSv=0}const k=$("tKit");k.hidden=false;
   $("tKitH").textContent=rk==null?"Post kit: whole tournament":`Post kit: Day ${rk+1}, ${RNAME(rk,T.L)}`;
-  $("tCap").textContent=tCaption(rk,tKitSv);const M=TMUS[rk==null?0:rk===T.L-1?1:rk===0?4:T.L-rk]||TMUS[4];$("tMusV").textContent=M.v;
-  const q=$("tMusQ");q.textContent="";M.q.forEach(x=>q.append(mk("span","",x)));
-  $("tMusT").textContent="In Instagram or TikTok, tap the music button and search one of these. Start the song so the beat drops around 5 seconds in, when the first fight card lands.";
+  $("tCap").textContent=tCaption(rk,tKitSv);let tot=0;try{tot=tPlan(rk).total}catch(e){}$("tPlanH").textContent=`Music plan (${ts(tot)})`;kPlanList("tPlan",tMusic(rk,tKitSv));
   $("tCopy").textContent="Copy caption"}
 async function tCopyCap(ci,bi){ci=typeof ci==="string"?ci:"tCap";bi=bi||"tCopy";const t=$(ci).textContent,b=$(bi);let ok=false;
   try{await navigator.clipboard.writeText(t);ok=true}catch(e){const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.append(ta);ta.select();try{ok=document.execCommand("copy")}catch(_){}ta.remove()}
@@ -5564,23 +6129,31 @@ async function cSave(blob,name){if(!CDL)return null;
 /* THE POSTS PANEL */
 let slides=[],vid=null;
 const pmsg=t=>{$("pMsg").textContent=t};
-/* POST KIT for single fights: no spoilers */
-let pCapSv=0;
-const camTag=t=>{const x=String(t||"").replace(/['\u2019]/g,"").replace(/&/g," and ").replace(/[^A-Za-z0-9 ]+/g," ").trim().split(/\s+/).map(w=>w[0].toUpperCase()+w.slice(1)).join("");return x&&x.length<=26&&x!=="YourRoster"?"#"+x:""};
-function pCaption(P,sv){const a=P.a,b=P.b,h=Math.abs([...a.n+b.n].reduce((x,c)=>x+c.charCodeAt(0),0))+sv,R=(arr,o)=>arr[(h+(o||0))%arr.length],out=[];
-  out.push(R([`Fight Night: ${a.n} vs ${b.n}.`,`${a.n} vs ${b.n}. Who walks out with the win?`,`Tonight on Fight Night, ${a.n} takes on ${b.n}.`,`${a.n} vs ${b.n}. Somebody's going home sore.`,`Fight Night is back. ${a.n} vs ${b.n}.`,`New fight just dropped. ${a.n} vs ${b.n}.`,`${a.n} and ${b.n} finally settle it.`]));
-  if(P.tag)out.push("Tag team rules. Two on two, one winning team.");
-  else if(a.s&&b.s&&a.s!==b.s&&a.s!=="Your roster"&&b.s!=="Your roster")out.push(R([`${a.s} vs ${b.s}. Two worlds, one ring.`,`${a.s} meets ${b.s}. Nobody asked for this crossover, but here we are.`,`${a.s} vs ${b.s}. The matchup nobody saw coming.`,`When ${a.s} runs into ${b.s}, this happens.`],1));
-  else if(a.s&&a.s===b.s&&a.s!=="Your roster")out.push(R([`All ${a.s}, and it's been a long time coming.`,`Same world, bad blood. ${a.s} settles it in the ring.`],1));
-  const gap=Math.abs((a.p||0)-(b.p||0));
-  out.push(gap>=20?R(["On paper this one isn't close. On paper.","One of these two is a big favourite. Watch anyway.","Everyone's picking the favourite. Careful.","David vs Goliath, Fight Night style."],2):gap<=5?R(["Dead even on paper. Anything can happen.","Too close to call. Go on, try.","Flip a coin. Seriously.","Could go either way. The comments on this one will be a mess."],2):a.side!==b.side?R(["Blue corner vs red corner. Pick a side.","Good guy vs bad guy. Who are you backing?"],2):R(["Same corner, different plans.","No friends in the ring."],2));
-  const f=P.how||"";out.push(/KNOCK|TKO/.test(f)?R(["Spoiler: it doesn't go the distance.","Short night for somebody.","Somebody doesn't hear the final bell."],4):/DECISION/.test(f)?R(["This one goes all the way to the judges.","Nobody gets finished. The judges have the final say.","Every round, all the way to the scorecards."],4):/FORFEIT|DISQ/.test(f)?R(["Nobody saw this ending coming.","Not the ending anyone planned."],4):"");
-  out.push(R(["Who you got? Comment before you watch.","Call it in the comments, then watch to the end.","Drop your pick below before you watch.","Wrong answers only: who wins?","Tag a mate who'd pick wrong."],3));
-  const tags=["#FightNight","#WhoWouldWin"];if(!P.tag){const x=camTag(a.s),y=camTag(b.s);if(x)tags.push(x);if(y&&y!==x)tags.push(y)}
-  return out.filter(Boolean).join("\n\n")+"\n\n"+tags.join(" ")}
-function pKitShow(){if(!post)return;$("pCap").textContent=pCaption(post,pCapSv);const gap=Math.abs((post.a.p||0)-(post.b.p||0));
-  const M=post.tag?TMUS[3]:gap>=20?TMUS[1]:gap<=5?TMUS[2]:TMUS[5];$("pMusV").textContent=M.v;const q=$("pMusQ");q.textContent="";M.q.forEach(x=>q.append(mk("span","",x)));$("pCopy").textContent="Copy caption"}
-async function openPosts(){if(!post)return;pCapSv=Math.floor(Math.random()*12);const pn=$("posts");pn.hidden=false;let framed=false;try{framed=window.top!==window}catch(e){framed=true}$("pFrame").hidden=!framed||!!CDL;document.body.style.overflow="hidden";
+/* SINGLE FIGHT post kit */
+let pCapSv=0,pKitFull=true;
+function pCaption(P,sv){const a=P.a,b=P.b,A=fInfo(a),B=fInfo(b),h=kHash(a.n+b.n)+sv,out=[];
+  out.push(`${A.em}${B.em} ${a.n} vs ${b.n}`);
+  const tg=kTag(a,b,h);if(tg.length)out.push(tg.join("\n"));
+  {const [x,y]=bySide(a,b);out.push(kCorner(x,"🔵")+"\n"+kCorner(y,"🔴"))}
+  out.push("Only one walks out of this arena.");
+  out.push("👇 Who you got? Comment before you hit play.");
+  out.push("🎬 Full fight in the Reel");
+  const tags=P.tag?["#FightNight","#TagTeam","#DreamMatchup","#WhoWins","#2v2"]:["#FightNight",camTag(a.n),camTag(b.n),"#DreamMatchup","#WhoWins","#WhoWouldWin"];
+  return out.join("\n\n")+"\n\n"+kTags(tags)}
+function pTimes(P,full){try{const pl=bcPlan(P,full),fin=pl.it.find(x=>x.tag==="THE FINISH");
+  return{IN:pl.IN,fe:pl.fe,fin:fin?fin.t0:Math.max(pl.IN,pl.fe-1.5),total:pl.total,rds:pl.it.filter(x=>x.kind==="rd"&&x.r>1).map(x=>[x.r,x.t0])}}catch(e){return null}}
+function pMusic(P,full,sv){const a=P.a,b=P.b,A=fInfo(a),B=fInfo(b),w=P.wi===0?a:b,W=fInfo(w),F=fightTrack(a,b,sv),T=pTimes(P,full);if(!T)return[];
+  const wd=T.IN*.37,L=[];
+  L.push(`0:00 to 0:02: Boxing bell ring. Search "boxing bell" in sounds.`);
+  L.push(`0:00 to ${ts(T.IN)}: Walkouts. ${song(A)} for ${a.n}, then switch to ${song(B)} at ${ts(wd)} for ${b.n}.`);
+  const rd=T.rds.length?" Round "+T.rds.map(r=>`${r[0]} starts at ${ts(r[1])}`).join(", round ")+".":"";
+  L.push(`${ts(T.IN)} to ${ts(T.fe)}: "${F[0]}" (${F[1]}) for the fight.${rd} Line the biggest hit of the song up with the finish at ${ts(T.fin)}.`);
+  L.push(`${ts(T.fe)} to ${ts(T.total)}: ${song(W)} for ${w.n}'s win and the end card.`);
+  L.push(`One track only? Use "${F[0]}" on its own and start it so the drop lands at ${ts(T.fin)}.`);
+  return L}
+function pKitShow(){if(!post)return;$("pCap").textContent=pCaption(post,pCapSv);
+  $("pPlanH").textContent=`Music plan (${pKitFull?"full fight":"quick one"}, ${ts((pTimes(post,pKitFull)||{total:0}).total)})`;kPlanList("pPlan",pMusic(post,pKitFull,pCapSv));$("pCopy").textContent="Copy caption"}
+async function openPosts(){if(!post)return;pCapSv=Math.floor(Math.random()*12);pKitFull=true;const pn=$("posts");pn.hidden=false;let framed=false;try{framed=window.top!==window}catch(e){framed=true}$("pFrame").hidden=!framed||!!CDL;document.body.style.overflow="hidden";
   $("pTitle").textContent=post.a.n+" vs "+post.b.n;try{pKitShow()}catch(e){}$("pGrid").innerHTML="";pmsg("Drawing the slides...");
   vid=null;$("pVid").hidden=true;$("pVidBox").hidden=true;for(const [id,tx] of [["pRec","Record the quick one"],["pFull","Record the full fight"]]){$(id).disabled=false;$(id).textContent=tx}$("pSaveV").hidden=true;
   for(const s of slides)URL.revokeObjectURL(s.url);slides=await makeSlides(post);
@@ -5609,8 +6182,8 @@ async function recVid(full){SFX.unlock();const b=$(full?"pFull":"pRec"),o=$(full
   if(vid){URL.revokeObjectURL(vid.url);vid=null}$("pVid").hidden=true;$("pSaveV").hidden=true;$("pVidBox").hidden=false;
   const label=full?"Record the full fight":"Record the quick one";
   try{vid=await recordVideo(post,$("pCan"),k=>{b.textContent="Building... "+Math.round(k*100)+"%";$("pBar").style.width=(k*100)+"%"},full);
-    $("pVidBox").hidden=true;const v=$("pVid");v.src=vid.url;v.hidden=false;$("pSaveV").hidden=false;b.textContent=full?"Record the full fight again":"Record the quick one again";
-    pmsg((full?"Full fight":"Quick")+" video done ("+vid.ext.toUpperCase()+", no sound so you can add the music pick in Instagram). Tap Save the video, then Copy caption.")}
+    $("pVidBox").hidden=true;const v=$("pVid");v.src=vid.url;v.hidden=false;$("pSaveV").hidden=false;b.textContent=full?"Record the full fight again":"Record the quick one again";pKitFull=!!full;try{pKitShow()}catch(e){}
+    pmsg((full?"Full fight":"Quick")+" video done ("+vid.ext.toUpperCase()+", no sound, music plan is under Post kit). Tap Save the video, then Copy caption.")}
   catch(e){$("pVidBox").hidden=true;b.textContent=label;pmsg("This browser can't record video. Try Safari on your iPhone, or Chrome on a computer.")}
   b.disabled=o.disabled=false}
 $("pRec").addEventListener("click",()=>recVid(false));
@@ -5918,6 +6491,9 @@ header p{font-size:14px;letter-spacing:.02em}
 .tmus .tq{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .tmus .tq span{background:#2a1300;border:2px solid var(--gold);color:var(--gold);font-weight:800;font-size:13px;padding:3px 10px}
 .tmus small{display:block;color:var(--dim);font-size:12.5px}
+.tplan{margin:8px 0 0;padding-left:20px;display:grid;gap:8px}
+.tplan li{font-size:13.5px;line-height:1.45;color:#ffe9c7}
+.tplan li b{display:inline;font:800 13.5px Rubik,sans-serif;color:var(--gold);margin:0}
 .tshare [hidden]{display:none!important}
 .tshare .tsub{font:900 11px/1 Rubik,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin:14px 0 8px}
 .tdays button{flex:1 1 calc(50% - 10px);min-width:140px}
