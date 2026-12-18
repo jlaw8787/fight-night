@@ -292,6 +292,13 @@ header{position:relative}
    <div class="precbox" id="pVidBox" hidden><canvas id="pCan" width="1080" height="1920"></canvas><div class="pbar"><i id="pBar"></i></div></div>
    <video class="pvid" id="pVid" hidden controls playsinline loop muted></video>
   </section>
+  <section class="psec">
+   <h3>Post kit</h3>
+   <p>Caption and a sound for this fight. Works for the carousel or the video. It never gives away the winner.</p>
+   <pre class="tcap" id="pCap"></pre>
+   <div class="pbtns"><button class="main" id="pCopy">Copy caption</button><button class="sm" id="pCapNew">Another caption</button></div>
+   <div class="tmus"><b>Music pick</b><span id="pMusV"></span><div class="tq" id="pMusQ"></div><small>In Instagram or TikTok, tap the music button and search one of these. Start the song so the beat kicks in as the fight starts.</small></div>
+  </section>
   <p class="pmsg" id="pMsg" aria-live="polite"></p>
   <p class="psec" id="pFrame" hidden style="color:var(--ink);font-size:15px">This preview window blocks saving files. To save the slides and video to your phone, open the live site: <a href="https://jlaw8787.github.io/fight-night" style="color:var(--gold)">jlaw8787.github.io/fight-night</a></p>
  </div>
@@ -4808,6 +4815,7 @@ const TMUS={4:{v:"Retro arcade energy to kick things off.",q:["8 bit fight","arc
   3:{v:"Punchy hype beat. The stakes are going up.",q:["boxing walkout","hype beat","workout trap"]},
   2:{v:"Big dramatic build, movie trailer style.",q:["epic trailer","cinematic drums","dramatic build up"]},
   1:{v:"Boss battle. Go as epic as it gets.",q:["epic orchestral","boss battle","final battle"]},
+  5:{v:"Classic arcade fight energy.",q:["8 bit fight","arcade battle","fighting game"]},
   0:{v:"A victory anthem that builds to the champion.",q:["victory theme","epic anthem","champion"]}};
 let tKitRk=null,tKitSv=0;
 const tAnd=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
@@ -4837,10 +4845,10 @@ function tKitShow(rk){if(!T)return;if(rk!==tKitRk){tKitRk=rk;tKitSv=0}const k=$(
   const q=$("tMusQ");q.textContent="";M.q.forEach(x=>q.append(mk("span","",x)));
   $("tMusT").textContent="In Instagram or TikTok, tap the music button and search one of these. Start the song so the beat drops around 5 seconds in, when the first fight card lands.";
   $("tCopy").textContent="Copy caption"}
-async function tCopyCap(){const t=$("tCap").textContent,b=$("tCopy");let ok=false;
+async function tCopyCap(ci,bi){ci=typeof ci==="string"?ci:"tCap";bi=bi||"tCopy";const t=$(ci).textContent,b=$(bi);let ok=false;
   try{await navigator.clipboard.writeText(t);ok=true}catch(e){const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.append(ta);ta.select();try{ok=document.execCommand("copy")}catch(_){}ta.remove()}
   b.textContent=ok?"Copied":"Press and hold the caption to copy";setTimeout(()=>{b.textContent="Copy caption"},1800)}
-$("tCopy").addEventListener("click",tCopyCap);
+$("tCopy").addEventListener("click",()=>tCopyCap("tCap","tCopy"));
 $("tCapNew").addEventListener("click",()=>{tKitSv++;tKitShow(tKitRk)});
 $("tVid").addEventListener("click",()=>tMake(null,$("tVid")));
 $("tSaveV").addEventListener("click",()=>{if(tVid)tSaveFile(tVid,"If nothing downloaded, press and hold the video and pick Save to Photos.")});
@@ -5556,8 +5564,23 @@ async function cSave(blob,name){if(!CDL)return null;
 /* THE POSTS PANEL */
 let slides=[],vid=null;
 const pmsg=t=>{$("pMsg").textContent=t};
-async function openPosts(){if(!post)return;const pn=$("posts");pn.hidden=false;let framed=false;try{framed=window.top!==window}catch(e){framed=true}$("pFrame").hidden=!framed||!!CDL;document.body.style.overflow="hidden";
-  $("pTitle").textContent=post.a.n+" vs "+post.b.n;$("pGrid").innerHTML="";pmsg("Drawing the slides...");
+/* POST KIT for single fights: no spoilers */
+let pCapSv=0;
+const camTag=t=>{const x=String(t||"").replace(/&/g," and ").replace(/[^A-Za-z0-9 ]+/g," ").trim().split(/\s+/).map(w=>w[0].toUpperCase()+w.slice(1)).join("");return x&&x.length<=26&&x!=="YourRoster"?"#"+x:""};
+function pCaption(P,sv){const a=P.a,b=P.b,h=Math.abs([...a.n+b.n].reduce((x,c)=>x+c.charCodeAt(0),0))+sv,R=(arr,o)=>arr[(h+(o||0))%arr.length],out=[];
+  out.push(R([`Fight Night: ${a.n} vs ${b.n}.`,`${a.n} vs ${b.n}. Who walks out with the win?`,`Tonight on Fight Night, ${a.n} takes on ${b.n}.`]));
+  if(P.tag)out.push("Tag team rules. Two on two, one winning team.");
+  else if(a.s&&b.s&&a.s!==b.s&&a.s!=="Your roster"&&b.s!=="Your roster")out.push(R([`${a.s} vs ${b.s}. Two worlds, one ring.`,`${a.s} meets ${b.s}. Nobody asked for this crossover, but here we are.`],1));
+  const gap=Math.abs((a.p||0)-(b.p||0));
+  out.push(gap>=20?R(["On paper this one isn't close. On paper.","One of these two is a big favourite. Watch anyway."],2):gap<=5?R(["Dead even on paper. Anything can happen.","Too close to call. Go on, try."],2):a.side!==b.side?"Blue corner vs red corner. Pick a side.":"Same corner, different plans.");
+  const f=P.how||"";out.push(/KNOCK|TKO/.test(f)?"Spoiler: it doesn't go the distance.":/DECISION/.test(f)?"This one goes all the way to the judges.":/FORFEIT|DISQ/.test(f)?"Nobody saw this ending coming.":"");
+  out.push(R(["Who you got? Comment before you watch.","Call it in the comments, then watch to the end."],3));
+  const tags=["#FightNight","#WhoWouldWin"];if(!P.tag){const x=camTag(a.s),y=camTag(b.s);if(x)tags.push(x);if(y&&y!==x)tags.push(y)}
+  return out.filter(Boolean).join("\n\n")+"\n\n"+tags.join(" ")}
+function pKitShow(){if(!post)return;$("pCap").textContent=pCaption(post,pCapSv);const gap=Math.abs((post.a.p||0)-(post.b.p||0));
+  const M=post.tag?TMUS[3]:gap>=20?TMUS[1]:gap<=5?TMUS[2]:TMUS[5];$("pMusV").textContent=M.v;const q=$("pMusQ");q.textContent="";M.q.forEach(x=>q.append(mk("span","",x)));$("pCopy").textContent="Copy caption"}
+async function openPosts(){if(!post)return;pCapSv=Math.floor(Math.random()*12);const pn=$("posts");pn.hidden=false;let framed=false;try{framed=window.top!==window}catch(e){framed=true}$("pFrame").hidden=!framed||!!CDL;document.body.style.overflow="hidden";
+  $("pTitle").textContent=post.a.n+" vs "+post.b.n;try{pKitShow()}catch(e){}$("pGrid").innerHTML="";pmsg("Drawing the slides...");
   vid=null;$("pVid").hidden=true;$("pVidBox").hidden=true;for(const [id,tx] of [["pRec","Record the quick one"],["pFull","Record the full fight"]]){$(id).disabled=false;$(id).textContent=tx}$("pSaveV").hidden=true;
   for(const s of slides)URL.revokeObjectURL(s.url);slides=await makeSlides(post);
   slides.forEach((s,i)=>{const b=document.createElement("button");b.type="button";b.className="thumb";b.setAttribute("aria-label","Slide "+(i+1));
@@ -5586,10 +5609,12 @@ async function recVid(full){SFX.unlock();const b=$(full?"pFull":"pRec"),o=$(full
   const label=full?"Record the full fight":"Record the quick one";
   try{vid=await recordVideo(post,$("pCan"),k=>{b.textContent="Building... "+Math.round(k*100)+"%";$("pBar").style.width=(k*100)+"%"},full);
     $("pVidBox").hidden=true;const v=$("pVid");v.src=vid.url;v.hidden=false;$("pSaveV").hidden=false;b.textContent=full?"Record the full fight again":"Record the quick one again";
-    pmsg((full?"Full fight":"Quick")+" video done ("+vid.ext.toUpperCase()+", no sound so you can add music in Instagram). Tap Save the video.")}
+    pmsg((full?"Full fight":"Quick")+" video done ("+vid.ext.toUpperCase()+", no sound so you can add the music pick in Instagram). Tap Save the video, then Copy caption.")}
   catch(e){$("pVidBox").hidden=true;b.textContent=label;pmsg("This browser can't record video. Try Safari on your iPhone, or Chrome on a computer.")}
   b.disabled=o.disabled=false}
 $("pRec").addEventListener("click",()=>recVid(false));
+$("pCopy").addEventListener("click",()=>tCopyCap("pCap","pCopy"));
+$("pCapNew").addEventListener("click",()=>{pCapSv++;pKitShow()});
 $("pFull").addEventListener("click",()=>recVid(true));
 {const show=()=>{$("spd").textContent=spd+"x";$("slw").disabled=spd===SPEEDS[0];$("fst").disabled=spd===SPEEDS[SPEEDS.length-1]},
   mv=d=>{spd=SPEEDS[Math.max(0,Math.min(SPEEDS.length-1,SPEEDS.indexOf(spd)+d))];try{localStorage.setItem("fn_spd",spd)}catch(e){}show()};
