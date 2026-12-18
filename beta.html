@@ -4546,14 +4546,14 @@ const tSeed=f=>T&&f&&T.seed?T.seed[f.n]:0;
 /* bracket thumbnails: small TMDB posters, initials until they load */
 function tThumb(f,big){const d=mk("div","tb-th"+(big?" big":"")+(f?" "+f.side:""));if(!f){d.textContent="?";return d}
   d.textContent=initials(f.n);const id=TMDB[f.n];
-  if(id)tmGet(id).then(p=>{if(!p)return;const im=new Image();im.alt="";im.decoding="async";im.onload=()=>{d.textContent="";d.append(im);d.classList.add("pic")};im.src="https://image.tmdb.org/t/p/"+(big?"w342":"w92")+p}).catch(()=>{});
+  if(id)tmGet(id).then(p=>{if(!p)return;const im=new Image();im.alt="";im.decoding="async";im.onload=()=>{d.textContent="";d.append(im);d.classList.add("pic")};im.src="https://image.tmdb.org/t/p/"+(big?"w342":"w185")+p}).catch(()=>{});
   return d}
 function tMatch(k,i,cur){const[a,b]=tPair(k,i),w=T[k+1][i],r=T.res[k][i];
   const m=mk("div","tb-m"+(cur&&cur.k===k&&cur.i===i?" now":"")+(w?" done":""));
   for(const f of [a,b]){const row=mk("div","tb-f"+(f?" "+f.side:" tbd")+(w&&f?(w===f?" w":" l"):""));
     if(!f)row.append(tThumb(null),mk("span","tb-n","To be decided"));
-    else{row.append(tThumb(f),mk("span","tb-s",String(tSeed(f))),mk("span","tb-n",f.n));
-      if(w===f&&r)row.append(mk("span","tb-how",tHow(r)));
+    else{const tx=mk("div","tb-tx");tx.append(mk("span","tb-s","SEED "+tSeed(f)),mk("span","tb-n",f.n));row.append(tThumb(f),tx);
+      if(w===f&&r)tx.append(mk("span","tb-how",tHow(r)));
       if(w===f&&tUpset(k,i))row.title="Upset";}
     m.append(row)}
   if(w&&tUpset(k,i))m.append(mk("span","tb-up","UPSET"));
@@ -5803,6 +5803,22 @@ header p{font-size:14px;letter-spacing:.02em}
 .tshare .tbtns{margin-bottom:0}
 .tshare [hidden]{display:none!important}
 .tshare button:disabled{opacity:.55;cursor:default}
+/* BRACKET POSTERS: posters lead every slot */
+.tb{gap:34px}
+.tb-col{width:200px}
+.tb-f{min-height:96px;gap:10px;padding:6px 0;align-items:center}
+.tb-th{width:60px;height:90px;font-size:14px;box-shadow:0 0 0 2px rgba(255,255,255,.08) inset}
+.tb-th.pic{background:#000}
+.tb-tx{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.tb-s{text-align:left;min-width:0;letter-spacing:.08em}
+.tb-n{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:14px;font-weight:700;line-height:1.15}
+.tb-f.w .tb-th{box-shadow:0 0 0 3px var(--gold),0 0 14px rgba(255,210,63,.5)}
+.tb-f.l{opacity:1}.tb-f.l .tb-th{filter:grayscale(1) brightness(.45)}.tb-f.l .tb-n,.tb-f.l .tb-s{opacity:.5}
+.tb-f.tbd .tb-th{width:60px;height:90px;background:rgba(0,0,0,.3);box-shadow:0 0 0 2px #34204a inset;color:#7d6a92}
+.tb-last{width:190px}
+.tb-crown .tb-th.big{width:150px;height:225px;font-size:40px;box-shadow:0 0 0 3px var(--gold),0 0 30px rgba(255,210,63,.45)}
+.tb-crown:not(.on) .tb-th.big{box-shadow:0 0 0 2px #5a3a7a inset}
+
 </style>
 </body>
 </html>
