@@ -4822,22 +4822,22 @@ const tAnd=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-
 function tCaption(rk,sv){const N=T.N,L=T.L,full=rk==null,h=Math.abs(Math.floor(Number(T.when)||0)/1000|0)%997+sv+(full?50:rk*7);
   const P=(a,o)=>a[(h+(o||0))%a.length],tags=["#FightNight","#FightNightTournament","#WhoWouldWin"],out=[];
   if(full){const s1=T[0].find(f=>tSeed(f)===1);
-    out.push(P([`The whole Fight Night Tournament, start to finish. ${N} fighters, one belt.`,`${N} fighters went in. One walked out with the belt. Here's every fight.`,`Fight Night Tournament, the full run. ${N} in, 1 out.`]));
-    if(s1)out.push(P([`${s1.n} came in as the top seed. Did the favourite hold on?`,`Top seed was ${s1.n}. Guess the champion before the end.`],1));
-    out.push(P(["Watch to the end for the champion. Did you call it?","Call your champion in the comments before it ends."],2));
+    out.push(P([`The whole Fight Night Tournament, start to finish. ${N} fighters, one belt.`,`${N} fighters went in. One walked out with the belt. Here's every fight.`,`Fight Night Tournament, the full run. ${N} in, 1 out.`,`Every fight, every upset, one champion. ${N} fighters, start to finish.`]));
+    if(s1)out.push(P([`${s1.n} came in as the top seed. Did the favourite hold on?`,`Top seed was ${s1.n}. Guess the champion before the end.`,`${s1.n} was the one to beat. Was it enough?`],1));
+    out.push(P(["Watch to the end for the champion. Did you call it?","Call your champion in the comments before it ends.","Pick your champion now, then see if you're right."],2));
     return out.join("\n\n")+"\n\n"+tags.join(" ")}
   const RN=RNAME(rk,L),d=rk+1,n=T[rk].length,pairs=[];for(let i=0;i<n/2;i++)pairs.push(tPair(rk,i));
   if(rk===L-1){const [a,b]=pairs[0],op=f=>tAnd(tPath(f).filter(s=>s.k<rk).map(s=>s.o.n));
-    out.push(P([`GRAND FINAL. ${a.n} vs ${b.n}. One belt.`,`Fight Night Tournament, Day ${d}: the grand final. Two left, one belt.`,`Day ${d}. This is it. ${a.n} vs ${b.n} for the belt.`]));
+    out.push(P([`GRAND FINAL. ${a.n} vs ${b.n}. One belt.`,`Fight Night Tournament, Day ${d}: the grand final. Two left, one belt.`,`Day ${d}. This is it. ${a.n} vs ${b.n} for the belt.`,`${a.n} vs ${b.n}. Winner takes the belt home.`]));
     out.push(`${a.n} (seed ${tSeed(a)}) got here past ${op(a)}. ${b.n} (seed ${tSeed(b)}) went through ${op(b)}.`);
-    out.push(P(["Watch to the end to see who takes it. Called it from Day 1? Prove it in the comments.","Who takes the belt? Lock in your pick in the comments before you watch."],1));
+    out.push(P(["Watch to the end to see who takes it. Called it from Day 1? Prove it in the comments.","Who takes the belt? Lock in your pick in the comments before you watch.","Last chance to call it. Who's your champion?"],1));
     return out.join("\n\n")+"\n\n"+tags.concat("#GrandFinal").join(" ")}
-  out.push(P([`Fight Night Tournament, Day ${d}: the ${RN.toLowerCase()}. ${n} fighters, ${n/2} go home.`,`Day ${d}. ${RN}. ${n} in, ${n/2} out.`,`${RN} day at the Fight Night Tournament. ${n/2} fights, no second chances.`]));
+  out.push(P([`Fight Night Tournament, Day ${d}: the ${RN.toLowerCase()}. ${n} fighters, ${n/2} go home.`,`Day ${d}. ${RN}. ${n} in, ${n/2} out.`,`${RN} day at the Fight Night Tournament. ${n/2} fights, no second chances.`,`Day ${d} of the Fight Night Tournament. ${RN}. Let's go.`,`${n} fighters left standing. After today, ${n/2}.`]));
   if(rk===0){const tp=pairs.find(p=>tSeed(p[0])===1||tSeed(p[1])===1);if(tp){const [x,y]=tSeed(tp[0])===1?tp:[tp[1],tp[0]];out.push(`Top seed ${x.n} opens up against ${y.n} (seed ${tSeed(y)}).`)}}
-  else{const bp=pairs.slice().sort((p,q)=>(q[0].p+q[1].p)-(p[0].p+p[1].p))[0];out.push(P([`${bp[0].n} vs ${bp[1].n} is the one to watch.`,`Keep an eye on ${bp[0].n} vs ${bp[1].n}.`],1))}
+  else{const bp=pairs.slice().sort((p,q)=>(q[0].p+q[1].p)-(p[0].p+p[1].p))[0];out.push(P([`${bp[0].n} vs ${bp[1].n} is the one to watch.`,`Keep an eye on ${bp[0].n} vs ${bp[1].n}.`,`If you only watch one, make it ${bp[0].n} vs ${bp[1].n}.`],1))}
   let u=0;for(let i=0;i<n/2;i++)if(tUpset(rk,i))u++;
-  out.push(u>1?`${u} results in here nobody saw coming.`:u===1?"One result in here nobody saw coming.":P(["The top seeds had a job to do. Did they do it?","No easy fights at this stage."],2));
-  out.push(`Stick around to the end for tomorrow's card. Who you got for the ${RNAME(rk+1,L).toLowerCase()}? Comment below.`);
+  out.push(u>1?P([`${u} results in here nobody saw coming.`,`${u} upsets in one day. The bracket's a mess.`],2):u===1?P(["One result in here nobody saw coming.","One fight in here flips the bracket."],2):P(["The top seeds had a job to do. Did they do it?","No easy fights at this stage.","Watch and see if the favourites earn it."],2));
+  {const nx=RNAME(rk+1,L).toLowerCase();out.push(P([`Stick around to the end for tomorrow's card. Who you got for the ${nx}? Comment below.`,`Tomorrow's card is at the end. Who's your pick for the ${nx}?`,`Watch to the end for who's fighting in the ${nx}. Call it in the comments.`],3))}
   return out.join("\n\n")+"\n\n"+tags.join(" ")}
 function tKitShow(rk){if(!T)return;if(rk!==tKitRk){tKitRk=rk;tKitSv=0}const k=$("tKit");k.hidden=false;
   $("tKitH").textContent=rk==null?"Post kit: whole tournament":`Post kit: Day ${rk+1}, ${RNAME(rk,T.L)}`;
@@ -5566,15 +5566,16 @@ let slides=[],vid=null;
 const pmsg=t=>{$("pMsg").textContent=t};
 /* POST KIT for single fights: no spoilers */
 let pCapSv=0;
-const camTag=t=>{const x=String(t||"").replace(/&/g," and ").replace(/[^A-Za-z0-9 ]+/g," ").trim().split(/\s+/).map(w=>w[0].toUpperCase()+w.slice(1)).join("");return x&&x.length<=26&&x!=="YourRoster"?"#"+x:""};
+const camTag=t=>{const x=String(t||"").replace(/['\u2019]/g,"").replace(/&/g," and ").replace(/[^A-Za-z0-9 ]+/g," ").trim().split(/\s+/).map(w=>w[0].toUpperCase()+w.slice(1)).join("");return x&&x.length<=26&&x!=="YourRoster"?"#"+x:""};
 function pCaption(P,sv){const a=P.a,b=P.b,h=Math.abs([...a.n+b.n].reduce((x,c)=>x+c.charCodeAt(0),0))+sv,R=(arr,o)=>arr[(h+(o||0))%arr.length],out=[];
-  out.push(R([`Fight Night: ${a.n} vs ${b.n}.`,`${a.n} vs ${b.n}. Who walks out with the win?`,`Tonight on Fight Night, ${a.n} takes on ${b.n}.`]));
+  out.push(R([`Fight Night: ${a.n} vs ${b.n}.`,`${a.n} vs ${b.n}. Who walks out with the win?`,`Tonight on Fight Night, ${a.n} takes on ${b.n}.`,`${a.n} vs ${b.n}. Somebody's going home sore.`,`Fight Night is back. ${a.n} vs ${b.n}.`,`New fight just dropped. ${a.n} vs ${b.n}.`,`${a.n} and ${b.n} finally settle it.`]));
   if(P.tag)out.push("Tag team rules. Two on two, one winning team.");
-  else if(a.s&&b.s&&a.s!==b.s&&a.s!=="Your roster"&&b.s!=="Your roster")out.push(R([`${a.s} vs ${b.s}. Two worlds, one ring.`,`${a.s} meets ${b.s}. Nobody asked for this crossover, but here we are.`],1));
+  else if(a.s&&b.s&&a.s!==b.s&&a.s!=="Your roster"&&b.s!=="Your roster")out.push(R([`${a.s} vs ${b.s}. Two worlds, one ring.`,`${a.s} meets ${b.s}. Nobody asked for this crossover, but here we are.`,`${a.s} vs ${b.s}. The matchup nobody saw coming.`,`When ${a.s} runs into ${b.s}, this happens.`],1));
+  else if(a.s&&a.s===b.s&&a.s!=="Your roster")out.push(R([`All ${a.s}, and it's been a long time coming.`,`Same world, bad blood. ${a.s} settles it in the ring.`],1));
   const gap=Math.abs((a.p||0)-(b.p||0));
-  out.push(gap>=20?R(["On paper this one isn't close. On paper.","One of these two is a big favourite. Watch anyway."],2):gap<=5?R(["Dead even on paper. Anything can happen.","Too close to call. Go on, try."],2):a.side!==b.side?"Blue corner vs red corner. Pick a side.":"Same corner, different plans.");
-  const f=P.how||"";out.push(/KNOCK|TKO/.test(f)?"Spoiler: it doesn't go the distance.":/DECISION/.test(f)?"This one goes all the way to the judges.":/FORFEIT|DISQ/.test(f)?"Nobody saw this ending coming.":"");
-  out.push(R(["Who you got? Comment before you watch.","Call it in the comments, then watch to the end."],3));
+  out.push(gap>=20?R(["On paper this one isn't close. On paper.","One of these two is a big favourite. Watch anyway.","Everyone's picking the favourite. Careful.","David vs Goliath, Fight Night style."],2):gap<=5?R(["Dead even on paper. Anything can happen.","Too close to call. Go on, try.","Flip a coin. Seriously.","Could go either way. The comments on this one will be a mess."],2):a.side!==b.side?R(["Blue corner vs red corner. Pick a side.","Good guy vs bad guy. Who are you backing?"],2):R(["Same corner, different plans.","No friends in the ring."],2));
+  const f=P.how||"";out.push(/KNOCK|TKO/.test(f)?R(["Spoiler: it doesn't go the distance.","Short night for somebody.","Somebody doesn't hear the final bell."],4):/DECISION/.test(f)?R(["This one goes all the way to the judges.","Nobody gets finished. The judges have the final say.","Every round, all the way to the scorecards."],4):/FORFEIT|DISQ/.test(f)?R(["Nobody saw this ending coming.","Not the ending anyone planned."],4):"");
+  out.push(R(["Who you got? Comment before you watch.","Call it in the comments, then watch to the end.","Drop your pick below before you watch.","Wrong answers only: who wins?","Tag a mate who'd pick wrong."],3));
   const tags=["#FightNight","#WhoWouldWin"];if(!P.tag){const x=camTag(a.s),y=camTag(b.s);if(x)tags.push(x);if(y&&y!==x)tags.push(y)}
   return out.filter(Boolean).join("\n\n")+"\n\n"+tags.join(" ")}
 function pKitShow(){if(!post)return;$("pCap").textContent=pCaption(post,pCapSv);const gap=Math.abs((post.a.p||0)-(post.b.p||0));
