@@ -4574,11 +4574,12 @@ function tMatch(k,i,cur){const[a,b]=tPair(k,i),w=T[k+1][i],r=T.res[k][i];
     m.append(row)}
   if(w&&tUpset(k,i))m.append(mk("span","tb-up","UPSET"));
   return m}
+const PHB=matchMedia("(max-width:600px)");PHB.addEventListener&&PHB.addEventListener("change",()=>{if(T)tRender()});
 function tRender(){const br=$("bracket");br.innerHTML="";tShareUI();
   const h2=document.querySelector("#tour h2");if(h2)h2.dataset.k=(T?T.N:TSZ)+" ENTER, 1 LEAVES";
   document.querySelectorAll("#tSz button").forEach(b=>b.classList.toggle("on",+b.dataset.n===TSZ));
   if(!T){br.innerHTML='<p class="tempty">No tournament running. Pick 8 or 16 fighters, then start one to draw the bracket.</p>';return}
-  const cur=tFind(),tree=mk("div","tb");
+  const cur=tFind(),tree=mk("div","tb"+(T[T.L][0]?" done":""));
   for(let k=0;k<T.L;k++){const col=mk("div","tb-col"),body=mk("div","tb-body");col.append(mk("h3","",RNAME(k,T.L)));
     for(let i=0;i<T[k+1].length;i+=2){const pr=mk("div","tb-pair"+(T[k+1].length===1?" solo":""));
       for(let j=i;j<Math.min(i+2,T[k+1].length);j++)pr.append(tMatch(k,j,cur));body.append(pr)}
@@ -4586,7 +4587,7 @@ function tRender(){const br=$("bracket");br.innerHTML="";tShareUI();
   const ch=T[T.L][0],cc=mk("div","tb-col tb-last"),cb=mk("div","tb-body"),cr=mk("div","tb-crown"+(ch?" on":""));
   cc.append(mk("h3","","Champion"));cr.append(tThumb(ch,true),mk("small","",ch?"Winner of the belt":"Still up for grabs"),mk("div","disp",ch?ch.n:"?"));cb.append(cr);cc.append(cb);tree.append(cc);
   br.append(tree);
-  const tgt=cur?tree.children[cur.k]:ch?cc:null;if(tgt)requestAnimationFrame(()=>{br.scrollLeft=Math.max(0,tgt.offsetLeft-16)})}
+  const tgt=cur?tree.children[cur.k]:ch?cc:null;if(tgt&&!PHB.matches)requestAnimationFrame(()=>{br.scrollLeft=Math.max(0,tgt.offsetLeft-16)})}
 function tStart(){
   if(fighting||busy)return;
   {const k=$("tKit");if(k)k.hidden=true;tKitRk=null}
@@ -5541,7 +5542,7 @@ function emblem(c,k){c.lineJoin="round";c.lineCap="round";c.fillStyle="#ffd23f";
   else if(k==="X"){[[-30,6,.8],[30,6,.8],[0,-4,1]].forEach(([x,y,s])=>{c.beginPath();c.arc(x,y-14*s,15*s,0,7);go();c.beginPath();c.arc(x,y+30*s,26*s,Math.PI,0);c.closePath();go()})}
   else{for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?20:46;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.closePath();go()}}
 /* badge drawn in a 200 x 300 box, scaled to fit w x h */
-function drawBadge(c,x,y,w,h,f){const s=Math.min(w/200,h/300),hero=f.side!=="V";c.save();c.translate(x+(w-200*s)/2,y+(h-300*s)/2);c.scale(s,s);
+function drawBadge(c,x,y,w,h,f){const s=Math.min(w/200,h/300),hero=f.side!=="V",ph=f.n==="?";c.save();c.translate(x+(w-200*s)/2,y+(h-300*s)/2);c.scale(s,s);
   rr(c,0,0,200,300,18);c.save();c.clip();
   let g=c.createLinearGradient(0,0,120,300);g.addColorStop(0,hero?"#2f8bff":"#ff3b4e");g.addColorStop(1,hero?"#0b2a66":"#5e0716");c.fillStyle=g;c.fillRect(0,0,200,300);
   c.save();c.translate(100,128);c.fillStyle="rgba(255,210,63,.1)";for(let i=0;i<16;i+=2){c.beginPath();c.moveTo(0,0);c.arc(0,0,260,i*Math.PI/8,(i+1)*Math.PI/8);c.closePath();c.fill()}
@@ -5551,14 +5552,14 @@ function drawBadge(c,x,y,w,h,f){const s=Math.min(w/200,h/300),hero=f.side!=="V";
   const tl=k?TAGN[k]:(hero?"HERO":"VILLAIN");c.font=`800 15px ${RF}`;const tw=c.measureText(tl).width+20;
   rr(c,100-tw/2,186,tw,24,12);c.fillStyle="rgba(10,3,20,.7)";c.fill();c.fillStyle="#fff6e6";c.textAlign="center";c.textBaseline="middle";c.fillText(tl,100,199);
   /* monogram crest */
-  c.save();c.translate(14,14);c.beginPath();c.moveTo(0,0);c.lineTo(52,0);c.lineTo(52,36);c.quadraticCurveTo(52,56,26,66);c.quadraticCurveTo(0,56,0,36);c.closePath();
+  if(!ph){c.save();c.translate(14,14);c.beginPath();c.moveTo(0,0);c.lineTo(52,0);c.lineTo(52,36);c.quadraticCurveTo(52,56,26,66);c.quadraticCurveTo(0,56,0,36);c.closePath();
   c.fillStyle=hero?"#0b2a66":"#5e0716";c.fill();c.lineWidth=4;c.strokeStyle="#ffd23f";c.stroke();
-  const ini=f.mem?initials(f.mem[0].n)[0]+"&"+initials(f.mem[1].n)[0]:initials(f.n);c.fillStyle="#fff6e6";c.font=`400 ${ini.length>1?20:26}px ${BF}`;c.textAlign="center";c.textBaseline="middle";c.fillText(ini,26,30);c.restore();
+  const ini=f.mem?initials(f.mem[0].n)[0]+"&"+initials(f.mem[1].n)[0]:initials(f.n);c.fillStyle="#fff6e6";c.font=`400 ${ini.length>1?20:26}px ${BF}`;c.textAlign="center";c.textBaseline="middle";c.fillText(ini,26,30);c.restore()}
   if(f.side==="V"&&f.p>=90){c.save();c.translate(200,0);c.rotate(Math.PI/4);c.fillStyle="#ffd23f";c.fillRect(-60,26,120,26);c.fillStyle="#3b1d00";c.font=`400 16px ${BF}`;c.textAlign="center";c.textBaseline="middle";c.fillText("BOSS",0,40);c.restore()}
   /* from strip */
-  c.fillStyle="#ffd23f";c.fillRect(0,226,200,74);c.fillStyle="#8a3b00";c.fillRect(0,226,200,4);
+  if(!ph){c.fillStyle="#ffd23f";c.fillRect(0,226,200,74);c.fillStyle="#8a3b00";c.fillRect(0,226,200,4);
   c.fillStyle="#8a3b00";c.font=`800 12px ${RF}`;c.textAlign="center";c.textBaseline="top";c.fillText("FROM",100,236);
-  c.fillStyle="#2a1200";const F=fitT(c,(f.s||"House fighter").toUpperCase(),z=>`400 ${z}px ${BF}`,180,46,22,11,1.05,2);drawL(c,F,100,252+(44-F.L.length*F.s*1.05)/2,1.05);
+  c.fillStyle="#2a1200";const F=fitT(c,(f.s||"House fighter").toUpperCase(),z=>`400 ${z}px ${BF}`,180,46,22,11,1.05,2);drawL(c,F,100,252+(44-F.L.length*F.s*1.05)/2,1.05)}
   c.restore();rr(c,2,2,196,296,16);c.lineWidth=4;c.strokeStyle="rgba(255,210,63,.9)";c.stroke();c.restore()}
 /* poster lookup, cached on the device for 30 days */
 let tmc={};try{tmc=JSON.parse(localStorage.getItem("fn_tmdb")||"{}")}catch(e){}
@@ -6522,6 +6523,24 @@ header p{font-size:14px;letter-spacing:.02em}
 .tb-crown .tb-th.big{width:150px;height:225px;font-size:40px;box-shadow:0 0 0 3px var(--gold),0 0 30px rgba(255,210,63,.45)}
 .tb-crown:not(.on) .tb-th.big{box-shadow:0 0 0 2px #5a3a7a inset}
 
+
+/* PHONE BRACKET: rounds stack top to bottom, champion on top once crowned */
+@media(max-width:600px){
+.bracket{overflow-x:visible;padding:6px 0}
+.tb{flex-direction:column;min-width:0;gap:22px}
+.tb-col,.tb-last{width:auto}
+.tb-col h3{margin-bottom:8px}
+.tb-body{display:flex;flex-direction:column;gap:10px}
+.tb-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}
+.tb-pair.solo{grid-template-columns:minmax(0,240px);justify-content:center}
+.tb-pair::before,.tb-pair::after{display:none!important}
+.tb-m{padding:2px 6px}
+.tb-f{min-height:84px;gap:8px}
+.tb-th,.tb-f.tbd .tb-th{width:48px;height:72px}
+.tb-n{font-size:13px}
+.tb.done .tb-last{order:-1}
+.tb-crown{max-width:300px;margin:0 auto}
+}
 </style>
 </body>
 </html>
