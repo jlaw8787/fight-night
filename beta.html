@@ -4422,7 +4422,11 @@ function tagShowTeam(side,T){$("c"+side).querySelector(".tag").textContent=side=
   T.forEach((f,j)=>{$("n"+side+j).textContent=f.n;$("s"+side+j).textContent=f.s+", power "+f.p;setArt(side+j,f)})}
 /* tag mode: keep the VS in a clear gap between the two duos */
 function tagFit(){const a=$("arena"),vs=a&&a.querySelector(".vs");if(!vs)return;a.style.height="";a.style.maxHeight="";a.style.aspectRatio="";vs.style.top="";
-  if(!a.classList.contains("tag")||innerWidth>640)return;const hd=$("cH").querySelector(".duo"),vd=$("cV").querySelector(".duo");
+  MK.forEach(k=>{$("n"+k).style.fontSize=""});if(!a.classList.contains("tag")||innerWidth>640)return;const hd=$("cH").querySelector(".duo"),vd=$("cV").querySelector(".duo");
+  {const ar=a.getBoundingClientRect(),dx=y=>ar.left+ar.width*(.58-.16*(y-ar.top)/ar.height),rg=document.createRange();
+   MK.forEach(k=>{const e=$("n"+k),h=k[0]==="H";let fs=parseFloat(getComputedStyle(e).fontSize);
+    const bad=()=>{if(e.scrollWidth>e.clientWidth+1)return true;rg.selectNodeContents(e);for(const r of rg.getClientRects()){const x=dx(r.top+r.height/2);if(h?r.right>x-6:r.left<x+6)return true}return false};
+    while(fs>11&&bad()){fs-=1;e.style.fontSize=fs+"px"}})}
   const R=()=>{const ar=a.getBoundingClientRect();return{ar,hb:hd.getBoundingClientRect().bottom-ar.top,vt:vd.getBoundingClientRect().top-ar.top}};
   let m=R();const vr=vs.getBoundingClientRect(),need=vr.height+12;
   if(m.vt-m.hb<need){a.style.aspectRatio="auto";a.style.maxHeight="none";a.style.height=Math.ceil(m.ar.height+need-(m.vt-m.hb))+"px";m=R()}
