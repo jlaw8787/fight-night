@@ -3147,7 +3147,7 @@ const COLOUR=[
    (x,y)=>`I'd have bit ${x.n}. I'm being honest. I'm a biter. I'm not proud of it. I'm a little proud of it.`,
    (x,y)=>`${x.n} hit ${y.n} so hard my edges came out. I just got my hair done! [[Two hundred damn dollars|Two hundred dollars]]!`,
    (x,y)=>`${y.n} fighting like they got somewhere else to be! Where you going? [[Sit your ass down|Sit down]] and get hit!`],
-  kd:[(x,y)=>`GET UP! GET UP, BABY! No, stay down. No, get up! I don't know! I'm emotional!`,(x,y)=>`Oh, ${y.n} is SLEEP. Sleep sleep. Like a baby on a road trip.`,(x,y)=>`DOWN! Somebody pass me the chips! I need the chips! This is [[too damn good|too good]]!`],
+  kd:[(x,y)=>`GET UP! GET UP, BABY! No, stay down. No, get up! I don't know! I'm emotional!`,(x,y)=>`Oh, ${y.n} is ASLEEP. Night night. Like a baby on a road trip.`,(x,y)=>`DOWN! Somebody pass me the chips! I need the chips! This is [[too damn good|too good]]!`],
   right:p=>`${p.n}! Told y'all! Pay me! In snacks!`,wrong:p=>`I had ${p.n}? No, I didn't. I don't remember that. You can't prove nothing.`},
  {n:"Lou Pinkerton",ad:[(x,y)=>`Oh, gosh. ${y.n} is really getting the absolute shit kicked out of them. Sorry. That's the only way to say it.`,(x,y)=>`I don't usually use strong language, but ${y.n} is being a real dipshit tonight. I'm sorry. I'm so sorry. It's true though.`,(x,y)=>`I brought a little card for ${y.n} in case they lost. I'm going to keep it. I think they're a bit of an arsehole.`],intro:"Lou Pinkerton, a very gentle man from a very quiet town, here by mistake",
   pick:(p,o)=>`Oh, I think ${p.n}. They seem like they'd help you carry groceries. ${o.n} seems like they'd eat the groceries.`,
@@ -5395,7 +5395,7 @@ function kTag(a,b,h){const A=fInfo(a),B=fInfo(b),R=(arr,o)=>arr[(h+(o||0))%arr.l
   return L}
 function kCorner(f,dot,h){const WS=["Weak spot","Kryptonite","Achilles heel"][(h||0)%3];const I=fInfo(f);if(f&&f.mem){const [m0,m1]=f.mem.map(fInfo),one=m=>/^[A-Z]/.test(m.e||"")?endP(m.e):endP(`${m.n} ${m.e||"walks out"}`);return `${dot} ${one(m0)} ${one(m1)}`}
   const e=I.e||"walks out to a big reaction",lead=/^[A-Z]/.test(e)?e:`${I.n} ${e}`;
-  return `${dot} ${endP(lead)}${I.w?` ${WS}: ${I.w}.`:""}`}
+  const ws=WS==="Kryptonite"&&/kryptonite/i.test(I.w||"")?"Weak spot":WS;return `${dot} ${endP(lead)}${I.w?` ${ws}: ${I.w}.`:""}`}
 const bySide=(x,y)=>x&&y&&x.side==="V"&&y.side!=="V"?[y,x]:[x,y];
 function kTags(list){const out=[];for(const t of list){if(t&&!out.includes(t))out.push(t);if(out.length===5)break}return out.join(" ")}
 function kPlanList(id,items){const ol=$(id);ol.textContent="";items.forEach(t=>{const li=document.createElement("li");const i=t.indexOf(": ");if(i>0&&i<26){const b=document.createElement("b");b.textContent=t.slice(0,i+1);li.append(b,document.createTextNode(" "+t.slice(i+2)))}else li.textContent=t;ol.append(li)})}
