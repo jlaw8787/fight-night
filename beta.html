@@ -341,7 +341,10 @@ header{position:relative}
   <div class="tshare" id="tShare" hidden>
     <h3>Share the tournament</h3>
     <p id="tShTxt"></p>
-    <div class="tbtns"><button class="sm" id="tImg">Save the bracket picture</button><button class="start" id="tVid" disabled>Record the tournament video</button></div>
+    <h4 class="tsub">One round a day</h4>
+    <div class="tbtns tdays" id="tDays"></div>
+    <h4 class="tsub">Everything at once</h4>
+    <div class="tbtns"><button class="sm" id="tImg">Save the bracket picture</button><button class="start" id="tVid" disabled>Whole tournament video</button></div>
     <div id="tVBox" hidden><div class="pbar"><i id="tBar"></i></div></div>
     <video id="tVidEl" playsinline controls muted hidden></video>
     <button class="start" id="tSaveV" hidden>Save the video</button>
@@ -4454,7 +4457,7 @@ async function tagRun(){
 }
 function setMode(t,quiet){
   if(!quiet&&(fighting||busy))return;
-  if(t&&T&&!quiet){T=null;$("tSim").hidden=true;$("tExit").hidden=true;$("tStart").textContent="Start a tournament";$("rH").disabled=$("rV").disabled=false;tRender();$("res").className="res"}
+  if(t&&T&&!quiet){T=null;tForget();$("tSim").hidden=true;$("tExit").hidden=true;$("tStart").textContent="Start a tournament";$("rH").disabled=$("rV").disabled=false;tRender();$("res").className="res"}
   TAG=t;try{localStorage.setItem("fn_mode",t?"tag":"one")}catch(e){}
   $("arena").classList.toggle("tag",t);
   for(const [id,on] of [["m1",!t],["m2",t]]){$(id).classList.toggle("on",on);$(id).setAttribute("aria-pressed",on)}
@@ -4589,14 +4592,14 @@ function tStart(){
   li.textContent=`The bracket is drawn: ${N} fighters, seeded by power. Hit FIGHT to start ${tLabel(tFind())}.`;$("log").append(li);
   $("res").className="res";$("mkrow").hidden=true;
   const m=tFind();[h,v]=tPair(m.k,m.i);show("H",h);show("V",v);resetBars();
-  tVidReset();tRender();tGoText();
+  tKeep();tVidReset();tRender();tGoText();
   $("tour").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
 }
 function tNext(){const m=tFind();if(!m)return;fight(tPair(m.k,m.i),tLabel(m))}
 function tAfter(w){
   const m=tFind();if(m){T[m.k+1][m.i]=w;T.res[m.k][m.i]=lastFin&&lastFin.w===w?{f:lastFin.f,r:lastFin.r||0}:tSimHow(w,tLoser(m.k,m.i))}
   if(lastFin&&lastFin.w===w)T.notes[w.n]="beating "+lastFin.l.n+" by "+lastFin.f.toLowerCase();
-  tCheckChamp();tRender();tGoText();
+  tCheckChamp();tKeep();tRender();tGoText();
   if(!tDone()){const n=tFind(),[a,b]=tPair(n.k,n.i);addLog("Up next",tLabel(n)+`: ${a.n} (seed ${tSeed(a)}) vs ${b.n} (seed ${tSeed(b)}). Hit FIGHT when you're ready.`)}
 }
 function quick(a,b){let s=0;for(let r=0;r<3;r++)s+=(a.p+Math.random()*70)-(b.p+Math.random()*70);return s>=0?a:b}
@@ -4608,7 +4611,7 @@ function tSim(){
     st[w.side==="V"?"v":"h"]++;if(w.p<l.p-8)st.u++;
     st.hist.unshift({a:a.n,b:b.n,w:w.n,f:"SIM"});record(w,l);}
   st.hist=st.hist.slice(0,5);save();board();$("mkrow").hidden=true;
-  tCheckChamp();tRender();tGoText();
+  tCheckChamp();tKeep();tRender();tGoText();
 }
 /* the champion's road: one line per round */
 function tPath(c){const out=[];for(let k=0;k<T.L;k++){const i=T[k].indexOf(c);if(i<0)continue;const j=i>>1,o=T[k][i^1];out.push({k,rn:RNAME(k,T.L),o,r:T.res[k][j]})}return out}
@@ -4624,11 +4627,23 @@ function tCheckChamp(){
   last=`FIGHT NIGHT TOURNAMENT: ${c.n} (seed ${tSeed(c)}) takes the belt out of ${T.N} fighters, beating ${f.n} in the grand final.`;
   $("go").textContent="FIGHT!";
 }
+/* the tournament survives closing the page, so you can post a round a day */
+function tKeep(){if(!T)return;try{localStorage.setItem("fn_tour",JSON.stringify({N:T.N,L:T.L,seed:T.seed,lv:T.map(a=>a.map(f=>f?[f.n,f.side]:null)),res:T.res,notes:T.notes,crowned:!!T.crowned,when:+T.when}))}catch(e){}}
+function tForget(){try{localStorage.removeItem("fn_tour")}catch(e){}}
+function tLoad(){let d;try{d=JSON.parse(localStorage.getItem("fn_tour")||"null")}catch(e){d=null}if(!d||!d.lv)return;
+  const find=x=>x&&(x[1]==="V"?V:H).find(f=>f.n===x[0]);const lv=d.lv.map(a=>a.map(x=>x?find(x)||0:null));
+  if(lv.some(a=>a.some(f=>f===0||f===undefined))){tForget();return}
+  T=lv;T.L=d.L;T.N=d.N;T.seed=d.seed;T.res=d.res;T.notes=d.notes||{};T.crowned=d.crowned;T.when=new Date(d.when||Date.now());
+  if(TAG){setMode(false,true);tagReset()}
+  $("tSim").hidden=false;$("tExit").hidden=false;$("tStart").textContent="Redraw the bracket";$("rH").disabled=$("rV").disabled=true;
+  const m=tFind();if(m){[h,v]=tPair(m.k,m.i);show("H",h);show("V",v);resetBars();
+    $("log").innerHTML="";const li=document.createElement("li");li.className="empty";li.textContent=`Welcome back. Your ${T.N}-fighter tournament is right where you left it. Next up: ${tLabel(m)}.`;$("log").append(li)}
+  tRender();tGoText()}
 function tExit(){
   if(fighting||busy)return;
   T=null;$("tSim").hidden=true;$("tExit").hidden=true;$("tStart").textContent="Start a tournament";
   $("rH").disabled=$("rV").disabled=false;$("go").textContent="FIGHT!";
-  h=v=null;tVidReset();tRender();roll();
+  h=v=null;tForget();tVidReset();tRender();roll();
 }
 $("tStart").addEventListener("click",tStart);
 $("tSim").addEventListener("click",tSim);
@@ -4640,9 +4655,10 @@ document.querySelectorAll("#tSz button").forEach(b=>b.addEventListener("click",(
 let tVid=null;
 const tMsg=t=>{const m=$("tMsg");if(m)m.textContent=t};
 function tVidReset(){if(tVid){URL.revokeObjectURL(tVid.url);tVid=null}const v=$("tVidEl");if(v){v.hidden=true;v.removeAttribute("src")}const s=$("tSaveV");if(s)s.hidden=true;tMsg("")}
-function tShareUI(){const sh=$("tShare");if(!sh)return;sh.hidden=!T;if(!T)return;const done=!!tDone(),b=$("tVid");
-  if(!b.dataset.busy){b.disabled=!done;b.textContent=done?(tVid?"Record the video again":"Record the tournament video"):"Video unlocks when a champion is crowned"}
-  $("tShTxt").textContent=done?`${T[T.L][0].n} is the champion. Save the bracket as a picture, or record a recap video (under a minute, no sound, so you can add music in Instagram).`:"Save the bracket as it stands right now, or finish the tournament to unlock the recap video."}
+function tShareUI(){const sh=$("tShare");if(!sh)return;sh.hidden=!T;if(!T)return;const done=!!tDone(),b=$("tVid");if(tBusy)return;
+  $("tImg").disabled=false;b.disabled=!done;b.textContent=done?"Whole tournament video":"Whole tournament video (unlocks at the end)";
+  const dr=$("tDays");dr.textContent="";for(let k=0;k<T.L;k++){const ok=tRoundDone(k),x=mk("button",ok?"start":"sm",`Day ${k+1}: ${RNAME(k,T.L)}`);x.disabled=!ok;if(!ok)x.title="Finish this round first";x.addEventListener("click",()=>tMake(k,x));dr.append(x)}
+  $("tShTxt").textContent=done?`${T[T.L][0].n} is the champion. Post one round a day with the Day videos (each one stops before the next round, so nobody knows the winner yet), or post the whole thing at once.`:"Each round gets its own video once it's finished. Post one a day. The bracket picture saves wherever you're up to."}
 async function tPosters(){await loadFonts();await Promise.all(T[0].map(posterFor))}
 const TEZ=t=>1-Math.pow(1-Math.max(0,Math.min(1,t)),3);
 function tGeo(){if(T.geo)return T.geo;const N=T.N,L=T.L,W=VW,top=262,bot=VH-52,rows=L-1,nameH=40,gap=40;
@@ -4695,9 +4711,21 @@ function tTree(c,vis,o){o=o||{};const W=VW,G=tGeo(),L=T.L;bg(c,W,VH);
 const tVisAll=(k,i)=>!!T[k+1][i];
 function tImage(){const cv=mkC(VW,VH),c=cv.getContext("2d");tTree(c,tVisAll);return new Promise(r=>cv.toBlob(b=>r(b),"image/png"))}
 /* video plan */
-function tPlan(){const ms=[];for(let k=0;k<T.L;k++)for(let i=0;i<T[k+1].length;i++)ms.push({k,i});
-  const per=T.N===16?2.2:3.2,intro=2.4,rev=2.6;let t=intro+rev;const idx={};
-  ms.forEach((m,n)=>{m.t0=t;idx[m.k+"_"+m.i]=n;t+=per});return{ms,idx,per,intro,rev,champ:t,end:t+5.6,total:t+5.6+3.2}}
+function tPlan(rk){const full=rk==null,base=full?0:rk,ms=[];for(let k=base;k<(full?T.L:rk+1);k++)for(let i=0;i<T[k+1].length;i++)ms.push({k,i});
+  const nb=ms.length,per=full?(T.N===16?2.2:3.2):nb>=8?3:nb>=4?3.7:nb>=2?4.6:6.4,intro=2.4,rev=full?2.6:2.4,fin=full||rk===T.L-1;let t=intro+rev;const idx={};
+  ms.forEach((m,n)=>{m.t0=t;idx[m.k+"_"+m.i]=n;t+=per});const a=fin?5.6:2.4,e=fin?3.2:3.8;
+  return{ms,idx,per,intro,rev,full,base,rk,fin,day:base+1,champ:t,end:t+a,total:t+a+e}}
+/* tomorrow's card at the end of a round video */
+function tTease(c,pl,t){const W=VW,k=pl.base+1,n=T[k].length;tTree(c,(kk,i)=>kk<k&&!!T[kk+1][i]);
+  const a=TEZ(t/.35);c.save();c.globalAlpha=a*.92;c.fillStyle="#08020f";c.fillRect(0,0,W,VH);c.restore();c.save();c.globalAlpha=a;
+  gold(c,"TOMORROW",W/2,430,64);const RF2=fitT(c,RNAME(k,T.L).toUpperCase(),z=>`400 ${z}px ${BF}`,W-120,130,112,50,1,1);c.fillStyle=PC.ink;drawL(c,RF2,W/2,500,1);
+  c.font=`800 34px ${RF}`;c.fillStyle=PC.cream;c.textAlign="center";c.textBaseline="middle";c.fillText(n===2?"2 left. 1 goes home.":`${n} left. ${n/2} go home.`,W/2,500+RF2.s+60);
+  const pw=n>4?120:150,ph=pw*1.5,rowH=ph+30;let y=760;
+  for(let i=0;i<n/2;i++){const [x1,x2]=tPair(k,i),ap=Math.max(0,Math.min(1,(t-.4-i*.25)/.3));if(ap<=0)break;c.save();c.globalAlpha=a*ap;
+    const cy=y+i*rowH;c.drawImage(badgeImg(x1,pw,ph),90,cy,pw,ph);c.drawImage(badgeImg(x2,pw,ph),W-90-pw,cy,pw,ph);
+    gold(c,"VS",W/2,cy+ph/2,46);const F1=fitT(c,x1.n,z=>`400 ${z}px ${BF}`,W/2-pw-150,ph,40,20,1.05,2),F2=fitT(c,x2.n,z=>`400 ${z}px ${BF}`,W/2-pw-150,ph,40,20,1.05,2);
+    c.fillStyle=PC.ink;drawL(c,F1,110+pw,cy+ph/2-F1.L.length*F1.s*1.05/2,1.05,"left");c.textAlign="right";F2.L.forEach((l,j)=>c.fillText(l,W-110-pw,cy+ph/2-F2.L.length*F2.s*1.05/2+j*F2.s*1.05));c.restore()}
+  c.font=`800 32px ${RF}`;c.fillStyle=PC.gold;c.textAlign="center";c.textBaseline="middle";c.fillText("Who you got? Comment below.",W/2,VH-130);c.restore()}
 function tCard(c,pl,m,p){const W=VW,[a,b]=tPair(m.k,m.i),w=T[m.k+1][m.i],r=T.res[m.k][m.i],up=tUpset(m.k,m.i);
   const fi=TEZ(p/.1);c.save();c.globalAlpha=fi;c.fillStyle="rgba(8,2,16,.92)";c.fillRect(0,0,W,VH);c.restore();
   const lab=tLabel(m).toUpperCase();const LF=fitT(c,lab,z=>`400 ${z}px ${BF}`,W-140,80,64,30,1,1);c.save();c.globalAlpha=fi;c.fillStyle=PC.gold;drawL(c,LF,W/2,300,1);c.restore();
@@ -4726,14 +4754,19 @@ function tChamp(c,pl,t){const W=VW,ch=T[T.L][0],p=t;bg(c,W,VH);tConfetti(c,t);
   tPath(ch).forEach((s,n)=>{const a=Math.max(0,Math.min(1,(p-.9-n*.35)/.3));if(a<=0)return;c.save();c.globalAlpha=a;
     const line=`${s.rn.toUpperCase()}: beat ${s.o.n}${s.r?" ("+tHow(s.r)+")":""}`;const LF=fitT(c,line,z=>`800 ${z}px ${RF}`,W-140,44,32,18,1,1);c.fillStyle=n===T.L-1?PC.gold:PC.ink;drawL(c,LF,W/2,yy,1);yy+=54;c.restore()})}
 function tFrame(c,pl,t){c.setTransform(1,0,0,1,0,0);const W=VW;
+  if(t<pl.intro&&!pl.full){bg(c,W,VH);const p=t/pl.intro,s=1+.6*Math.max(0,1-p/.25),left=T[pl.base].length;
+    gold(c,"FIGHT NIGHT TOURNAMENT",W/2,VH/2-330,46);c.font=`800 40px ${RF}`;c.fillStyle=PC.cream;c.textAlign="center";c.textBaseline="middle";c.fillText("DAY "+pl.day,W/2,VH/2-250);
+    c.save();c.translate(W/2,VH/2-90);c.scale(s,s);const RF2=fitT(c,RNAME(pl.base,T.L).toUpperCase(),z=>`400 ${z}px ${BF}`,W-100,260,130,60,1,2);c.fillStyle=PC.gold;drawL(c,RF2,0,-RF2.L.length*RF2.s/2,1);c.restore();
+    const a=Math.max(0,Math.min(1,(p-.3)/.2));c.save();c.globalAlpha=a;c.font=`800 46px ${RF}`;c.fillStyle=PC.ink;c.fillText(pl.fin?"Two left. One belt.":`${left} left. ${left/2} go home.`,W/2,VH/2+110);c.restore();return}
   if(t<pl.intro){bg(c,W,VH);const p=t/pl.intro,s=1+.6*Math.max(0,1-p/.25);c.save();c.translate(W/2,VH/2-120);c.scale(s,s);gold(c,"FIGHT NIGHT",0,-120,70);gold(c,"TOURNAMENT",0,0,120);c.restore();
     const a=Math.max(0,Math.min(1,(p-.3)/.2));c.save();c.globalAlpha=a;c.font=`800 46px ${RF}`;c.fillStyle=PC.cream;c.textAlign="center";c.textBaseline="middle";c.fillText(`${T.N} ENTER. 1 LEAVES.`,W/2,VH/2+60);
     c.font=`800 30px ${RF}`;c.fillStyle=PC.dim;c.fillText(`Seeded by power. One belt.`,W/2,VH/2+130);c.restore();return}
-  if(t<pl.intro+pl.rev){tTree(c,()=>false,{pop:(t-pl.intro)/pl.rev});return}
+  if(t<pl.intro+pl.rev){if(pl.full)tTree(c,()=>false,{pop:(t-pl.intro)/pl.rev});else tTree(c,(k,i)=>k<pl.base);return}
   if(t<pl.champ){const n=Math.min(pl.ms.length-1,Math.floor((t-pl.ms[0].t0)/pl.per)),m=pl.ms[n],p=(t-m.t0)/pl.per;
-    const vis=(k,i)=>{const j=pl.idx[k+"_"+i];return j<n||(j===n&&p>=.78)};
+    const vis=(k,i)=>{if(k<pl.base)return true;const j=pl.idx[k+"_"+i];return j!=null&&(j<n||(j===n&&p>=.78))};
     if(p<.78){tTree(c,vis);tCard(c,pl,m,p);return}
     tTree(c,vis,{flash:[m.k+1,m.i,(p-.78)/.22]});return}
+  if(!pl.fin){if(t<pl.end){tTree(c,(k,i)=>k<=pl.base);return}tTease(c,pl,t-pl.end);return}
   if(t<pl.end){tChamp(c,pl,t-pl.champ);return}
   tTree(c,tVisAll,{flash:[T.L-1,T[T.L-1].indexOf(T[T.L][0]),((t-pl.end)%1.2)/1.2]})}
 async function tEnc(cv,pl,onProg,cfg){const c=cv.getContext("2d"),DUR=pl.total,N=Math.ceil(DUR*FPS)+4;
@@ -4750,17 +4783,20 @@ async function tLive(cv,pl,onProg){const type=vidType(false);if(!type||!cv.captu
   rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};const done=new Promise(r=>rec.onstop=r);rec.start(250);const t0=performance.now();
   await new Promise(res=>{const tick=()=>{const t=(performance.now()-t0)/1000;tFrame(c,pl,Math.min(t,DUR));onProg(Math.min(1,t/DUR));if(t<DUR+.15)requestAnimationFrame(tick);else res()};requestAnimationFrame(tick)});
   rec.stop();await done;stream.getTracks().forEach(t=>t.stop());return new Blob(ch,{type:type.split(";")[0]})}
-const tName=ext=>`fight-night-tournament-${T[T.L][0]?slug(T[T.L][0].n)+"-champion":T.N+"-fighters"}.${ext}`;
+const tName=(ext,rk)=>rk!=null?`fight-night-tournament-day-${rk+1}-${slug(RNAME(rk,T.L))}.${ext}`:`fight-night-tournament-${T[T.L][0]?slug(T[T.L][0].n)+"-champion":T.N+"-fighters"}.${ext}`;
+const tRoundDone=k=>T&&T[k+1].every(Boolean);
 async function tSaveFile(f,hint){const c=await cSave(f.blob,f.name);if(c==="saved"){tMsg("Saved "+f.name+".");return}if(c==="cancel")return;
   const r=await shareFiles([f]);if(r==="shared"||r==="cancel")return;dl(f.blob,f.name);tMsg("Saved "+f.name+". "+hint)}
 $("tImg").addEventListener("click",async()=>{if(!T)return;const b=$("tImg");b.disabled=true;try{await tPosters();T.geo=null;const blob=await tImage();await tSaveFile({blob,name:tName("png")},"If nothing downloaded, press and hold the picture and pick Save to Photos.")}catch(e){tMsg("Couldn't build the picture in this browser.")}b.disabled=false});
-$("tVid").addEventListener("click",async()=>{if(!T||!tDone())return;const b=$("tVid");if(b.dataset.busy)return;b.dataset.busy="1";b.disabled=true;tVidReset();$("tVBox").hidden=false;
-  try{await tPosters();T.geo=null;const pl=tPlan(),cv=$("tCan"),prog=k=>{b.textContent="Building... "+Math.round(k*100)+"%";$("tBar").style.width=(k*100)+"%"};
+let tBusy=false;
+async function tMake(rk,b){if(!T||tBusy)return;if(rk==null?!tDone():!tRoundDone(rk))return;tBusy=true;const lab=b.textContent;document.querySelectorAll("#tShare button").forEach(x=>x.disabled=true);tVidReset();$("tVBox").hidden=false;
+  try{await tPosters();T.geo=null;const pl=tPlan(rk),cv=$("tCan"),prog=k=>{b.textContent="Building... "+Math.round(k*100)+"%";$("tBar").style.width=(k*100)+"%"};
     const cfg=await h264();let blob=null;if(cfg){try{blob=await tEnc(cv,pl,prog,cfg)}catch(e){blob=null}}if(!blob)blob=await tLive(cv,pl,prog);
-    const ext=blob.type.includes("mp4")?"mp4":"webm";tVid={blob,url:URL.createObjectURL(blob),name:tName(ext),ext};
-    const v=$("tVidEl");v.src=tVid.url;v.hidden=false;$("tSaveV").hidden=false;tMsg(`Tournament video done: ${Math.round(pl.total)} seconds, ${ext.toUpperCase()}, no sound so you can add music in Instagram. Tap Save the video.`)}
+    const ext=blob.type.includes("mp4")?"mp4":"webm";tVid={blob,url:URL.createObjectURL(blob),name:tName(ext,rk),ext};
+    const v=$("tVidEl");v.src=tVid.url;v.hidden=false;$("tSaveV").hidden=false;tMsg(`${rk==null?"Whole tournament":"Day "+(rk+1)+": "+RNAME(rk,T.L)} video done: ${Math.round(pl.total)} seconds, ${ext.toUpperCase()}, no sound so you can add music in Instagram. Tap Save the video.`)}
   catch(e){tMsg("This browser can't record video. Try Safari on your iPhone, or Chrome on a computer.")}
-  $("tVBox").hidden=true;delete b.dataset.busy;tShareUI()});
+  $("tVBox").hidden=true;tBusy=false;b.textContent=lab;tShareUI()}
+$("tVid").addEventListener("click",()=>tMake(null,$("tVid")));
 $("tSaveV").addEventListener("click",()=>{if(tVid)tSaveFile(tVid,"If nothing downloaded, press and hold the video and pick Save to Photos.")});
 
 let side="H";
@@ -5526,6 +5562,7 @@ board();
 setArt("H",{n:"?",s:"Press fight",side:"H",t:""});setArt("V",{n:"?",s:"Press fight",side:"V",t:""});
 for(const k of MK)setArt(k,{n:"?",s:"Press fight",side:k[0],t:""});
 if(TAG)setMode(true,true);
+tLoad();
 
 /* CINEMATIC BROADCAST LAYER: hooks into fight() and tagRun(); the fight engine is untouched */
 const TV=(()=>{
@@ -5802,6 +5839,8 @@ header p{font-size:14px;letter-spacing:.02em}
 .tshare .tmsg{font-size:13px;color:#ffe9c7;margin:10px 0 0}
 .tshare .tbtns{margin-bottom:0}
 .tshare [hidden]{display:none!important}
+.tshare .tsub{font:900 11px/1 Rubik,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin:14px 0 8px}
+.tdays button{flex:1 1 calc(50% - 10px);min-width:140px}
 .tshare button:disabled{opacity:.55;cursor:default}
 /* BRACKET POSTERS: posters lead every slot */
 .tb{gap:34px}
