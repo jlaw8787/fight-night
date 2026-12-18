@@ -349,6 +349,12 @@ header{position:relative}
     <video id="tVidEl" playsinline controls muted hidden></video>
     <button class="start" id="tSaveV" hidden>Save the video</button>
     <p class="tmsg" id="tMsg" aria-live="polite"></p>
+    <div class="tkit" id="tKit" hidden>
+      <h4 class="tsub" id="tKitH">Post kit</h4>
+      <pre class="tcap" id="tCap"></pre>
+      <div class="tbtns"><button class="start" id="tCopy">Copy caption</button><button class="sm" id="tCapNew">Another caption</button></div>
+      <div class="tmus"><b>Music pick</b><span id="tMusV"></span><div class="tq" id="tMusQ"></div><small id="tMusT"></small></div>
+    </div>
     <canvas id="tCan" width="1080" height="1920" hidden></canvas>
   </div>
 </section>
@@ -4576,6 +4582,7 @@ function tRender(){const br=$("bracket");br.innerHTML="";tShareUI();
   const tgt=cur?tree.children[cur.k]:ch?cc:null;if(tgt)requestAnimationFrame(()=>{br.scrollLeft=Math.max(0,tgt.offsetLeft-16)})}
 function tStart(){
   if(fighting||busy)return;
+  {const k=$("tKit");if(k)k.hidden=true;tKitRk=null}
   if(TAG){setMode(false,true);tagReset()}
   const N=TSZ,L=Math.log2(N),M=N/2;
   const hs=shuffle(H).slice(0,M).sort((a,b)=>b.p-a.p),vs=shuffle(V).slice(0,M).sort((a,b)=>b.p-a.p);
@@ -4643,7 +4650,7 @@ function tExit(){
   if(fighting||busy)return;
   T=null;$("tSim").hidden=true;$("tExit").hidden=true;$("tStart").textContent="Start a tournament";
   $("rH").disabled=$("rV").disabled=false;$("go").textContent="FIGHT!";
-  h=v=null;tForget();tVidReset();tRender();roll();
+  h=v=null;tForget();tVidReset();$("tKit").hidden=true;tKitRk=null;tRender();roll();
 }
 $("tStart").addEventListener("click",tStart);
 $("tSim").addEventListener("click",tSim);
@@ -4789,13 +4796,52 @@ async function tSaveFile(f,hint){const c=await cSave(f.blob,f.name);if(c==="save
   const r=await shareFiles([f]);if(r==="shared"||r==="cancel")return;dl(f.blob,f.name);tMsg("Saved "+f.name+". "+hint)}
 $("tImg").addEventListener("click",async()=>{if(!T)return;const b=$("tImg");b.disabled=true;try{await tPosters();T.geo=null;const blob=await tImage();await tSaveFile({blob,name:tName("png")},"If nothing downloaded, press and hold the picture and pick Save to Photos.")}catch(e){tMsg("Couldn't build the picture in this browser.")}b.disabled=false});
 let tBusy=false;
-async function tMake(rk,b){if(!T||tBusy)return;if(rk==null?!tDone():!tRoundDone(rk))return;tBusy=true;const lab=b.textContent;document.querySelectorAll("#tShare button").forEach(x=>x.disabled=true);tVidReset();$("tVBox").hidden=false;
+async function tMake(rk,b){if(!T||tBusy)return;if(rk==null?!tDone():!tRoundDone(rk))return;tBusy=true;tKitShow(rk);const lab=b.textContent;document.querySelectorAll("#tShare button").forEach(x=>x.disabled=true);tVidReset();$("tVBox").hidden=false;
   try{await tPosters();T.geo=null;const pl=tPlan(rk),cv=$("tCan"),prog=k=>{b.textContent="Building... "+Math.round(k*100)+"%";$("tBar").style.width=(k*100)+"%"};
     const cfg=await h264();let blob=null;if(cfg){try{blob=await tEnc(cv,pl,prog,cfg)}catch(e){blob=null}}if(!blob)blob=await tLive(cv,pl,prog);
     const ext=blob.type.includes("mp4")?"mp4":"webm";tVid={blob,url:URL.createObjectURL(blob),name:tName(ext,rk),ext};
-    const v=$("tVidEl");v.src=tVid.url;v.hidden=false;$("tSaveV").hidden=false;tMsg(`${rk==null?"Whole tournament":"Day "+(rk+1)+": "+RNAME(rk,T.L)} video done: ${Math.round(pl.total)} seconds, ${ext.toUpperCase()}, no sound so you can add music in Instagram. Tap Save the video.`)}
+    const v=$("tVidEl");v.src=tVid.url;v.hidden=false;$("tSaveV").hidden=false;tMsg(`${rk==null?"Whole tournament":"Day "+(rk+1)+": "+RNAME(rk,T.L)} video done: ${Math.round(pl.total)} seconds, ${ext.toUpperCase()}, no sound so you can add the music pick in Instagram. Tap Save the video, then Copy caption.`)}
   catch(e){tMsg("This browser can't record video. Try Safari on your iPhone, or Chrome on a computer.")}
   $("tVBox").hidden=true;tBusy=false;b.textContent=lab;tShareUI()}
+/* POST KIT: caption and music pick for each Day video, no spoilers */
+const TMUS={4:{v:"Retro arcade energy to kick things off.",q:["8 bit fight","arcade battle","retro game"]},
+  3:{v:"Punchy hype beat. The stakes are going up.",q:["boxing walkout","hype beat","workout trap"]},
+  2:{v:"Big dramatic build, movie trailer style.",q:["epic trailer","cinematic drums","dramatic build up"]},
+  1:{v:"Boss battle. Go as epic as it gets.",q:["epic orchestral","boss battle","final battle"]},
+  0:{v:"A victory anthem that builds to the champion.",q:["victory theme","epic anthem","champion"]}};
+let tKitRk=null,tKitSv=0;
+const tAnd=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
+function tCaption(rk,sv){const N=T.N,L=T.L,full=rk==null,h=Math.abs(Math.floor(Number(T.when)||0)/1000|0)%997+sv+(full?50:rk*7);
+  const P=(a,o)=>a[(h+(o||0))%a.length],tags=["#FightNight","#FightNightTournament","#WhoWouldWin"],out=[];
+  if(full){const s1=T[0].find(f=>tSeed(f)===1);
+    out.push(P([`The whole Fight Night Tournament, start to finish. ${N} fighters, one belt.`,`${N} fighters went in. One walked out with the belt. Here's every fight.`,`Fight Night Tournament, the full run. ${N} in, 1 out.`]));
+    if(s1)out.push(P([`${s1.n} came in as the top seed. Did the favourite hold on?`,`Top seed was ${s1.n}. Guess the champion before the end.`],1));
+    out.push(P(["Watch to the end for the champion. Did you call it?","Call your champion in the comments before it ends."],2));
+    return out.join("\n\n")+"\n\n"+tags.join(" ")}
+  const RN=RNAME(rk,L),d=rk+1,n=T[rk].length,pairs=[];for(let i=0;i<n/2;i++)pairs.push(tPair(rk,i));
+  if(rk===L-1){const [a,b]=pairs[0],op=f=>tAnd(tPath(f).filter(s=>s.k<rk).map(s=>s.o.n));
+    out.push(P([`GRAND FINAL. ${a.n} vs ${b.n}. One belt.`,`Fight Night Tournament, Day ${d}: the grand final. Two left, one belt.`,`Day ${d}. This is it. ${a.n} vs ${b.n} for the belt.`]));
+    out.push(`${a.n} (seed ${tSeed(a)}) got here past ${op(a)}. ${b.n} (seed ${tSeed(b)}) went through ${op(b)}.`);
+    out.push(P(["Watch to the end to see who takes it. Called it from Day 1? Prove it in the comments.","Who takes the belt? Lock in your pick in the comments before you watch."],1));
+    return out.join("\n\n")+"\n\n"+tags.concat("#GrandFinal").join(" ")}
+  out.push(P([`Fight Night Tournament, Day ${d}: the ${RN.toLowerCase()}. ${n} fighters, ${n/2} go home.`,`Day ${d}. ${RN}. ${n} in, ${n/2} out.`,`${RN} day at the Fight Night Tournament. ${n/2} fights, no second chances.`]));
+  if(rk===0){const tp=pairs.find(p=>tSeed(p[0])===1||tSeed(p[1])===1);if(tp){const [x,y]=tSeed(tp[0])===1?tp:[tp[1],tp[0]];out.push(`Top seed ${x.n} opens up against ${y.n} (seed ${tSeed(y)}).`)}}
+  else{const bp=pairs.slice().sort((p,q)=>(q[0].p+q[1].p)-(p[0].p+p[1].p))[0];out.push(P([`${bp[0].n} vs ${bp[1].n} is the one to watch.`,`Keep an eye on ${bp[0].n} vs ${bp[1].n}.`],1))}
+  let u=0;for(let i=0;i<n/2;i++)if(tUpset(rk,i))u++;
+  out.push(u>1?`${u} results in here nobody saw coming.`:u===1?"One result in here nobody saw coming.":P(["The top seeds had a job to do. Did they do it?","No easy fights at this stage."],2));
+  out.push(`Stick around to the end for tomorrow's card. Who you got for the ${RNAME(rk+1,L).toLowerCase()}? Comment below.`);
+  return out.join("\n\n")+"\n\n"+tags.join(" ")}
+function tKitShow(rk){if(!T)return;if(rk!==tKitRk){tKitRk=rk;tKitSv=0}const k=$("tKit");k.hidden=false;
+  $("tKitH").textContent=rk==null?"Post kit: whole tournament":`Post kit: Day ${rk+1}, ${RNAME(rk,T.L)}`;
+  $("tCap").textContent=tCaption(rk,tKitSv);const M=TMUS[rk==null?0:rk===T.L-1?1:rk===0?4:T.L-rk]||TMUS[4];$("tMusV").textContent=M.v;
+  const q=$("tMusQ");q.textContent="";M.q.forEach(x=>q.append(mk("span","",x)));
+  $("tMusT").textContent="In Instagram or TikTok, tap the music button and search one of these. Start the song so the beat drops around 5 seconds in, when the first fight card lands.";
+  $("tCopy").textContent="Copy caption"}
+async function tCopyCap(){const t=$("tCap").textContent,b=$("tCopy");let ok=false;
+  try{await navigator.clipboard.writeText(t);ok=true}catch(e){const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.append(ta);ta.select();try{ok=document.execCommand("copy")}catch(_){}ta.remove()}
+  b.textContent=ok?"Copied":"Press and hold the caption to copy";setTimeout(()=>{b.textContent="Copy caption"},1800)}
+$("tCopy").addEventListener("click",tCopyCap);
+$("tCapNew").addEventListener("click",()=>{tKitSv++;tKitShow(tKitRk)});
 $("tVid").addEventListener("click",()=>tMake(null,$("tVid")));
 $("tSaveV").addEventListener("click",()=>{if(tVid)tSaveFile(tVid,"If nothing downloaded, press and hold the video and pick Save to Photos.")});
 
@@ -5838,6 +5884,14 @@ header p{font-size:14px;letter-spacing:.02em}
 .tshare video{display:block;width:100%;max-width:260px;margin:12px 0;background:#000}
 .tshare .tmsg{font-size:13px;color:#ffe9c7;margin:10px 0 0}
 .tshare .tbtns{margin-bottom:0}
+.tkit{margin-top:16px;padding:14px;background:rgba(10,3,20,.55);box-shadow:0 0 0 2px #3a1f55 inset}
+.tkit .tsub{margin-top:0}
+.tcap{white-space:pre-wrap;font:500 14px/1.5 Rubik,sans-serif;color:var(--ink,#fff);background:rgba(255,255,255,.04);padding:12px;margin:8px 0 12px;border-left:4px solid var(--gold)}
+.tmus{margin-top:14px;font-size:14px;color:#ffe9c7}
+.tmus b{display:block;font:400 14px Bungee,sans-serif;color:var(--gold);margin-bottom:4px}
+.tmus .tq{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tmus .tq span{background:#2a1300;border:2px solid var(--gold);color:var(--gold);font-weight:800;font-size:13px;padding:3px 10px}
+.tmus small{display:block;color:var(--dim);font-size:12.5px}
 .tshare [hidden]{display:none!important}
 .tshare .tsub{font:900 11px/1 Rubik,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin:14px 0 8px}
 .tdays button{flex:1 1 calc(50% - 10px);min-width:140px}
