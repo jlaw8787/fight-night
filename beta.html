@@ -434,7 +434,7 @@ header{position:relative}
     <div>
       <h3>Leaderboard: longest streaks</h3>
       <ul class="hist" id="wsBest"><li class="tiny">No streaks yet.</li></ul>
-      <h3>Most winner stays wins, all time</h3>
+      <h3>Most wins, all time (across every run)</h3>
       <ul class="hist" id="wsTot"><li class="tiny">No wins yet.</li></ul>
     </div>
   </div>
@@ -1245,7 +1245,7 @@ William Strannix|Under Siege|a Hawaiian-shirt hijack^a stolen-missile threat^a b
 Bennett|Commando|a chain-mail vest charge^a knife-to-knife grudge match^a backstabbing body slam|74|H|Come on, John!^I'm going to make you suffer.^Forget the girl.|letting off some steam|struts out in a chain-mail vest and a moustache, holding a combat knife
 Chong Li|Bloodsport|a record-breaking flying kick^a blinding salt-powder cheat^a leg-breaking stomp|84|H|You break my record. Now I break you.^Very good.^You are next.|being blinded himself|walks out silently, shaved head, flexing his pecs one at a time
 The Gopher|Caddyshack|a tunnel-under-the-ring ambush^a dance-to-Kenny-Loggins taunt^a surprise hole in the canvas|50||~chitters, then does a little dance|a box of plastic explosives|pops up out of a hole in the middle of the ring and dances
-Judge Smails|Caddyshack|a sore-loser putter throw^a yacht-club snub^a ditch-digger lecture|30|H|You'll get nothing and like it!^Well? We're waiting!^The world needs ditch diggers too.|losing a bet on the golf course|walks out in a sailing cap and a club blazer, sniffing at the front row like they smell
+Judge Smails|Caddyshack|a sore-loser putter throw^a yacht-club snub^a ditch-digger lecture|30|H|You'll get nothing and like it!^Well? We're waiting!^The world needs ditch diggers too.|losing a bet on the golf course|walks out in a sailing cap and a club blazer, sniffing at the front row like it's gone off
 White Goodman|Dodgeball|a Globo Gym body slam^a bleed-my-own-blood rage^a pump-it-up flex|52|H|Nobody makes me bleed my own blood!^I'm better than you, and we both know it.^We're better than you.|a dodgeball to the face|struts out in a tight Globo Gym tracksuit, a moustache, a mullet and a jaw he works out separately
 Jean Girard|Talladega Nights|a French-jazz taunt^a Formula One pass^a say-you-love-crepes arm lock|55|H|Hello, Ricky Bobby.^I am Jean Girard.^You must say: I love crepes.|an American who won't give up|walks out in a white Perrier racing suit, reading a paperback and sipping a macchiato
 Coach Red Beaulieu|The Waterboy|a clipboard smack^a sideline whistle blast^a fake-injury timeout|40|H|Boucher!^Get off my sideline.^Y'all ain't ready.|Bobby Boucher|stomps out in a red polo with a whistle, already yelling at the ref before he's through the ropes
@@ -3546,26 +3546,38 @@ const plFix=(t,L)=>{for(const f of L)if(isPl(f))for(const n of new Set([f.n,f.sn
 const fill=(t,y)=>t.split("@'s").join(ps(y)).split("@").join(y.n);
 const noQ=a=>a.filter(f=>!/\.q\b/.test(String(f)));
 const HYPE=[
- (x,y)=>`ARE YOU KIDDING ME?!`,
- (x,y)=>`WHAT A SHOT! WHAT. A. SHOT!`,
- (x,y)=>`OH! OH! OH! ${y.n.toUpperCase()} IS HURT!`,
+ (x,y)=>`${x.n.toUpperCase()}! FROM ${src(x).toUpperCase()} WITH LOVE!`,
+ (x,y)=>`OH, ${y.n.toUpperCase()}! Oh, you poor silly thing!`,
  (x,y)=>`I'm out of my seat! Somebody hold my headset!`,
- (x,y)=>`That's the hardest thing I've seen land all year!`,
- (x,y)=>`Play that back! Play it back! Every angle!`,
+ (x,y)=>`Play that back! Every angle! Slow it right down so we can all wince together!`,
  (x,y)=>`${x.n.toUpperCase()}! ${x.n.toUpperCase()}! The building is SHAKING!`,
- (x,y)=>`That's going on every highlight reel by tomorrow morning!`,
  (x,y)=>`You do NOT take a shot like that and keep smiling. ${y.n} has stopped smiling.`,
  (x,y)=>`OH, THAT'S ILLEGAL! Is that illegal? I'm being told it's fine. OH, IT'S FINE!`,
  (x,y)=>`That's a crime! In most countries that is an actual crime!`,
- (x,y)=>`I just spilled my drink on the producer. Don't care. WHAT A SHOT!`,
- (x,y)=>`OH MY WORD!`,
- (x,y)=>`DID YOU SEE THAT?! I saw it and I still don't believe it!`,
+ (x,y)=>`I just spilled my drink on the producer. Don't care.`,
  (x,y)=>`BANG! Right on the button!`,
  (x,y)=>`${x.n.toUpperCase()} WITH THE HAMMER!`,
- (x,y)=>`HELLO! That's a statement!`,
  (x,y)=>`Somebody check the earthquake readings!`,
  (x,y)=>`That's going on a T-shirt!`,
- (x,y)=>`THUNDER! That's thunder in a glove!`];
+ (x,y)=>`THUNDER! That's thunder in a glove!`,
+ (x,y)=>`OHHHH! The front row felt that in their fillings!`,
+ (x,y)=>`That noise! I've heard car crashes that sound friendlier!`,
+ (x,y)=>`Whatever ${y.n} had planned for later tonight is cancelled.`,
+ (x,y)=>`${y.n} just saw ${his(y)} whole life flash past. It was mostly ${src(y)}.`,
+ (x,y)=>`DELIVERED! Signed for! ${y.n} didn't even order that!`,
+ (x,y)=>`HOLY MOLY! ${ps(y)} soul left the building and came back for its jacket!`,
+ (x,y)=>`THAT is why you don't poke the bear! ${y.n} poked the bear!`,
+ (x,y)=>`Somebody in ${src(y)} just felt that and doesn't know why!`,
+ (x,y)=>`The ref flinched! The REF flinched!`,
+ (x,y)=>`OH! The cameraman ducked! He's not even in the ring!`,
+ (x,y)=>`That's the kind of shot that gets your name painted on a wall somewhere!`,
+ (x,y)=>`WHUMP! I felt that through the desk!`,
+ (x,y)=>`Oh, that's rude! That is genuinely rude!`,
+ (x,y)=>`${x.n} just hit ${y.n} into next week, and next week's already sounding bad!`,
+ (x,y)=>`HELLO! That's ${x.n} saying hello, and ${y.n} saying goodbye to a tooth!`,
+ (x,y)=>`CRUNCH! That's a sound you only hear in the movies, and this IS the movies!`,
+ (x,y)=>`My headset just popped off! ${x.n} hit ${y.n} so hard it reached the booth!`,
+ (x,y)=>`Every ${src(x)} fan in the building just stood up at once! Mexican wave of pure violence!`];
 const OPENER=[
  (x,y)=>`DING DING! ${x.n} doesn't even wait for the bell to stop ringing. Straight across the ring.`,
  (x,y)=>`Here we go! Both fighters circling. Nobody wants to blink first.`,
@@ -3597,6 +3609,26 @@ const R3=[
  (a,b)=>`Here we go, final round! Both corners are yelling the same thing: go!`,
  (a,b)=>`Round three, and nobody in this building is sitting down.`];
 const HIT=[
+ (x,y)=>`${x.n} feints, waits, waits some more, then ${x.m}. ${y.n} fell for the oldest trick in ${src(x)}.`,
+ (x,y)=>`${x.m}! ${y.n} goes back into the ropes and the ropes send ${y.n} straight back for another one.`,
+ (x,y)=>`${y.n} drops the hands for half a second. Half a second is plenty for ${x.n}. ${x.m}.`,
+ (x,y)=>`${x.n} lands ${x.m} and looks at the crowd like, "you all saw that, right?" We saw it.`,
+ (x,y)=>`Here's ${x.n} doing exactly what ${x.n} did all through ${src(x)}: ${x.m}, and no apologies.`,
+ (x,y)=>`${x.m}. ${y.n} bounces off the canvas with one glove and pretends that was on purpose.`,
+ (x,y)=>`${y.n} comes forward with a plan. ${x.n} answers with ${x.m}. Plans are cancelled.`,
+ (x,y)=>`Thud. ${x.m} from ${x.n}. ${y.n} goes very still, which is never what you want.`,
+ (x,y)=>`${x.n} drags ${y.n} into a phone booth and lands ${x.m}. No room to run, no room to think.`,
+ (x,y)=>`${y.n} wins the first half of that exchange. ${x.n} wins the half that counts. ${x.m}.`,
+ (x,y)=>`${x.m}, on the break! The ref is still saying "break" and ${y.n} is already hurt.`,
+ (x,y)=>`${x.n} goes upstairs, downstairs, then puts ${x.m} through the front door.`,
+ (x,y)=>`${y.n} covers the head. ${x.n} goes round the side with ${x.m}. Should've covered the side.`,
+ (x,y)=>`${x.m} from ${x.n}, and ${y.n} grabs a hug just to stay upright. Nobody wants that hug.`,
+ (x,y)=>`${x.n} pops ${y.n} with ${x.m} and does a little shimmy. The ${src(y)} fans are furious.`,
+ (x,y)=>`${y.n} reaches for something from ${src(y)} and comes up empty. ${x.n} doesn't. ${x.m}.`,
+ (x,y)=>`${x.m}! ${y.n} touches the face to check it's still the same face. Mostly.`,
+ (x,y)=>`${x.n} lands ${x.m} with the whole body behind it. Hips, shoulders, bad intentions.`,
+ (x,y)=>`Clean. Simple. Horrible. ${x.m} from ${x.n}.`,
+ (x,y)=>`${y.n} wanted a war. ${x.n} brought ${x.m} and a bad attitude. Good luck.`,
  (x,y)=>`${x.n} lands ${x.m} and ${y.n} goes stumbling into the ropes!`,
  (x,y)=>`BANG! ${x.m} from ${x.n}, right on the button!`,
  (x,y)=>`${y.n} tries to slip it and eats ${x.m} anyway. You could hear that one from the car park.`,
@@ -3632,6 +3664,11 @@ const HIT=[
  (x,y)=>`${y.n} eats ${x.m} and does the little nod. The nod is a lie. The nod is always a lie.`,
  (x,y)=>`${x.m}, flush. ${y.n} goes stiff as a fainting goat. Love to see it. Hate to see it. Bit of both.`];
 const COUNTER=[
+ (x,y)=>`${y.n} commits to ${y.m}. ${x.n} was waiting for it like a bus that's finally on time.`,
+ (x,y)=>`${y.n} lands first! ${x.n} lands last, and last is the one that hurts.`,
+ (x,y)=>`${y.n} swings, ${x.n} ducks, and the counter comes up through the middle. Textbook. Nasty textbook.`,
+ (x,y)=>`${y.n} tries the same thing twice. ${x.n} doesn't let anyone try anything twice.`,
+ (x,y)=>`Missed by an inch, ${y.n}. ${x.n} doesn't miss by anything. ${x.m}.`,
  (x,y)=>`${y.n} throws ${y.m}, but ${x.n} reads it a mile off and counters hard!`,
  (x,y)=>`WILD exchange in the middle of the ring! Both land, but ${x.n} lands bigger!`,
  (x,y)=>`${y.n} goes for ${y.m}. Misses by a whisker. ${x.n} doesn't miss.`,
@@ -3647,6 +3684,10 @@ const COUNTER=[
  (x,y)=>`${y.n} throws ${y.m} with total confidence and hits nothing. Like waving back at someone who was waving at the person behind you. ${x.n} makes them pay.`,
  (x,y)=>`${y.n} throws ${y.m} like they watched one YouTube video about it. ${x.n} has seen the whole series.`];
 const FLURRY=[
+ (x,y)=>`${x.n} opens up like a cupboard full of saucepans! Everything falls out at once, and all of it lands on ${y.n}!`,
+ (x,y)=>`${x.n} goes full ${src(x)} on ${y.n}! Shot after shot after shot, then ${x.m} as a full stop!`,
+ (x,y)=>`${y.n} is on the ropes taking delivery of everything ${x.n} owns!`,
+ (x,y)=>`Eight, nine, ten shots! ${y.n} is doing the turtle, and the turtle is losing!`,
  (x,y)=>`${x.n} lets the hands GO! Five, six, seven shots, and ${y.n} is just covering up!`,
  (x,y)=>`Absolute avalanche from ${x.n}! ${y.n} is looking for an exit that doesn't exist!`,
  (x,y)=>`${x.n} pins ${y.n} on the ropes and goes to work. The ref is creeping closer.`,
@@ -3689,7 +3730,7 @@ const TAGHIT={
 const REACT={
  G:y=>rnd([`${y.n} wobbles like a building in an earthquake.`,`${y.n} sways. When something that big sways, everyone in the front row leans back.`,`${y.n} takes a knee to think about it. The ring groans.`,`You can see ${y.n} deciding whether to fall over. Big decision for a big fighter.`]),
  M:y=>rnd([`${ps(y)} powers flicker for a second. That's not good.`,`${y.n} tries to call up the magic. Nothing. Just a little puff of smoke.`,`Something just went out behind ${ps(y)} eyes. The glow is fading.`,`${y.n} reaches for the big power and comes back with the small one.`]),
- T:y=>rnd([`Warning lights are flashing all over ${y.n}.`,`Something in ${y.n} just made a noise that machines aren't supposed to make.`,`${y.n} is smoking. Not in a cool way.`,`${y.n} needs a reboot. You don't get one of those in round two.`]),
+ T:y=>rnd([`Warning lights are flashing all over ${y.n}.`,`Something in ${y.n} just made a noise that machines aren't supposed to make.`,`${y.n} is smoking. Not in a cool way.`,`${y.n} needs a reboot. You don't get one of those mid-fight.`]),
  H:y=>rnd([`${y.n} spits out the mouthguard, shoves it back in, and gets back in stance.`,`${y.n} shakes it off. Says something rude to the ref. Back to work.`,`${y.n} wipes the nose, looks at the glove, and gets angry.`,`${y.n} nods. Like "fair enough". Then puts the hands back up.`,`${y.n} taps the gloves together and walks straight back in. No fear.`]),
  K:y=>rnd([`Little birds are circling ${ps(y)} head. Actual birds.`,`${ps(y)} eyes just turned into spirals.`,`${y.n} goes stiff as a board, falls over, and pops straight back up. Cartoon rules.`,`${y.n} is seeing stars. You can actually see them. They're twinkling.`]),
  U:y=>rnd([`${y.n} just smiles through it. That's honestly worse.`,`${y.n} cracks the neck. Every bone in it. Slowly.`,`${y.n} laughs. Nobody else is laughing.`,`${y.n} goes completely still. The lights flicker. Nope. No thank you.`]),
@@ -3731,7 +3772,22 @@ const CHAOS=[
  (x,y,g)=>`A bloke in row two stands up to yell something, forgets what it was, and sits back down. ${y.n} watches the whole thing. ${x.n} doesn't.`,
  (x,y,g)=>`${y.n} looks to the corner for advice. The corner is eating a sausage roll. ${x.n} cashes in.`,
  (x,y,g)=>`A car alarm goes off in the car park. ${y.n} pats their pockets for keys. ${x.n} takes the free shot.`];
+const FINBLOW=[
+ (x,y)=>`And that's the one. ${y.n} goes down and nothing is getting back up.`,
+ (x,y)=>`${y.n} hangs there for a second, then the lights go off upstairs and down comes the rest.`,
+ (x,y)=>`${y.n} tips over like a wardrobe on moving day. It's done. It is DONE.`,
+ (x,y)=>`That's it! ${y.n} is folded up on the canvas and the ref is already waving!`,
+ (x,y)=>`${y.n} is out! Gone! Somebody check ${his(y)} pulse and ${his(y)} pride!`,
+ (x,y)=>`${y.n} drops, bounces once, and stays there. That's your fight.`];
 const KD=[
+ (x,y)=>`${y.n.toUpperCase()} HITS THE DECK! ${x.n} stands over ${y.n} like a parking inspector!`,
+ (x,y)=>`DOWN! ${y.n} is down, and ${his(y)} legs went home without ${y.n}!`,
+ (x,y)=>`${y.n} is on the canvas! Arms out like a snow angel, and there's no snow!`,
+ (x,y)=>`KNOCKDOWN! ${y.n} sits down hard and looks around like someone moved the floor!`,
+ (x,y)=>`${y.n} DROPS! Somewhere in ${src(y)}, somebody just felt a cold breeze!`,
+ (x,y)=>`DOWN GOES ${y.n.toUpperCase()}! The ${src(x)} end of the arena just lost its collective mind!`,
+ (x,y)=>`${y.n} folds and falls! That's not a knockdown, that's a demolition!`,
+ (x,y)=>`DOWN! ${y.n} goes over backwards like someone pulled a chair away!`,
  (x,y)=>`DOWN GOES ${y.n.toUpperCase()}! DOWN GOES ${y.n.toUpperCase()}!`,
  (x,y)=>`${y.n.toUpperCase()} IS DOWN! WHAT A SHOT FROM ${x.n.toUpperCase()}!`,
  (x,y)=>`OH MY! ${y.n} is down! Face first! This place has EXPLODED!`,
@@ -3745,6 +3801,10 @@ const KD=[
  (x,y)=>`${y.n} is DOWN! And honestly? Looks kind of peaceful down there. Good for them.`,
  (x,y)=>`${y.n} goes down like a dad trying the trampoline at a kids' party!`];
 const UP=[
+ (y,n)=>`Up at ${n}! ${y.n} is up, but ${his(y)} eyes are still having a lie-down.`,
+ (y,n)=>`${y.n} beats it at ${n}, then walks to the wrong corner. The ref points. ${y.n} follows the finger.`,
+ (y,n)=>`${y.n} is up at ${n}, glaring at ${his(y)} own legs like they let the team down.`,
+ (y,n)=>`Up at ${n}, and ${y.n} wants to keep going. Brave. Stupid. Both. Mostly both.`,
  (y,n)=>`${y.n} beats the count at ${n}! But those legs are made of jelly.`,
  (y,n)=>`Up at ${n}! ${y.n} tells the ref they're fine. They are NOT fine.`,
  (y,n)=>`${y.n} is up at ${n}, using the ropes like a walking frame.`,
@@ -3943,8 +4003,8 @@ function proFix(t,L){if(!t)return t;const fs=L.filter(Boolean);
   return t.replace(/\u0001(\d+)\u0002/g,(m,i)=>masks[+i])}
 /* the shot that landed, so the hype always says what happened */
 const SHOTS=["short left hook","overhand right","uppercut from the floor","body shot to the ribs","spinning backfist","check hook on the way out","straight right down the middle","knee to the gut","lead uppercut","looping right hand","stiff jab that turned into a cross","hook to the liver"];
-const LANDS=[y=>`lifted ${y.n} clean off ${his(y)} feet.`,y=>`sent ${ps(y)} mouthguard into row three.`,y=>`turned ${y.n} sideways.`,y=>`buckled ${ps(y)} knees.`,y=>`snapped ${ps(y)} head back like a Pez dispenser.`,y=>`folded ${y.n} in half.`,y=>`and ${y.n} felt that one in ${his(y)} ancestors.`,y=>`and the sweat came off ${y.n} like a sprinkler.`,y=>`and ${ps(y)} eyes went somewhere else for a second.`,y=>`and ${y.n} took two steps backward without asking ${his(y)} legs.`];
-const impact=(x,y)=>{const l=rnd(LANDS)(y);return `That ${rnd(SHOTS)}${l.startsWith("and ")?", ":" "}${l}`};
+const LANDS=[y=>`and ${y.n} had to check ${his(y)} teeth were all still there.`,y=>`spun ${y.n} a full half-turn.`,y=>`and ${ps(y)} legs started a conversation without ${y.n}.`,y=>`and ${y.n} blinked like someone turned the lights on at a party.`,y=>`and ${y.n} rang like a church bell.`,y=>`and the sweat flew off ${y.n} into the second row.`,y=>`and ${ps(y)} eyes did a little lap of the arena.`,y=>`dented ${y.n} like a supermarket trolley.`,y=>`and ${y.n} grabbed the ropes like a handrail on a boat.`,y=>`and you could see ${ps(y)} whole plan fall out of ${his(y)} ears.`,y=>`and ${y.n} wobbled like a table with one short leg.`,y=>`and ${ps(y)} corner all said "ooh" at the same time.`,y=>`lifted ${y.n} clean off ${his(y)} feet.`,y=>`sent ${ps(y)} mouthguard into row three.`,y=>`turned ${y.n} sideways.`,y=>`buckled ${ps(y)} knees.`,y=>`snapped ${ps(y)} head back like a Pez dispenser.`,y=>`folded ${y.n} in half.`,y=>`and ${y.n} felt that one in ${his(y)} ancestors.`,y=>`and the sweat came off ${y.n} like a sprinkler.`,y=>`and ${ps(y)} eyes went somewhere else for a second.`,y=>`and ${y.n} took two steps backward without asking ${his(y)} legs.`];
+const impact=(x,y)=>{const l=rnd(LANDS)(y),mv=String(x.m||"").replace(/^(a|an|the|his|her|their|its) /i,""),sh=mv&&mv.length<46&&chance(.65)?mv:rnd(SHOTS);return `That ${sh}${l.startsWith("and ")?", ":" "}${l}`};
 /* setups: the beat before a big moment */
 const SETUP=[
  (x,y)=>`${x.n} has been touching the body all round. Watch ${ps(y)} hands start to drop.`,
@@ -4352,6 +4412,17 @@ const MIX=[
  (x,y)=>`Funny thing, ${x.n} and ${y.n} are more alike than either would admit. Both stubborn. Both hate losing.`,
  (x,y)=>`The ${src(x)} fans and the ${src(y)} fans are now going at it in section D. Honestly a better fight than this one.`,
  (x,y)=>`${y.n} has got one eye on ${x.n} and the other eye on ${x.m}. You can't watch both.`];
+const BACKCHAT=[
+ (k,x,y)=>[`${k}, you've been in that spot. What's ${y.n} thinking right now?`,`${y.n} isn't thinking. That's the problem. The thinking left about four punches ago.`],
+ (k,x,y)=>[`${k}, is there a way back for ${y.n} from here?`,`Sure. There's always a way back. It's called the exit, and it's behind ${y.n}.`],
+ (k,x,y)=>[`I think ${y.n} might be fine, ${k}.`,`I think you might be blind. Look at the legs. They're doing jazz hands.`],
+ (k,x,y)=>[`${x.n} is putting on a clinic here, ${k}.`,`A clinic? ${y.n} is going to need one.`],
+ (k,x,y)=>[`What would you tell ${y.n} in the corner, ${k}?`,`I'd tell ${y.n} the truth. Then I'd hide the stool so ${y.n} has to stand up.`],
+ (k,x,y)=>[`${k}, rate that shot out of ten.`,`Eleven. And I'd take a point off for being mean about it.`],
+ (k,x,y)=>[`${y.n} says ${his(y)} chin is the toughest in ${src(y)}, ${k}.`,`${src(y)} must have very soft chins.`],
+ (k,x,y)=>[`${k}, I've never seen ${x.n} this switched on.`,`I have. Right before somebody in ${src(x)} lost a franchise.`],
+ (k,x,y)=>[`Talk to me about the game plan for ${y.n}, ${k}.`,`The game plan was don't get hit by that. The plan has failed.`],
+ (k,x,y)=>[`Did you hear that, ${k}? The whole front row went "ooh".`,`The front row's fine. ${y.n} went "ooh" on the inside. Different noise.`]];
 const DESC_Q=[(k)=>`${k}, describe that shot for the people at home.`,(k)=>`${k}, what does a shot like that feel like?`,(k)=>`${k}, break that down for me.`];
 const DESC_A=["Imagine getting hit by a fridge. Now imagine the fridge is angry.","You know when you stand up too fast? That, but forever.","Like stepping on a rake, except the rake has been training for ten years.","Honestly? Beautiful. Disgusting, but beautiful.","Somewhere a dentist just felt a disturbance in the force.","That's the kind of shot you hear in your sleep for a week."];
 const BIGN=[(x,y,n,m)=>`${x.n} has landed ${n} big shots tonight. ${y.n} has landed ${m}. That's your fight.`,(x,y,n,m)=>`Count them: ${n} heavy shots from ${x.n}. ${y.n} is soaking up a lot of punishment.`];
@@ -4515,8 +4586,8 @@ function buildFight(a,b,label){
   const kpick=chance(.72)?fav:dog,kpc=Math.round((kpick===a?pa:1-pa)*100);
   const flag=chance(.6)?(kpick===a?b:a):null;
   const S=simulate(a,b,flag?P.indexOf(flag):-1),F=S.F;
-  let tics=0;const ctx=i=>({l:F[i].l,pct:Math.max(31,Math.min(78,Math.round(F[i].l/Math.max(1,F[i].t)*100)))});
-  const tic=(x,y,i,p)=>{if(tics<(AD?9:6)&&chance(AD?Math.min(1,p*1.5):p)){let pool=chance(AD?.15:.5)?DRY:KT(K);if(pool.every(f=>used.has(f)))pool=pool===DRY?KT(K):DRY;if(pool.every(f=>used.has(f)))return;tics++;hl(say(kn,pool===DRY?pt(DRY)(x,y):pt(pool)(x,y,ctx(i))),9,"THE BOOTH")}};
+  let tics=0,bcN=0;const ctx=i=>({l:F[i].l,pct:Math.max(31,Math.min(78,Math.round(F[i].l/Math.max(1,F[i].t)*100)))});
+  const tic=(x,y,i,p)=>{if(tics<(AD?9:6)&&chance(AD?Math.min(1,p*1.5):p)){if(bcN<2&&chance(.35)){const q=pt(BACKCHAT)(kn,x,y);tics++;bcN++;say(cn,q[0]);hl(say(kn,q[1]),9,"THE BOOTH");return}let pool=chance(AD?.15:.5)?DRY:KT(K);if(pool.every(f=>used.has(f)))pool=pool===DRY?KT(K):DRY;if(pool.every(f=>used.has(f)))return;tics++;hl(say(kn,pool===DRY?pt(DRY)(x,y):pt(pool)(x,y,ctx(i))),9,"THE BOOTH")}};
 
   if(label)say(label==="Winner stays"?"Winner Stays":"Tournament",label==="Winner stays"?wsIntro(a,b):label+(label==="Grand final"?". This is it. Winner takes the belt.":". Winner moves on, loser goes home."));
   const PRE=[],wq=new Map();
@@ -4590,7 +4661,7 @@ function buildFight(a,b,label){
       const tg={ctr:["COUNTER",12],own:["SIGNATURE",12],sig:["SIGNATURE MOVE",14],weak:["WEAK SPOT",14],chaos:["CHAOS",10],wild:["CHAOS",20]}[ex.type]||[ex.d>=17?"BIG SHOT":"EXCHANGE",0];
       if(last&&(end.how==="KNOCKOUT"||end.how==="TKO")&&!end.two&&ex.out){
         if(ex.fatal){if(ex.type==="wild")hl(say(cn,line,{hp:ex.hp}),ex.d+20,"CHAOS");hl(say(cn,pt(FATAL)(x,y),{hp:ex.hp}),ex.d+70,"FINISHER");return}
-        hl(say(cn,line,{hp:ex.hp}),ex.d+60,"FINISHER");return}
+        hl(say(cn,line,{hp:ex.hp}),ex.d+60,"FINISHER");if(/^(own|ctr|sig|tag|chaos|wild)$/.test(ex.type))say(cn,pt(FINBLOW)(x,y));return}
       hl(say(!ex.kd&&(ex.type==="hit"||ex.type==="counter"||ex.type==="flurry"||!ex.type)&&chance(.12)?kn:cn,line,{hp:ex.hp}),ex.d+tg[1]+(ex.kd?14:0),ex.kd?"KNOCKDOWN":tg[0]);
       if(ex.type==="wild"&&chance(.75))hl(say(kn,pt(WILDREACT)),10,"THE BOOTH");
       if(ex.type==="weak"&&flag===y&&chance(.8))hl(say(kn,pt(CALLED)(x,y)),9,"CALLED IT");
@@ -4697,11 +4768,31 @@ const AI_SYS=ad=>`You are the live TV broadcast for Fight Night, an arcade fight
 YOUR JOB
 Write the whole broadcast from scratch: opening, booth intro, tale of the tape, walkouts, picks, trash talk, every exchange, between rounds, the finish and the post-fight. Do not reword the engine's notes. They tell you what happens, not how to say it.
 
+THE BAR
+This gets judged like a real broadcast that people clip and share. Flat, safe, generic commentary is a fail. Every line has to earn its spot: a laugh, a picture, a reaction or a story beat. If a line could be said about any two fighters, cut it and write one that could only be said about these two.
+
+PLAN THE NIGHT FIRST (in your head, don't output it)
+- Pick 3 running bits for this fight, built from these two characters and this booth: a feud between the commentators, a fighter's obsession, a recurring guest from one of their worlds, the colour commentator's doomed pick, a ref problem. Set each one up early, escalate it in the middle and pay it off at the finish or in the interviews.
+- Decide the shape: who's the story, where the turn is, what the last line of the night is. Write the ending first, then build toward it.
+
+THE BOOTH
+- Play-by-play is the engine: fast, vivid, owns the big calls, and has the one line people remember from each knockdown and finish.
+- Colour is the personality: lean all the way into their described persona, every line sounds like that exact person. They have opinions, a pick they defend, a dark streak, and tangents that go somewhere funny and land in under two lines.
+- They actually talk to each other: one sets up, the other knocks it down. They argue, needle each other, and one of them is wrong at least once on air.
+
+EVERY CALL
+- Paint the exact picture: what hit what, where, and what the body did after. Use the fighters' real gear, moves and powers, not generic punches.
+- Vary the rhythm hard: a one-word scream, then a calm, nasty observation. The quieter line after a big shot is usually the funnier one.
+- Knockdowns and finishes get the best writing of the night: a big call from play-by-play, then the colour commentator's sharpest line, then a beat from the crowd, the corner or the fighter.
+
+BANNED (dead, generic lines that drag the score down): "What a shot", "Are you kidding me", "unbelievable", "you can't make this up", "the crowd goes wild", "the place is electric", "folks" more than once, "buckled his knees", "out of nowhere", "this is what we came for", "he's in trouble" with nothing after it, "lights out" unless it's the caller's own catchphrase. No sports clichés without a twist on them.
+
 SOUND LIVE
 - Two people in a booth talking to each other, not reading a script. They interrupt, react, disagree, rib each other, get things wrong and correct themselves. The colour commentator defends their pick to the bitter end, or eats it.
 - Present tense, in the moment. Fragments are fine. "He's going for the... OH!" Short bursts when it's chaos, one longer vivid line when there's room to breathe.
 - Between exchanges, add 1 to 3 quick lines of reaction: booth banter, crowd noise, a fighter yelling something, the corner, the ref. That rhythm is what makes it feel live.
 - Never repeat an opener, a joke shape or a phrase. Every fight should sound like a different night.
+- The crowd is a character: chants about the fighters' worlds, one heckler who keeps coming back, signs in the front row.
 
 THEIR WORLD, THEIR VOICE
 - Before you write, go deep on each character's canon: the film, show, comic, cartoon or game, named sidekicks, mentors, rivals and villains, famous locations, vehicles, gadgets and weapons, iconic scenes, running bits, sequels and spin-offs, how they died or nearly died, what die-hard fans argue about. Reach for deep cuts, not just the first thing everyone knows.
@@ -4733,6 +4824,11 @@ speaker|text       any other broadcast line
 speaker^TAG|text   optional on-screen tag for a big non-event line, TAG one of: ${AI_TAGS.join(", ")}
 #R2                when round 2 (or 3) starts
 Aim for roughly 80 to 120 lines in total.`;
+const CALLV={"Rex Holloway":"old-school big-fight voice, booming, loves a dramatic pause, calls everyone by their full name, secretly hates the colour commentator's picks",
+ "Joanne Pike":"clipped, razor sharp, dry as dust, short brutal sentences, rolls her eyes on air, the funniest person in the booth and knows it",
+ "Mick Santos":"excitable motormouth who gets carried away, goes up an octave on every big shot, calls the fight like it's the last one on earth",
+ "Terry Vance":"smooth veteran, has seen everything, deadpan until something genuinely shocks him, then loses his mind completely",
+ "Priya Shah":"fast, precise, savage wit, breaks down technique in one line then roasts it in the next, never lets the colour commentator get away with anything"};
 function aiScript(R,a,b){
   const p=R.post,K=COLOUR.find(k=>k.n===p.kn)||{},ev=[],A=new Map();let fought=false,hp=[100,100],X=0;
   const nm=f=>f.n+(f.sn&&f.sn!==f.n?` (short name ${f.sn})`:"");
@@ -4749,7 +4845,7 @@ function aiScript(R,a,b){
 ${fi(a)}
 ${fi(b)}
 Venue: ${p.ven}. Referee: ${p.ref}.${p.stip?" Special rule: "+p.stip:""}
-Booth: ${p.cn} on play-by-play. ${p.kn} on colour${K.intro?" ("+K.intro+")":""}. ${kp}${p.flg?` The colour commentator has also flagged ${p.flg}'s weak spot as the thing to watch.`:""}
+Booth: ${p.cn} on play-by-play${CALLV[p.cn]?" ("+CALLV[p.cn]+")":""}. ${p.kn} on colour${K.intro?" ("+K.intro+")":""}. ${kp}${p.flg?` The colour commentator has also flagged ${p.flg}'s weak spot as the thing to watch.`:""}
 Odds: ${a.n} ${p.odds[0]}, ${b.n} ${p.odds[1]}. Season records: ${a.n} ${p.rec[0].join("-")}, ${b.n} ${p.rec[1].join("-")}.${tape?" Tale of the tape: "+tape:""}
 Chaos setting: ${["Normal","Wild (weird stuff happens)","Deathmatch (anything goes, finishers can be fatal in cartoon fashion)"][CH]||"Normal"}.
 ${p.label?"Event: "+p.label+".\n":""}${p.grudge?"There is a grudge between these two.\n":""}${p.rematch?"This is a rematch.\n":""}Result (fixed): ${R.w.n} beats ${R.l.n} by ${R.f.toLowerCase()}${R.when}.${R.cards?" Scorecards: "+R.cards.join(", ")+".":""}${R.upset?" It's an upset.":""}${p.lt?` Punches landed: ${a.n} ${p.lt[0][0]} of ${p.lt[0][1]}, ${b.n} ${p.lt[1][0]} of ${p.lt[1][1]}.`:""}${p.next?` Next up for the winner could be ${p.next}.`:""}
@@ -4839,7 +4935,7 @@ async function fight(pair,label){
   let ph=[100,100];
   const rg=$("ring");rg.classList.add("on");if(!reduce&&innerWidth<900){const y=rg.getBoundingClientRect().top+scrollY-innerHeight*.45;if(y>scrollY+20)scrollTo({top:y,behavior:"smooth"})}$("rnd").textContent="The walkout";
   let pbig=false;
-  const show=async e=>{
+  const showE=async e=>{
     if(BIGT.has(e.tag)&&!pbig&&!skip&&!tapMode){TV.brace();await fwait(700)}pbig=BIGT.has(e.tag);
     addLog(e.who,e.t,e.cls,e.tag,e.who===a.n?"h":e.who===b.n?"v":"");TV.ev(e,R);
     if(e.tag==="KNOCKDOWN"||e.tag==="FINISHER"){rg.classList.remove("flash");void rg.offsetWidth;rg.classList.add("flash")}
@@ -4848,7 +4944,7 @@ async function fight(pair,label){
     if(e.hp){const d=Math.max(ph[0]-e.hp[0],ph[1]-e.hp[1]);if(d>0)SFX.punch(d);if(d>0)TV.hit(ph[0]-e.hp[0]>=ph[1]-e.hp[1]?"H":"V",d);if(d>=12){const c=$(ph[0]-e.hp[0]>=ph[1]-e.hp[1]?"cH":"cV");c.classList.remove("hit");void c.offsetWidth;c.classList.add("hit")}ph=e.hp.slice();$("hpH").style.width=e.hp[0]+"%";$("hpV").style.width=e.hp[1]+"%"}
     await fwait(beatMs(e));
   };
-  if(AI)await aiPlay(AI,R,a,b,show);else for(const e of R.E)await show(e);
+  if(AI)await aiPlay(AI,R,a,b,showE);else for(const e of R.E)await showE(e);
   rg.classList.remove("on","paused");paused=false;$("pp").textContent="Pause";$("rnd").textContent="Full time";
   const {w,l,f,when,upset,cards}=R,heroWins=w===a;
   {const sk=skip;skip=false;if(f==="KNOCKOUT"||f==="TKO")SFX.slam();else{SFX.bell(3);SFX.roar()}if(upset)setTimeout(()=>SFX.roar(),900);skip=sk}
@@ -5133,8 +5229,8 @@ function buildTag(A,B){
   const pa=probA(TA,TB),fav=pa>=.5?TA:TB,dog=fav===TA?TB:TA;
   const kpick=chance(.72)?fav:dog,kpc=Math.round((kpick===TA?pa:1-pa)*100);
   const flag=chance(.5)?rnd((kpick===TA?TB:TA).mem):null;
-  let tics=0;const ctx=i=>({l:F[i].l,pct:Math.max(31,Math.min(78,Math.round(F[i].l/Math.max(1,F[i].t)*100)))});
-  const tic=(x,y,i,p)=>{if(tics<(AD?9:6)&&chance(AD?Math.min(1,p*1.5):p)){let pool=chance(AD?.15:.5)?DRY:KT(K);if(pool.every(f=>used.has(f)))pool=pool===DRY?KT(K):DRY;if(pool.every(f=>used.has(f)))return;tics++;hl(say(kn,pool===DRY?pt(DRY)(x,y):pt(pool)(x,y,ctx(i))),9,"THE BOOTH")}};
+  let tics=0,bcN=0;const ctx=i=>({l:F[i].l,pct:Math.max(31,Math.min(78,Math.round(F[i].l/Math.max(1,F[i].t)*100)))});
+  const tic=(x,y,i,p)=>{if(tics<(AD?9:6)&&chance(AD?Math.min(1,p*1.5):p)){if(bcN<2&&chance(.35)){const q=pt(BACKCHAT)(kn,x,y);tics++;bcN++;say(cn,q[0]);hl(say(kn,q[1]),9,"THE BOOTH");return}let pool=chance(AD?.15:.5)?DRY:KT(K);if(pool.every(f=>used.has(f)))pool=pool===DRY?KT(K):DRY;if(pool.every(f=>used.has(f)))return;tics++;hl(say(kn,pool===DRY?pt(DRY)(x,y):pt(pool)(x,y,ctx(i))),9,"THE BOOTH")}};
   const sum=T=>T.mem[0].p+T.mem[1].p,rsum=T=>T.mem.reduce((s,f)=>{const r=recOf(f.n);return[s[0]+r[0],s[1]+r[1]]},[0,0]);
   const ttale=()=>{const d=sum(TA)-sum(TB),f=d>0?TA:TB,o=f===TA?TB:TA;return Math.abs(d)<=10?`Dead even on paper. Pure coin flip.`:Math.abs(d)>=50?`${f.n} have a massive edge. Someone check on ${o.n}.`:`${f.n} have the edge on paper. Fights aren't won on paper.`};
 
@@ -5195,7 +5291,7 @@ function buildTag(A,B){
       const tg={ctr:["COUNTER",12],own:["SIGNATURE",12],sig:["SIGNATURE MOVE",14],weak:["WEAK SPOT",14],chaos:["CHAOS",10],double:["DOUBLE TEAM",13]}[ex.type]||[ex.d>=17?"BIG SHOT":"EXCHANGE",0];
       const elim=()=>{outNow.add(y);outBy.set(y,x);if(last)return;hl(say(cn,pt(ELIM)(x,y,mateOf(y)),{h4:ex.hp,act:ex.act}),16,"2 ON 1")};
       if(ex.out&&!ex.two){
-        if(last){hl(say(cn,line,{h4:ex.hp,act:ex.act0}),ex.d+60,"FINISHER");outNow.add(y);return}
+        if(last){hl(say(cn,line,{h4:ex.hp,act:ex.act0}),ex.d+60,"FINISHER");if(/^(own|ctr|sig|tag|chaos|double)$/.test(ex.type))say(cn,pt(FINBLOW)(x,y));outNow.add(y);return}
         hl(say(cn,line,{h4:ex.hp,act:ex.act0}),ex.d+tg[1]+16,"BIG SHOT");
         hl(say(cn,pt(ELHOW[ex.out])(x,y)),26,"ELIMINATED");elim();return}
       hl(say(cn,line,{h4:ex.hp,act:ex.act0}),ex.d+tg[1]+(ex.kd?14:0),ex.kd?"KNOCKDOWN":tg[0]);
@@ -5589,10 +5685,10 @@ function wsRender(){
   else best.forEach((r,i)=>{const li=document.createElement("li");const em=document.createElement("em");em.textContent=r.n;li.append(document.createTextNode(`${["🥇","🥈","🥉"][i]||(i+1)+"."} `),em,document.createTextNode(`: ${wsNum(r.k)}${r.ret?", retired undefeated 🏆":r.by?", ended by "+r.by:WS&&r.live&&r.id===WS.id?" and counting":""}`));bl.append(li)});
   const tl=$("wsTot");if(tl){tl.textContent="";const tot=Object.entries(st.wsWins||{}).sort((x,y)=>y[1]-x[1]).slice(0,10);
     if(!tot.length){const li=document.createElement("li");li.className="tiny";li.textContent="No wins yet.";tl.append(li)}
-    else tot.forEach(([n,c],i)=>{const li=document.createElement("li");const em=document.createElement("em");em.textContent=n;const rt=(st.wsRet||{})[n];li.append(document.createTextNode(`${i+1}. `),em,document.createTextNode(`: ${wsNum(c)}${rt?`, retired ${rt===1?"once":rt+" times"}`:""}`));tl.append(li)})}}
+    else tot.forEach(([n,c],i)=>{const li=document.createElement("li");const em=document.createElement("em");em.textContent=n;const rt=(st.wsRet||{})[n],bt=Math.max((st.wsTop||{})[n]||0,...(st.wsBest||[]).filter(r=>r.n===n).map(r=>r.k),0);li.append(document.createTextNode(`${i+1}. `),em,document.createTextNode(`: ${c} ${c===1?"win":"wins"}${bt>1?`, best run ${bt} in a row`:""}${rt?`, retired ${rt===1?"once":rt+" times"}`:""}`));tl.append(li)})}}
 function wsBank(by,end,ret){/* save the run to the leaderboard; a live run updates in place */
   if(!WS||!WS.k)return;let b=(st.wsBest||[]).filter(r=>r.id!==WS.id);if(WS.n<2&&!ret){st.wsBest=b;save();return}
-  b.push({n:WS.k.n,k:WS.n,by:by||"",live:!(by||end||ret),ret:ret?1:0,id:WS.id});b.sort((x,y)=>y.k-x.k||(y.ret||0)-(x.ret||0));st.wsBest=b.slice(0,10);save()}
+  st.wsTop=st.wsTop||{};if(WS.n>(st.wsTop[WS.k.n]||0))st.wsTop[WS.k.n]=WS.n;b.push({n:WS.k.n,k:WS.n,by:by||"",live:!(by||end||ret),ret:ret?1:0,id:WS.id});b.sort((x,y)=>y.k-x.k||(y.ret||0)-(x.ret||0));st.wsBest=b.slice(0,10);save()}
 function wsRetire(){if(!WS||!WS.k||fighting||busy)return;const k=WS.k,n=WS.n;wsBank("",1,1);st.wsRet=st.wsRet||{};st.wsRet[k.n]=(st.wsRet[k.n]||0)+1;save();
   WS.log.unshift([k.n,`retires undefeated with ${wsNum(n)} in a row.`]);addLog("Winner stays",rnd(RETQ)(k,n));WS.beat.push(k.n);
   WS.k=null;WS.n=0;WS.ks="H";WS.a=WS.c;WS.c=fair(wsAll(),"W",[WS.a.n].concat(WS.beat.slice(-30)));WS.id=Date.now();

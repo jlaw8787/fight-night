@@ -434,7 +434,7 @@ header{position:relative}
     <div>
       <h3>Leaderboard: longest streaks</h3>
       <ul class="hist" id="wsBest"><li class="tiny">No streaks yet.</li></ul>
-      <h3>Most winner stays wins, all time</h3>
+      <h3>Most wins, all time (across every run)</h3>
       <ul class="hist" id="wsTot"><li class="tiny">No wins yet.</li></ul>
     </div>
   </div>
@@ -4839,7 +4839,7 @@ async function fight(pair,label){
   let ph=[100,100];
   const rg=$("ring");rg.classList.add("on");if(!reduce&&innerWidth<900){const y=rg.getBoundingClientRect().top+scrollY-innerHeight*.45;if(y>scrollY+20)scrollTo({top:y,behavior:"smooth"})}$("rnd").textContent="The walkout";
   let pbig=false;
-  const show=async e=>{
+  const showE=async e=>{
     if(BIGT.has(e.tag)&&!pbig&&!skip&&!tapMode){TV.brace();await fwait(700)}pbig=BIGT.has(e.tag);
     addLog(e.who,e.t,e.cls,e.tag,e.who===a.n?"h":e.who===b.n?"v":"");TV.ev(e,R);
     if(e.tag==="KNOCKDOWN"||e.tag==="FINISHER"){rg.classList.remove("flash");void rg.offsetWidth;rg.classList.add("flash")}
@@ -4848,7 +4848,7 @@ async function fight(pair,label){
     if(e.hp){const d=Math.max(ph[0]-e.hp[0],ph[1]-e.hp[1]);if(d>0)SFX.punch(d);if(d>0)TV.hit(ph[0]-e.hp[0]>=ph[1]-e.hp[1]?"H":"V",d);if(d>=12){const c=$(ph[0]-e.hp[0]>=ph[1]-e.hp[1]?"cH":"cV");c.classList.remove("hit");void c.offsetWidth;c.classList.add("hit")}ph=e.hp.slice();$("hpH").style.width=e.hp[0]+"%";$("hpV").style.width=e.hp[1]+"%"}
     await fwait(beatMs(e));
   };
-  if(AI)await aiPlay(AI,R,a,b,show);else for(const e of R.E)await show(e);
+  if(AI)await aiPlay(AI,R,a,b,showE);else for(const e of R.E)await showE(e);
   rg.classList.remove("on","paused");paused=false;$("pp").textContent="Pause";$("rnd").textContent="Full time";
   const {w,l,f,when,upset,cards}=R,heroWins=w===a;
   {const sk=skip;skip=false;if(f==="KNOCKOUT"||f==="TKO")SFX.slam();else{SFX.bell(3);SFX.roar()}if(upset)setTimeout(()=>SFX.roar(),900);skip=sk}
@@ -5589,10 +5589,10 @@ function wsRender(){
   else best.forEach((r,i)=>{const li=document.createElement("li");const em=document.createElement("em");em.textContent=r.n;li.append(document.createTextNode(`${["🥇","🥈","🥉"][i]||(i+1)+"."} `),em,document.createTextNode(`: ${wsNum(r.k)}${r.ret?", retired undefeated 🏆":r.by?", ended by "+r.by:WS&&r.live&&r.id===WS.id?" and counting":""}`));bl.append(li)});
   const tl=$("wsTot");if(tl){tl.textContent="";const tot=Object.entries(st.wsWins||{}).sort((x,y)=>y[1]-x[1]).slice(0,10);
     if(!tot.length){const li=document.createElement("li");li.className="tiny";li.textContent="No wins yet.";tl.append(li)}
-    else tot.forEach(([n,c],i)=>{const li=document.createElement("li");const em=document.createElement("em");em.textContent=n;const rt=(st.wsRet||{})[n];li.append(document.createTextNode(`${i+1}. `),em,document.createTextNode(`: ${wsNum(c)}${rt?`, retired ${rt===1?"once":rt+" times"}`:""}`));tl.append(li)})}}
+    else tot.forEach(([n,c],i)=>{const li=document.createElement("li");const em=document.createElement("em");em.textContent=n;const rt=(st.wsRet||{})[n],bt=Math.max((st.wsTop||{})[n]||0,...(st.wsBest||[]).filter(r=>r.n===n).map(r=>r.k),0);li.append(document.createTextNode(`${i+1}. `),em,document.createTextNode(`: ${c} ${c===1?"win":"wins"}${bt>1?`, best run ${bt} in a row`:""}${rt?`, retired ${rt===1?"once":rt+" times"}`:""}`));tl.append(li)})}}
 function wsBank(by,end,ret){/* save the run to the leaderboard; a live run updates in place */
   if(!WS||!WS.k)return;let b=(st.wsBest||[]).filter(r=>r.id!==WS.id);if(WS.n<2&&!ret){st.wsBest=b;save();return}
-  b.push({n:WS.k.n,k:WS.n,by:by||"",live:!(by||end||ret),ret:ret?1:0,id:WS.id});b.sort((x,y)=>y.k-x.k||(y.ret||0)-(x.ret||0));st.wsBest=b.slice(0,10);save()}
+  st.wsTop=st.wsTop||{};if(WS.n>(st.wsTop[WS.k.n]||0))st.wsTop[WS.k.n]=WS.n;b.push({n:WS.k.n,k:WS.n,by:by||"",live:!(by||end||ret),ret:ret?1:0,id:WS.id});b.sort((x,y)=>y.k-x.k||(y.ret||0)-(x.ret||0));st.wsBest=b.slice(0,10);save()}
 function wsRetire(){if(!WS||!WS.k||fighting||busy)return;const k=WS.k,n=WS.n;wsBank("",1,1);st.wsRet=st.wsRet||{};st.wsRet[k.n]=(st.wsRet[k.n]||0)+1;save();
   WS.log.unshift([k.n,`retires undefeated with ${wsNum(n)} in a row.`]);addLog("Winner stays",rnd(RETQ)(k,n));WS.beat.push(k.n);
   WS.k=null;WS.n=0;WS.ks="H";WS.a=WS.c;WS.c=fair(wsAll(),"W",[WS.a.n].concat(WS.beat.slice(-30)));WS.id=Date.now();
