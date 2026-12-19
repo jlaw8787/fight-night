@@ -408,6 +408,21 @@ header{position:relative}
       <ul class="hist" id="wsBest"><li class="tiny">No streaks yet.</li></ul>
     </div>
   </div>
+  <div class="tshare" id="wsShare" hidden>
+    <h3>Post the run</h3>
+    <p id="wsShTxt">One video of the whole run, every fight start to finish, ending on whoever holds the ring.</p>
+    <div class="tbtns"><button class="start" id="wsVid">Whole run video</button><button class="start" id="wsSaveV" hidden>Save the video</button></div>
+    <div id="wsVBox" hidden><div class="pbar"><i id="wsBar"></i></div></div>
+    <video id="wsVidEl" playsinline controls muted hidden></video>
+    <p class="tmsg" id="wsMsg" aria-live="polite"></p>
+    <div class="tkit" id="wsKit" hidden>
+      <h4 class="tsub" id="wsKitH">Post kit: whole run</h4>
+      <pre class="tcap" id="wsCap"></pre>
+      <div class="tbtns"><button class="start" id="wsCopy">Copy caption</button><button class="sm" id="wsCapNew">Another caption</button></div>
+      <div class="tmus"><b id="wsPlanH">Music plan</b><ol class="tplan" id="wsPlan"></ol></div>
+    </div>
+    <canvas id="wsCan" width="1080" height="1920" hidden></canvas>
+  </div>
 </section>
 
 <style>
@@ -4732,7 +4747,7 @@ const WSQ=["The line of challengers is getting shorter.","Nobody in the back wan
 const wsAll=()=>H.concat(V);
 const wsFind=x=>x&&(x[1]==="V"?V:H).find(f=>f.n===x[0]);
 const wsNum=n=>n===1?"1 win":n+" wins";
-function wsKeep(){try{if(!WS){localStorage.removeItem("fn_ws");return}if(!WS.k){localStorage.removeItem("fn_ws");return}localStorage.setItem("fn_ws",JSON.stringify({k:[WS.k.n,WS.k.side],ks:WS.ks,n:WS.n,beat:WS.beat.slice(-40),c:WS.c?[WS.c.n,WS.c.side]:null,fn:WS.fn,id:WS.id,log:WS.log.slice(0,12)}))}catch(e){}}
+function wsKeep(){try{if(!WS){localStorage.removeItem("fn_ws");return}if(!WS.k){localStorage.removeItem("fn_ws");return}localStorage.setItem("fn_ws",JSON.stringify({k:[WS.k.n,WS.k.side],ks:WS.ks,n:WS.n,beat:WS.beat.slice(-40),c:WS.c?[WS.c.n,WS.c.side]:null,fn:WS.fn,id:WS.id,log:WS.log.slice(0,12),fs:(WS.fights||[]).slice(-40)}))}catch(e){}}
 function wsPick(){const not=[WS.k?WS.k.n:""].concat(WS.beat.slice(-30));return fair(wsAll(),"W",not)}
 function wsSeat(){/* king in their corner, challenger in the other */
   [h,v]=wsPair();
@@ -4755,6 +4770,7 @@ function wsRender(){
     d.append(im,t,n);kb.append(d)}
   const nx=$("wsNext");nx.hidden=!(on&&WS.c);if(on&&WS.c){nx.textContent="";nx.append(document.createTextNode(WS.k?`Next challenger: `:`Opening bout: ${WS.a.n} vs `));const e=document.createElement("em");e.textContent=WS.c.n;e.style.color=WS.c.side==="V"?"#ff8a96":"#7fb8ff";nx.append(e,document.createTextNode(` (${WS.c.side==="V"?"bad guy":"good guy"}, power ${WS.c.p})`))}
   const ul=$("wsRun");ul.textContent="";if(on)for(const r of WS.log.slice(0,12)){const li=document.createElement("li");const b=document.createElement("b");b.textContent=r[0];li.append(b,document.createTextNode(" "+r[1]));ul.append(li)}
+  wsShareUI();
   const bl=$("wsBest"),best=st.wsBest||[];bl.textContent="";
   if(!best.length){const li=document.createElement("li");li.className="tiny";li.textContent="No streaks yet.";bl.append(li)}
   else best.forEach((r,i)=>{const li=document.createElement("li");const em=document.createElement("em");em.textContent=r.n;li.append(document.createTextNode(`${i+1}. `),em,document.createTextNode(`: ${wsNum(r.k)}${r.by?", ended by "+r.by:WS&&r.live&&r.id===WS.id?" and counting":""}`));bl.append(li)})}
@@ -4765,7 +4781,7 @@ function wsStart(){
   if(fighting||busy)return;
   if(T)tExit();if(TAG){setMode(false,true);tagReset()}
   if(WS)wsBank("",1);
-  WS={k:null,ks:"H",n:0,beat:[],log:[],id:Date.now()};
+  WS={k:null,ks:"H",n:0,beat:[],log:[],id:Date.now(),fights:[]};wsVidReset();$("wsKit").hidden=true;
   const pool=wsAll(),a=fair(pool,"W"),c=fair(pool,"W",[a.n]);WS.a=a;WS.c=c;
   for(const [id,on] of [["m1",false],["m2",false],["m3",true]]){$(id).classList.toggle("on",on);$(id).setAttribute("aria-pressed",on)}
   $("rH").disabled=$("rV").disabled=true;$("res").className="res";$("mkrow").hidden=true;
@@ -4775,6 +4791,10 @@ function wsStart(){
 function wsGo(){if(!WS||!WS.c)return;fight(wsPair(),"Winner stays")}
 function wsAfter(w,l){
   if(!WS)return;const how=lastFin&&lastFin.w===w?fmtF(lastFin.f):"decision";
+  {const wasK=WS.k?WS.k.n:"",fn=lastFin&&lastFin.w===w?lastFin:null;WS.fights=WS.fights||[];
+   WS.fights.push({a:[h.n,h.side],b:[v.n,v.side],w:[w.n,w.side],l:[l.n,l.side],f:fn?fn.f:"DECISION",r:fn?fn.r:0,up:w.p<l.p-8,
+     kept:!!wasK&&wasK===w.n,open:!wasK,n:wasK===w.n?WS.n+1:1,cn:wasK?WS.n+1:0,ended:wasK&&wasK!==w.n?[wasK,WS.n]:null});
+   if(WS.fights.length>40)WS.fights=WS.fights.slice(-40)}
   if(WS.k&&w===WS.k){WS.n++;WS.beat.push(l.n);WS.log.unshift([w.n,`beats ${l.n} by ${how}. ${wsNum(WS.n)} in a row.`]);wsBank("");
     addLog("Winner stays",`${w.n} stays! That's ${wsNum(WS.n)} in a row.${WS.n===3?" Somebody stop them.":WS.n===5?" Five straight. This is getting silly.":WS.n===10?" TEN. Somebody call the government.":WS.n>5?" "+WSQ[(WS.n+WS.id)%WSQ.length]:""}`)}
   else{const old=WS.k,on=WS.n;if(old){WS.log.unshift([w.n,on>1?`ends ${ps(old)} run at ${wsNum(on)} by ${how}. New king of the ring.`:`knocks off ${old.n} by ${how}. New king of the ring.`]);wsBank(w.n)}
@@ -4792,10 +4812,99 @@ function wsExit(){if(fighting||busy)return;wsStop();lockH=lockV=false;setMode(fa
 function wsLoad(){if(T)return;let d;try{d=JSON.parse(localStorage.getItem("fn_ws")||"null")}catch(e){d=null}if(!d||!d.k)return;
   const k=wsFind(d.k),c=wsFind(d.c);if(!k||!c){try{localStorage.removeItem("fn_ws")}catch(e){}return}
   if(TAG){setMode(false,true);tagReset()}
-  WS={k,ks:d.ks,n:d.n,beat:d.beat||[],log:d.log||[],c,id:d.id||Date.now(),fn:d.fn||0};
+  WS={k,ks:d.ks,n:d.n,beat:d.beat||[],log:d.log||[],c,id:d.id||Date.now(),fn:d.fn||0,fights:d.fs||[]};
   for(const [id,on] of [["m1",false],["m2",false],["m3",true]]){$(id).classList.toggle("on",on);$(id).setAttribute("aria-pressed",on)}
   $("rH").disabled=$("rV").disabled=true;wsSeat();wsGoText();wsRender();
   $("log").innerHTML="";const li=document.createElement("li");li.className="empty";li.textContent=`Welcome back. ${k.n} still holds the ring with ${wsNum(WS.n)} in a row. Next challenger: ${c.n}.`;$("log").append(li)}
+
+/* WINNER STAYS RUN VIDEO: every fight of the run in one Reel, ending on whoever holds the ring */
+let wsVid=null,wsBusy=false,wsSv=0;
+const wsMsg=t=>{const m=$("wsMsg");if(m)m.textContent=t};
+function wsVidReset(){if(wsVid){URL.revokeObjectURL(wsVid.url);wsVid=null}const v=$("wsVidEl");if(v){v.hidden=true;v.removeAttribute("src")}$("wsSaveV").hidden=true;wsMsg("")}
+function wsRunList(){const out=[];for(const x of (WS&&WS.fights)||[]){const a=wsFind(x.a),b=wsFind(x.b),w=wsFind(x.w);if(a&&b&&w)out.push(Object.assign({},x,{A:a,B:b,W:w,L:w===a?b:a}))}return out}
+function wsShareUI(){const sh=$("wsShare");if(!sh)return;const n=WS?(WS.fights||[]).length:0;sh.hidden=!WS||n<2;if(sh.hidden||wsBusy)return;
+  $("wsShTxt").textContent=n>16?`One video of the run so far, the last 16 of ${n} fights, ending on whoever holds the ring. Keep going and build it again any time.`:`One video of the run so far, all ${n} fights start to finish, ending on whoever holds the ring. Keep going and build it again any time.`}
+function wsPlan(){const all=wsRunList(),fs=all.slice(-16),nb=fs.length,intro=2.6,end=5.2;let per=nb<=4?5.2:nb<=8?4.2:nb<=12?3.4:3;
+  if(intro+nb*per+end>58.5)per=(58.5-intro-end)/nb;let t=intro;fs.forEach(m=>{m.t0=t;t+=per});
+  let best=null;for(const m of all)if(!best||m.n>best.n)best={n:m.n,f:m.W};
+  return{fs,per,intro,end:t,total:t+end,count:all.length,trim:all.length>nb,best,last:fs[nb-1]}}
+function wsBig(m){return m.f+(m.r&&STOP.test(m.f)?", ROUND "+m.r:"")}
+function wsIntroF(c,pl,t){const W=VW,p=t/pl.intro,s=1+.28*Math.max(0,1-p/.25);bg(c,W,VH);
+  c.save();c.translate(W/2,VH/2-120);c.scale(s,s);gold(c,"FIGHT NIGHT",0,-120,62);gold(c,"WINNER STAYS",0,0,96);c.restore();
+  const a=Math.max(0,Math.min(1,(p-.3)/.2));c.save();c.globalAlpha=a;c.font=`800 46px ${RF}`;c.fillStyle=PC.cream;c.textAlign="center";c.textBaseline="middle";
+  c.fillText(pl.trim?`THE LAST ${pl.fs.length} FIGHTS. 1 RING.`:`${pl.fs.length} FIGHTS. 1 RING.`,W/2,VH/2+60);
+  c.font=`800 30px ${RF}`;c.fillStyle=PC.dim;c.fillText("Win and you stay. Lose and you're gone.",W/2,VH/2+130);c.restore()}
+function wsCardF(c,pl,m,p,idx){const W=VW,a=m.A,b=m.B,w=m.W;bg(c,W,VH);
+  const fi=TEZ(p/.1);c.save();c.globalAlpha=fi;c.font=`800 28px ${RF}`;c.fillStyle=PC.cream;c.textAlign="center";c.textBaseline="middle";
+  c.fillText(`FIGHT ${idx+1} OF ${pl.fs.length}`,W/2,170);c.restore();
+  const lab=m.open?"OPENING BOUT":"CHALLENGER "+m.cn,LF=fitT(c,lab,z=>`400 ${z}px ${BF}`,W-140,80,72,30,1,1);c.save();c.globalAlpha=fi;c.fillStyle=PC.gold;drawL(c,LF,W/2,215,1);c.restore();
+  const king=m.open?"":(m.kept?w.n:(m.ended?m.ended[0]:""));
+  const rv=Math.max(0,Math.min(1,(p-.42)/.08)),pw=440,ph=660,py=440;
+  [[a,70,-1],[b,570,1]].forEach(([f,x0,dir])=>{const x=x0+dir*(1-TEZ(p/.14))*600,won=rv>0&&w===f,lost=rv>0&&w!==f;
+    const tag=m.open?(f.side==="V"?"BAD GUY":"GOOD GUY"):f.n===king?"HOLDS THE RING":"CHALLENGER";
+    pill(c,tag,x+pw/2,py-46,24,f.n===king?PC.gold:f.side==="V"?PC.vil:PC.hero,f.n===king?"#3b1d00":"#fff");
+    c.save();if(won){c.shadowColor="rgba(255,210,63,.9)";c.shadowBlur=60}c.drawImage(badgeImg(f,pw,ph),x,py,pw,ph);c.shadowBlur=0;
+    if(lost){rr(c,x,py,pw,ph,36);c.fillStyle=`rgba(10,3,20,${.7*rv})`;c.fill();
+      c.save();c.translate(x+pw/2,py+ph/2);c.rotate(-.2);c.globalAlpha=rv;c.font=`400 110px ${BF}`;c.textAlign="center";c.textBaseline="middle";c.lineWidth=10;c.strokeStyle="#3b0010";c.strokeText("OUT",0,0);c.fillStyle=PC.vil;c.fillText("OUT",0,0);c.restore()}
+    if(won){rr(c,x+3,py+3,pw-6,ph-6,34);c.lineWidth=12;c.strokeStyle=PC.gold;c.stroke()}
+    c.restore();
+    const NF=fitT(c,f.n,z=>`400 ${z}px ${BF}`,pw,120,54,26,1.05,2);c.fillStyle=lost?"#8d7aa3":PC.ink;drawL(c,NF,x+pw/2,py+ph+28,1.05)});
+  const vs=1+.25*Math.max(0,1-Math.abs(p-.14)/.06);c.save();c.translate(W/2,py+ph/2);c.scale(vs,vs);gold(c,"VS",0,0,96);c.restore();
+  if(rv>0){if(p<.52){c.save();c.globalAlpha=(1-(p-.42)/.1)*.55;c.fillStyle="#fff";c.fillRect(0,0,W,VH);c.restore()}
+    const HF=fitT(c,wsBig(m),z=>`400 ${z}px ${BF}`,W-120,140,72,34,1.05,2);c.save();c.globalAlpha=rv;c.fillStyle=PC.gold;drawL(c,HF,W/2,1340,1.05);c.restore();
+    const line=m.open?`${w.n} takes the ring`:m.kept?`${w.n} stays. ${wsNum(m.n)} in a row.`:`${w.n} ends ${m.ended?m.ended[0]+(m.ended[1]>1?"'s run at "+m.ended[1]:""):"the run"}`;
+    const SF=fitT(c,line,z=>`800 ${z}px ${RF}`,W-120,90,36,22,1.15,2);c.save();c.globalAlpha=rv;c.fillStyle=PC.cream;drawL(c,SF,W/2,1370+HF.L.length*HF.s*1.05,1.15);c.restore();
+    let py2=1600;c.save();c.globalAlpha=rv;
+    if(m.kept&&m.n>=3){pill(c,`${m.n} IN A ROW`,W/2,py2,40,PC.gold,"#3b1d00");py2+=96}
+    else if(!m.open&&!m.kept){pill(c,"NEW KING OF THE RING",W/2,py2,40,PC.gold,"#3b1d00");py2+=96}
+    if(m.up)pill(c,"UPSET!",W/2,py2,36,PC.vil,"#fff");c.restore()}}
+function wsEndF(c,pl,t){const W=VW,m=pl.last,k=m.W,p=t;bg(c,W,VH);tConfetti(c,t);
+  const sc=1+.4*Math.max(0,1-p/.35);c.save();c.translate(W/2,200);c.scale(sc,sc);const HF=fitT(c,"STILL HOLDING THE RING",z=>`400 ${z}px ${BF}`,W-100,140,76,36,1.05,2);c.fillStyle=PC.gold;drawL(c,HF,0,-HF.L.length*HF.s*1.05/2,1.05);c.restore();
+  const pw=520,ph=780,x=(W-pw)/2,y=330,ap=TEZ(p/.5);c.save();c.globalAlpha=ap;c.shadowColor="rgba(255,210,63,.85)";c.shadowBlur=80;c.drawImage(badgeImg(k,pw,ph),x,y+(1-ap)*80,pw,ph);c.shadowBlur=0;
+  rr(c,x+3,y+3+(1-ap)*80,pw-6,ph-6,34);c.lineWidth=14;c.strokeStyle=PC.gold;c.stroke();c.restore();
+  const NF=fitT(c,k.n,z=>`400 ${z}px ${BF}`,W-120,150,84,40,1.05,2);c.fillStyle=PC.ink;drawL(c,NF,W/2,1150,1.05);
+  let yy=1170+NF.L.length*NF.s*1.05;const a1=Math.max(0,Math.min(1,(p-.8)/.3));c.save();c.globalAlpha=a1;pill(c,`${wsNum(m.n).toUpperCase()} IN A ROW`,W/2,yy+30,40,PC.gold,"#3b1d00");c.restore();yy+=150;
+  if(pl.best&&pl.best.n>=2&&pl.best.n>m.n){const a2=Math.max(0,Math.min(1,(p-1.3)/.3));c.save();c.globalAlpha=a2;const LF=fitT(c,`Longest run tonight: ${pl.best.f.n}, ${wsNum(pl.best.n)}`,z=>`800 ${z}px ${RF}`,W-140,44,32,18,1,1);c.fillStyle=PC.cream;drawL(c,LF,W/2,yy,1);c.restore();yy+=60}
+  const a3=Math.max(0,Math.min(1,(p-1.8)/.3));c.save();c.globalAlpha=a3;c.font=`800 40px ${RF}`;c.fillStyle=PC.gold;c.textAlign="center";c.textBaseline="middle";c.fillText("Who stops them? Comment below.",W/2,VH-150);c.restore()}
+function wsFrame(c,pl,t){c.setTransform(1,0,0,1,0,0);
+  if(t<pl.intro){wsIntroF(c,pl,t);return}
+  if(t<pl.end){const n=Math.min(pl.fs.length-1,Math.floor((t-pl.intro)/pl.per)),m=pl.fs[n];wsCardF(c,pl,m,(t-m.t0)/pl.per,n);return}
+  wsEndF(c,pl,t-pl.end)}
+function wsCaption(sv){const pl=wsPlan(),f0=pl.fs[0],h=kHash(String(WS.id)+pl.count)+sv,R=a=>a[h%a.length],out=[];if(!f0)return "";
+  const a=f0.A,b=f0.B,A=fInfo(a),B=fInfo(b);
+  out.push("👑 FIGHT NIGHT: WINNER STAYS 👑");
+  out.push(`${pl.fs.length} fights. 1 ring.\n`+R(["Win and you stay. Lose and you're gone.","Every challenger, start to finish, in one Reel.","Nobody picks their opponent. Nobody gets a rest."]));
+  out.push(`${A.em}${B.em} ${f0.open?"Opening bout":"First up"}: ${a.n} vs ${b.n}`);
+  out.push(kCorner(a,"🔵",h)+"\n"+kCorner(b,"🔴",h));
+  out.push("Only one is left holding the ring.");out.push("👇 Who you got? Comment before you hit play.");out.push("🎬 The whole run in the Reel");
+  return out.join("\n\n")+"\n\n"+kTags(["#FightNight","#WinnerStays","#KingOfTheRing","#DreamMatchup","#WhoWins"])}
+function wsMusic(sv){const pl=wsPlan(),L=[];if(!pl.fs.length)return L;const f0=pl.fs[0],k=pl.last.W,K=fInfo(k),pl3=f=>proK(f)==="t";
+  const F=fightTrack(f0.A,f0.B,sv,[K.song]),rev=m=>m.t0+pl.per*.42;
+  L.push(`0:00 to 0:02: Boxing bell ring. Search "boxing bell" in sounds.`);
+  L.push(`0:00 to ${ts(pl.intro)}: ${song(fInfo(f0.A))} for the intro. ${f0.A.n} ${pl3(f0.A)?"walk":"walks"} out first.`);
+  L.push(`${ts(pl.intro)} to ${ts(pl.end)}: "${F[0]}" (${F[1]}) for the ${pl.fs.length} fight cards. A new one lands about every ${Math.round(pl.per)} seconds, and each result shows ${pl.per*.42<1.6?"a second":"two seconds"} in.`);
+  const big=pl.fs.filter(m=>m.ended).sort((x,y)=>y.ended[1]-x.ended[1])[0],key=big||pl.last;
+  L.push(`${ts(rev(key))}: ${big?`${key.W.n} ${pl3(key.W)?"end":"ends"} ${key.ended[0]}'s run here.`:`${key.W.n} ${pl3(key.W)?"win":"wins"} the last fight here.`} Line the biggest hit of the song up with it.`);
+  L.push(`${ts(pl.end)} to ${ts(pl.total)}: ${song(K)} for ${k.n} holding the ring and the confetti.`);
+  L.push(`One track only? Use "${F[0]}" on its own and start it so the drop lands at ${ts(rev(key))}.`);
+  return L}
+function wsKitShow(){const k=$("wsKit");k.hidden=false;let tot=0;try{tot=wsPlan().total}catch(e){}
+  $("wsCap").textContent=wsCaption(wsSv);$("wsPlanH").textContent=`Music plan (${ts(tot)})`;kPlanList("wsPlan",wsMusic(wsSv));$("wsCopy").textContent="Copy caption"}
+const wsName=ext=>{const m=wsPlan().last;return `fight-night-winner-stays-${m?slug(m.W.n)+"-"+m.n+"-in-a-row":"run"}.${ext}`};
+async function wsMake(){if(!WS||wsBusy||fighting||busy)return;const pl0=wsPlan();if(pl0.fs.length<2)return;wsBusy=true;const b=$("wsVid"),lab=b.textContent;
+  document.querySelectorAll("#wsShare button").forEach(x=>x.disabled=true);wsVidReset();wsKitShow();$("wsVBox").hidden=false;
+  try{await loadFonts();const fs=[];pl0.fs.forEach(m=>fs.push(m.A,m.B));await Promise.all(fs.map(f=>posterFor(f).catch(()=>null)));
+    const pl=wsPlan(),cv=$("wsCan"),prog=k=>{b.textContent="Building... "+Math.round(k*100)+"%";$("wsBar").style.width=(k*100)+"%"};
+    const cfg=await h264();let blob=null;if(cfg){try{blob=await tEnc(cv,pl,prog,cfg,wsFrame)}catch(e){blob=null}}if(!blob)blob=await tLive(cv,pl,prog,wsFrame);
+    const ext=blob.type.includes("mp4")?"mp4":"webm";wsVid={blob,url:URL.createObjectURL(blob),name:wsName(ext),ext};
+    const v=$("wsVidEl");v.src=wsVid.url;v.hidden=false;$("wsSaveV").hidden=false;wsMsg(`Run video done: ${Math.round(pl.total)} seconds, ${ext.toUpperCase()}, no sound, music plan is in the Post kit below. Tap Save the video, then Copy caption.`)}
+  catch(e){wsMsg("This browser can't record video. Try Safari on your iPhone, or Chrome on a computer.")}
+  $("wsVBox").hidden=true;wsBusy=false;b.textContent=lab;document.querySelectorAll("#wsShare button").forEach(x=>x.disabled=false);wsShareUI()}
+$("wsVid").addEventListener("click",wsMake);
+$("wsSaveV").addEventListener("click",async()=>{if(!wsVid)return;const c=await cSave(wsVid.blob,wsVid.name);if(c==="saved"){wsMsg("Saved "+wsVid.name+".");return}if(c==="cancel")return;
+  const r=await shareFiles([wsVid]);if(r==="shared"||r==="cancel")return;dl(wsVid.blob,wsVid.name);wsMsg("Saved "+wsVid.name+". If nothing downloaded, press and hold the video and pick Save to Photos.")});
+$("wsCopy").addEventListener("click",()=>tCopyCap("wsCap","wsCopy"));
+$("wsCapNew").addEventListener("click",()=>{wsSv++;wsKitShow()});
 $("wsStart").addEventListener("click",wsStart);
 $("wsNew").addEventListener("click",wsNew);
 $("wsExit").addEventListener("click",wsExit);
@@ -4923,19 +5032,19 @@ function tFrame(c,pl,t){c.setTransform(1,0,0,1,0,0);const W=VW;
   if(!pl.fin){if(t<pl.end){tTree(c,(k,i)=>k<=pl.base);return}tTease(c,pl,t-pl.end);return}
   if(t<pl.end){tChamp(c,pl,t-pl.champ);return}
   tTree(c,tVisAll,{flash:[T.L-1,T[T.L-1].indexOf(T[T.L][0]),((t-pl.end)%1.2)/1.2]})}
-async function tEnc(cv,pl,onProg,cfg){const c=cv.getContext("2d"),DUR=pl.total,N=Math.ceil(DUR*FPS)+4;
+async function tEnc(cv,pl,onProg,cfg,FR){FR=FR||tFrame;const c=cv.getContext("2d"),DUR=pl.total,N=Math.ceil(DUR*FPS)+4;
   const target=new Mp4Muxer.ArrayBufferTarget(),mux=new Mp4Muxer.Muxer({target,video:{codec:"avc",width:VW,height:VH,frameRate:FPS},fastStart:"in-memory"});
   let err=null;const enc=new VideoEncoder({output:(ch,meta)=>mux.addVideoChunk(ch,meta),error:e=>{err=e}});enc.configure(cfg);
   const us=1e6/FPS;let ly=performance.now();
-  for(let i=0;i<N;i++){if(err)throw err;tFrame(c,pl,Math.min(i/FPS,DUR));
+  for(let i=0;i<N;i++){if(err)throw err;FR(c,pl,Math.min(i/FPS,DUR));
     const fr=new VideoFrame(cv,{timestamp:Math.round(i*us),duration:Math.round(us)});enc.encode(fr,{keyFrame:i%(FPS*2)===0});fr.close();
     while(enc.encodeQueueSize>4){await new Promise(r=>setTimeout(r,4));if(err)throw err}
     if(performance.now()-ly>40){onProg(i/N);await new Promise(r=>setTimeout(r,0));ly=performance.now()}}
   await enc.flush();if(err)throw err;enc.close();mux.finalize();onProg(1);return new Blob([target.buffer],{type:"video/mp4"})}
-async function tLive(cv,pl,onProg){const type=vidType(false);if(!type||!cv.captureStream)throw new Error("no-recorder");
-  const c=cv.getContext("2d"),DUR=pl.total;tFrame(c,pl,0);const stream=cv.captureStream(FPS),rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:8e6}),ch=[];
+async function tLive(cv,pl,onProg,FR){FR=FR||tFrame;const type=vidType(false);if(!type||!cv.captureStream)throw new Error("no-recorder");
+  const c=cv.getContext("2d"),DUR=pl.total;FR(c,pl,0);const stream=cv.captureStream(FPS),rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:8e6}),ch=[];
   rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};const done=new Promise(r=>rec.onstop=r);rec.start(250);const t0=performance.now();
-  await new Promise(res=>{const tick=()=>{const t=(performance.now()-t0)/1000;tFrame(c,pl,Math.min(t,DUR));onProg(Math.min(1,t/DUR));if(t<DUR+.15)requestAnimationFrame(tick);else res()};requestAnimationFrame(tick)});
+  await new Promise(res=>{const tick=()=>{const t=(performance.now()-t0)/1000;FR(c,pl,Math.min(t,DUR));onProg(Math.min(1,t/DUR));if(t<DUR+.15)requestAnimationFrame(tick);else res()};requestAnimationFrame(tick)});
   rec.stop();await done;stream.getTracks().forEach(t=>t.stop());return new Blob(ch,{type:type.split(";")[0]})}
 const tName=(ext,rk)=>rk!=null?`fight-night-tournament-day-${rk+1}-${slug(RNAME(rk,T.L))}.${ext}`:`fight-night-tournament-${T[T.L][0]?slug(T[T.L][0].n)+"-champion":T.N+"-fighters"}.${ext}`;
 const tRoundDone=k=>T&&T[k+1].every(Boolean);
