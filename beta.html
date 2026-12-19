@@ -4775,6 +4775,17 @@ PLAN THE NIGHT FIRST (quickly, in your head, a few seconds at most, then start w
 - Pick 3 running bits for this fight, built from these two characters and this booth: a feud between the commentators, a fighter's obsession, a recurring guest from one of their worlds, the colour commentator's doomed pick, a ref problem. Set each one up early, escalate it in the middle and pay it off at the finish or in the interviews.
 - Decide the shape: who's the story, where the turn is, what the last line of the night is. Write the ending first, then build toward it.
 
+LIVE AND UNHINGED (Kill Tony energy)
+- This show feels like anything could happen and nobody is fully in control. Every fight gets at least 3 unscripted moments nobody saw coming, and no two fights get the same kind. Pick from things like: someone storms the commentary desk, a character from one of their worlds grabs a headset for a round, the booth roasts a heckler in the front row until he sits down, a producer screams in someone's earpiece, the colour commentator answers a phone call live, the ref has a full meltdown, the lights cut out, a fan gets pulled out of the crowd to give a "scouting report", the booth turns on each other for real for a moment, a dare or bet between the commentators gets made and paid off.
+- Interrupt yourselves. A call gets cut off mid-sentence by something mad, then snaps straight back to the fight. Let a bit go one beat too long, then kill it.
+- The roasts are savage. The booth roasts both fighters, the ref, the venue, the crowd and each other, the way a room full of comics would. Nobody is safe, especially the colour commentator.
+- Go hard: brutal, specific, cartoon-violent and properly mean. Commit to the bit. Never soften a joke, never explain it, never apologise for it.
+
+TONIGHT'S VENUE AND REF ARE YOURS
+- Invent a fresh venue and referee for this fight, picked to suit the matchup and make it funnier: somewhere from one of their worlds, a cursed or ridiculous real-feeling place, a backyard, a ship, a funeral home, anything with a story. The ref is a character with a name, a look and a problem.
+- Your first two output lines must be exactly: VENUE|name of venue|one line on what makes it special, then REF|ref's name|one line on who they are. Use them all night: the venue does things, the ref gets involved.
+- If the engine's notes mention its own venue, ref or a venue gimmick, call it as happening at your venue with your ref.
+
 THE BOOTH
 - Play-by-play is the engine: fast, vivid, owns the big calls, and has the one line people remember from each knockdown and finish.
 - Colour is the personality: lean all the way into their described persona, every line sounds like that exact person. They have opinions, a pick they defend, a dark streak, and tangents that go somewhere funny and land in under two lines.
@@ -4844,7 +4855,7 @@ function aiScript(R,a,b){
   const user=`THE FIGHT
 ${fi(a)}
 ${fi(b)}
-Venue: ${p.ven}. Referee: ${p.ref}.${p.stip?" Special rule: "+p.stip:""}
+Engine's suggested venue: ${p.ven}. Engine's suggested referee: ${p.ref}. (Replace both with your own.)${p.stip?" Special rule: "+p.stip:""}
 Booth: ${p.cn} on play-by-play${CALLV[p.cn]?" ("+CALLV[p.cn]+")":""}. ${p.kn} on colour${K.intro?" ("+K.intro+")":""}. ${kp}${p.flg?` The colour commentator has also flagged ${p.flg}'s weak spot as the thing to watch.`:""}
 Odds: ${a.n} ${p.odds[0]}, ${b.n} ${p.odds[1]}. Season records: ${a.n} ${p.rec[0].join("-")}, ${b.n} ${p.rec[1].join("-")}.${tape?" Tale of the tape: "+tape:""}
 Chaos setting: ${["Normal","Wild (weird stuff happens)","Deathmatch (anything goes, finishers can be fatal in cartoon fashion)"][CH]||"Normal"}.
@@ -4866,6 +4877,7 @@ function aiStart(R,a,b){
   const feed=(full,fin)=>{if(/^Thinking/.test(full)&&!full.includes("|"))return;const L=full.split("\n"),n=fin?L.length:L.length-1;
     for(;seen<n;seen++){const s=L[seen].trim();if(!s)continue;let m;
       if(m=s.match(/^#\s*R\s*([23])/i)){Q.push({rd:+m[1]});continue}
+      if(m=s.match(/^(VENUE|REF)\s*\|\s*([^|]{2,60}?)\s*\|\s*(.*)$/i)){const nm=aiClean(m[2]).replace(/[.!]$/,"");if(nm){if(/^v/i.test(m[1]))S.ven={n:nm,d:aiClean(m[3])};else S.ref={n:nm,d:aiClean(m[3])}}continue}
       if(m=s.match(/^@\s*([WX]\d+)\s*\|\s*([^|]+?)\s*\|\s*(.+)$/)){const i=A.get(m[1].toUpperCase());if(i==null)continue;const e=R.E[i];let t=aiClean(m[3]);
         if(e.who==="Walkout"){const f=[a,b].find(f=>e.t.startsWith(f.n));if(f&&!t.startsWith(f.n))t=""}
         Q.push({i,t});S.got++;continue}
@@ -4892,12 +4904,18 @@ function aiStart(R,a,b){
 async function aiPlay(AI,R,a,b,show){
   const E=R.E,done=new Set(),sw=new Map(),free=[];let pos=0,rnd=0,hp=[100,100];
   const req=i=>{const e=E[i];return AI.anc.has(i)||e.cls==="rd"||e.who==="Tournament"||e.who==="Winner Stays"||(i>E.findIndex(x=>x.cls==="rd")&&E.findIndex(x=>x.cls==="rd")>-1&&e.who==="Ring announcer")};
-  const playLocal=async i=>{if(done.has(i))return;done.add(i);const e=E[i];if(e.cls==="rd")rnd=+(e.t.match(/\d/)||[rnd])[0];if(e.hp)hp=e.hp.slice();await show(e)};
+  const v0=R.ven&&R.ven.n,r0=R.ref&&R.ref.n;let swapped=0;
+  const swapVR=()=>{const said=n=>[...done].some(i=>E[i].t.includes(n));if(AI.ven&&v0&&!(swapped&1)&&!said(v0)){swapped|=1;R.ven=Object.assign({},R.ven,{n:AI.ven.n});if(R.post)R.post.ven=AI.ven.n}
+    if(AI.ref&&r0&&!(swapped&2)&&!said(r0)){swapped|=2;R.ref=Object.assign({},R.ref,{n:AI.ref.n});if(R.post)R.post.ref=AI.ref.n}};
+  const fixVR=t=>{swapVR();if(swapped&1)t=t.split(v0).join(AI.ven.n);if(swapped&2)t=t.split(r0).join(AI.ref.n);return t};
+  const playLocal=async i=>{if(done.has(i))return;const e=E[i];e.t=fixVR(e.t);done.add(i);if(e.cls==="rd")rnd=+(e.t.match(/\d/)||[rnd])[0];if(e.hp)hp=e.hp.slice();await show(e)};
   /* play every required engine line before index j (round bells, earlier events Claude skipped) */
   const upTo=async j=>{for(let k=pos;k<j;k++)if(req(k))await playLocal(k);pos=Math.max(pos,j)};
   /* after an event, play locked lines that sit straight after it (official announcement) */
   const after=async i=>{for(let k=i+1;k<E.length&&!AI.anc.has(k)&&E[k].cls!=="rd";k++)if(req(k)){await playLocal(k);pos=k+1}};
   for(let k=0;k<E.length&&!AI.anc.has(k);k++)if(E[k].who==="Tournament"||E[k].who==="Winner Stays")await playLocal(k);
+  /* give Claude a few seconds to name tonight's venue and ref, so the show opens in the right place */
+  if(!AI.ven&&!AI.done){const rn=$("rnd"),o1=rn.textContent,t0=Date.now();rn.textContent="Booth warming up";while(!AI.ven&&!AI.done&&!skip&&Date.now()-t0<9000)await new Promise(r=>setTimeout(r,120));rn.textContent=o1}
   /* no dead air: if Claude hasn't reached the walkouts yet, the local booth opens the show, then Claude takes over */
   const firstA=Math.min(...AI.anc),hasA=()=>AI.Q.some(q=>q.i!=null);let filled=0;
   while(!skip&&!hasA()&&!(AI.done&&AI.fail)){let k=pos;while(k<firstA&&(done.has(k)||req(k)))k++;if(k>=firstA)break;
@@ -4916,6 +4934,7 @@ async function aiPlay(AI,R,a,b,show){
   const clean=AI.done&&!AI.fail,fellBack=!clean&&pos<E.length&&!skip;for(let k=pos;k<E.length;k++){if(done.has(k))continue;if((skip||clean)&&!req(k))continue;await playLocal(k)}
   if(AI.Q.length&&!skip)for(const q of AI.Q.splice(0))if(q.e&&!fellBack)await show(q.e);
   if(!AI.done)AI.ac.abort();
+  swapVR();
   /* posts and videos: swap in Claude's calls, drop booth lines that never aired, add Claude's best extras */
   const P0=R.post;if(P0&&AI.got){const s2=t=>sw.get(t)||t,aired=new Set([...done].map(i=>E[i].t));
     for(const pr of P0.rounds||[]){pr.lines=pr.lines.map(l=>Object.assign(l,{t:s2(l.t)})).filter(l=>aired.has(l.t)||sw.has(l.t));
