@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fight Night Randomizer</title>
-<meta name="claude:search" content="An arcade-style fight night simulator that pits random movie, TV, cartoon and video game good guys against bad guys. Spin the fighters, then watch a three-round fight called live by a commentary booth, with knockdowns, scorecards, tournaments and tag team mode. Deep purple arena with blue and red corners and gold accents. Like a fantasy boxing match or a who-would-win game.">
+<meta name="claude:search" content="An arcade-style fight night simulator that pits random movie, TV, cartoon and video game good guys against bad guys. Spin the fighters, then watch a three-round fight called live by a commentary booth that Claude can write fresh for every fight, with knockdowns, scorecards, tournaments and tag team mode. Deep purple arena with blue and red corners and gold accents. Like a fantasy boxing match or a who-would-win game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://image.tmdb.org" crossorigin>
 <link rel="dns-prefetch" href="https://api.themoviedb.org">
@@ -153,7 +153,7 @@ header{position:relative}
 .live.fo-on{display:inline-flex}
 .live.fo-on::before{background:var(--gold);animation:none}
 </style>
-<div class="bcrow"><div class="holdrow"><button class="hold" id="hold" aria-pressed="true">FACE-OFF PAUSE: ON</button></div><button class="hold" id="bc" aria-pressed="true">BROADCAST VIEW: ON</button><button class="hold" id="ad" aria-pressed="false">AFTER DARK: OFF</button><button class="hold" id="chaos" aria-pressed="false">CHAOS: NORMAL</button></div>
+<div class="bcrow"><div class="holdrow"><button class="hold" id="hold" aria-pressed="true">FACE-OFF PAUSE: ON</button></div><button class="hold" id="bc" aria-pressed="true">BROADCAST VIEW: ON</button><button class="hold" id="ad" aria-pressed="false">AFTER DARK: OFF</button><button class="hold" id="chaos" aria-pressed="false">CHAOS: NORMAL</button><button class="hold" id="aib" aria-pressed="false">AI BOOTH: OFF</button></div><div class="aipw" id="aipw" hidden><input id="aipass" type="password" placeholder="Booth passcode" autocomplete="off" aria-label="AI booth passcode"><button class="hold" id="aipsave">SAVE</button></div><p class="ainote" id="ainote" hidden></p>
 
 <style>
 .ring{background:var(--bg2);border-radius:20px;padding:clamp(16px,3vw,24px);box-shadow:0 0 0 2px #3a1f55 inset;min-height:150px}
@@ -469,6 +469,7 @@ body{background:radial-gradient(ellipse 70% 45% at 50% -8%,rgba(255,210,63,.18),
 .arena::after{content:"";position:absolute;left:-6vw;right:-6vw;bottom:0;height:70px;pointer-events:none;background:var(--crowd) bottom/auto 100% repeat-x;opacity:.9}
 .corner .art.solo{width:min(170px,88%)}
 .bcrow{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:-8px 0 18px}
+.aipw{display:flex;justify-content:center;gap:8px;margin:-8px 0 14px}.aipw[hidden],.ainote[hidden]{display:none}.aipw input{min-height:40px;width:190px;padding:0 14px;border-radius:99px;border:0;background:rgba(0,0,0,.35);color:#fff;font:600 16px Rubik,sans-serif;box-shadow:0 0 0 2px rgba(255,210,63,.45) inset}.ainote{text-align:center;color:var(--gold);font:600 13px Rubik,sans-serif;margin:-6px 0 14px}
 .bcrow .holdrow{margin:0}
 .tvback{display:none;margin:0 auto 14px;min-height:44px;padding:0 18px;border-radius:99px;background:var(--vil);color:#fff;font:800 14px/1 Rubik,sans-serif;letter-spacing:.04em}
 .tvback.on{display:block}
@@ -4634,7 +4635,7 @@ function buildFight(a,b,label){
   const when=!S.cards&&f!=="FORFEIT"&&f!=="DISQUALIFICATION"||f==="FORFEIT"||f==="DISQUALIFICATION"?` in round ${end.r}`:"";
   const post={a,b,wi:end.w,how:f,r:end.r,dec:!!S.cards,cards:S.cards?S.cards.map(c=>c.slice()):null,rounds:PR,fin,ko:(f==="KNOCKOUT"||f==="TKO")?koT:"",
     quote:w.act?"...":cap(qv.replace(/^"|"$/g,"")),loseT,story:storyT,upset,next:g.next?g.next.n:"",ven:ven.n,ref:ref.n,cn,kn,stip:stip?stip.pre:"",odds:[odds(pa),odds(1-pa)],rec:[ra.slice(),rb.slice()],
-    grudge:isRival(a,b),rematch:!!prev,label:label||"",hpEnd:[F[0].hp,F[1].hp],pre:PRE};
+    grudge:isRival(a,b),rematch:!!prev,label:label||"",hpEnd:[F[0].hp,F[1].hp],pre:PRE,kp:kpick.n,kpc,flg:flag?flag.n:"",lt:[[F[0].l,F[0].t],[F[1].l,F[1].t]]};
   if(label==="Winner stays"&&WS){const k=WS.k&&(WS.k===a||WS.k===b)?WS.k:null;post.ws={k:k?k.n:"",ch:k?(k===a?b:a).n:"",n:k?WS.n:0,c:k?WS.n+1:0};post.label=k?"Winner stays: challenger "+(WS.n+1):"Winner stays: opening bout"}
   return {E,w,l,f,when,upset,cards:S.cards?S.cards.map(c=>end.w===0?c[0]+"-"+c[1]:c[1]+"-"+c[0]):null,ref,ven,post};
 }
@@ -4643,19 +4644,154 @@ function record(w,l){
   (st.rec[w.n]=st.rec[w.n]||[0,0])[0]++;(st.rec[l.n]=st.rec[l.n]||[0,0])[1]++;
   st.meet[pkey(w,l)]=w.n;
 }
+/* AI BOOTH: the engine still decides every punch. Claude writes the whole broadcast live around those moments
+   and it streams in while the fight plays. Artifact: asks Claude through the page. GitHub Pages: Supabase edge
+   function holds the API key. Anything slow or broken drops back to the local booth without stopping the fight. */
+const AI_URL="https://skxiumrqinvpauwkljwn.supabase.co/functions/v1/fight-booth";
+let AIB=false;try{AIB=localStorage.getItem("fn_ai")==="on"}catch(e){}
+const aiPass=()=>{try{return localStorage.getItem("fn_aipass")||""}catch(e){return ""}};
+const inArt=()=>!!(window.claude&&typeof window.claude.use==="function");
+let aiSamp;const getSample=async()=>{if(aiSamp)return aiSamp;try{aiSamp=await Promise.race([window.claude.use("sample"),new Promise(r=>setTimeout(()=>r(null),9000))])}catch(e){aiSamp=null}return aiSamp};
+const aiNote=t=>{const n=$("ainote");if(n){n.textContent=t||"";n.hidden=!t}};
+const AI_TAGS=["THE BOOTH","CROWD","TRASH TALK","MOMENTUM","CALLBACK","IN TROUBLE","COMEBACK","ROUND WRAP","REACTION","MEANWHILE"];
+const AI_SYS=ad=>`You are the live TV broadcast for Fight Night, an arcade fight show where fictional good guys and bad guys from movies, TV, cartoons and games fight three-round bouts. The game engine has already decided every exchange, every knockdown and the result. You are on air, calling it as it happens.
+
+YOUR JOB
+Write the whole broadcast from scratch: opening, booth intro, tale of the tape, walkouts, picks, trash talk, every exchange, between rounds, the finish and the post-fight. Do not reword the engine's notes. They tell you what happens, not how to say it.
+
+SOUND LIVE
+- Two people in a booth talking to each other, not reading a script. They interrupt, react, disagree, rib each other, get things wrong and correct themselves. The colour commentator defends their pick to the bitter end, or eats it.
+- Present tense, in the moment. Fragments are fine. "He's going for the... OH!" Short bursts when it's chaos, one longer vivid line when there's room to breathe.
+- Between exchanges, add 1 to 3 quick lines of reaction: booth banter, crowd noise, a fighter yelling something, the corner, the ref. That rhythm is what makes it feel live.
+- Never repeat an opener, a joke shape or a phrase. Every fight should sound like a different night.
+
+BE SPECIFIC
+- Mine each character's actual world: their film or show, famous scenes, gear, sidekicks, enemies, habits, flaws, how they died or nearly died, what fans know about them. Short catchphrases are fine. Nobody should be able to swap a line into a different fight.
+- Make the matchup itself funny: what happens when these two particular worlds collide.
+- Ride the health bars, call momentum swings, fighters in real trouble, comebacks. Call back to earlier moments in the same fight.
+
+BE FUNNY, AND GO DARK WHEN IT'S EARNED
+- Deadpan, observational and a bit mean about the fighters, with a Shane Gillis edge: say the quiet part out loud, underreact to horrible things, overreact to stupid things.
+- Brutal moments earn gallows humour and cartoon violence: a knockdown, a fatal finisher, a one-sided beating, a ref who should have stopped it. The colour commentator in particular has a dark streak.
+- The level, for reference only (never reuse these): "That's not a knockdown, that's a change of address." "His corner's already pricing headstones." "The ref is counting, but honestly he should be reading him his rights."
+- Aim it at the fictional characters. No slurs, nothing sexual, no jokes about real-world groups, real tragedies or real people. No running food gags.
+- ${ad?"After Dark is ON: swear when it lands, like a real late-night booth. Don't carpet-bomb it.":"After Dark is OFF: no swearing at all. Dark humour is still fine."}
+
+HARD RULES
+- Every event line marked W or X must be called exactly once, in order, with the right speaker type: walkouts by "Walkout", exchanges by a commentator (or "Result" for the finishing call if the note says RESULT).
+- A walkout line must start with the fighter's exact full name.
+- Never change what happens: who hits whom, knockdowns, ref counts, the method, round and result. Scorecards and the official announcement are read by the engine at the LOCKED marker, don't write your own version of them.
+- Keep lines tight: most under 25 words, never over 40. Use short names after the opening bell where given.
+- Australian spelling. Never use em dashes or en dashes, use commas or full stops.
+- Allowed speakers: the two commentator names, Ring announcer, Ref, Crowd, the two fighter names (in character, a silent fighter never speaks), Walkout, Result, Interview, Between rounds, Tale of the tape, Stats.
+
+OUTPUT, plain text only, one line each, nothing else:
+@ID|speaker|text   calls event ID (W1, X12 and so on)
+speaker|text       any other broadcast line
+speaker^TAG|text   optional on-screen tag for a big non-event line, TAG one of: ${AI_TAGS.join(", ")}
+#R2                when round 2 (or 3) starts
+Aim for roughly 70 to 110 lines in total.`;
+function aiScript(R,a,b){
+  const p=R.post,K=COLOUR.find(k=>k.n===p.kn)||{},ev=[],A=new Map();let fought=false,hp=[100,100],X=0;
+  const nm=f=>f.n+(f.sn&&f.sn!==f.n?` (short name ${f.sn})`:"");
+  const fi=f=>`- ${nm(f)}: ${f.side==="V"?"BAD GUY, red corner":"GOOD GUY, blue corner"}, from ${f.s}. Power ${f.p}. Signature moves: ${(f.ms||[f.m]).join("; ")}. ${f.act?"Silent, never talks. Acts instead: "+f.act:"Catchphrases: "+(f.qs||[f.q]).join(" / ")}. Weak spot: ${f.w}. Entrance: ${f.e}.`;
+  R.E.forEach((e,i)=>{
+    if(e.cls==="rd"){fought=true;ev.push("#"+e.t.replace(/\D/g,"")==="#1"?"#R1 (opening bell)":"#R"+e.t.replace(/\D/g,""));return}
+    if(e.who==="Walkout"){const id="W"+(A.size+1);A.set(id,i);ev.push(`${id} | walkout | engine note: ${e.t}`);return}
+    if(e.hp){const id="X"+(++X);A.set(id,i);const d=[hp[0]-e.hp[0],hp[1]-e.hp[1]],tgt=d[0]>d[1]?a:b,att=tgt===a?b:a,dm=Math.max(d[0],d[1]);hp=e.hp.slice();
+      const notes=[];for(let j=i+1;j<R.E.length&&notes.length<3;j++){const n=R.E[j];if(n.hp||n.cls||n.who==="Walkout")break;if(n.who==="Ref"||/KNOCKDOWN|STOPPED|THE REF|BACK UP/.test(n.tag||""))notes.push(n.t)}
+      ev.push(`${id} | ${e.who==="Result"?"RESULT, speaker Result":(e.tag||"EXCHANGE")} | ${att.n} on ${tgt.n}, ${dm} damage | HP ${a.n} ${e.hp[0]}, ${b.n} ${e.hp[1]} | what happens: ${e.t}${notes.length?" | then: "+notes.join(" / "):""}`);return}
+    if(e.who==="Tournament"||e.who==="Winner Stays"||(fought&&e.who==="Ring announcer"))ev.push(`LOCKED | ${e.who} reads: ${e.t}`)});
+  const tape=(R.E.find(e=>e.who==="Tale of the tape")||{}).t||"",kp=p.kp?`${p.kn} picks ${p.kp} (the numbers give that pick a ${p.kpc}% chance).`:"";
+  const user=`THE FIGHT
+${fi(a)}
+${fi(b)}
+Venue: ${p.ven}. Referee: ${p.ref}.${p.stip?" Special rule: "+p.stip:""}
+Booth: ${p.cn} on play-by-play. ${p.kn} on colour${K.intro?" ("+K.intro+")":""}. ${kp}${p.flg?` The colour commentator has also flagged ${p.flg}'s weak spot as the thing to watch.`:""}
+Odds: ${a.n} ${p.odds[0]}, ${b.n} ${p.odds[1]}. Season records: ${a.n} ${p.rec[0].join("-")}, ${b.n} ${p.rec[1].join("-")}.${tape?" Tale of the tape: "+tape:""}
+Chaos setting: ${["Normal","Wild (weird stuff happens)","Deathmatch (anything goes, finishers can be fatal in cartoon fashion)"][CH]||"Normal"}.
+${p.label?"Event: "+p.label+".\n":""}${p.grudge?"There is a grudge between these two.\n":""}${p.rematch?"This is a rematch.\n":""}Result (fixed): ${R.w.n} beats ${R.l.n} by ${R.f.toLowerCase()}${R.when}.${R.cards?" Scorecards: "+R.cards.join(", ")+".":""}${R.upset?" It's an upset.":""}${p.lt?` Punches landed: ${a.n} ${p.lt[0][0]} of ${p.lt[0][1]}, ${b.n} ${p.lt[1][0]} of ${p.lt[1][1]}.`:""}${p.next?` Next up for the winner could be ${p.next}.`:""}
+
+EVENTS, IN ORDER
+${ev.join("\n")}
+
+You're live. Go.`;
+  return {system:AI_SYS(AD),user,A};
+}
+const aiClean=t=>{t=String(t).replace(/\s*[\u2014\u2013]\s*/g,", ").replace(/\s+/g," ").trim();return !t||t.length>340?"":cap(t)};
+function aiStart(R,a,b){
+  if(!AIB)return null;const art=inArt();
+  if(!art&&!aiPass()){aiNote("AI booth needs your passcode. Local booth tonight.");return null}
+  const {system,user,A}=aiScript(R,a,b),p=R.post,ac=new AbortController(),Q=[];
+  const who0=new Set([p.cn,p.kn,"Ring announcer","Ref","Crowd",a.n,b.n,"Interview","Between rounds","Tale of the tape","Stats"]),sil=new Set([a,b].filter(f=>f.act).map(f=>f.n));
+  const S={Q,done:false,fail:false,ac,anc:new Set(A.values()),got:0};let seen=0;
+  const feed=(full,fin)=>{if(/^Thinking/.test(full)&&!full.includes("|"))return;const L=full.split("\n"),n=fin?L.length:L.length-1;
+    for(;seen<n;seen++){const s=L[seen].trim();if(!s)continue;let m;
+      if(m=s.match(/^#\s*R\s*([23])/i)){Q.push({rd:+m[1]});continue}
+      if(m=s.match(/^@\s*([WX]\d+)\s*\|\s*([^|]+?)\s*\|\s*(.+)$/)){const i=A.get(m[1].toUpperCase());if(i==null)continue;const e=R.E[i];let t=aiClean(m[3]);
+        if(e.who==="Walkout"){const f=[a,b].find(f=>e.t.startsWith(f.n));if(f&&!t.startsWith(f.n))t=""}
+        Q.push({i,t});S.got++;continue}
+      if(m=s.match(/^([^|^]+?)(?:\^([A-Z ]+))?\s*\|\s*(.+)$/)){let w=m[1].trim();const t=aiClean(m[3]);if(!t)continue;
+        if(!who0.has(w))w=w===p.cn.split(" ")[0]?p.cn:w===p.kn.split(" ")[0]?p.kn:"";if(!w||sil.has(w))continue;
+        const tg=m[2]&&AI_TAGS.includes(m[2].trim())?m[2].trim():"";Q.push({e:{who:w,t,tag:tg}});S.got++}}};
+  (async()=>{try{
+    if(art){const sample=await getSample();if(!sample)throw new Error("no sample");
+      const r=await sample([{role:"user",content:system+"\n\n"+user}],{modelTier:"default",cache:false,signal:ac.signal,onText:o=>feed(String(o&&o.text||""),false)});feed(String(r&&r.text||""),true)}
+    else{const r=await fetch(AI_URL,{method:"POST",headers:{"content-type":"application/json","x-fn-pass":aiPass()},body:JSON.stringify({system,user}),signal:ac.signal});
+      if(!r.ok){if(r.status===401){try{localStorage.removeItem("fn_aipass")}catch(e){}aiUI();aiNote("Wrong booth passcode. Enter it again below.")}else{let m="";try{m=await r.text();m=(JSON.parse(m).error||{}).message||m}catch(e){}aiNote("AI booth error, using the normal booth: "+String(m).slice(0,140))}throw new Error("http "+r.status)}
+      const rd=r.body.getReader(),dec=new TextDecoder();let buf="",full="";
+      for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let k;
+        while((k=buf.indexOf("\n\n"))>-1){const ev=buf.slice(0,k);buf=buf.slice(k+2);
+          for(const ln of ev.split("\n")){if(!ln.startsWith("data:"))continue;let j;try{j=JSON.parse(ln.slice(5))}catch(e){continue}
+            if(j.type==="content_block_delta"&&j.delta&&j.delta.text){full+=j.delta.text;feed(full,false)}else if(j.type==="error")throw new Error("api")}}}
+      feed(full,true)}
+  }catch(e){S.fail=true;if(e&&e.name!=="AbortError")console.log("AI booth fell back:",e&&e.message)}S.done=true})();
+  /* wait for the next queued line: resolves true if one is ready, false on stall or end */
+  S.next=ms=>new Promise(res=>{if(Q.length)return res(true);if(S.done)return res(false);const t0=Date.now(),iv=setInterval(()=>{if(Q.length||S.done||skip||Date.now()-t0>ms){clearInterval(iv);res(Q.length>0)}},60)});
+  return S;
+}
+/* plays the AI broadcast. Engine lines (rounds, locked announcements, missed events) slot in where they belong */
+async function aiPlay(AI,R,a,b,show){
+  const E=R.E,done=new Set(),sw=new Map(),free=[];let pos=0,rnd=0,hp=[100,100];
+  const req=i=>{const e=E[i];return AI.anc.has(i)||e.cls==="rd"||e.who==="Tournament"||e.who==="Winner Stays"||(i>E.findIndex(x=>x.cls==="rd")&&E.findIndex(x=>x.cls==="rd")>-1&&e.who==="Ring announcer")};
+  const playLocal=async i=>{if(done.has(i))return;done.add(i);const e=E[i];if(e.cls==="rd")rnd=+(e.t.match(/\d/)||[rnd])[0];if(e.hp)hp=e.hp.slice();await show(e)};
+  /* play every required engine line before index j (round bells, earlier events Claude skipped) */
+  const upTo=async j=>{for(let k=pos;k<j;k++)if(req(k))await playLocal(k);pos=Math.max(pos,j)};
+  /* after an event, play locked lines that sit straight after it (official announcement) */
+  const after=async i=>{for(let k=i+1;k<E.length&&!AI.anc.has(k)&&E[k].cls!=="rd";k++)if(req(k)){await playLocal(k);pos=k+1}};
+  for(let k=0;k<E.length&&!AI.anc.has(k);k++)if(E[k].who==="Tournament"||E[k].who==="Winner Stays")await playLocal(k);
+  let warm=true;
+  for(;;){if(skip)break;
+    if(!AI.Q.length&&!AI.done){let o1,o2;const rn=$("rnd"),tv=document.getElementById("tvVen");if(warm){o1=rn.textContent;o2=tv&&tv.textContent;rn.textContent="Booth warming up";if(tv)tv.textContent="Booth warming up"}
+      const ok=await AI.next(warm?16000:7000);if(warm){rn.textContent=o1;if(tv&&tv.textContent==="Booth warming up")tv.textContent=o2}warm=false;if(!ok)break}
+    if(!AI.Q.length)break;warm=false;const q=AI.Q.shift();
+    if(q.rd){const k=E.findIndex((e,x)=>x>=pos&&e.cls==="rd"&&+(e.t.match(/\d/)||[0])[0]===q.rd);if(k>-1){await upTo(k);await playLocal(k);pos=k+1}continue}
+    if(q.i!=null){if(done.has(q.i)||q.i<pos)continue;await upTo(q.i);const e=E[q.i];if(q.t&&q.t!==e.t){sw.set(e.t,q.t);e.t=q.t}await playLocal(q.i);pos=q.i+1;await after(q.i);continue}
+    const e=q.e;e.hp=null;if(rnd)free.push({r:rnd,e,hp:hp.slice()});await show(e)}
+  /* anything still owed (stall, failure, skip): finish with the engine's own lines from where Claude got to */
+  const clean=AI.done&&!AI.fail,fellBack=!clean&&pos<E.length&&!skip;for(let k=pos;k<E.length;k++){if(done.has(k))continue;if((skip||clean)&&!req(k))continue;await playLocal(k)}
+  if(AI.Q.length&&!skip)for(const q of AI.Q.splice(0))if(q.e&&!fellBack)await show(q.e);
+  if(!AI.done)AI.ac.abort();
+  /* posts and videos: swap in Claude's calls, drop booth lines that never aired, add Claude's best extras */
+  const P0=R.post;if(P0&&AI.got){const s2=t=>sw.get(t)||t,aired=new Set([...done].map(i=>E[i].t));
+    for(const pr of P0.rounds||[]){pr.lines=pr.lines.map(l=>Object.assign(l,{t:s2(l.t)})).filter(l=>aired.has(l.t)||sw.has(l.t));
+      for(const f of free)if(f.r===pr.r&&f.e.who!==P0.cn&&f.e.t.length<160)pr.lines.push({t:f.e.t,s:(f.e.tag?9:6)+Math.random()*3,tag:f.e.tag||(f.e.who===P0.kn?"THE BOOTH":f.e.who==="Crowd"?"CROWD":f.e.who===a.n||f.e.who===b.n?"TRASH TALK":"MEANWHILE"),i:pr.lines.length,who:f.e.who,hp:f.hp})}
+    P0.fin=s2(P0.fin);P0.loseT=s2(P0.loseT);P0.story=s2(P0.story);P0.ai=1}
+}
 async function fight(pair,label){
   if(fighting){skip=true;return}
   if(busy)return;
   fighting=true;skip=false;$("go").textContent="SKIP";SFX.unlock();
   $("res").className="res";$("log").innerHTML="";$("mkrow").hidden=true;
   if(pair){h=pair[0];v=pair[1];show("H",h);show("V",v);resetBars()}else await roll();
+  let a=h,b=v,R=buildFight(a,b,label),AI=aiStart(R,a,b);
   if(TV.open())await TV.walk();
   if(hold&&!skip)await faceOff();else await TV.stare();busy=true;
-  const a=h,b=v,R=buildFight(a,b,label);
+  if(h!==a||v!==b){if(AI)AI.ac.abort();a=h;b=v;R=buildFight(a,b,label);AI=aiStart(R,a,b)}
   let ph=[100,100];
   const rg=$("ring");rg.classList.add("on");if(!reduce&&innerWidth<900){const y=rg.getBoundingClientRect().top+scrollY-innerHeight*.45;if(y>scrollY+20)scrollTo({top:y,behavior:"smooth"})}$("rnd").textContent="The walkout";
   let pbig=false;
-  for(const e of R.E){
+  const show=async e=>{
     if(BIGT.has(e.tag)&&!pbig&&!skip&&!tapMode){TV.brace();await fwait(700)}pbig=BIGT.has(e.tag);
     addLog(e.who,e.t,e.cls,e.tag,e.who===a.n?"h":e.who===b.n?"v":"");TV.ev(e,R);
     if(e.tag==="KNOCKDOWN"||e.tag==="FINISHER"){rg.classList.remove("flash");void rg.offsetWidth;rg.classList.add("flash")}
@@ -4663,7 +4799,8 @@ async function fight(pair,label){
     else if(e.who==="Walkout"){if(e.t.startsWith(a.n))SFX.cheer();else if(e.t.startsWith(b.n))SFX.boo()}
     if(e.hp){const d=Math.max(ph[0]-e.hp[0],ph[1]-e.hp[1]);if(d>0)SFX.punch(d);if(d>0)TV.hit(ph[0]-e.hp[0]>=ph[1]-e.hp[1]?"H":"V",d);if(d>=12){const c=$(ph[0]-e.hp[0]>=ph[1]-e.hp[1]?"cH":"cV");c.classList.remove("hit");void c.offsetWidth;c.classList.add("hit")}ph=e.hp.slice();$("hpH").style.width=e.hp[0]+"%";$("hpV").style.width=e.hp[1]+"%"}
     await fwait(beatMs(e));
-  }
+  };
+  if(AI)await aiPlay(AI,R,a,b,show);else for(const e of R.E)await show(e);
   rg.classList.remove("on","paused");paused=false;$("pp").textContent="Pause";$("rnd").textContent="Full time";
   const {w,l,f,when,upset,cards}=R,heroWins=w===a;
   {const sk=skip;skip=false;if(f==="KNOCKOUT"||f==="TKO")SFX.slam();else{SFX.bell(3);SFX.roar()}if(upset)setTimeout(()=>SFX.roar(),900);skip=sk}
@@ -5200,6 +5337,11 @@ function board(){
 let hold=true,gate=null;try{hold=localStorage.getItem("fn_hold")!=="off"}catch(e){}
 const holdUI=()=>{const b=$("hold");b.setAttribute("aria-pressed",hold);b.textContent="FACE-OFF PAUSE: "+(hold?"ON":"OFF")};holdUI();
 const CHN=["NORMAL","WILD","DEATHMATCH"],chUI=()=>{const b=$("chaos");if(!b)return;b.setAttribute("aria-pressed",CH>0);b.textContent="CHAOS: "+CHN[CH]};chUI();if($("chaos"))$("chaos").addEventListener("click",()=>{CH=(CH+1)%3;try{localStorage.setItem("fn_chaos",String(CH))}catch(e){}chUI()});
+const aiUI=()=>{const b=$("aib");if(!b)return;b.setAttribute("aria-pressed",AIB);b.textContent="AI BOOTH: "+(AIB?"ON":"OFF");$("aipw").hidden=!(AIB&&!inArt()&&!aiPass());if(!AIB)aiNote("")};aiUI();
+if($("aib"))$("aib").addEventListener("click",async()=>{AIB=!AIB;try{localStorage.setItem("fn_ai",AIB?"on":"off")}catch(e){}aiUI();
+  if(AIB&&inArt()){aiNote("Connecting the booth...");const s=await getSample();aiNote(s?"AI booth live. Claude calls every fight.":"Claude isn't available here. Local booth it is.")}
+  else if(AIB)aiNote(aiPass()?"AI booth live. Claude calls every fight.":"Enter your booth passcode to switch it on.")});
+if($("aipsave"))$("aipsave").addEventListener("click",()=>{const v=$("aipass").value.trim();if(!v)return;try{localStorage.setItem("fn_aipass",v)}catch(e){}$("aipass").value="";aiUI();aiNote("Passcode saved. AI booth live.")});
   const adUI=()=>{const b=$("ad");b.setAttribute("aria-pressed",AD);b.textContent="AFTER DARK: "+(AD?"ON":"OFF")};adUI();
 $("ad").addEventListener("click",()=>{AD=!AD;try{localStorage.setItem("fn_ad",AD?"on":"off")}catch(e){}adUI()});
 $("hold").addEventListener("click",()=>{hold=!hold;try{localStorage.setItem("fn_hold",hold?"on":"off")}catch(e){}holdUI()});
