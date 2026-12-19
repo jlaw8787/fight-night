@@ -4924,7 +4924,7 @@ async function aiPlay(AI,R,a,b,show){
   let warm=true,dropPre=filled>0;
   for(;;){if(skip)break;
     if(!AI.Q.length&&!AI.done){let o1,o2;const rn=$("rnd"),tv=document.getElementById("tvVen");if(warm){o1=rn.textContent;o2=tv&&tv.textContent;rn.textContent="Booth warming up";if(tv)tv.textContent="Booth warming up"}
-      const ok=await AI.next(warm?16000:7000);if(warm){rn.textContent=o1;if(tv&&tv.textContent==="Booth warming up")tv.textContent=o2}warm=false;if(!ok)break}
+      const ok=await AI.next(warm?28000:12000);if(warm){rn.textContent=o1;if(tv&&tv.textContent==="Booth warming up")tv.textContent=o2}warm=false;if(!ok)break}
     if(!AI.Q.length)break;warm=false;const q=AI.Q.shift();
     if(q.rd){const k=E.findIndex((e,x)=>x>=pos&&e.cls==="rd"&&+(e.t.match(/\d/)||[0])[0]===q.rd);if(k>-1){await upTo(k);await playLocal(k);pos=k+1}continue}
     if(q.i!=null){if(done.has(q.i)||q.i<pos)continue;await upTo(q.i);const e=E[q.i];if(q.t&&q.t!==e.t){sw.set(e.t,q.t);e.t=q.t}await playLocal(q.i);pos=q.i+1;await after(q.i);continue}

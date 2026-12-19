@@ -41,6 +41,9 @@ Deno.serve(async (req) => {
   // pass the stream straight through, and log how fast Claude starts and finishes
   const t0 = T0, dec = new TextDecoder();
   let first = 0, think = false, out = "";
+  let logged = false;
+  const logT = (end: string) => { if (logged) return; logged = true; console.log(`booth timing (${MODEL}): first text ${first}ms, total ${Date.now() - t0}ms, output tokens ${out}, thinking ${think}, ${end}`); };
+  req.signal.addEventListener("abort", () => logT("closed early by the page"));
   const ts = new TransformStream({
     transform(chunk, ctl) {
       const s = dec.decode(chunk, { stream: true });
@@ -49,7 +52,7 @@ Deno.serve(async (req) => {
       const m = s.match(/"output_tokens":\s*(\d+)/g); if (m) out = m[m.length - 1].replace(/\D/g, "");
       ctl.enqueue(chunk);
     },
-    flush() { console.log(`booth timing: first text ${first}ms, total ${Date.now() - t0}ms, output tokens ${out}, thinking ${think}`); },
+    flush() { logT("finished"); },
   });
   return new Response(r.body.pipeThrough(ts), { headers: { ...h, "content-type": "text/event-stream", "cache-control": "no-cache, no-transform", "x-accel-buffering": "no" } });
 });
