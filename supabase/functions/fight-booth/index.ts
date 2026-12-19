@@ -1,7 +1,7 @@
 // Fight Night AI booth: passes a fight script to Claude and streams the rewritten broadcast back.
 // Secrets (Supabase > Edge Functions > Secrets): ANTHROPIC_API_KEY, FN_PASSCODE
 const ORIGINS = ["https://jlaw8787.github.io"];
-const MODEL = "claude-sonnet-5-5";
+const MODEL = "claude-opus-5-5";
 
 const cors = (o: string | null) => ({
   "Access-Control-Allow-Origin": o && (ORIGINS.includes(o) || o.startsWith("http://localhost")) ? o : ORIGINS[0],
