@@ -153,7 +153,7 @@ header{position:relative}
 .live.fo-on{display:inline-flex}
 .live.fo-on::before{background:var(--gold);animation:none}
 </style>
-<div class="bcrow"><div class="holdrow"><button class="hold" id="hold" aria-pressed="true">FACE-OFF PAUSE: ON</button></div><button class="hold" id="bc" aria-pressed="true">BROADCAST VIEW: ON</button><button class="hold" id="ad" aria-pressed="false">AFTER DARK: OFF</button><button class="hold" id="chaos" aria-pressed="false">CHAOS: NORMAL</button><button class="hold" id="aib" aria-pressed="false">AI BOOTH: OFF</button></div><div class="aipw" id="aipw" hidden><input id="aipass" type="password" placeholder="Booth passcode" autocomplete="off" aria-label="AI booth passcode"><button class="hold" id="aipsave">SAVE</button></div><p class="ainote" id="ainote" hidden></p>
+<div class="bcrow"><div class="holdrow"><button class="hold" id="hold" aria-pressed="true">FACE-OFF PAUSE: ON</button></div><button class="hold" id="bc" aria-pressed="true">BROADCAST VIEW: ON</button><button class="hold" id="ad" aria-pressed="false">AFTER DARK: OFF</button><button class="hold" id="chaos" aria-pressed="false">CHAOS: NORMAL</button><button class="hold" id="aib" aria-pressed="false">AI BOOTH: OFF</button><button class="hold" id="spOpen">SAVED POSTS</button></div><div class="aipw" id="aipw" hidden><input id="aipass" type="password" placeholder="Booth passcode" autocomplete="off" aria-label="AI booth passcode"><button class="hold" id="aipsave">SAVE</button></div><p class="ainote" id="ainote" hidden></p>
 
 <style>
 .ring{background:var(--bg2);border-radius:20px;padding:clamp(16px,3vw,24px);box-shadow:0 0 0 2px #3a1f55 inset;min-height:150px}
@@ -252,6 +252,22 @@ header{position:relative}
 .mk.sv{background:var(--gold);color:#3b1d00;box-shadow:0 0 24px rgba(255,210,63,.35)}
 .posts{position:fixed;inset:0;z-index:50;background:#0a0312;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .posts[hidden]{display:none}
+.spq{width:100%;box-sizing:border-box;min-height:48px;padding:0 16px;border-radius:14px;border:2px solid #4a2a6a;background:#0a0312;color:var(--ink);font:500 16px Rubik,sans-serif}
+.spq:focus{outline:none;border-color:var(--gold)}
+.spf{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0 4px}
+.spf button{min-height:36px;padding:0 14px;border-radius:99px;background:transparent;color:var(--dim);font:700 13px Rubik,sans-serif;box-shadow:0 0 0 2px #4a2a6a inset}
+.spf button[aria-pressed="true"]{background:var(--gold);color:#3b1d00;box-shadow:none}
+.spf span{margin-left:auto;color:var(--dim);font-size:13px}
+.spl{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}
+.spl li{display:flex;gap:10px;align-items:center;background:#0a0312;border-radius:16px;padding:12px;box-shadow:0 0 0 2px #3a1f55 inset}
+.spl li.done{opacity:.6}
+.spl .spm{flex:1;min-width:0;text-align:left;background:none;padding:0;color:var(--ink);cursor:pointer}
+.spl .spm b{display:block;font:400 17px/1.2 Bungee,sans-serif;color:var(--gold)}
+.spl .spm small{display:block;margin-top:4px;color:var(--dim);font-size:13px;line-height:1.35}
+.spl .spt{flex:none;min-height:36px;padding:0 12px;border-radius:99px;background:transparent;color:var(--dim);font:700 12px Rubik,sans-serif;box-shadow:0 0 0 2px #4a2a6a inset}
+.spl .spt[aria-pressed="true"]{color:#3b1d00;background:#7be38f;box-shadow:none}
+.spl .spx{flex:none;width:36px;min-height:36px;border-radius:99px;background:transparent;color:var(--dim);font-weight:800;box-shadow:0 0 0 2px #4a2a6a inset}
+.spe{color:var(--dim);font-size:14px;padding:10px 2px}
 .pin{max-width:900px;margin:0 auto;padding:18px max(4vw,14px) 60px}
 .phead{display:flex;align-items:center;gap:10px;justify-content:space-between;position:sticky;top:0;background:#0a0312;padding:6px 0 10px;z-index:2}
 .phead h2{font-size:22px;color:var(--gold)}
@@ -278,6 +294,16 @@ header{position:relative}
 .pbig small{color:var(--dim);font-size:13px;text-align:center}
 @media(max-width:600px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
+<div class="posts" id="spp" hidden role="dialog" aria-modal="true" aria-labelledby="spH">
+ <div class="pin">
+  <div class="phead"><div><h2 id="spH">Saved posts</h2><p>Every fight's posts, kept on this device. Search a fighter, show or venue.</p></div><button class="x" id="spClose" aria-label="Close">X</button></div>
+  <section class="psec">
+   <input id="spQ" class="spq" type="search" placeholder="Search fighters, shows, venues" autocomplete="off" aria-label="Search saved posts">
+   <div class="spf"><button type="button" id="spAllB" aria-pressed="true">All</button><button type="button" id="spTodo" aria-pressed="false">Not posted yet</button><span id="spN"></span></div>
+   <ul class="spl" id="spL"></ul>
+  </section>
+ </div>
+</div>
 <div class="posts" id="posts" hidden role="dialog" aria-modal="true" aria-labelledby="pH2">
  <div class="pin">
   <div class="phead"><div><h2 id="pH2">Make posts</h2><p id="pTitle"></p></div><button class="x" id="pClose" aria-label="Close">X</button></div>
@@ -300,6 +326,7 @@ header{position:relative}
    <pre class="tcap" id="pCap"></pre>
    <div class="pbtns"><button class="main" id="pCopy">Copy caption</button><button class="sm" id="pCapNew">Another caption</button></div>
    <div class="tmus"><b id="pPlanH">Music plan</b><ol class="tplan" id="pPlan"></ol></div>
+   <div class="pbtns"><button class="main" id="pMusAI">Claude's music pick</button><button class="sm" id="pMusNew">Another music pick</button></div>
   </section>
   <p class="pmsg" id="pMsg" aria-live="polite"></p>
   <p class="psec" id="pFrame" hidden style="color:var(--ink);font-size:15px">This preview window blocks saving files. To save the slides and video to your phone, open the live site: <a href="https://jlaw8787.github.io/fight-night" style="color:var(--gold)">jlaw8787.github.io/fight-night</a></p>
@@ -4653,6 +4680,17 @@ const aiPass=()=>{try{return localStorage.getItem("fn_aipass")||""}catch(e){retu
 const inArt=()=>!!(window.claude&&typeof window.claude.use==="function");
 let aiSamp;const getSample=async()=>{if(aiSamp)return aiSamp;try{aiSamp=await Promise.race([window.claude.use("sample"),new Promise(r=>setTimeout(()=>r(null),9000))])}catch(e){aiSamp=null}return aiSamp};
 const aiNote=t=>{const n=$("ainote");if(n){n.textContent=t||"";n.hidden=!t}};
+async function aiAsk(system,user,ms){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms||60000);
+  try{if(inArt()){const sample=await getSample();if(!sample)throw new Error("Claude isn't available here");const r=await sample([{role:"user",content:system+"\n\n"+user}],{modelTier:"default",cache:false,signal:ac.signal});return String(r&&r.text||"")}
+    if(!aiPass())throw new Error("needs the AI booth passcode. Turn AI BOOTH on and enter it first");
+    const r=await fetch(AI_URL,{method:"POST",headers:{"content-type":"application/json","x-fn-pass":aiPass()},body:JSON.stringify({system,user}),signal:ac.signal});
+    if(!r.ok)throw new Error(r.status===401?"wrong passcode":"error "+r.status);
+    const rd=r.body.getReader(),dec=new TextDecoder();let buf="",full="";
+    for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let k;
+      while((k=buf.indexOf("\n\n"))>-1){const ev=buf.slice(0,k);buf=buf.slice(k+2);
+        for(const ln of ev.split("\n")){if(!ln.startsWith("data:"))continue;let j;try{j=JSON.parse(ln.slice(5))}catch(e){continue}
+          if(j.type==="content_block_delta"&&j.delta&&j.delta.text)full+=j.delta.text;else if(j.type==="error")throw new Error("Claude error")}}}
+    return full}finally{clearTimeout(tm)}}
 const AI_TAGS=["THE BOOTH","CROWD","TRASH TALK","MOMENTUM","CALLBACK","IN TROUBLE","COMEBACK","ROUND WRAP","REACTION","MEANWHILE"];
 const AI_SYS=ad=>`You are the live TV broadcast for Fight Night, an arcade fight show where fictional good guys and bad guys from movies, TV, cartoons and games fight three-round bouts. The game engine has already decided every exchange, every knockdown and the result. You are on air, calling it as it happens.
 
@@ -4665,8 +4703,12 @@ SOUND LIVE
 - Between exchanges, add 1 to 3 quick lines of reaction: booth banter, crowd noise, a fighter yelling something, the corner, the ref. That rhythm is what makes it feel live.
 - Never repeat an opener, a joke shape or a phrase. Every fight should sound like a different night.
 
-BE SPECIFIC
-- Mine each character's actual world: their film or show, famous scenes, gear, sidekicks, enemies, habits, flaws, how they died or nearly died, what fans know about them. Short catchphrases are fine. Nobody should be able to swap a line into a different fight.
+THEIR WORLD, THEIR VOICE
+- Before you write, go deep on each character's canon: the film, show, comic, cartoon or game, named sidekicks, mentors, rivals and villains, famous locations, vehicles, gadgets and weapons, iconic scenes, running bits, sequels and spin-offs, how they died or nearly died, what die-hard fans argue about. Reach for deep cuts, not just the first thing everyone knows.
+- Spread that world through the whole night: walkouts, picks, trash talk, exchanges, the corners between rounds, the finish and the interviews. Aim for at least 6 different references per fighter, each from a different part of their world. Never use the same reference twice.
+- The fighters talk in their own voice: their vocabulary, rhythm, accent, verbal tics and attitude, so you'd know who said it with the name covered. Every fighter who talks gets 5 to 8 lines across the night: pre-fight trash talk, taunts, pain, yelling at their corner, the interview. Write new lines in their style rather than reciting long quotes. A short catchphrase now and then is fine.
+- People from their world can turn up in a line: a sidekick screaming from the front row, a mentor in the corner, an old enemy watching on. The booth describes it, it never changes what the engine says happens.
+- The booth knows these worlds too. Use them in comparisons, insults and calls. Nobody should be able to swap a line into a different fight.
 - Make the matchup itself funny: what happens when these two particular worlds collide.
 - Ride the health bars, call momentum swings, fighters in real trouble, comebacks. Call back to earlier moments in the same fight.
 
@@ -4690,7 +4732,7 @@ OUTPUT, plain text only, one line each, nothing else:
 speaker|text       any other broadcast line
 speaker^TAG|text   optional on-screen tag for a big non-event line, TAG one of: ${AI_TAGS.join(", ")}
 #R2                when round 2 (or 3) starts
-Aim for roughly 70 to 110 lines in total.`;
+Aim for roughly 80 to 120 lines in total.`;
 function aiScript(R,a,b){
   const p=R.post,K=COLOUR.find(k=>k.n===p.kn)||{},ev=[],A=new Map();let fought=false,hp=[100,100],X=0;
   const nm=f=>f.n+(f.sn&&f.sn!==f.n?` (short name ${f.sn})`:"");
@@ -4822,7 +4864,7 @@ async function fight(pair,label){
   last=`FIGHT NIGHT: ${a.n} vs ${b.n} at ${R.ven.n}. ${w.n} wins by ${fmtF(f)}${when}.${cards?" Cards: "+cards.join(", ")+".":""}${upset?" Huge upset!":""}${pk?(pk.ok?" Called it.":" Got my pick wrong."):""}`;
   st[w.side==="V"?"v":"h"]++;if(upset)st.u++;record(w,l);
   st.hist.unshift({a:a.n,b:b.n,w:w.n,f}); st.hist=st.hist.slice(0,5);save();board();
-  lastFin={w,l,f,r:R.post?R.post.r:0};post=R.post;$("mkrow").hidden=false;
+  lastFin={w,l,f,r:R.post?R.post.r:0};post=R.post;savePost(post);$("mkrow").hidden=false;
   fighting=false;busy=false;if(pair&&WS)wsAfter(w,l);else if(pair)tAfter(w);else $("go").textContent="FIGHT!";
 }
 
@@ -5308,7 +5350,7 @@ async function tagRun(){
   st[heroWins?"h":"v"]++;if(upset)st.u++;
   st.rec=st.rec||{};for(const w of W.mem)(st.rec[w.n]=st.rec[w.n]||[0,0])[0]++;for(const l of L.mem)(st.rec[l.n]=st.rec[l.n]||[0,0])[1]++;
   st.hist.unshift({a:A[0].n+" & "+A[1].n,b:B[0].n+" & "+B[1].n,w:W.mem[0].n+" & "+W.mem[1].n,f});st.hist=st.hist.slice(0,5);save();board();
-  lastFin=null;post=R.post;$("mkrow").hidden=false;
+  lastFin=null;post=R.post;savePost(post);$("mkrow").hidden=false;
   fighting=false;busy=false;$("go").textContent="FIGHT!";
 }
 function setMode(t,quiet){
@@ -6417,10 +6459,11 @@ const kHash=t=>[...String(t)].reduce((x,c)=>(x*31+c.charCodeAt(0))>>>0,7);
 function walkPair(a,b){const A=fInfo(a),B=fInfo(b);if(!A.song||A.song!==B.song)return[A,B];
   const vi=a&&a.side==="V"&&!(b&&b.side==="V")?0:1,X=vi?B:A,pool=(FTRK[X.g]||FTRK.A).concat(FTRK.A).filter(t=>t[0]!==X.song),t=pool[kHash(X.n)%pool.length],Y=Object.assign({},X,{song:t[0],by:t[1]});
   return vi?[A,Y]:[Y,B]}
-function fightTrack(a,b,sv,ex){const [A,B]=walkPair(a,b),no=[A.song,B.song].concat(ex||[]);
-  if(a&&b&&a.s&&a.s===b.s&&FSPEC[a.s]&&!no.includes(FSPEC[a.s][0]))return FSPEC[a.s];
-  let pool=(FTRK[B.g]||FTRK.A).concat(FTRK[A.g]||FTRK.A).filter((t,i,z)=>!no.includes(t[0])&&z.findIndex(u=>u[0]===t[0])===i);
-  if(pool.length<4)pool=pool.concat(FTRK.A.filter(t=>!no.includes(t[0])&&!pool.some(u=>u[0]===t[0])));
+const sNz=t=>String(t||"").toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]+/g,"");
+function fightTrack(a,b,sv,ex){const [A,B]=walkPair(a,b),no=[A.song,B.song].concat(ex||[]).map(sNz),has=t=>no.includes(sNz(t));
+  if(a&&b&&a.s&&a.s===b.s&&FSPEC[a.s]&&!has(FSPEC[a.s][0]))return FSPEC[a.s];
+  let pool=(FTRK[B.g]||FTRK.A).concat(FTRK[A.g]||FTRK.A).filter((t,i,z)=>!has(t[0])&&z.findIndex(u=>sNz(u[0])===sNz(t[0]))===i);
+  if(pool.length<4)pool=pool.concat(FTRK.A.filter(t=>!has(t[0])&&!pool.some(u=>sNz(u[0])===sNz(t[0]))));
   return pool[(kHash(A.n+B.n)+(sv||0))%pool.length]}
 const ts=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 const song=I=>I.song?`"${I.song}" (${I.by})`:"a song of your choice";
@@ -7234,9 +7277,39 @@ function pMusic(P,full,sv){const a=P.a,b=P.b,[A,B]=walkPair(a,b),w=P.wi===0?a:b,
   L.push(`${ts(T.fe)} to ${ts(T.total)}: ${song(W)} for ${w.n}'s win and the end card.`);
   L.push(`One track only? Use "${F[0]}" on its own and start it so the drop lands at ${ts(T.fin)}.`);
   return L}
-function pKitShow(){if(!post)return;$("pCap").textContent=pCaption(post,pCapSv);
-  $("pPlanH").textContent=`Music plan (${pKitFull?"full fight":"quick one"}, ${ts((pTimes(post,pKitFull)||{total:0}).total)})`;kPlanList("pPlan",pMusic(post,pKitFull,pCapSv));$("pCopy").textContent="Copy caption"}
-async function openPosts(){if(!post)return;pCapSv=Math.floor(Math.random()*12);pKitFull=true;const pn=$("posts");pn.hidden=false;let framed=false;try{framed=window.top!==window}catch(e){framed=true}$("pFrame").hidden=!framed||!!CDL;document.body.style.overflow="hidden";
+let pMusSv=0;
+function pKitShow(){if(!post)return;$("pCap").textContent=pCaption(post,pCapSv);const mk=pKitFull?"f":"q",ai=post.mus&&post.mus[mk]&&post.musOn;
+  $("pPlanH").textContent=`Music plan${ai?", Claude's pick":""} (${pKitFull?"full fight":"quick one"}, ${ts((pTimes(post,pKitFull)||{total:0}).total)})`;kPlanList("pPlan",ai?post.mus[mk]:pMusic(post,pKitFull,pMusSv));$("pCopy").textContent="Copy caption"}
+const MUS_SYS=`You are the music supervisor for Fight Night, an arcade fight show where fictional good guys and bad guys from movies, TV, cartoons and games fight. You pick the music for a silent short-form fight video that will be posted as an Instagram Reel or TikTok, with the music added inside the app.
+
+PICK THE BEST MUSIC FOR THIS EXACT MATCHUP
+- Walkout songs: the track fans tie to that character most: their actual theme, the needle-drop from their most famous scene, or a song from their soundtrack. Only fall back to a genre track that fits the character if nothing iconic exists.
+- The fight track: something that makes these two worlds colliding feel huge or funny. A mash of both worlds, a famous fight or chase cue from either one, or a big hype track with a drop. It must suit the tone of the result.
+- The win track: what the winner would celebrate to in their own world, or the moment the crowd sings along.
+- Real, released, well-known recordings only, the kind that are in Instagram and TikTok's music libraries. Never invent a song or an artist. If unsure a track exists, pick a different one.
+- Never use the same song twice in the plan.
+
+OUTPUT, plain text only, one line each, nothing else, no em dashes or en dashes, Australian spelling:
+0:00 to 0:02: Boxing bell ring. Search "boxing bell" in sounds.
+0:00 to WALK_END: Walkouts. "Song" (Artist) for GOOD GUY, then switch to "Song" (Artist) at SWITCH for BAD GUY. Start at ... (say which bit).
+WALK_END to FIGHT_END: "Song" (Artist) for the fight. (round start times) Line ... up with the finish at FINISH.
+FIGHT_END to TOTAL: "Song" (Artist) for WINNER's win and the end card.
+One track only? Use "Song" (Artist) and start it so the drop lands at FINISH.
+Why it fits: one short line on why this music suits this matchup.`;
+async function pMusicAI(){if(!post)return;const b=$("pMusAI"),mk=pKitFull?"f":"q";if(post.mus&&post.mus[mk]){post.musOn=1;pKitShow();return}
+  const T=pTimes(post,pKitFull);if(!T)return;b.disabled=true;b.textContent="Claude is picking...";
+  const fs=f=>f.mem?f.mem.map(fs).join("; "):`${f.n} (${f.side==="V"?"bad guy":"good guy"}, from ${f.s})`,w=post.wi===0?post.a:post.b;
+  const user=`MATCHUP: ${fs(post.a)} versus ${fs(post.b)}.${post.tag?" Tag team fight, 2 on 2.":""}
+Result: ${w.n} ${post.tag?"win":"wins"} by ${String(post.how).toLowerCase()}${post.dec?"":" in round "+post.r}.${post.upset?" It's an upset.":""}${post.label?" Event: "+post.label+".":""}
+Video timings (${pKitFull?"full fight":"quick one"}): walkouts 0:00 to ${ts(T.IN)}, switch to the bad guy's walkout at ${ts(T.IN*.37)}, fight ${ts(T.IN)} to ${ts(T.fe)}${T.rds.length?", "+T.rds.map(r=>"round "+r[0]+" starts at "+ts(r[1])).join(", "):""}, the finish lands at ${ts(T.fin)}, win and end card ${ts(T.fe)} to ${ts(T.total)}.
+Current pick to beat: ${pMusic(post,pKitFull,pMusSv).slice(1,4).join(" ")}`;
+  try{const t=await aiAsk(MUS_SYS,user,90000);
+    const L=t.split("\n").map(x=>x.replace(/\s*[\u2014\u2013]\s*/g,", ").trim()).filter(x=>/^(\d+:\d\d|One track|Why it fits)/.test(x)).slice(0,7);
+    if(L.length<4)throw new Error("Claude's answer didn't come back in the right shape");
+    post.mus=post.mus||{};post.mus[mk]=L;post.musOn=1;savePost(post);pKitShow();pmsg("Claude picked the music for this matchup. Tap Another music pick to go back to the built-in picks.")}
+  catch(e){pmsg("Couldn't get Claude's music pick: "+(e&&e.message||"try again")+".")}
+  b.disabled=false;b.textContent="Claude's music pick"}
+async function openPosts(){if(!post)return;pCapSv=Math.floor(Math.random()*12);pMusSv=pCapSv;pKitFull=true;const pn=$("posts");pn.hidden=false;let framed=false;try{framed=window.top!==window}catch(e){framed=true}$("pFrame").hidden=!framed||!!CDL;document.body.style.overflow="hidden";
   $("pTitle").textContent=post.a.n+" vs "+post.b.n;try{pKitShow()}catch(e){}$("pGrid").innerHTML="";pmsg("Drawing the slides...");
   vid=null;$("pVid").hidden=true;$("pVidBox").hidden=true;for(const [id,tx] of [["pRec","Record the quick one"],["pFull","Record the full fight"]]){$(id).disabled=false;$(id).textContent=tx}$("pSaveV").hidden=true;
   for(const s of slides)URL.revokeObjectURL(s.url);slides=await makeSlides(post);
@@ -7245,6 +7318,39 @@ async function openPosts(){if(!post)return;pCapSv=Math.floor(Math.random()*12);p
     b.addEventListener("click",()=>bigSlide(i));$("pGrid").append(b)});
   pmsg(slides.length+" slides ready. Tap one to see it big.")}
 function closePosts(){$("posts").hidden=true;$("pBig").hidden=true;document.body.style.overflow=""}
+/* SAVED POSTS: every fight's post kit stays on this device, so a matchup can be found and posted a day or two later */
+const SPK="fn_posts";
+const spLite=f=>f&&(f.mem?{n:f.n,s:f.s,side:f.side,p:f.p,t:f.t,mem:f.mem.map(spLite)}:{n:f.n,s:f.s,side:f.side,p:f.p,t:f.t,sn:f.sn,m:f.m,q:f.q,w:f.w,e:f.e,act:f.act});
+const spFind=f=>{if(!f)return f;if(f.mem)return Object.assign({},f,{mem:f.mem.map(spFind)});return H.concat(V).find(x=>x.n===f.n)||f};
+const spAll=()=>{try{const L=JSON.parse(localStorage.getItem(SPK)||"[]");return Array.isArray(L)?L:[]}catch(e){return[]}};
+function spPut(L){for(;;){try{localStorage.setItem(SPK,JSON.stringify(L));return true}catch(e){if(L.length<=1)return false;L.pop()}}}
+function savePost(P){if(!P||!P.a||!P.b)return;try{
+  if(!P.sid)P.sid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);if(!P.sts)P.sts=Date.now();
+  const old=spAll(),prev=old.find(x=>x.id===P.sid),L=old.filter(x=>x.id!==P.sid),w=P.wi===0?P.a:P.b;
+  const nm=f=>f.mem?f.mem.map(nm).join(" "):f.n+" "+(f.sn||"")+" "+(f.s||"");
+  L.unshift({id:P.sid,ts:P.sts,t:P.a.n+" vs "+P.b.n,w:w.n,how:P.how,r:P.r,dec:P.dec,tag:!!P.tag,lab:P.label||"",done:prev?prev.done:0,
+    k:(nm(P.a)+" "+nm(P.b)+" "+(P.label||"")+" "+(P.ven||"")+" "+(P.tag?"tag team":"")).toLowerCase(),p:Object.assign({},P,{a:spLite(P.a),b:spLite(P.b)})});
+  spPut(L.slice(0,60))}catch(e){}}
+let spMode=0;
+const spWhen=t=>{try{return new Date(t).toLocaleString("en-AU",{weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}catch(e){return ""}};
+function spRender(){const q=$("spQ").value.trim().toLowerCase().split(/\s+/).filter(Boolean),all=spAll(),L=all.filter(x=>(!spMode||!x.done)&&q.every(w=>x.k.includes(w))),ul=$("spL");ul.textContent="";
+  $("spAllB").setAttribute("aria-pressed",!spMode);$("spTodo").setAttribute("aria-pressed",!!spMode);$("spN").textContent=L.length+" of "+all.length;
+  if(!L.length){const li=document.createElement("li");li.className="spe";li.textContent=all.length?"Nothing matches that. Try a fighter's first name or the show.":"No saved posts yet. Every fight you run from now on lands here.";ul.append(li);return}
+  for(const x of L){const li=document.createElement("li");if(x.done)li.className="done";
+    const m=document.createElement("button");m.type="button";m.className="spm";const b=document.createElement("b");b.textContent=x.t;const sm=document.createElement("small");
+    sm.textContent=`${spWhen(x.ts)}${x.lab&&x.lab!=="Tag team"?", "+x.lab:x.tag?", tag team":""}. ${x.w} by ${fmtF(x.how)}${x.dec?"":" in round "+x.r}.`;m.append(b,sm);m.addEventListener("click",()=>spOpenOne(x.id));
+    const d=document.createElement("button");d.type="button";d.className="spt";d.setAttribute("aria-pressed",!!x.done);d.textContent=x.done?"Posted":"Mark posted";
+    d.addEventListener("click",()=>{const A=spAll(),y=A.find(z=>z.id===x.id);if(y){y.done=y.done?0:1;spPut(A)}spRender()});
+    const del=document.createElement("button");del.type="button";del.className="spx";del.textContent="X";del.setAttribute("aria-label","Remove "+x.t);
+    del.addEventListener("click",()=>{if(!confirmDel(x))return;spPut(spAll().filter(z=>z.id!==x.id));spRender()});
+    li.append(m,d,del);ul.append(li)}}
+let spArm="";const confirmDel=x=>{if(spArm===x.id){spArm="";return true}spArm=x.id;$("spN").textContent="Tap X again to remove "+x.t;setTimeout(()=>{if(spArm===x.id){spArm="";spRender()}},3000);return false};
+function spOpenOne(id){const x=spAll().find(z=>z.id===id);if(!x)return;post=Object.assign({},x.p,{a:spFind(x.p.a),b:spFind(x.p.b)});$("spp").hidden=true;openPosts()}
+$("spOpen").addEventListener("click",()=>{if(fighting)return;$("spp").hidden=false;document.body.style.overflow="hidden";$("spQ").value="";spRender();try{$("spQ").focus({preventScroll:true})}catch(e){}});
+$("spClose").addEventListener("click",()=>{$("spp").hidden=true;document.body.style.overflow=""});
+$("spp").addEventListener("keydown",e=>{if(e.key==="Escape")$("spClose").click()});
+$("spQ").addEventListener("input",spRender);
+$("spAllB").addEventListener("click",()=>{spMode=0;spRender()});$("spTodo").addEventListener("click",()=>{spMode=1;spRender()});
 let bigI=0;
 function bigSlide(i){bigI=i;$("pBigImg").src=slides[i].url;$("pBigN").textContent=(i+1)+" / "+slides.length;$("pBig").hidden=false}
 async function saveOne(f){const c=await cSave(f.blob,f.name);if(c==="saved"){pmsg("Saved "+f.name+".");return}if(c==="cancel")return;const r=await shareFiles([f]);if(r==="shared"||r==="cancel")return;dl(f.blob,f.name);pmsg("Saved "+f.name+". If nothing downloaded, press and hold the big picture and pick Save to Photos.")}
@@ -7272,6 +7378,8 @@ async function recVid(full){SFX.unlock();const b=$(full?"pFull":"pRec"),o=$(full
 $("pRec").addEventListener("click",()=>recVid(false));
 $("pCopy").addEventListener("click",()=>tCopyCap("pCap","pCopy"));
 $("pCapNew").addEventListener("click",()=>{pCapSv++;pKitShow()});
+$("pMusNew").addEventListener("click",()=>{if(post)post.musOn=0;pMusSv++;pKitShow()});
+$("pMusAI").addEventListener("click",pMusicAI);
 $("pFull").addEventListener("click",()=>recVid(true));
 {const show=()=>{$("spd").textContent=spd+"x";$("slw").disabled=spd===SPEEDS[0];$("fst").disabled=spd===SPEEDS[SPEEDS.length-1]},
   mv=d=>{spd=SPEEDS[Math.max(0,Math.min(SPEEDS.length-1,SPEEDS.indexOf(spd)+d))];try{localStorage.setItem("fn_spd",spd)}catch(e){}show()};
