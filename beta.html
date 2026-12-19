@@ -395,6 +395,7 @@ header{position:relative}
   <div class="tbtns">
     <button class="start" id="wsStart">Start winner stays</button>
     <button class="sm" id="wsNew" hidden>New challenger</button>
+    <button class="sm" id="wsRetire" hidden>Retire the champ</button>
     <button class="sm" id="wsExit" hidden>Back to single fights</button>
   </div>
   <div class="wsgrid">
@@ -404,8 +405,10 @@ header{position:relative}
       <ul class="wsrun" id="wsRun"></ul>
     </div>
     <div>
-      <h3>Longest streaks</h3>
+      <h3>Leaderboard: longest streaks</h3>
       <ul class="hist" id="wsBest"><li class="tiny">No streaks yet.</li></ul>
+      <h3>Most winner stays wins, all time</h3>
+      <ul class="hist" id="wsTot"><li class="tiny">No wins yet.</li></ul>
     </div>
   </div>
   <div class="tshare" id="wsShare" hidden>
@@ -4277,6 +4280,70 @@ const TRES_UP=[
  (W,L)=>`Nobody picked ${W.n}. They didn't care.`,
  (W,L)=>`${L.n} were the safe bet. Not anymore.`];
 
+/* SMART BOOTH (Dec 2026): the booth remembers the fight, argues, and talks about this matchup */
+const MEMK={
+ kd:[(m)=>`Round ${m.r}, ${m.b.n} was flat on the canvas. Look at ${m.b.n} now.`,
+  (m)=>`${m.b.n} hasn't forgotten that knockdown in round ${m.r}. Neither has ${m.a.n}.`,
+  (m)=>`Every time ${m.a.n} loads up, ${m.b.n} flinches. That's what a round ${m.r} knockdown does to you.`],
+ wild:[(m)=>`${m.b.n} is still looking over the shoulder after what happened in round ${m.r}.`,
+  (m)=>`I still can't get over round ${m.r}. That's the clip everyone's sending each other tomorrow.`,
+  (m)=>`After round ${m.r}, nothing in this fight would surprise me. Nothing.`],
+ sig:[(m)=>`${m.a.n} already pulled out the big move back in round ${m.r}. What's left in the tank?`,
+  (m)=>`${m.b.n} has been fighting scared since that signature in round ${m.r}.`],
+ weak:[(m)=>`Ever since round ${m.r}, ${m.a.n} keeps going back to the same spot. If it works, it works.`,
+  (m)=>`${m.b.n} still hasn't fixed the hole ${m.a.n} found in round ${m.r}.`],
+ big:[(m)=>`That shot in round ${m.r} is still the punch of the night. ${m.b.n} felt it in the next postcode.`,
+  (m)=>`${m.b.n} has been a step slower ever since that bomb in round ${m.r}.`]};
+const LEAD=[
+ (x,y)=>`And just like that, ${x.n} is in front.`,
+ (x,y)=>`Momentum flip! ${x.n} has taken this fight back.`,
+ (x,y)=>`A minute ago ${y.n} was cruising. Now ${x.n} is ahead.`,
+ (x,y)=>`That swings it. ${x.n} has the edge now, and ${y.n} knows it.`,
+ (x,y)=>`Flip the script! ${x.n} is winning this fight now.`];
+const NEEDLE=[
+ (k,p)=>`${k}, how's your pick going? Because ${p.n} looks like they want to go home.`,
+ (k,p)=>`${k}, you're very quiet for someone who picked ${p.n}.`,
+ (k,p)=>`Hey ${k}, any regrets about ${p.n}?`,
+ (k,p)=>`${k}, I've got a pen here if you want to change your pick.`];
+const DEFEND=[
+ (p,o)=>`Relax. ${p.n} is lulling ${o.n} into a false sense of security.`,
+ (p,o)=>`This is all part of the plan. I don't know what the plan is, but this is part of it.`,
+ (p,o)=>`I've had worse nights. Mostly at weddings.`,
+ (p,o)=>`${p.n} is down, not out. Write that down. Actually, don't.`,
+ (p,o)=>`I'm standing by my pick the same way ${p.n} is standing in that corner. Barely.`];
+const GLOAT=[
+ (p,o)=>`Don't want to say I told you so. I told you so.`,
+ (p,o)=>`${p.n}. Exactly like I said. You can all apologise in the comments.`,
+ (p,o)=>`I'd like to thank ${p.n} for making me look smart tonight. It doesn't happen often.`,
+ (p,o)=>`Look at my pick go! ${p.n}, you beautiful thing.`];
+const MIX=[
+ (x,y)=>`${x.n} keeps waiting for ${y.n} to bring out ${y.m}. It hasn't come yet. When it does, look out.`,
+ (x,y)=>`This is the clash we wanted. ${src(x)} meets ${src(y)}, and neither of them knows the rules of the other one's world.`,
+ (x,y)=>`${y.n} knows all about ${x.m}. Knowing about it and stopping it are two very different things.`,
+ (x,y)=>`${x.n} is fighting like someone who's studied every second of ${y.n} tape. Every habit, every tell.`,
+ (x,y)=>`Funny thing, ${x.n} and ${y.n} are more alike than either would admit. Both stubborn. Both hate losing.`,
+ (x,y)=>`The ${src(x)} fans and the ${src(y)} fans are now going at it in section D. Honestly a better fight than this one.`,
+ (x,y)=>`${y.n} has got one eye on ${x.n} and the other eye on ${x.m}. You can't watch both.`];
+const DESC_Q=[(k)=>`${k}, describe that shot for the people at home.`,(k)=>`${k}, what does a shot like that feel like?`,(k)=>`${k}, break that down for me.`];
+const DESC_A=["Imagine getting hit by a fridge. Now imagine the fridge is angry.","You know when you stand up too fast? That, but forever.","Like stepping on a rake, except the rake has been training for ten years.","Honestly? Beautiful. Disgusting, but beautiful.","Somewhere a dentist just felt a disturbance in the force.","That's the kind of shot you hear in your sleep for a week."];
+const BIGN=[(x,y,n,m)=>`${x.n} has landed ${n} big shots tonight. ${y.n} has landed ${m}. That's your fight.`,(x,y,n,m)=>`Count them: ${n} heavy shots from ${x.n}. ${y.n} is soaking up a lot of punishment.`];
+const RARE=[
+ (x,y)=>`A seagull has landed on the top rope. Nobody's moving it. It's part of the show now.`,
+ (x,y)=>`My producer says this fight is trending in Belgium. No idea why. Hello, Belgium.`,
+ (x,y)=>`The timekeeper has fallen asleep. I'm not waking him. He looks happy.`,
+ (x,y)=>`Someone in the crowd just proposed. She said no. Rough night for everyone, really.`,
+ (x,y)=>`There's a dog loose in the arena. Nobody knows whose dog it is. The dog is having the best night of anyone.`,
+ (x,y)=>`The cameraman just got hit by a flying mouthguard. Keeps filming. Absolute professional.`,
+ (x,y)=>`${y.n} just waved to someone in the crowd mid-fight. Bold. Possibly concussed.`,
+ (x,y)=>`I'm told ${x.n} has money on this fight. On ${x.n}, I assume. I hope.`,
+ (x,y)=>`Somebody's car alarm has been going for ten minutes. It's a silver Corolla. Please.`,
+ (x,y)=>`Word is the judges have started a side bet. That's probably fine.`,
+ (x,y)=>`${x.n} just winked at the camera. Nobody winks at the camera. ${x.n} winked at the camera.`,
+ (x,y)=>`Somebody in row eight has fainted. They're fine. They just saw the price of parking.`,
+ (x,y)=>`The ring girl has gone home. The ring card is now being held up by a very confused security guard.`,
+ (x,y)=>`We've lost the feed to the big screen. Everyone in the cheap seats is watching this on their phones now.`,
+ (x,y)=>`A bloke in the front row has the exact same haircut as ${x.n}. He is having the time of his life.`];
+
 /* CHAOS ENGINE (Dec 2026): night form, wild moments, over-the-top finishers. Level set by the CHAOS button */
 const CHL=[{f:12,s:85,w:.015,wm:1,fat:0,dm:1},{f:24,s:110,w:.11,wm:1,fat:.4,dm:1.08},{f:30,s:125,w:.27,wm:2,fat:.75,dm:1.18}];
 const WILDK=["inter","inter","weapon","weapon","refko","crowd","venue","power","power","mishap","mishap"];
@@ -4453,6 +4520,20 @@ function buildFight(a,b,label){
   for(const [k,x,p] of RUN){if(k==="tape"&&x!=null&&!chance(x))continue;if(k==="match"&&p!=null&&!chance(p))continue;if(k==="stare")BL.form();BL[k](x)}
 
   let venUsed=0,flagHit=0,kdN=ri(0,3),quirk=0,streak=0,sk0=-1,asked=0;const kdc=[0,0];const rec0=new Set(st.recent||[]),ownOrd=P.map(f=>{const L=OWN[f.n]||[];return shuffle(L.map((_,i)=>i)).sort((i,j)=>rec0.has(hk(L[i]))-rec0.has(hk(L[j])))}),hurtOwn=new Set();const reacted=new Set();const end=S.end;let chanted=0;const midq=new Set();
+  const MOM=[],bigN=[0,0],ki=kpick===a?0:1;const memK=new Set();let bigMax=0,prevLead=-1,xtra=0,needled=0,gloated=0,memN=0,bigSaid=0,mixN=0,rareN=0;
+  const extra=(ex,x,y,r)=>{
+    if(ex.kd)MOM.push({k:"kd",r,a:x,b:y});else if(ex.type==="wild")MOM.push({k:"wild",r,a:x,b:y});else if(ex.type==="sig")MOM.push({k:"sig",r,a:x,b:y});else if(ex.type==="weak")MOM.push({k:"weak",r,a:x,b:y});
+    if(ex.d>=13)bigN[ex.ai]++;if(ex.d>bigMax&&ex.d>=17){bigMax=ex.d;MOM.push({k:"big",r,a:x,b:y})}
+    const ld=ex.hp[0]>ex.hp[1]+4?0:ex.hp[1]>ex.hp[0]+4?1:-1,flip=ld>-1&&prevLead>-1&&ld!==prevLead;if(ld>-1)prevLead=ld;
+    if(xtra>=7)return;const kp=P[ki],ko=P[1-ki],kgap=ex.hp[ki]-ex.hp[1-ki];
+    if(flip&&chance(.7)){xtra++;hl(say(cn,pt(LEAD)(P[ld],P[1-ld])),12,"MOMENTUM");return}
+    if(!needled&&r>=2&&kgap<=-30&&chance(.6)){needled=1;xtra++;say(cn,pt(NEEDLE)(kn,kp));hl(say(kn,pt(DEFEND)(kp,ko)),9,"THE BOOTH");return}
+    if(!gloated&&kgap>=40&&chance(.4)){gloated=1;xtra++;hl(say(kn,pt(GLOAT)(kp,ko)),8,"THE BOOTH");return}
+    if(ex.d>=17&&!ex.kd&&chance(.15)){xtra++;say(cn,pt(DESC_Q)(kn));hl(say(kn,pt(DESC_A)),8,"THE BOOTH");return}
+    const old=MOM.filter(m=>m.r<r&&!memK.has(m.k));if(memN<2&&old.length&&chance(.22)){memN++;xtra++;const m=rnd(old);memK.add(m.k);hl(say(chance(.5)?cn:kn,pt(MEMK[m.k])(m)),9,"CALLBACK");return}
+    if(!bigSaid&&bigN[ex.ai]>=3&&bigN[ex.ai]>=bigN[ex.di]+2&&chance(.3)){bigSaid=1;xtra++;say(cn,pt(BIGN)(x,y,bigN[ex.ai],bigN[ex.di]));return}
+    if(mixN<2&&chance(.08)){mixN++;xtra++;say(chance(.5)?cn:kn,pt(MIX)(x,y));return}
+    if(!rareN&&chance(.035)){rareN=1;xtra++;hl(say(chance(.6)?cn:kn,pt(RARE)(x,y)),7,"MEANWHILE")}};
   for(const rd of S.R){
     say("","ROUND "+rd.r,{cls:"rd"});asked=0;
     pr={r:rd.r,lines:[],hp:rd.ex.length?rd.ex[rd.ex.length-1].hp.slice():[F[0].hp,F[1].hp],kd:rd.kd.slice()};PR.push(pr);
@@ -4500,6 +4581,7 @@ function buildFight(a,b,label){
       if(i===1&&!asked&&chance(.55)){asked=1;say(cn,pt(ASK)(kn,x,y));tics++;hl(say(kn,chance(AD?.2:.6)?pt(DRY)(x,y):pt(KT(K))(x,y,ctx(ex.ai))),9,"THE BOOTH")}
       if(!hurtSaid&&ex.hp[ex.di]<35&&!ex.kd){hurtSaid=1;if(FL[y.n]&&!hurtOwn.has(y)){hurtOwn.add(y);hl(say(cn,fill(FL[y.n][2],x)),18,"IN TROUBLE")}else hl(say(cn,pt(y.act?noQ(HURT):HURT)(y)),11,"IN TROUBLE")}
       else if(chance(.25)&&ptag(y)&&!reacted.has(y)){reacted.add(y);hl(say(cn,REACT[ptag(y)](y)),7,"REACTION")}
+      extra(ex,x,y,rd.r);
     });
     if(end.r===rd.r&&!S.cards)break;
     const rw=rd.dmg[0]>=rd.dmg[1]?0:1,x=P[rw],y=P[1-rw],cl=rd.kd[1-rw]?"kd":Math.abs(rd.dmg[0]-rd.dmg[1])>14?"clear":"close";
@@ -5287,6 +5369,7 @@ const WSQ=["The line of challengers is getting shorter.","Nobody in the back wan
 const wsAll=()=>H.concat(V);
 const wsFind=x=>x&&(x[1]==="V"?V:H).find(f=>f.n===x[0]);
 const wsNum=n=>n===1?"1 win":n+" wins";
+const RETQ=[(k,n)=>`${k.n} hangs up the gloves! Retires undefeated with ${wsNum(n)} in a row. Standing ovation from every corner.`,(k,n)=>`${k.n} walks away on top. ${wsNum(n)} straight, never beaten. Some legends know when to leave.`,(k,n)=>`${k.n} drops the mic, waves to all four sides of the arena and retires undefeated at ${wsNum(n)}. Goosebumps.`,(k,n)=>`That's it. ${k.n} is done. ${wsNum(n)} in a row and nobody could take the ring. Retired, unbeaten, untouchable.`];
 function wsKeep(){try{if(!WS){localStorage.removeItem("fn_ws");return}if(!WS.k){localStorage.removeItem("fn_ws");return}localStorage.setItem("fn_ws",JSON.stringify({k:[WS.k.n,WS.k.side],ks:WS.ks,n:WS.n,beat:WS.beat.slice(-40),c:WS.c?[WS.c.n,WS.c.side]:null,fn:WS.fn,id:WS.id,log:WS.log.slice(0,12),fs:(WS.fights||[]).slice(-40)}))}catch(e){}}
 function wsPick(){const not=[WS.k?WS.k.n:""].concat(WS.beat.slice(-30));return fair(wsAll(),"W",not)}
 function wsSeat(){/* king in their corner, challenger in the other */
@@ -5299,7 +5382,7 @@ function wsIntro(a,b){if(!WS)return "";if(!WS.k)return "First fight of the night
   const k=WS.k,c=k===a?b:a;if(WS.n===1)return `${k.n} just took the ring. ${c.n} walks in as the first challenger. Win and you take the spot.`;return WS.n>=5?`${k.n} is on ${WS.n} straight and the whole arena knows it. ${c.n} is challenger number ${WS.n+1}. Win this and you take the ring.`:`${k.n} holds the ring with ${wsNum(WS.n)} in a row. ${c.n} is challenger number ${WS.n+1}. Win and you take the spot.`}
 function wsRender(){
   const on=!!WS,sec=$("ws");sec.classList.toggle("on",on);
-  $("wsStart").textContent=on?"Restart from scratch":"Start winner stays";$("wsNew").hidden=!on||!WS.c;$("wsExit").hidden=!on;
+  $("wsStart").textContent=on?"Restart from scratch":"Start winner stays";$("wsNew").hidden=!on||!WS.c;$("wsExit").hidden=!on;if($("wsRetire"))$("wsRetire").hidden=!on||!WS.k;
   const kb=$("wsKing");kb.textContent="";
   if(!on||!WS.k){const p=document.createElement("p");p.className="tempty";p.textContent=on?"Opening bout is set. Hit FIGHT and the winner stays in the ring.":"Nobody in the ring yet. Hit start and the first two fighters walk out. The winner stays.";kb.append(p)}
   else{const d=document.createElement("div");d.className="wsking";const im=document.createElement("img");im.alt="";const k=WS.k;
@@ -5313,10 +5396,18 @@ function wsRender(){
   wsShareUI();
   const bl=$("wsBest"),best=st.wsBest||[];bl.textContent="";
   if(!best.length){const li=document.createElement("li");li.className="tiny";li.textContent="No streaks yet.";bl.append(li)}
-  else best.forEach((r,i)=>{const li=document.createElement("li");const em=document.createElement("em");em.textContent=r.n;li.append(document.createTextNode(`${i+1}. `),em,document.createTextNode(`: ${wsNum(r.k)}${r.by?", ended by "+r.by:WS&&r.live&&r.id===WS.id?" and counting":""}`));bl.append(li)})}
-function wsBank(by,end){/* save the run to the leaderboard; a live run updates in place */
-  if(!WS||!WS.k)return;let b=(st.wsBest||[]).filter(r=>r.id!==WS.id);if(WS.n<2){st.wsBest=b;save();return}
-  b.push({n:WS.k.n,k:WS.n,by:by||"",live:!(by||end),id:WS.id});b.sort((x,y)=>y.k-x.k);st.wsBest=b.slice(0,5);save()}
+  else best.forEach((r,i)=>{const li=document.createElement("li");const em=document.createElement("em");em.textContent=r.n;li.append(document.createTextNode(`${["🥇","🥈","🥉"][i]||(i+1)+"."} `),em,document.createTextNode(`: ${wsNum(r.k)}${r.ret?", retired undefeated 🏆":r.by?", ended by "+r.by:WS&&r.live&&r.id===WS.id?" and counting":""}`));bl.append(li)});
+  const tl=$("wsTot");if(tl){tl.textContent="";const tot=Object.entries(st.wsWins||{}).sort((x,y)=>y[1]-x[1]).slice(0,10);
+    if(!tot.length){const li=document.createElement("li");li.className="tiny";li.textContent="No wins yet.";tl.append(li)}
+    else tot.forEach(([n,c],i)=>{const li=document.createElement("li");const em=document.createElement("em");em.textContent=n;const rt=(st.wsRet||{})[n];li.append(document.createTextNode(`${i+1}. `),em,document.createTextNode(`: ${wsNum(c)}${rt?`, retired ${rt===1?"once":rt+" times"}`:""}`));tl.append(li)})}}
+function wsBank(by,end,ret){/* save the run to the leaderboard; a live run updates in place */
+  if(!WS||!WS.k)return;let b=(st.wsBest||[]).filter(r=>r.id!==WS.id);if(WS.n<2&&!ret){st.wsBest=b;save();return}
+  b.push({n:WS.k.n,k:WS.n,by:by||"",live:!(by||end||ret),ret:ret?1:0,id:WS.id});b.sort((x,y)=>y.k-x.k||(y.ret||0)-(x.ret||0));st.wsBest=b.slice(0,10);save()}
+function wsRetire(){if(!WS||!WS.k||fighting||busy)return;const k=WS.k,n=WS.n;wsBank("",1,1);st.wsRet=st.wsRet||{};st.wsRet[k.n]=(st.wsRet[k.n]||0)+1;save();
+  WS.log.unshift([k.n,`retires undefeated with ${wsNum(n)} in a row.`]);addLog("Winner stays",rnd(RETQ)(k,n));WS.beat.push(k.n);
+  WS.k=null;WS.n=0;WS.ks="H";WS.a=WS.c;WS.c=fair(wsAll(),"W",[WS.a.n].concat(WS.beat.slice(-30)));WS.id=Date.now();
+  $("res").className="res";$("mkrow").hidden=true;wsSeat();wsGoText();wsKeep();wsRender();
+  addLog("Up next",`The ring is empty. ${WS.a.n} vs ${WS.c.n} for the vacant spot. Hit FIGHT when you're ready.`)}
 function wsStart(){
   if(fighting||busy)return;
   if(T)tExit();if(TAG){setMode(false,true);tagReset()}
@@ -5330,7 +5421,7 @@ function wsStart(){
   $("arena").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"})}
 function wsGo(){if(!WS||!WS.c)return;fight(wsPair(),"Winner stays")}
 function wsAfter(w,l){
-  if(!WS)return;const how=lastFin&&lastFin.w===w?fmtF(lastFin.f):"decision";
+  if(!WS)return;const how=lastFin&&lastFin.w===w?fmtF(lastFin.f):"decision";st.wsWins=st.wsWins||{};st.wsWins[w.n]=(st.wsWins[w.n]||0)+1;save();
   {const wasK=WS.k?WS.k.n:"",fn=lastFin&&lastFin.w===w?lastFin:null;WS.fights=WS.fights||[];
    WS.fights.push({a:[h.n,h.side],b:[v.n,v.side],w:[w.n,w.side],l:[l.n,l.side],f:fn?fn.f:"DECISION",r:fn?fn.r:0,up:w.p<l.p-8,
      kept:!!wasK&&wasK===w.n,open:!wasK,n:wasK===w.n?WS.n+1:1,cn:wasK?WS.n+1:0,ended:wasK&&wasK!==w.n?[wasK,WS.n]:null});
@@ -5446,7 +5537,7 @@ $("wsSaveV").addEventListener("click",async()=>{if(!wsVid)return;const c=await c
 $("wsCopy").addEventListener("click",()=>tCopyCap("wsCap","wsCopy"));
 $("wsCapNew").addEventListener("click",()=>{wsSv++;wsKitShow()});
 $("wsStart").addEventListener("click",wsStart);
-$("wsNew").addEventListener("click",wsNew);
+$("wsNew").addEventListener("click",wsNew);if($("wsRetire"))$("wsRetire").addEventListener("click",wsRetire);
 $("wsExit").addEventListener("click",wsExit);
 $("tStart").addEventListener("click",tStart);
 $("tSim").addEventListener("click",tSim);
