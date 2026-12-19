@@ -3026,7 +3026,7 @@ function addLog(r,t,cls,tag,side){const li=document.createElement("li"),lg=$("lo
   lg.append(li);lg.scrollTop=lg.scrollHeight}
 const used=new Set();
 const hk=f=>{const t=String(f);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h};
-const pt=a=>{const rec=new Set(st.recent||[]);let c=a.filter(f=>!used.has(f)&&!rec.has(hk(f)));if(!c.length)c=a.filter(f=>!used.has(f));if(!c.length)c=a;const f=rnd(c);used.add(f);st.recent=(st.recent||[]).concat(hk(f)).slice(-160);return f};
+const pt=a=>{const rec=new Set(st.recent||[]);let c=a.filter(f=>!used.has(f)&&!rec.has(hk(f)));if(!c.length)c=a.filter(f=>!used.has(f));if(!c.length)c=a;const f=rnd(c);used.add(f);st.recent=(st.recent||[]).concat(hk(f)).slice(-500);return f};
 
 /* THE BOOTH */
 const CALLERS=[
@@ -4024,6 +4024,258 @@ const VMAJ=[(w,l)=>`Majority decision. One judge had it even. The other two saw 
 const BYE=[()=>"Goodnight, everybody!",()=>"What a night. Drive home safe.",()=>"Get home safe, and don't start anything in the car park.",()=>"That's the show. Be nice to the bar staff on the way out.",()=>"Same time next week. Bring a mate.",()=>"Somebody get the ref a chair. Goodnight!",()=>"I need a lie down. Goodnight, everybody.",()=>"That one's going in the highlight reel. Goodnight!",()=>"Clear the arena slowly, folks. Nobody runs.",()=>"From the booth, that's a wrap. Goodnight!",()=>"Tell your mates what they missed. Goodnight!",()=>"My voice is gone. Totally worth it. Goodnight!"];
 const CALLBACK=[w=>`Remember the walkout? "${w.q}" Turns out that wasn't a catchphrase. That was a warning.`,w=>`${w.n} told us exactly how this would go before the bell. "${w.q}" Nobody listened.`];
 
+/* VARIETY PACK (Dec 2026): bigger pools, no fixed sentences, more running orders */
+BOOTH.push(
+ (c,k)=>`${c.n} on the call. Next to me, ${k.intro}. Strap in.`,
+ (c,k)=>`Big crowd, bigger egos. I'm ${c.n}, and riding shotgun tonight is ${k.intro}.`,
+ (c,k)=>`${c.n} here. With me tonight is ${k.intro}. We've been told to keep it clean. We won't.`,
+ (c,k)=>`This is ${c.n}, and I've been handed ${k.intro} as my partner tonight. No refunds.`,
+ (c,k)=>`Welcome in. ${c.n} at ringside. My partner in crime tonight: ${k.intro}.`,
+ (c,k)=>`${c.n} on the microphone. On my left, ${k.intro}. On my right, a fire exit, which I've already checked.`,
+ (c,k)=>`I'm ${c.n}. Beside me is ${k.intro}. Between us, zero professional fights and a lot of opinions.`,
+ (c,k)=>`Lights are down, the place is full, and I'm ${c.n}. Joining me is ${k.intro}.`,
+ (c,k)=>`${c.n} with you. Also here, for reasons nobody has explained to me, ${k.intro}.`);
+CHEER.push("The roof nearly comes off.","A dad in row two stands on his chair and security lets it slide.","Somebody's nan is screaming louder than anyone in the building.","The noise jumps about ten notches.","Loudest it's been all night, and nobody's thrown a punch yet.","Grown men are hugging strangers.","Even security is clapping.","Someone's holding up a lighter like it's 1987.","A wall of noise.","Section B has made a banner. It's spelt wrong. Nobody cares.");
+BOO.push("Absolute venom from the crowd.","A kid in the front row boos so hard he has to sit down.","Thousands of people, one opinion, and it's not a nice one.","Somebody throws a shoe. Just the one. Long walk home for that bloke.","The boos come in waves. Then a bigger wave.","A grandma in row four gives the double thumbs down.","Someone yells something I can't repeat on air. Fair point, though.","The crowd turns on them like a family group chat at Christmas.","Not one person in here is happy to see them, and they love it.","The ring announcer waits for the boos to stop. Still waiting.");
+INTRO.push(
+ (a,b,g)=>`From ${g.ven.n}, this is fight night! ${a.n} in blue. ${b.n} in red. Somebody's getting carried out.`,
+ (a,b,g)=>`Welcome to ${g.ven.n}, where tonight ${a.n} meets ${b.n}, and good judgement goes to die.`,
+ (a,b,g)=>`Fight night at ${g.ven.n}! It's ${a.n} against ${b.n}, and the waiver forms are four pages long.`,
+ (a,b,g)=>`Here we are at ${g.ven.n}. ${a.n}. ${b.n}. Three rounds. No excuses.`,
+ (a,b,g)=>`Somebody lost a bet, and that's why we're at ${g.ven.n} tonight watching ${a.n} fight ${b.n}. Let's go!`);
+STARE[5]=(a,b,g)=>`${g.ref.n}, ${g.ref.d}, reads the rules. ${a.n} nods. ${b.n} nods. Neither one listened. Neither did ${g.ref.n}.`;
+STARE.push(
+ (a,b,g)=>`Referee for tonight: ${g.ref.n}, ${g.ref.d}. Gloves touch. Barely.`,
+ (a,b,g)=>`${g.ref.n}, ${g.ref.d}, gives the final instructions. ${b.n} yawns. ${a.n} doesn't blink.`,
+ (a,b,g)=>`In the centre of the ring, ${g.ref.n}, ${g.ref.d}. ${a.n} offers a glove. ${b.n} slaps it away.`,
+ (a,b,g)=>`${g.ref.n} is our referee, ${g.ref.d}. Back to the corners. Here we go.`,
+ (a,b,g)=>`${g.ref.n}, ${g.ref.d}, calls both fighters to the centre. Nose to nose. You could cut the air in here with a chainsaw.`);
+TRASH.push(
+ x=>`${x.n}: "I've got nothing against you. I just want to hurt you a bit."`,
+ x=>`${x.n}: "You look nervous. You should be."`,
+ x=>`${x.n}: "Wave to the crowd now. You won't feel like it later."`);
+R2.push(
+ (a,b)=>`Round two. First round was the warm-up. This is the job.`,
+ (a,b)=>`Into round two. The corners have said their bit. Time to see who listened.`,
+ (a,b)=>`Round two, and the crowd has picked a side. Mostly.`,
+ (a,b)=>`Round two! If you went to the bathroom, you picked the wrong time.`,
+ (a,b)=>`Second round. ${a.n} looks loose. ${b.n} looks annoyed. Good mix.`,
+ (a,b)=>`Round two. Three more minutes of bad decisions coming up.`);
+SIG.push(
+ (x,y)=>`${x.n} gives the crowd what they paid for: ${x.m}. ${y.n} gets the full experience.`,
+ (x,y)=>`"${x.q}" Then, no warning, ${x.m}. ${y.n} never saw the second part coming.`,
+ (x,y)=>`${x.n} waits for the perfect moment. This is it. ${x.m}!`,
+ (x,y)=>`You've seen it a hundred times. ${y.n} hasn't. ${x.m}!`,
+ (x,y)=>`${x.n} winds it up and lets it go. ${x.m}! That's the one everyone came for.`,
+ (x,y)=>`${x.n} mutters "${x.q}" like it's a prayer, then ${x.m}.`);
+SIG_SILENT.push(
+ (x,y)=>`${x.n} just looks at ${y.n}. Long, silent look. Then ${x.m}.`,
+ (x,y)=>`No speech. No warning. ${x.m}, and ${y.n} is in a world of hurt.`,
+ (x,y)=>`${x.n} lets the move do the talking: ${x.m}.`);
+WEAK.push(
+ (x,y)=>`${x.n} found the crack. ${y.w}. ${y.n} folds like a deckchair.`,
+ (x,y)=>`It was always going to come down to ${y.w}, and here it is.`,
+ (x,y)=>`${y.w}. That's all it took. ${y.n} looks like they've seen a ghost.`,
+ (x,y)=>`${x.n} has clearly read the file on ${y.n}. ${y.w}, right on cue.`,
+ (x,y)=>`Nobody's built for everything. ${y.n} isn't built for ${y.w}.`,
+ (x,y)=>`${y.n} has been dreading ${y.w} all night, and ${x.n} knows it.`);
+UPSET.push(
+ (w,l)=>`${w.n} wasn't supposed to be here. Nobody told ${w.n}.`,
+ (w,l)=>`Check the odds. Check them again. ${w.n} just made a lot of people very poor.`,
+ (w,l)=>`That's the kind of result that gets a bookie fired.`,
+ (w,l)=>`Every ${src(w)} fan is going to be insufferable about this for a decade. They've earned it.`,
+ (w,l)=>`Power ${l.p} against power ${w.p}, and the smaller number won. Maths is cancelled.`,
+ (w,l)=>`I've seen some upsets. That's the biggest one since my dad found out what I do for a living.`,
+ (w,l)=>`${l.n} walked in the favourite and is leaving as a warning to others.`);
+BELLF.push(()=>"Bell! Both still standing. The judges have work to do.",()=>"That's time! Three rounds in the books, and now three people with pencils decide it.",()=>"Final bell, and they're hugging. Sort of. It's half hug, half headlock.",()=>"There's the bell! Nobody got finished, so it's over to the scorecards.",()=>"Time! Nine minutes, nobody quit, and now we sweat on the judges.",()=>"Final bell! Both corners have their arms in the air. One of them is lying.");
+VUNAN.push(
+ (w,l)=>`All three judges, same answer. ${w.n}, clear as day.`,
+ (w,l)=>`Unanimous. Nobody at the judges' table needed a second look.`,
+ (w,l)=>`Three cards, one name. ${w.n} took this from start to finish.`,
+ (w,l)=>`No argument from me. ${w.n} threw more, landed more, wanted it more.`,
+ (w,l)=>`Unanimous, and fair enough. ${l.n} hung in there, but ${w.n} was a class above.`,
+ (w,l)=>`The judges got it right. Write that down, it doesn't happen often.`);
+VSPLIT.push(
+ (w,l)=>`Split decision. Two judges for ${w.n}, one for ${l.n}, and one very awkward car park after.`,
+ (w,l)=>`Split decision, and half this arena thinks they've been robbed.`,
+ (w,l)=>`Two to one. ${w.n} gets it, but ${l.n} will want that one back.`,
+ (w,l)=>`Split decision! That third judge must have been watching a different fight.`);
+VMAJ.push(
+ (w,l)=>`Majority decision. One judge sat on the fence. The other two didn't.`,
+ (w,l)=>`Majority decision to ${w.n}. One card even, two leaning the right way.`,
+ (w,l)=>`Majority call for ${w.n}. Not pretty, but it counts the same.`);
+ROBBED.push(
+ (w,l)=>`The judges are being walked out a side door. That tells you everything.`,
+ (w,l)=>`${l.n} won that fight on every TV in the country. Just not on the cards.`,
+ (w,l)=>`I've seen daylight robbery before. Never with this many witnesses.`);
+KD2.push(
+ (x,y,n)=>`${y.n} is down again. That's ${n===2?"twice":"three times"} now, and the ref is starting to look worried.`,
+ (x,y,n)=>`${n===2?"Second":"Third"} trip to the canvas for ${y.n}. This is turning into a habit.`,
+ (x,y,n)=>`Down AGAIN! ${y.n} is spending more time on the floor than the cleaners.`);
+FLAGMID.push(
+ f=>`Still waiting on ${f.w}. If it shows up, ${f.n} is in real trouble.`,
+ f=>`${f.n} is doing fine for now. But I keep thinking about ${f.w}.`,
+ f=>`Quiet tip: ${f.w}. Nobody's tried it on ${f.n} yet. Somebody should.`);
+GRUDGE.push(
+ (a,b)=>`${a.n} and ${b.n} are swinging like they've waited years for this. Because they have.`,
+ (a,b)=>`There's no game plan here. It's just ${a.n}, ${b.n} and a lot of history.`,
+ (a,b)=>`The ref's trying to keep this a boxing match. ${a.n} and ${b.n} have other ideas.`);
+MIDQ.push(
+ (x,q)=>`${x.n}, mid-fight: "${q}" Ice cold.`,
+ (x,q)=>`"${q}" ${x.n} says it through a mouthguard, but we all got the gist.`,
+ (x,q)=>`Between punches, ${x.n} finds time for a quick "${q}"`);
+CHANT.push(
+ x=>{const S=x.sn.replace(/^the /i,"").toUpperCase();return `"${S}! ${S}!" It's coming from every corner of the building.`},
+ x=>{const S=x.sn.replace(/^the /i,"").toUpperCase();return `The front row starts it, the back row finishes it: "LET'S GO ${S}!"`});
+CHANTUP.push(
+ y=>{const S=y.sn.replace(/^the /i,"").toUpperCase();return `A small but very loud bunch up the back start up "${S}! ${S}!" They still believe.`});
+ASK.push(
+ (k,x,y)=>`${k}, be honest. How bad is this for ${y.n}?`,
+ (k,x,y)=>`${k}, you've watched a lot of these. What's ${x.n} doing right?`,
+ (k,x,y)=>`${k}, I can see you shaking your head. Talk to me.`,
+ (k,x,y)=>`${k}, who's winning this round?`);
+CALLBACK.push(
+ w=>`${w.n} said "${w.q}" on the way in. Turns out that was a promise.`,
+ w=>`"${w.q}" Said it before the bell. Proved it after.`);
+STORY.dom.push((w,l)=>`${w.n} didn't lose a single round. Didn't look like losing one either.`,(w,l)=>`That was one-way traffic. ${l.n} spent the whole night reversing.`,(w,l)=>`${w.n} was in control from the opening bell. Never panicked, never let up.`);
+STORY.back.push((w,l)=>`${w.n} was right on the edge of losing that and flat out refused. That's heart.`,(w,l)=>`Down but nowhere near out. ${w.n} dragged that win out of nowhere.`);
+STORY.turn.push((w,l)=>`${l.n} had a good start. ${w.n} had a good everything else.`,(w,l)=>`Took ${w.n} a round to work it out. After that it was never close.`);
+STORY.war.push((w,l)=>`Nobody in this building will forget that one. Both of them left it all out there.`,(w,l)=>`That's the kind of fight that takes a year off both careers. Worth it.`,(w,l)=>`Back and forth all night. I need a lie down.`);
+STORY.quick.push((w,l)=>`In and out. ${w.n} had somewhere else to be.`,(w,l)=>`Over before half the crowd found their seats.`,(w,l)=>`That was quick. Someone in the bathroom queue just missed the whole thing.`);
+
+/* New pools for lines that used to be fixed */
+const FLAG=[
+ f=>`One thing to watch: ${f.w}. That's the one thing that rattles ${f.n}.`,
+ f=>`Keep an eye out for ${f.w}. ${f.n} hates it. Hates it.`,
+ f=>`Everyone's got a weak spot. ${ps(f)} is ${f.w}.`,
+ f=>`Here's my tip. If ${f.w} turns up, ${f.n} falls apart.`,
+ f=>`Quietly, this whole fight might hinge on ${f.w}. ${f.n} has never handled it.`,
+ f=>`I've done my homework. ${f.w}. That's where ${f.n} cracks.`,
+ f=>`If I was in the other corner, I'd be screaming one thing: ${f.w}.`,
+ f=>`${f.n} is tough, sure. Show them ${f.w} and watch what happens.`];
+const CALLED=[
+ (x,y)=>`There it is. I told you: ${y.w}. Called it.`,
+ (x,y)=>`Did I say ${y.w}? I said ${y.w}. Somebody get me a trophy.`,
+ (x,y)=>`Before the fight, what did I tell you? ${y.w}. Thank you very much.`,
+ (x,y)=>`${y.w}! I called that an hour ago and nobody listened.`,
+ (x,y)=>`I'd like the record to show I predicted ${y.w}. Under oath, if needed.`,
+ (x,y)=>`Told you. ${y.w}. I'm a genius, and also completely unemployable.`];
+const CPICK=[
+ (x,y)=>`I'm going the other way. ${x.n}. Gut feel.`,
+ (x,y)=>`Respectfully, no. I like ${x.n} tonight.`,
+ (x,y)=>`Wrong. It's ${x.n}, and I'll shout the first round if I'm wrong.`,
+ (x,y)=>`I'll take ${x.n}, just so one of us is right.`,
+ (x,y)=>`Hard disagree. ${x.n} has the look tonight.`,
+ (x,y)=>`I'm with ${x.n}. Don't ask me to explain it.`];
+const COUNTF=[
+ (r,x,c)=>`${r.n}: "${c}"`,
+ (r,x,c)=>`${r.n} picks up the count. "${c}"`,
+ (r,x,c)=>`"${c}" ${r.n} is right on top of it.`,
+ (r,x,c)=>`${r.n} waves ${x.n} to a neutral corner and counts. "${c}"`,
+ (r,x,c)=>`${r.n} gets down low. "${c}"`,
+ (r,x,c)=>`"${c}" ${r.n} counts it with the fingers right in their face.`,
+ (r,x,c)=>`${r.n} isn't rushing it. "${c}"`,
+ (r,x,c)=>`The count is on. "${c}"`];
+const TWOKD=[
+ r=>`That's two knockdowns in the round. ${r.n} waves it off!`,
+ r=>`Two knockdowns in one round. That's the rule. ${r.n} stops it!`,
+ r=>`${r.n} has seen enough. Second knockdown of the round, and it's over.`,
+ r=>`Down twice in three minutes. ${r.n} jumps in, and nobody's arguing.`];
+const WAVE=[
+ r=>`${r.n} doesn't even bother counting. Waves it off.`,
+ r=>`No count. ${r.n} takes one look and calls for the doctor.`,
+ r=>`${r.n} gets to "one", looks down, and stops right there.`,
+ r=>`${r.n} waves both arms. Done. Nothing more to see.`,
+ r=>`${r.n} skips the count entirely. There's nothing to count to.`];
+const CORNER=["Hang on, something's happening in the corner...","Wait. Wait. The ref is heading over to the table...","Hold on, folks. There's a problem, and the ref's face says it's a big one.","Something's wrong. The ref is waving the timekeeper over..."];
+const CARDS=[
+ (c,f,w,s)=>`Ladies and gentlemen, after three rounds, we go to the cards. Judge one scores it ${c[0]}. Judge two, ${c[1]}. Judge three, ${c[2]}. Your ${s} by ${f}... ${w}!`,
+ (c,f,w,s)=>`We go to the scorecards. ${c[0]}. ${c[1]}. ${c[2]}. For your ${s} by ${f}... ${w}!`,
+ (c,f,w,s)=>`Ladies and gentlemen, we have a decision. The scores read ${c[0]}, ${c[1]} and ${c[2]}, for your ${s} by ${f}... ${w}!`,
+ (c,f,w,s)=>`Three rounds, three judges. ${c[0]}, ${c[1]}, ${c[2]}. By ${f}, your ${s}... ${w}!`,
+ (c,f,w,s)=>`The cards are in. Judge one: ${c[0]}. Judge two: ${c[1]}. Judge three: ${c[2]}. Winning by ${f}... ${w}!`];
+const STOPA=[
+ (r,t,f,w,s)=>`Ladies and gentlemen, referee ${r} stops it ${t}. Your ${s} by ${f}... ${w}!`,
+ (r,t,f,w,s)=>`Ladies and gentlemen, the referee has called a halt to this contest ${t}. Your ${s} by ${f}... ${w}!`,
+ (r,t,f,w,s)=>`It's all over ${t}! Referee ${r} has seen enough. By ${f}, your ${s}... ${w}!`,
+ (r,t,f,w,s)=>`Ladies and gentlemen, at the direction of referee ${r}, this bout is over ${t}. Your ${s} by ${f}... ${w}!`];
+const STATS=[
+ (w,l,a,b)=>`${w.n} landed ${a[0]} of ${a[1]} shots thrown. ${l.n} landed ${b[0]} of ${b[1]}.`,
+ (w,l,a,b)=>`Final numbers: ${w.n} ${a[0]} from ${a[1]}, ${l.n} ${b[0]} from ${b[1]}.`,
+ (w,l,a,b)=>`${w.n} threw ${a[1]} and got ${a[0]} through. ${l.n} got ${b[0]} through from ${b[1]}.`,
+ (w,l,a,b)=>`By the numbers: ${a[0]} landed for ${w.n}, ${b[0]} for ${l.n}.`,
+ (w,l,a,b)=>`Punch stats: ${w.n} ${a[0]} of ${a[1]}. ${l.n} ${b[0]} of ${b[1]}.`];
+const NEVER=[
+ f=>`For the record, ${f.w} never even came into it. Didn't need it.`,
+ f=>`And ${f.w} never showed up. Didn't matter in the end.`,
+ f=>`I'll admit it, ${f.w} never came into it. I'll take half a point.`,
+ f=>`So much for ${f.w}. Never needed. I'll see myself out.`];
+const MICACT=[
+ w=>`${w.n} gets handed the mic. Stares at it. Hands it back. That's the interview.`,
+ w=>`They try to interview ${w.n}. One nod, and ${w.n} walks off. Fair enough.`,
+ w=>`${w.n} takes the mic, taps it twice, and gives it back. Message received.`,
+ w=>`The interviewer asks ${w.n} how it felt. Long silence. Interview over.`];
+const LEAVEACT=[
+ l=>`${l.n} leaves without a word. Obviously.`,
+ l=>`${l.n} is gone before anyone can get a microphone anywhere near them.`,
+ l=>`${l.n} stares down the camera on the way out. Says nothing. Says everything.`,
+ l=>`No comment from ${l.n}. Not that anyone expected one.`];
+const SEASON=[
+ (w,r)=>`${w.n} moves to ${r} this season.`,
+ (w,r)=>`That's ${r} for ${w.n} this season.`,
+ (w,r)=>`${w.n} improves to ${r} on the season.`,
+ (w,r)=>`Season record for ${w.n} is now ${r}.`,
+ (w,r)=>`Put it in the book: ${w.n}, ${r} this season.`];
+const REMATCH=[
+ (p,o)=>`This is a rematch! Last time these two met, ${p} got the win. ${o} has been waiting for this.`,
+ (p,o)=>`We've seen this before. ${p} won it last time, and ${o} has been stewing ever since.`,
+ (p,o)=>`Rematch! ${o} has had this date circled since the last time ${p} won.`,
+ (p,o)=>`Part two. ${p} took the first one. ${o} wants it back.`];
+const GRUDGEPRE=[
+ (a,b)=>`And make no mistake, this is a GRUDGE MATCH. ${a.n} and ${b.n} go way back. This one is personal.`,
+ (a,b)=>`This isn't sport. This is ${a.n} and ${b.n} finally settling something that's been brewing for years.`,
+ (a,b)=>`GRUDGE MATCH. These two don't like each other, and they aren't pretending.`,
+ (a,b)=>`Forget the rankings. ${a.n} and ${b.n} hate each other, and that's all you need to know.`];
+const KOCALL=["IT'S DONE! IT IS DONE!","THAT'S IT! THAT'S THE FIGHT!","THEY'RE NOT GETTING UP FROM THAT!","OH, GOODNIGHT!","SEE YOU LATER!","CALL IT! CALL IT! IT'S OVER!"];
+const ORDER=(L)=>{let t=L.reduce((s,x)=>s+x[0],0)*Math.random();for(const x of L){t-=x[0];if(t<=0)return x[1]}return L[0][1]};
+/* Result banner sub-lines (used to be fixed "goes home with a sore head") */
+const RES_STOP=[
+ (w,l,v)=>`${l.n} goes home with nothing but a sore head. Live from ${v}.`,
+ (w,l,v)=>`${l.n} won't remember the drive home. Live from ${v}.`,
+ (w,l,v)=>`Somebody help ${l.n} find the exit. Live from ${v}.`,
+ (w,l,v)=>`${w.n} made it look easy. It was not easy. Live from ${v}.`,
+ (w,l,v)=>`${l.n} is going to feel that one on Tuesday. Live from ${v}.`,
+ (w,l,v)=>`${w.n} gets the belt photo. ${l.n} gets an ice pack. Live from ${v}.`,
+ (w,l,v)=>`Nobody's counting ${l.n} out after that. They counted them out during it. Live from ${v}.`,
+ (w,l,v)=>`${l.n} came for a fight and left with a headache. Live from ${v}.`,
+ (w,l,v)=>`Somewhere a ${src(l)} fan is quietly changing the channel. Live from ${v}.`,
+ (w,l,v)=>`${w.n} goes on. ${l.n} goes to the physio. Live from ${v}.`,
+ (w,l,v)=>`That's going in the highlight reel for ${w.n}. And the blooper reel for ${l.n}. Live from ${v}.`,
+ (w,l,v)=>`${l.n} is asking the ref what day it is. Live from ${v}.`];
+const RES_DEC=[
+ (c,v)=>`Scorecards: ${c}. Live from ${v}.`,
+ (c,v)=>`The judges had it ${c}. Live from ${v}.`,
+ (c,v)=>`Went the full distance. Cards read ${c}. Live from ${v}.`,
+ (c,v)=>`Nine minutes, three judges: ${c}. Live from ${v}.`,
+ (c,v)=>`Settled on paper, ${c}. Live from ${v}.`];
+const RES_UP=[
+ (w,l)=>`Massive upset. ${w.n} was the underdog by ${l.p-w.p} power.`,
+ (w,l)=>`Nobody had ${w.n}. Nobody. Underdog by ${l.p-w.p} power.`,
+ (w,l)=>`The form guide is in the bin. ${w.n} gave away ${l.p-w.p} power and won anyway.`,
+ (w,l)=>`${l.n} was meant to walk this. ${w.n} didn't get the memo.`,
+ (w,l)=>`Bookies in tears. ${w.n} wins from ${l.p-w.p} power behind.`];
+const TRES_STOP=[
+ (W,L,v)=>`${L.n} go home with nothing but sore heads. Live from ${v}.`,
+ (W,L,v)=>`Two in, two out. ${L.n} are done for the night. Live from ${v}.`,
+ (W,L,v)=>`${W.n} worked it like a team. ${L.n} worked it like strangers. Live from ${v}.`,
+ (W,L,v)=>`${L.n} will be blaming each other in the car park. Live from ${v}.`,
+ (W,L,v)=>`${W.n} high-five. ${L.n} need a lie down. Live from ${v}.`,
+ (W,L,v)=>`Tag team clinic from ${W.n}. Live from ${v}.`];
+const TRES_UP=[
+ (W,L)=>`Massive upset. ${W.n} were the underdogs on paper.`,
+ (W,L)=>`Nobody picked ${W.n}. They didn't care.`,
+ (W,L)=>`${L.n} were the safe bet. Not anymore.`];
+
 function simulate(a,b,fl){
   const F=[{f:a,hp:100,l:0,t:0,kd:0},{f:b,hp:100,l:0,t:0,kd:0}],R=[];let end=null,usedSig=[0,0],usedWeak=[0,0],usedOwn=[0,0],usedCtr=[0,0];
   for(let r=1;r<=3&&!end;r++){
@@ -4094,23 +4346,32 @@ function buildFight(a,b,label){
   const tic=(x,y,i,p)=>{if(tics<(AD?9:6)&&chance(AD?Math.min(1,p*1.5):p)){let pool=chance(AD?.15:.5)?DRY:KT(K);if(pool.every(f=>used.has(f)))pool=pool===DRY?KT(K):DRY;if(pool.every(f=>used.has(f)))return;tics++;hl(say(kn,pool===DRY?pt(DRY)(x,y):pt(pool)(x,y,ctx(i))),9,"THE BOOTH")}};
 
   if(label)say(label==="Winner stays"?"Winner Stays":"Tournament",label==="Winner stays"?wsIntro(a,b):label+(label==="Grand final"?". This is it. Winner takes the belt.":". Winner moves on, loser goes home."));
-  const PRE=[];const introT=say(RA,pt(INTRO)(a,b,g));if(introT)PRE.push({who:RA,t:introT});
-  say(cn,pt(BOOTH)(C,K));
-  if(stip)say(RA,"Tonight's special rule: "+stip.pre);
-  const ra=recOf(a.n),rb=recOf(b.n);
-  say("Tale of the tape",(ra[0]+ra[1]+rb[0]+rb[1]?`${a.n} is ${ra[0]}-${ra[1]} this season, ${b.n} ${rb[0]}-${rb[1]}. `:"")+tale(a,b));
-  if(T&&T.notes){for(const f of P)if(T.notes[f.n])say(cn,`${f.n} is here after ${T.notes[f.n]} in the last round. ${chance(.5)?"Confidence is sky high.":"They'll need to be even better tonight."}`)}
-  const prev=st.meet&&st.meet[pkey(a,b)];
-  if(prev)say(cn,`This is a rematch! Last time these two met, ${prev} got the win. ${prev===a.n?b.n:a.n} has been waiting for this.`);
-  if(isRival(a,b))say(cn,`And make no mistake, this is a GRUDGE MATCH. ${a.n} and ${b.n} go way back. This one is personal.`);
-  for(const m of matchup(a,b))say(kn,m);
-  say("Walkout",`${b.n} ${b.e}. `+rnd(BOO));
-  say("Walkout",`${a.n} ${a.e}. `+rnd(CHEER));
-  say(kn,K.pick(kpick,kpick===a?b:a,kpc));
-  if(flag)say(kn,`One thing to watch: ${flag.w}. That's the one thing that rattles ${flag.n}.`);
-  for(const f of [b,a]){const q=f.act?say(f.n,`${f.n} ${f.act}.`):say(f.n,`"${f.q}"`);if(q)PRE.push({who:f.n,t:q})}
-  if(chance(.35))say(b.n,pt(TRASH)(b).replace(b.n+": ",""));
-  say("Ref",pt(STARE)(a,b,g));
+  const PRE=[],wq=new Map();
+  const qOf=f=>{if(wq.has(f))return wq.get(f);const L=(f.qs&&f.qs.length?f.qs:[f.q]).filter(Boolean),rc=new Set(st.recent||[]);let c=L.filter(z=>!rc.has(hk(z)));if(!c.length)c=L;const z=rnd(c);if(z)st.recent=(st.recent||[]).concat(hk(z)).slice(-500);wq.set(f,z);return z};
+  const ra=recOf(a.n),rb=recOf(b.n),prev=st.meet&&st.meet[pkey(a,b)];
+  const BL={
+    intro:()=>{const t=say(RA,pt(INTRO)(a,b,g));if(t)PRE.push({who:RA,t})},
+    booth:()=>say(cn,pt(BOOTH)(C,K)),
+    stip:()=>{if(stip)say(RA,"Tonight's special rule: "+stip.pre)},
+    tape:()=>say("Tale of the tape",(ra[0]+ra[1]+rb[0]+rb[1]?`${a.n} is ${ra[0]}-${ra[1]} this season, ${b.n} ${rb[0]}-${rb[1]}. `:"")+tale(a,b)),
+    story:()=>{if(T&&T.notes){for(const f of P)if(T.notes[f.n])say(cn,`${f.n} is here after ${T.notes[f.n]} in the last round. ${chance(.5)?"Confidence is sky high.":"They'll need to be even better tonight."}`)}
+      if(prev)say(cn,pt(REMATCH)(prev,prev===a.n?b.n:a.n));
+      if(isRival(a,b))say(cn,pt(GRUDGEPRE)(a,b))},
+    match:n=>{let m=matchup(a,b);if(n)m=shuffle(m.slice()).slice(0,n);for(const x of m)say(kn,x)},
+    walk:()=>{say("Walkout",`${b.n} ${b.e}. `+pt(BOO));say("Walkout",`${a.n} ${a.e}. `+pt(CHEER))},
+    pick:()=>say(kn,K.pick(kpick,kpick===a?b:a,kpc)),
+    counter:()=>{if(chance(.65))say(cn,pt(CPICK)(kpick===a?b:a,kpick))},
+    flag:p=>{if(flag&&chance(p==null?1:p))say(kn,pt(FLAG)(flag))},
+    quotes:()=>{for(const f of [b,a]){const q=f.act?say(f.n,`${f.n} ${f.act}.`):say(f.n,`"${qOf(f)}"`);if(q)PRE.push({who:f.n,t:q})}},
+    trash:p=>{if(chance(p))say(b.n,pt(TRASH)(b).replace(b.n+": ",""))},
+    stare:()=>say("Ref",pt(STARE)(a,b,g))};
+  const RUN=ORDER([
+    [30,[["intro"],["booth"],["stip"],["tape"],["story"],["match"],["walk"],["pick"],["flag"],["quotes"],["trash",.35],["stare"]]],
+    [17,[["walk"],["intro"],["booth"],["stip"],["story"],["tape",.5],["pick"],["flag"],["quotes"],["stare"]]],
+    [18,[["booth"],["intro"],["stip"],["story"],["tape"],["match",1],["pick"],["counter"],["flag"],["walk"],["quotes"],["trash",.35],["stare"]]],
+    [17,[["intro"],["quotes"],["trash",.6],["booth"],["stip"],["story"],["walk"],["match",1,.5],["pick"],["flag"],["stare"]]],
+    [18,[["intro"],["booth"],["stip"],["story"],["walk"],["pick"],["flag",.4],["stare"]]]]);
+  for(const [k,x,p] of RUN){if(k==="tape"&&x!=null&&!chance(x))continue;if(k==="match"&&p!=null&&!chance(p))continue;BL[k](x)}
 
   let venUsed=0,flagHit=0,kdN=ri(0,3),quirk=0,streak=0,sk0=-1,asked=0;const kdc=[0,0];const rec0=new Set(st.recent||[]),ownOrd=P.map(f=>{const L=OWN[f.n]||[];return shuffle(L.map((_,i)=>i)).sort((i,j)=>rec0.has(hk(L[i]))-rec0.has(hk(L[j])))}),hurtOwn=new Set();const reacted=new Set();const end=S.end;let chanted=0;const midq=new Set();
   for(const rd of S.R){
@@ -4131,24 +4392,24 @@ function buildFight(a,b,label){
       if(ex.type==="chaos"){line=!venUsed&&chance(.75)?(venUsed=1,ven.fx(x,y)):pt(CHAOS)(x,y,g)}
       else if(ex.type==="weak"){line=pt(WEAK)(x,y);if(flag===y)flagHit=1}
       else if(ex.type==="sig")line=pt(x.act?SIG_SILENT:SIG)(x,y);
-      else if(ex.type==="own"){const L=OWN[x.n],raw=L[ownOrd[ex.ai][ex.own]];st.recent=(st.recent||[]).concat(hk(raw)).slice(-160);line=fill(raw,y)}
+      else if(ex.type==="own"){const L=OWN[x.n],raw=L[ownOrd[ex.ai][ex.own]];st.recent=(st.recent||[]).concat(hk(raw)).slice(-500);line=fill(raw,y)}
       else if(ex.type==="tag")line=pt(TAGHIT[ptag(x)])(x,y);
-      else if(ex.type==="ctr"){const raw=CTR[x.n][ex.own];st.recent=(st.recent||[]).concat(hk(raw)).slice(-160);line=fill(raw,y)}
+      else if(ex.type==="ctr"){const raw=CTR[x.n][ex.own];st.recent=(st.recent||[]).concat(hk(raw)).slice(-500);line=fill(raw,y)}
       else if(ex.type==="counter")line=pt(COUNTER)(x,y);
       else if(ex.type==="flurry")line=pt(FLURRY)(x,y);
       else line=pt(HIT)(x,y);
       const tg={ctr:["COUNTER",12],own:["SIGNATURE",12],sig:["SIGNATURE MOVE",14],weak:["WEAK SPOT",14],chaos:["CHAOS",10]}[ex.type]||[ex.d>=17?"BIG SHOT":"EXCHANGE",0];
       if(last&&(end.how==="KNOCKOUT"||end.how==="TKO")&&!end.two&&ex.out){
         hl(say(cn,line,{hp:ex.hp}),ex.d+60,"FINISHER");return}
-      hl(say(cn,line,{hp:ex.hp}),ex.d+tg[1]+(ex.kd?14:0),ex.kd?"KNOCKDOWN":tg[0]);
-      if(ex.type==="weak"&&flag===y&&chance(.8))hl(say(kn,`There it is. I told you: ${y.w}. Called it.`),9,"CALLED IT");
+      hl(say(!ex.kd&&(ex.type==="hit"||ex.type==="counter"||ex.type==="flurry"||!ex.type)&&chance(.12)?kn:cn,line,{hp:ex.hp}),ex.d+tg[1]+(ex.kd?14:0),ex.kd?"KNOCKDOWN":tg[0]);
+      if(ex.type==="weak"&&flag===y&&chance(.8))hl(say(kn,pt(CALLED)(x,y)),9,"CALLED IT");
       if(ex.back){hl(say(cn,pt(COMEBACK)(x)),14,"COMEBACK");if(!chanted&&x.side!=="V"&&chance(.5)){chanted=1;hl(say("Crowd",pt(CHANT)(x)),8,"CROWD")}}
       if(ex.kd){
         hl(say(cn,pt(KD)(x,y)),30,"KNOCKDOWN");kdc[ex.di]++;if(kdc[ex.di]>=2)hl(say(cn,pt(KD2)(x,y,kdc[ex.di])),14,"MOMENTUM");
-        if(last&&end.two){hl(say("Ref",`That's two knockdowns in the round. ${ref.n} waves it off!`),26,"STOPPED");return}
+        if(last&&end.two){hl(say("Ref",pt(TWOKD)(ref)),26,"STOPPED");return}
         const q=!quirk&&ref.cnt&&ref.cnt(y,ex.kd);if(q)quirk=1;
         if(q)hl(say("Ref",q),16,"THE REF");
-        else{const cnt=["One","two","three","four","five","six","seven","eight","nine"].slice(0,ex.kd).join(", ")+"...";say("Ref",[`${ref.n}: "${cnt}"`,`${ref.n} picks up the count. "${cnt}"`,`"${cnt}" ${ref.n} is right on top of them.`,`${ref.n} waves the other fighter to a neutral corner and counts. "${cnt}"`][(kdN++)%4]);hl(say(cn,pt(UP)(y,ex.kd)),10,"BACK UP")}
+        else{const cnt=["One","two","three","four","five","six","seven","eight","nine"].slice(0,ex.kd).join(", ")+"...";say("Ref",pt(COUNTF)(ref,x,cnt));hl(say(cn,pt(UP)(y,ex.kd)),10,"BACK UP")}
         if(chance(.85)&&tics<(AD?9:6)){tics++;hl(say(kn,chance(AD?.1:.35)?pt(DRY)(x,y):pt(K.kd)(x,y)),12,"THE BOOTH")}
       }else if(ex.d>=13){if(chance(.6))hl(say(cn,pt(HYPE)(x,y)+" "+impact(x,y)),9,"BIG SHOT");tic(x,y,ex.ai,.35)}
       if(last)return;
@@ -4170,36 +4431,44 @@ function buildFight(a,b,label){
   }
   const w=P[end.w],l=P[1-end.w],f=end.how;
   g.next=pick((w.side==="H"?V:H).filter(o=>o.n!==l.n));
-  if(f==="DISQUALIFICATION")say(cn,"Hang on, something's happening in the corner...");
-  if(f==="KNOCKOUT"||f==="TKO")say(cn,AD&&C.ad?C.ad:C.ko);
+  if(f==="DISQUALIFICATION")say(cn,pt(CORNER));
+  const koT=AD&&C.ad?C.ad:chance(.5)?C.ko:pt(KOCALL);if(f==="KNOCKOUT"||f==="TKO")say(cn,koT);
   pr=null;let fin="";
   if(f.includes("DECISION")){
     say(cn,pt(BELLF)());
     const cs=S.cards.map(c=>end.w===0?c[0]+"-"+c[1]:c[1]+"-"+c[0]);
-    say(RA,`Ladies and gentlemen, after three rounds, we go to the cards. Judge one scores it ${cs[0]}. Judge two, ${cs[1]}. Judge three, ${cs[2]}. Your winner by ${fmtF(f)}... ${w.n}!`);
+    say(RA,pt(CARDS)(cs,fmtF(f),w.n,"winner"));
     if(F[1-end.w].hp>F[end.w].hp+12)fin=say(cn,pt(ROBBED)(w,l));
     else fin=say(cn,pt(f==="SPLIT DECISION"?VSPLIT:f==="MAJORITY DECISION"?VMAJ:VUNAN)(w,l));
   }else{
     fin=say("Result",pt(FIN[f])(w,l),{hp:end.w===0?[F[0].hp,0]:[0,F[1].hp]});
-    if(f==="KNOCKOUT")say("Ref",`${ref.n} doesn't even bother counting. Waves it off.`);
-    say(RA,f==="FORFEIT"?`Ladies and gentlemen, ${l.n} has thrown in the towel ${end.r===3?"in the third and final round":"in round "+end.r}. Your winner by forfeit... ${w.n}!`:`Ladies and gentlemen, referee ${ref.n} stops it ${end.r===3?"in the third and final round":"in round "+end.r}. Your winner by ${fmtF(f)}... ${w.n}!`);
+    if(f==="KNOCKOUT")say("Ref",pt(WAVE)(ref));
+    const rt=end.r===3?"in the third and final round":"in round "+end.r;
+    say(RA,f==="FORFEIT"?(chance(.5)?`Ladies and gentlemen, ${l.n} has thrown in the towel ${rt}. Your winner by forfeit... ${w.n}!`:`The towel is in ${rt}! ${ps(l)} corner has seen enough. Your winner by forfeit... ${w.n}!`):pt(STOPA)(ref.n,rt,fmtF(f),w.n,"winner"));
   }
   const upset=w.p<l.p-8;
-  if(!S.cards&&!w.act&&w.q&&chance(.5))say(cn,pt(CALLBACK)(w));
-  if(upset)say("Shock",pt(UPSET)(w,l));
   const story=end.r===1&&!S.cards?"quick":F[1-end.w].kd===0&&S.R.every(rd=>rd.dmg[end.w]>=rd.dmg[1-end.w])?"dom":F[end.w].kd||S.R.length>1&&S.R[0].dmg[1-end.w]>S.R[0].dmg[end.w]&&S.R[1].dmg[1-end.w]>S.R[1].dmg[end.w]?"back":S.R[0].dmg[1-end.w]>S.R[0].dmg[end.w]?"turn":F[0].kd&&F[1].kd||S.cards&&f!=="UNANIMOUS DECISION"?"war":null;
-  const storyT=story?say(cn,pt(STORY[story])(w,l)):"";
-  say("Stats",`${w.n} landed ${F[end.w].l} of ${F[end.w].t} shots thrown. ${l.n} landed ${F[1-end.w].l} of ${F[1-end.w].t}.`);
-  say(kn,kpick===w?K.right(kpick):K.wrong(kpick));
-  if(flag&&!flagHit&&flag===l&&chance(.6))say(kn,`For the record, ${flag.w} never even came into it. Didn't need it.`);
-  if(FL[w.n])say(cn,fill(FL[w.n][3],l));
-  if(stip)say(RA,stip.post(w,l));
+  let storyT="",loseT="";
   const qv=isRival(w,l)?`"Same result as always, ${l.n}. See you next time."`:!w.act&&chance(.35)?`"${w.q}"`:pt(WINQ)(w,l,g);
-  say("Interview",w.act?`${w.n} gets handed the mic. Stares at it. Hands it back. That's the interview.`:`${w.n}, ${qv===`"${w.q}"`?`still catching ${his(w)} breath: `:""}${qv}`);
-  const loseT=say("Interview",l.act?`${l.n} leaves without a word. Obviously.`:pt(LOSEQ)(l));
-  const rw=recOf(w.n);say(cn,`${w.n} moves to ${rw[0]+1}-${rw[1]} this season. ${pt(BYE)()}`);
+  const PO={
+    cb:()=>{if(!S.cards&&!w.act&&w.q&&(!wq.has(w)||wq.get(w)===w.q)&&chance(.5))say(cn,pt(CALLBACK)(w))},
+    up:()=>{if(upset)say("Shock",pt(UPSET)(w,l))},
+    story:()=>{if(story)storyT=say(cn,pt(STORY[story])(w,l))},
+    stats:p=>{if(chance(p))say("Stats",pt(STATS)(w,l,[F[end.w].l,F[end.w].t],[F[1-end.w].l,F[1-end.w].t]))},
+    verdict:()=>{say(kn,kpick===w?K.right(kpick):K.wrong(kpick));if(flag&&!flagHit&&flag===l&&chance(.6))say(kn,pt(NEVER)(flag))},
+    fl:()=>{if(FL[w.n])say(cn,fill(FL[w.n][3],l))},
+    stip:()=>{if(stip)say(RA,stip.post(w,l))},
+    win:()=>say("Interview",w.act?pt(MICACT)(w):`${w.n}, ${qv===`"${w.q}"`?`still catching ${his(w)} breath: `:""}${qv}`),
+    lose:p=>{if(chance(p==null?1:p))loseT=say("Interview",l.act?pt(LEAVEACT)(l):pt(LOSEQ)(l))},
+    season:()=>{const rw=recOf(w.n);say(cn,`${pt(SEASON)(w,`${rw[0]+1}-${rw[1]}`)} ${pt(BYE)()}`)}};
+  const POST=ORDER([
+    [35,[["cb"],["up"],["story"],["stats",1],["verdict"],["fl"],["stip"],["win"],["lose"],["season"]]],
+    [25,[["up"],["win"],["lose"],["story"],["cb"],["verdict"],["stats",.4],["fl"],["stip"],["season"]]],
+    [20,[["up"],["story"],["fl"],["stip"],["win"],["lose",.5],["season"]]],
+    [20,[["verdict"],["up"],["story"],["cb"],["stats",.6],["fl"],["stip"],["lose"],["win"],["season"]]]]);
+  for(const [k,x] of POST)PO[k](x);
   const when=!S.cards&&f!=="FORFEIT"&&f!=="DISQUALIFICATION"||f==="FORFEIT"||f==="DISQUALIFICATION"?` in round ${end.r}`:"";
-  const post={a,b,wi:end.w,how:f,r:end.r,dec:!!S.cards,cards:S.cards?S.cards.map(c=>c.slice()):null,rounds:PR,fin,ko:(f==="KNOCKOUT"||f==="TKO")?C.ko:"",
+  const post={a,b,wi:end.w,how:f,r:end.r,dec:!!S.cards,cards:S.cards?S.cards.map(c=>c.slice()):null,rounds:PR,fin,ko:(f==="KNOCKOUT"||f==="TKO")?koT:"",
     quote:w.act?"...":cap(qv.replace(/^"|"$/g,"")),loseT,story:storyT,upset,next:g.next?g.next.n:"",ven:ven.n,ref:ref.n,cn,kn,stip:stip?stip.pre:"",odds:[odds(pa),odds(1-pa)],rec:[ra.slice(),rb.slice()],
     grudge:isRival(a,b),rematch:!!prev,label:label||"",hpEnd:[F[0].hp,F[1].hp],pre:PRE};
   if(label==="Winner stays"&&WS){const k=WS.k&&(WS.k===a||WS.k===b)?WS.k:null;post.ws={k:k?k.n:"",ch:k?(k===a?b:a).n:"",n:k?WS.n:0,c:k?WS.n+1:0};post.label=k?"Winner stays: challenger "+(WS.n+1):"Winner stays: opening bout"}
@@ -4239,7 +4508,7 @@ async function fight(pair,label){
   const res=$("res");res.textContent="";
   res.append(document.createTextNode(`${w.n} wins by ${f}${when}!`));
   const sm=document.createElement("small");
-  sm.textContent=upset?`Massive upset. ${w.n} was the underdog by ${l.p-w.p} power.`:cards?`Scorecards: ${cards.join(", ")}. Live from ${R.ven.n}.`:`${l.n} goes home with nothing but a sore head. Live from ${R.ven.n}.`;
+  sm.textContent=proFix(plFix(upset?pt(RES_UP)(w,l):cards?pt(RES_DEC)(cards.join(", "),R.ven.n):pt(RES_STOP)(w,l,R.ven.n),[w,l]),[w,l]);
   const pk=pickDone(heroWins);if(R.post)R.post.pick=pk;
   res.append(sm);if(pk)res.append(pickNote(pk));res.className="res on";
   TV.end({w,l,f,when,upset,cards,heroWins,sub:sm.textContent,pick:pk});
@@ -4526,10 +4795,10 @@ function buildTag(A,B){
   say("Tale of the tape",`${TA.n}: combined power ${sum(TA)}. ${TB.n}: combined power ${sum(TB)}. `+ttale());
   {const T0=chance(.5)?A:B;say(kn,pt(PARTNER)(T0[0],T0[1]))}
   {let gr=0;for(const a of A)for(const b of B)if(!gr&&isRival(a,b)){gr=1;say(cn,pt(TGRUDGE)(a,b))}}
-  say("Walkout",`${B[0].n} ${B[0].e}. Then ${B[1].n} ${B[1].e}. `+rnd(BOO));
-  say("Walkout",`${A[0].n} ${A[0].e}. Then ${A[1].n} ${A[1].e}. `+rnd(CHEER));
+  say("Walkout",`${B[0].n} ${B[0].e}. Then ${B[1].n} ${B[1].e}. `+pt(BOO));
+  say("Walkout",`${A[0].n} ${A[0].e}. Then ${A[1].n} ${A[1].e}. `+pt(CHEER));
   say(kn,K.pick(kpick,kpick===TA?TB:TA,kpc));
-  if(flag)say(kn,`One thing to watch: ${flag.w}. That's what rattles ${flag.n}.`);
+  if(flag)say(kn,pt(FLAG)(flag));
   for(const f of [rnd(B),rnd(A)]){const q=f.act?say(f.n,`${f.n} ${f.act}.`):say(f.n,`"${f.q}"`);if(q)PRE.push({who:f.n,t:q})}
   say("Ref",pt(TRULES)(g));
   say(cn,`${A[0].n} and ${B[0].n} start us off. ${A[1].n} and ${B[1].n} take their spots on the apron.`,{h4:[100,100,100,100],act:[0,2]});
@@ -4559,9 +4828,9 @@ function buildTag(A,B){
       else if(ex.type==="double")line=pt(DOUBLE)(x,m,y);
       else if(ex.type==="weak"){line=pt(WEAK)(x,y);if(flag===y)flagHit=1}
       else if(ex.type==="sig")line=pt(x.act?SIG_SILENT:SIG)(x,y);
-      else if(ex.type==="own"){const L=OWN[x.n],raw=L[ownOrd[ex.ai][ex.own]];st.recent=(st.recent||[]).concat(hk(raw)).slice(-160);line=fill(raw,y)}
+      else if(ex.type==="own"){const L=OWN[x.n],raw=L[ownOrd[ex.ai][ex.own]];st.recent=(st.recent||[]).concat(hk(raw)).slice(-500);line=fill(raw,y)}
       else if(ex.type==="tag")line=pt(TAGHIT[ptag(x)])(x,y);
-      else if(ex.type==="ctr"){const raw=CTR[x.n][ex.own];st.recent=(st.recent||[]).concat(hk(raw)).slice(-160);line=fill(raw,y)}
+      else if(ex.type==="ctr"){const raw=CTR[x.n][ex.own];st.recent=(st.recent||[]).concat(hk(raw)).slice(-500);line=fill(raw,y)}
       else if(ex.type==="counter")line=pt(COUNTER)(x,y);
       else if(ex.type==="flurry")line=pt(FLURRY)(x,y);
       else line=pt(HIT)(x,y);
@@ -4572,7 +4841,7 @@ function buildTag(A,B){
         hl(say(cn,line,{h4:ex.hp,act:ex.act0}),ex.d+tg[1]+16,"BIG SHOT");
         hl(say(cn,pt(ELHOW[ex.out])(x,y)),26,"ELIMINATED");elim();return}
       hl(say(cn,line,{h4:ex.hp,act:ex.act0}),ex.d+tg[1]+(ex.kd?14:0),ex.kd?"KNOCKDOWN":tg[0]);
-      if(ex.type==="weak"&&flag===y&&chance(.8))hl(say(kn,`There it is. I told you: ${y.w}. Called it.`),9,"CALLED IT");
+      if(ex.type==="weak"&&flag===y&&chance(.8))hl(say(kn,pt(CALLED)(x,y)),9,"CALLED IT");
       if(outNow.has(m)&&outBy.get(m)===y&&!paid.has(x)&&ex.d>=9){paid.add(x);hl(say(cn,pt(PAYBACK)(x,y,m)),15,"PAYBACK")}
       else if(ex.back)hl(say(cn,pt(COMEBACK)(x)),14,"COMEBACK");
       if(ex.kd){
@@ -4580,7 +4849,7 @@ function buildTag(A,B){
         if(ex.two){hl(say("Ref",`That's two knockdowns in the round for ${y.n}. ${ref.n} waves it off!`),26,last?"STOPPED":"ELIMINATED");elim();return}
         const q=!quirk&&ref.cnt&&ref.cnt(y,ex.kd);if(q)quirk=1;
         if(q)hl(say("Ref",q),16,"THE REF");
-        else{const cnt=["One","two","three","four","five","six","seven","eight","nine"].slice(0,ex.kd).join(", ")+"...";say("Ref",[`${ref.n}: "${cnt}"`,`${ref.n} picks up the count. "${cnt}"`,`"${cnt}" ${ref.n} is right on top of them.`,`${ref.n} sends ${x.n} to a neutral corner and counts. "${cnt}"`][(kdN++)%4]);hl(say(cn,pt(UP)(y,ex.kd)),10,"BACK UP")}
+        else{const cnt=["One","two","three","four","five","six","seven","eight","nine"].slice(0,ex.kd).join(", ")+"...";say("Ref",pt(COUNTF)(ref,x,cnt));hl(say(cn,pt(UP)(y,ex.kd)),10,"BACK UP")}
         if(chance(.85)&&tics<(AD?9:6)){tics++;hl(say(kn,chance(AD?.1:.35)?pt(DRY)(x,y):pt(K.kd)(x,y)),12,"THE BOOTH")}
       }else if(ex.d>=13){if(chance(.6))hl(say(cn,pt(HYPE)(x,y)+" "+impact(x,y)),9,"BIG SHOT");tic(x,y,ex.ai,.35)}
       if(last)return;
@@ -4603,19 +4872,19 @@ function buildTag(A,B){
   }
   const W=TT[end.w],L=TT[1-end.w],f=end.how,fh=F.map(x=>x.hp);
   const nx=pick2((W.side==="H"?V:H).filter(o=>!L.mem.includes(o)));g.next={n:nx[0].n+" and "+nx[1].n};
-  if(f==="KNOCKOUT"||f==="TKO")say(cn,AD&&C.ad?C.ad:C.ko);
+  const koT=AD&&C.ad?C.ad:chance(.5)?C.ko:pt(KOCALL);if(f==="KNOCKOUT"||f==="TKO")say(cn,koT);
   pr=null;let fin="";
   if(f.includes("DECISION")){
-    say(cn,"That's the final bell! Both teams still have someone standing, so we go to the judges.");
+    say(cn,pt(["That's the final bell! Both teams still have someone standing, so we go to the judges.","Bell! Nobody got wiped out, so it's over to the scorecards.","That's time! Both teams made it to the end. Over to the judges.","Final bell, and there's still at least one fighter standing on each side. Judges, it's yours."]));
     const cs=S.cards.map(c=>end.w===0?c[0]+"-"+c[1]:c[1]+"-"+c[0]);
-    say(RA,`Ladies and gentlemen, after three rounds, we go to the cards. Judge one scores it ${cs[0]}. Judge two, ${cs[1]}. Judge three, ${cs[2]}. Your winners by ${fmtF(f)}... ${W.n}!`);
+    say(RA,pt(CARDS)(cs,fmtF(f),W.n,"winners"));
     const tw=fh[end.w*2]+fh[end.w*2+1],tl=fh[(1-end.w)*2]+fh[(1-end.w)*2+1];
     if(tl>tw+25)fin=say(cn,pt(TROBBED)(W,L));
-    else fin=say(cn,f==="SPLIT DECISION"?`Split decision. Could've gone either way, and one judge clearly thought it did.`:f==="MAJORITY DECISION"?`Majority decision. One judge had it even. The other two saw ${W.n}.`:`No complaints there. ${W.n} were the better team on the night.`);
+    else fin=say(cn,f==="SPLIT DECISION"?pt([`Split decision. Could've gone either way, and one judge clearly thought it did.`,`Split decision! Two judges for ${W.n}. The third one wants a word with them.`,`Two to one for ${W.n}. ${L.n} will be filing a complaint.`]):f==="MAJORITY DECISION"?pt([`Majority decision. One judge had it even. The other two saw ${W.n}.`,`Majority decision to ${W.n}. One card level, two going their way.`]):pt([`No complaints there. ${W.n} were the better team on the night.`,`Unanimous. ${W.n} worked together better and it showed.`,`All three judges agree. ${W.n}, no arguments.`,`Clean sweep on the cards for ${W.n}. That's teamwork.`]));
   }else{
     const by=P[end.by],lo=P[end.who];
     fin=say("Result",pt(FIN[f])(by,lo),{h4:fh,act:[-1,-1]});
-    if(f==="KNOCKOUT")say("Ref",`${ref.n} doesn't even bother counting. Waves it off.`);
+    if(f==="KNOCKOUT")say("Ref",pt(WAVE)(ref));
     say(RA,`Ladies and gentlemen, with both members of ${L.n} out of action, referee ${ref.n} stops it ${end.r===3?"in the third and final round":"in round "+end.r}. Your winners by ${fmtF(f)}... ${W.n}!`);
   }
   const upset=W.p<L.p-8;
@@ -4626,9 +4895,9 @@ function buildTag(A,B){
   if(!S.cards&&!star.act&&star.q&&chance(.5))say(cn,pt(CALLBACK)(star));
   const storyT=story==="solo"?say(cn,pt(TSTORY.solo)(star)):story?say(cn,pt(TSTORY[story])(W,L)):"";
   const lt=T=>T.mem.reduce((s,m)=>{const x=F[P.indexOf(m)];return[s[0]+x.l,s[1]+x.t]},[0,0]),sw=lt(W),sl=lt(L);
-  say("Stats",`${W.n} landed ${sw[0]} of ${sw[1]} shots between them. ${L.n} landed ${sl[0]} of ${sl[1]}.`);
+  if(chance(.7))say("Stats",chance(.5)?`${W.n} landed ${sw[0]} of ${sw[1]} shots between them. ${L.n} landed ${sl[0]} of ${sl[1]}.`:pt(STATS)(W,L,sw,sl));
   say(kn,kpick===W?K.right(kpick):K.wrong(kpick));
-  if(flag&&!flagHit&&L.mem.includes(flag)&&chance(.6))say(kn,`For the record, ${flag.w} never even came into it. Didn't need it.`);
+  if(flag&&!flagHit&&L.mem.includes(flag)&&chance(.6))say(kn,pt(NEVER)(flag));
   const lo=rnd(L.mem);
   if(FL[star.n])say(cn,fill(FL[star.n][3],lo));
   if(stip)say(RA,stip.post(star,lo));
@@ -4636,11 +4905,11 @@ function buildTag(A,B){
   say("Interview",star.act?`${star.n} gets handed the mic. Stares at it. Hands it to ${mate.n}. That's the interview.`:`${star.n}: ${qv}`);
   if(mate.act)say("Interview",`${mate.n} ${mate.act}. Big night for the team.`);
   else say("Interview",pt(F[P.indexOf(mate)].out?TWINQOUT:TWINQ)(mate,star));
-  const loseT=say("Interview",lo.act?`${lo.n} leaves without a word. Obviously.`:pt(LOSEQ)(lo));
+  const loseT=say("Interview",lo.act?pt(LEAVEACT)(lo):pt(LOSEQ)(lo));
   say(cn,`A tag team win for ${W.n}. ${pt(BYE)()}`);
   const when=!S.cards?` in round ${end.r}`:"";
   const comp=T=>({n:T.mem[0].n+" & "+T.mem[1].n,s:T.s,side:T.side,p:T.p,t:"X",mem:T.mem});
-  const post={a:comp(TA),b:comp(TB),tag:1,aN:A.map(f=>f.n),bN:B.map(f=>f.n),wi:end.w,how:f,r:end.r,dec:!!S.cards,cards:S.cards?S.cards.map(c=>c.slice()):null,rounds:PR,fin,ko:(f==="KNOCKOUT"||f==="TKO")?C.ko:"",
+  const post={a:comp(TA),b:comp(TB),tag:1,aN:A.map(f=>f.n),bN:B.map(f=>f.n),wi:end.w,how:f,r:end.r,dec:!!S.cards,cards:S.cards?S.cards.map(c=>c.slice()):null,rounds:PR,fin,ko:(f==="KNOCKOUT"||f==="TKO")?koT:"",
     quote:star.act?"...":cap(qv.replace(/^"|"$/g,"")),qwho:star.n,loseT,story:storyT,upset,next:g.next.n,ven:ven.n,ref:ref.n,cn,kn,stip:stip?stip.pre:"",odds:[odds(pa),odds(1-pa)],rec:[rsum(TA),rsum(TB)],
     grudge:A.some(a=>B.some(b=>isRival(a,b))),rematch:false,label:"Tag team",hpEnd:avg(fh),pre:PRE};
   return {E,W,L,f,when,upset,cards:S.cards?S.cards.map(c=>end.w===0?c[0]+"-"+c[1]:c[1]+"-"+c[0]):null,ref,ven,post,fh};
@@ -4710,7 +4979,7 @@ async function tagRun(){
   const res=$("res");res.textContent="";
   res.append(document.createTextNode(`${W.n} win by ${f}${when}!`));
   const sm=document.createElement("small");
-  sm.textContent=upset?`Massive upset. ${W.n} were the underdogs on paper.`:cards?`Scorecards: ${cards.join(", ")}. Live from ${R.ven.n}.`:`${L.n} go home with nothing but sore heads. Live from ${R.ven.n}.`;
+  sm.textContent=upset?pt(TRES_UP)(W,L):cards?pt(RES_DEC)(cards.join(", "),R.ven.n):pt(TRES_STOP)(W,L,R.ven.n);
   const pk=pickDone(heroWins);if(R.post)R.post.pick=pk;
   res.append(sm);if(pk)res.append(pickNote(pk));res.className="res on";
   TV.end({w:W,l:L,f,when,upset,cards,heroWins,sub:sm.textContent,pick:pk});
