@@ -35,7 +35,7 @@ Deno.serve(async (req) => {
     headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({ ...base, ...extra }),
   });
-  let r = await call({ thinking: { type: "adaptive" }, output_config: { effort: "medium" } });
+  let r = await call({ thinking: { type: "adaptive" }, output_config: { effort: "low" } });
   if (r.status === 400) { console.error("effort settings refused, retrying plain:", (await r.text()).slice(0, 300)); r = await call({}); }
   if (!r.ok || !r.body) { const t = await r.text(); console.error("Claude API error", r.status, t.slice(0, 500)); return new Response(t.slice(0, 500), { status: r.status || 502, headers: h }); }
   // pass the stream straight through, and log how fast Claude starts and finishes
