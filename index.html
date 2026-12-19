@@ -4789,18 +4789,27 @@ function buildTag(A,B){
   const sum=T=>T.mem[0].p+T.mem[1].p,rsum=T=>T.mem.reduce((s,f)=>{const r=recOf(f.n);return[s[0]+r[0],s[1]+r[1]]},[0,0]);
   const ttale=()=>{const d=sum(TA)-sum(TB),f=d>0?TA:TB,o=f===TA?TB:TA;return Math.abs(d)<=10?`Dead even on paper. Pure coin flip.`:Math.abs(d)>=50?`${f.n} have a massive edge. Someone check on ${o.n}.`:`${f.n} have the edge on paper. Fights aren't won on paper.`};
 
-  const PRE=[];const introT=say(RA,pt(TINTRO)(TA,TB,g));if(introT)PRE.push({who:RA,t:introT});
-  say(cn,pt(BOOTH)(C,K));
-  if(stip)say(RA,"Tonight's special rule: "+stip.pre);
-  say("Tale of the tape",`${TA.n}: combined power ${sum(TA)}. ${TB.n}: combined power ${sum(TB)}. `+ttale());
-  {const T0=chance(.5)?A:B;say(kn,pt(PARTNER)(T0[0],T0[1]))}
-  {let gr=0;for(const a of A)for(const b of B)if(!gr&&isRival(a,b)){gr=1;say(cn,pt(TGRUDGE)(a,b))}}
-  say("Walkout",`${B[0].n} ${B[0].e}. Then ${B[1].n} ${B[1].e}. `+pt(BOO));
-  say("Walkout",`${A[0].n} ${A[0].e}. Then ${A[1].n} ${A[1].e}. `+pt(CHEER));
-  say(kn,K.pick(kpick,kpick===TA?TB:TA,kpc));
-  if(flag)say(kn,pt(FLAG)(flag));
-  for(const f of [rnd(B),rnd(A)]){const q=f.act?say(f.n,`${f.n} ${f.act}.`):say(f.n,`"${f.q}"`);if(q)PRE.push({who:f.n,t:q})}
-  say("Ref",pt(TRULES)(g));
+  const PRE=[];
+  const TB_={
+    intro:()=>{const t=say(RA,pt(TINTRO)(TA,TB,g));if(t)PRE.push({who:RA,t})},
+    booth:()=>say(cn,pt(BOOTH)(C,K)),
+    stip:()=>{if(stip)say(RA,"Tonight's special rule: "+stip.pre)},
+    tape:()=>say("Tale of the tape",`${TA.n}: combined power ${sum(TA)}. ${TB.n}: combined power ${sum(TB)}. `+ttale()),
+    partner:()=>{const T0=chance(.5)?A:B;say(kn,pt(PARTNER)(T0[0],T0[1]))},
+    grudge:()=>{let gr=0;for(const a of A)for(const b of B)if(!gr&&isRival(a,b)){gr=1;say(cn,pt(TGRUDGE)(a,b))}},
+    walk:()=>{say("Walkout",`${B[0].n} ${B[0].e}. Then ${B[1].n} ${B[1].e}. `+pt(BOO));say("Walkout",`${A[0].n} ${A[0].e}. Then ${A[1].n} ${A[1].e}. `+pt(CHEER))},
+    pick:()=>say(kn,K.pick(kpick,kpick===TA?TB:TA,kpc)),
+    counter:()=>{if(chance(.65))say(cn,pt(CPICK)(kpick===TA?TB:TA,kpick))},
+    flag:p=>{if(flag&&chance(p==null?1:p))say(kn,pt(FLAG)(flag))},
+    quotes:()=>{for(const f of [rnd(B),rnd(A)]){const q=f.act?say(f.n,`${f.n} ${f.act}.`):say(f.n,`"${f.q}"`);if(q)PRE.push({who:f.n,t:q})}},
+    rules:()=>say("Ref",pt(TRULES)(g))};
+  const TRUN=ORDER([
+    [30,[["intro"],["booth"],["stip"],["tape"],["partner"],["grudge"],["walk"],["pick"],["flag"],["quotes"],["rules"]]],
+    [18,[["walk"],["intro"],["booth"],["stip"],["grudge"],["partner"],["pick"],["flag"],["quotes"],["rules"]]],
+    [18,[["booth"],["intro"],["stip"],["grudge"],["tape"],["pick"],["counter"],["partner"],["walk"],["quotes"],["rules"]]],
+    [17,[["intro"],["quotes"],["booth"],["stip"],["grudge"],["walk"],["partner"],["pick"],["flag"],["rules"]]],
+    [17,[["intro"],["booth"],["stip"],["grudge"],["walk"],["pick"],["flag",.4],["rules"]]]]);
+  for(const [k,x] of TRUN)TB_[k](x);
   say(cn,`${A[0].n} and ${B[0].n} start us off. ${A[1].n} and ${B[1].n} take their spots on the apron.`,{h4:[100,100,100,100],act:[0,2]});
 
   let venUsed=0,flagHit=0,kdN=ri(0,3),quirk=0,apron=0,alone=0,opened=0,streak=0,sk0=-1,asked=0,grMid=0;const kdc=[0,0,0,0],outBy=new Map(),paid=new Set();const rec0=new Set(st.recent||[]),ownOrd=P.map(f=>{const L=OWN[f.n]||[];return shuffle(L.map((_,i)=>i)).sort((i,j)=>rec0.has(hk(L[i]))-rec0.has(hk(L[j])))}),hurtOwn=new Set(),reacted=new Set();const end=S.end;
@@ -4888,25 +4897,30 @@ function buildTag(A,B){
     say(RA,`Ladies and gentlemen, with both members of ${L.n} out of action, referee ${ref.n} stops it ${end.r===3?"in the third and final round":"in round "+end.r}. Your winners by ${fmtF(f)}... ${W.n}!`);
   }
   const upset=W.p<L.p-8;
-  if(upset)say("Shock",pt(TUPSET)(W,L));
   const wo=W.mem.filter(m=>F[P.indexOf(m)].out),lostOne=wo.length>0;
   const story=end.r===1&&!S.cards?"quick":lostOne?"solo":!L.mem.some(m=>F[P.indexOf(m)].kd)&&S.R.every(rd=>rd.dmg[end.w]>=rd.dmg[1-end.w])?"dom":S.R[0].dmg[1-end.w]>S.R[0].dmg[end.w]?"back":(L.mem.some(m=>F[P.indexOf(m)].out)&&W.mem.some(m=>F[P.indexOf(m)].kd))||S.cards&&f!=="UNANIMOUS DECISION"?"war":null;
   const star=W.mem.slice().sort((a,b)=>F[P.indexOf(b)].hp-F[P.indexOf(a)].hp)[0],mate=mateOf(star);
-  if(!S.cards&&!star.act&&star.q&&chance(.5))say(cn,pt(CALLBACK)(star));
-  const storyT=story==="solo"?say(cn,pt(TSTORY.solo)(star)):story?say(cn,pt(TSTORY[story])(W,L)):"";
+  let storyT="",loseT="";const lo=rnd(L.mem);
   const lt=T=>T.mem.reduce((s,m)=>{const x=F[P.indexOf(m)];return[s[0]+x.l,s[1]+x.t]},[0,0]),sw=lt(W),sl=lt(L);
-  if(chance(.7))say("Stats",chance(.5)?`${W.n} landed ${sw[0]} of ${sw[1]} shots between them. ${L.n} landed ${sl[0]} of ${sl[1]}.`:pt(STATS)(W,L,sw,sl));
-  say(kn,kpick===W?K.right(kpick):K.wrong(kpick));
-  if(flag&&!flagHit&&L.mem.includes(flag)&&chance(.6))say(kn,pt(NEVER)(flag));
-  const lo=rnd(L.mem);
-  if(FL[star.n])say(cn,fill(FL[star.n][3],lo));
-  if(stip)say(RA,stip.post(star,lo));
   const qv=isRival(star,lo)?`"Same result as always, ${lo.n}. See you next time."`:!star.act&&chance(.35)?`"${star.q}"`:pt(WINQ)(star,lo,g);
-  say("Interview",star.act?`${star.n} gets handed the mic. Stares at it. Hands it to ${mate.n}. That's the interview.`:`${star.n}: ${qv}`);
-  if(mate.act)say("Interview",`${mate.n} ${mate.act}. Big night for the team.`);
-  else say("Interview",pt(F[P.indexOf(mate)].out?TWINQOUT:TWINQ)(mate,star));
-  const loseT=say("Interview",lo.act?pt(LEAVEACT)(lo):pt(LOSEQ)(lo));
-  say(cn,`A tag team win for ${W.n}. ${pt(BYE)()}`);
+  const TP={
+    cb:()=>{if(!S.cards&&!star.act&&star.q&&chance(.5))say(cn,pt(CALLBACK)(star))},
+    up:()=>{if(upset)say("Shock",pt(TUPSET)(W,L))},
+    story:()=>{storyT=story==="solo"?say(cn,pt(TSTORY.solo)(star)):story?say(cn,pt(TSTORY[story])(W,L)):""},
+    stats:p=>{if(chance(p))say("Stats",chance(.5)?`${W.n} landed ${sw[0]} of ${sw[1]} shots between them. ${L.n} landed ${sl[0]} of ${sl[1]}.`:pt(STATS)(W,L,sw,sl))},
+    verdict:()=>{say(kn,kpick===W?K.right(kpick):K.wrong(kpick));if(flag&&!flagHit&&L.mem.includes(flag)&&chance(.6))say(kn,pt(NEVER)(flag))},
+    fl:()=>{if(FL[star.n])say(cn,fill(FL[star.n][3],lo))},
+    stip:()=>{if(stip)say(RA,stip.post(star,lo))},
+    win:()=>{say("Interview",star.act?`${star.n} gets handed the mic. Stares at it. Hands it to ${mate.n}. That's the interview.`:`${star.n}: ${qv}`);
+      if(mate.act)say("Interview",`${mate.n} ${mate.act}. Big night for the team.`);else say("Interview",pt(F[P.indexOf(mate)].out?TWINQOUT:TWINQ)(mate,star))},
+    lose:p=>{if(chance(p==null?1:p))loseT=say("Interview",lo.act?pt(LEAVEACT)(lo):pt(LOSEQ)(lo))},
+    bye:()=>say(cn,`${pt([`A tag team win for ${W.n}.`,`${W.n} get it done together.`,`Teamwork wins it for ${W.n}.`,`Two names, one result: ${W.n}.`])} ${pt(BYE)()}`)};
+  const TPOST=ORDER([
+    [35,[["cb"],["up"],["story"],["stats",.7],["verdict"],["fl"],["stip"],["win"],["lose"],["bye"]]],
+    [25,[["up"],["win"],["lose"],["story"],["cb"],["verdict"],["stats",.4],["fl"],["stip"],["bye"]]],
+    [20,[["up"],["story"],["fl"],["stip"],["win"],["lose",.5],["bye"]]],
+    [20,[["verdict"],["up"],["story"],["cb"],["stats",.6],["fl"],["stip"],["lose"],["win"],["bye"]]]]);
+  for(const [k,x] of TPOST)TP[k](x);
   const when=!S.cards?` in round ${end.r}`:"";
   const comp=T=>({n:T.mem[0].n+" & "+T.mem[1].n,s:T.s,side:T.side,p:T.p,t:"X",mem:T.mem});
   const post={a:comp(TA),b:comp(TB),tag:1,aN:A.map(f=>f.n),bN:B.map(f=>f.n),wi:end.w,how:f,r:end.r,dec:!!S.cards,cards:S.cards?S.cards.map(c=>c.slice()):null,rounds:PR,fin,ko:(f==="KNOCKOUT"||f==="TKO")?koT:"",
