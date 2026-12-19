@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fight Night: Broadcast (beta)</title>
-<meta name="claude:search" content="An arcade-style fight night simulator that pits random movie, TV, cartoon and video game good guys against bad guys. Spin the fighters, then watch a three-round fight called live by a commentary booth, with knockdowns, scorecards, tournaments and tag team mode. Deep purple arena with blue and red corners and gold accents. Like a fantasy boxing match or a who-would-win game.">
+<meta name="claude:search" content="An arcade-style fight night simulator that pits random movie, TV, cartoon and video game good guys against bad guys. Spin the fighters, then watch a three-round fight called live by a commentary booth that Claude can write fresh for every fight, with knockdowns, scorecards, tournaments and tag team mode. Deep purple arena with blue and red corners and gold accents. Like a fantasy boxing match or a who-would-win game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://image.tmdb.org" crossorigin>
 <link rel="dns-prefetch" href="https://api.themoviedb.org">
@@ -153,7 +153,7 @@ header{position:relative}
 .live.fo-on{display:inline-flex}
 .live.fo-on::before{background:var(--gold);animation:none}
 </style>
-<div class="bcrow"><div class="holdrow"><button class="hold" id="hold" aria-pressed="true">FACE-OFF PAUSE: ON</button></div><button class="hold" id="bc" aria-pressed="true">BROADCAST VIEW: ON</button><button class="hold" id="ad" aria-pressed="false">AFTER DARK: OFF</button><button class="hold" id="chaos" aria-pressed="false">CHAOS: NORMAL</button></div>
+<div class="bcrow"><div class="holdrow"><button class="hold" id="hold" aria-pressed="true">FACE-OFF PAUSE: ON</button></div><button class="hold" id="bc" aria-pressed="true">BROADCAST VIEW: ON</button><button class="hold" id="ad" aria-pressed="false">AFTER DARK: OFF</button><button class="hold" id="chaos" aria-pressed="false">CHAOS: NORMAL</button><button class="hold" id="aib" aria-pressed="false">AI BOOTH: OFF</button></div><div class="aipw" id="aipw" hidden><input id="aipass" type="password" placeholder="Booth passcode" autocomplete="off" aria-label="AI booth passcode"><button class="hold" id="aipsave">SAVE</button></div><p class="ainote" id="ainote" hidden></p>
 
 <style>
 .ring{background:var(--bg2);border-radius:20px;padding:clamp(16px,3vw,24px);box-shadow:0 0 0 2px #3a1f55 inset;min-height:150px}
@@ -469,6 +469,7 @@ body{background:radial-gradient(ellipse 70% 45% at 50% -8%,rgba(255,210,63,.18),
 .arena::after{content:"";position:absolute;left:-6vw;right:-6vw;bottom:0;height:70px;pointer-events:none;background:var(--crowd) bottom/auto 100% repeat-x;opacity:.9}
 .corner .art.solo{width:min(170px,88%)}
 .bcrow{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:-8px 0 18px}
+.aipw{display:flex;justify-content:center;gap:8px;margin:-8px 0 14px}.aipw[hidden],.ainote[hidden]{display:none}.aipw input{min-height:40px;width:190px;padding:0 14px;border-radius:99px;border:0;background:rgba(0,0,0,.35);color:#fff;font:600 16px Rubik,sans-serif;box-shadow:0 0 0 2px rgba(255,210,63,.45) inset}.ainote{text-align:center;color:var(--gold);font:600 13px Rubik,sans-serif;margin:-6px 0 14px}
 .bcrow .holdrow{margin:0}
 .tvback{display:none;margin:0 auto 14px;min-height:44px;padding:0 18px;border-radius:99px;background:var(--vil);color:#fff;font:800 14px/1 Rubik,sans-serif;letter-spacing:.04em}
 .tvback.on{display:block}
@@ -4643,19 +4644,109 @@ function record(w,l){
   (st.rec[w.n]=st.rec[w.n]||[0,0])[0]++;(st.rec[l.n]=st.rec[l.n]||[0,0])[1]++;
   st.meet[pkey(w,l)]=w.n;
 }
+/* AI BOOTH: the engine still decides every punch, Claude rewrites the call live as it streams in.
+   Artifact: asks Claude through the page. GitHub Pages: Supabase edge function holds the API key.
+   Anything slow or broken falls back to the local booth line by line. */
+const AI_URL="https://skxiumrqinvpauwkljwn.supabase.co/functions/v1/fight-booth";
+let AIB=false;try{AIB=localStorage.getItem("fn_ai")==="on"}catch(e){}
+const aiPass=()=>{try{return localStorage.getItem("fn_aipass")||""}catch(e){return ""}};
+const inArt=()=>!!(window.claude&&typeof window.claude.use==="function");
+let aiSamp;const getSample=async()=>{if(aiSamp)return aiSamp;try{aiSamp=await Promise.race([window.claude.use("sample"),new Promise(r=>setTimeout(()=>r(null),9000))])}catch(e){aiSamp=null}return aiSamp};
+const aiNote=t=>{const n=$("ainote");if(n){n.textContent=t||"";n.hidden=!t}};
+const AI_SYS=ad=>`You write the live broadcast for Fight Night, an arcade fight game where fictional good guys and bad guys from movies, TV, cartoons and games fight three-round bouts. The game engine has already decided every punch. You get its draft script. Rewrite each line so it sounds like a real live broadcast written for this exact fight and nothing else.
+
+HARD RULES
+- Never change what happens. Same attacker, same target, same kind of moment, same knockdowns and counts, same health story, same result, method, round and scorecards. The tag on a line tells you the moment (SIGNATURE MOVE, WEAK SPOT, KNOCKDOWN, FINISHER, CHAOS, COMEBACK, IN TROUBLE and so on). HP is each fighter's health after that moment, out of 100.
+- Keep each line's speaker and write it the way that person talks. The play-by-play caller is big, vivid and fast. The colour commentator is a former fighter with opinions, grudges, a pick to defend and a dark sense of humour.
+- Walkout lines must start with the fighter's exact name, like the draft does.
+- When the speaker is a fighter, that is the character talking in their own voice: their catchphrases, or a sharp spin on them. A silent fighter never talks, describe what they do instead.
+- Ref lines keep the count exactly as written.
+- Keep it tight: most lines 8 to 25 words, never over 40. After the opening bell use short names where the draft does.
+- Australian spelling. Never use em dashes or en dashes, use commas or full stops.
+
+MAKE IT SLAP
+- Specific beats generic. Use each fighter's actual world: their film or show, famous scenes, gear, sidekicks, habits, flaws and weak spot. Nobody should be able to swap a line into a different fight.
+- Ride the health bars. Call momentum swings, a fighter in real trouble, a comeback, a beating getting out of hand.
+- Call back to earlier moments in this same fight. Let the colour commentator's pick, and any grudge, carry through to the end.
+- Vary rhythm and openers. Sometimes a two-word scream, sometimes one vivid sentence. Never reuse an opener. Rich vocabulary, vivid verbs, real fight broadcast language mixed with absurd specifics.
+- Humour is deadpan and a bit mean about the fighters, with a Shane Gillis edge now and then. When the moment earns it (a brutal knockdown, a fatal finisher, a one-sided beating) go dark: gallows humour and cartoon violence. Keep it aimed at the fictional characters. No slurs, nothing sexual, no jokes at real-world groups, real tragedies or real people. No running food gags.
+- ${ad?"After Dark is ON: swearing is fine when it lands. Don't carpet-bomb it.":"After Dark is OFF: no swearing at all. Dark humour is still fine."}
+
+OUTPUT
+Plain text only, nothing before or after. One line per numbered draft line, in the same order, each id exactly once:
+id|new text
+Skip LOCKED and === lines, they play as written. You may add up to 6 extra short booth reactions where one would land, each on its own line straight after the line it follows:
++|speaker|text
+where speaker is exactly one of the two commentator names, or Crowd.`;
+function aiScript(R,a,b){
+  const p=R.post,K=COLOUR.find(k=>k.n===p.kn)||{},rows=[],ed=new Set();let fought=false;
+  const fi=f=>`- ${f.n}: ${f.side==="V"?"BAD GUY, red corner":"GOOD GUY, blue corner"}, from ${f.s}. Signature moves: ${(f.ms||[f.m]).join("; ")}. ${f.act?"Silent, never talks. Acts instead: "+f.act:"Catchphrases: "+(f.qs||[f.q]).join(" / ")}. Weak spot: ${f.w}. Entrance: ${f.e}.${f.sn&&f.sn!==f.n?" Short name: "+f.sn+".":""}`;
+  R.E.forEach((e,i)=>{
+    if(e.cls==="rd"){fought=true;rows.push(`=== ${e.t} ===`);return}
+    const locked=e.who==="Tournament"||e.who==="Winner Stays"||(fought&&e.who==="Ring announcer");
+    if(!locked)ed.add(i);
+    const who=e.who===p.cn?e.who+" (play-by-play)":e.who===p.kn?e.who+" (colour)":e.who;
+    rows.push(`${locked?"LOCKED":i} | ${who}${e.tag?" | "+e.tag:""}${e.hp?` | HP ${a.n} ${e.hp[0]}, ${b.n} ${e.hp[1]}`:""} | ${e.t}`)});
+  const user=`THE FIGHT
+${fi(a)}
+${fi(b)}
+Venue: ${p.ven}. Referee: ${p.ref}.${p.stip?" Special rule: "+p.stip:""}
+Booth: ${p.cn} on play-by-play. ${p.kn} on colour${K.intro?" ("+K.intro+")":""}.
+Chaos setting: ${["Normal","Wild (weird stuff happens)","Deathmatch (anything goes, finishers can be fatal in cartoon fashion)"][CH]||"Normal"}.
+${p.label?"Event: "+p.label+".\n":""}${p.grudge?"There is a grudge between these two.\n":""}${p.rematch?"This is a rematch.\n":""}Result (fixed): ${R.w.n} beats ${R.l.n} by ${R.f.toLowerCase()}${R.when}.${R.cards?" Scorecards: "+R.cards.join(", ")+".":""}${R.upset?" It's an upset.":""}
+
+DRAFT SCRIPT
+${rows.join("\n")}
+
+Write the broadcast now.`;
+  return {system:AI_SYS(AD),user,ed};
+}
+const aiClean=(t,e)=>{t=String(t).replace(/\s*[\u2014\u2013]\s*/g,", ").replace(/\s+/g," ").trim();if(!t||t.length>360)return "";
+  if(e&&e.who==="Walkout"){const nm=[h,v].map(f=>f&&f.n).find(n=>n&&e.t.startsWith(n));if(nm&&!t.startsWith(nm))return ""}
+  return cap(t)};
+function aiStart(R,a,b){
+  if(!AIB)return null;const art=inArt();
+  if(!art&&!aiPass()){aiNote("AI booth needs your passcode. Local booth tonight.");return null}
+  const {system,user,ed}=aiScript(R,a,b),M=new Map(),X=new Map(),ac=new AbortController();
+  const S={top:-1,done:false,fail:false,M,X,ac,ed};let seen=0,lastId=-1;
+  const feed=(full,fin)=>{if(/^Thinking/.test(full)&&!full.includes("|"))return;const L=full.split("\n"),n=fin?L.length:L.length-1;
+    for(;seen<n;seen++){const s=L[seen].trim();if(!s)continue;
+      let m=s.match(/^(\d+)\s*\|\s*(.+)$/);
+      if(m){const id=+m[1];if(id>lastId&&id<R.E.length){lastId=id;if(ed.has(id)){const t=aiClean(m[2],R.E[id]);if(t)M.set(id,t)}S.top=id}continue}
+      m=s.match(/^\+\s*\|\s*([^|]+?)\s*\|\s*(.+)$/);
+      if(m&&lastId>=0){const who=m[1].trim(),t=aiClean(m[2]);if(t&&(who===R.post.cn||who===R.post.kn||who==="Crowd")){if(!X.has(lastId))X.set(lastId,[]);if(X.get(lastId).length<2)X.get(lastId).push({who,t})}}}};
+  S.ready=(i,ms)=>new Promise(res=>{const ok=()=>S.top>=i||S.done;if(ok())return res();const t0=Date.now(),iv=setInterval(()=>{if(ok()||skip||Date.now()-t0>ms){clearInterval(iv);res()}},80)});
+  (async()=>{try{
+    if(art){const sample=await getSample();if(!sample)throw new Error("no sample");
+      const r=await sample([{role:"user",content:system+"\n\n"+user}],{modelTier:"default",cache:false,signal:ac.signal,onText:o=>feed(String(o&&o.text||""),false)});feed(String(r&&r.text||""),true)}
+    else{const r=await fetch(AI_URL,{method:"POST",headers:{"content-type":"application/json","x-fn-pass":aiPass()},body:JSON.stringify({system,user}),signal:ac.signal});
+      if(!r.ok){if(r.status===401){try{localStorage.removeItem("fn_aipass")}catch(e){}aiUI();aiNote("Wrong booth passcode. Enter it again below.")}throw new Error("http "+r.status)}
+      const rd=r.body.getReader(),dec=new TextDecoder();let buf="",full="";
+      for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let k;
+        while((k=buf.indexOf("\n\n"))>-1){const ev=buf.slice(0,k);buf=buf.slice(k+2);
+          for(const ln of ev.split("\n")){if(!ln.startsWith("data:"))continue;let j;try{j=JSON.parse(ln.slice(5))}catch(e){continue}
+            if(j.type==="content_block_delta"&&j.delta&&j.delta.text){full+=j.delta.text;feed(full,false)}else if(j.type==="error")throw new Error("api")}}}
+      feed(full,true)}
+  }catch(e){S.fail=true;if(e&&e.name!=="AbortError")console.log("AI booth fell back:",e&&e.message)}S.done=true})();
+  return S;
+}
 async function fight(pair,label){
   if(fighting){skip=true;return}
   if(busy)return;
   fighting=true;skip=false;$("go").textContent="SKIP";SFX.unlock();
   $("res").className="res";$("log").innerHTML="";$("mkrow").hidden=true;
   if(pair){h=pair[0];v=pair[1];show("H",h);show("V",v);resetBars()}else await roll();
+  let a=h,b=v,R=buildFight(a,b,label),AI=aiStart(R,a,b);
   if(TV.open())await TV.walk();
   if(hold&&!skip)await faceOff();else await TV.stare();busy=true;
-  const a=h,b=v,R=buildFight(a,b,label);
+  if(h!==a||v!==b){if(AI)AI.ac.abort();a=h;b=v;R=buildFight(a,b,label);AI=aiStart(R,a,b)}
   let ph=[100,100];
   const rg=$("ring");rg.classList.add("on");if(!reduce&&innerWidth<900){const y=rg.getBoundingClientRect().top+scrollY-innerHeight*.45;if(y>scrollY+20)scrollTo({top:y,behavior:"smooth"})}$("rnd").textContent="The walkout";
-  let pbig=false;
-  for(const e of R.E){
+  let pbig=false;const aiSw=new Map();let aiFl=-1;
+  const aiX=async j=>{for(let k=aiFl+1;k<j;k++){const xs=AI.X.get(k);if(xs)for(const x of xs){const e2={who:x.who,t:x.t};addLog(e2.who,e2.t,"","","");TV.ev(e2,R);await fwait(beatMs(e2))}}aiFl=Math.max(aiFl,j-1)};
+  for(let i=0;i<R.E.length;i++){const e=R.E[i];
+    if(AI&&!skip&&AI.ed.has(i)){if(!(AI.top>=i||AI.done)){const rn=$("rnd"),tv=document.getElementById("tvVen"),o1=rn.textContent,o2=tv&&tv.textContent;rn.textContent="Booth warming up";if(tv)tv.textContent="Booth warming up";await AI.ready(i,AI.top<0?15000:6000);rn.textContent=o1;if(tv&&tv.textContent==="Booth warming up")tv.textContent=o2}
+      if(AI.X.size)await aiX(i);const t=AI.M.get(i);if(t&&t!==e.t){aiSw.set(e.t,t);e.t=t}}
     if(BIGT.has(e.tag)&&!pbig&&!skip&&!tapMode){TV.brace();await fwait(700)}pbig=BIGT.has(e.tag);
     addLog(e.who,e.t,e.cls,e.tag,e.who===a.n?"h":e.who===b.n?"v":"");TV.ev(e,R);
     if(e.tag==="KNOCKDOWN"||e.tag==="FINISHER"){rg.classList.remove("flash");void rg.offsetWidth;rg.classList.add("flash")}
@@ -4664,6 +4755,8 @@ async function fight(pair,label){
     if(e.hp){const d=Math.max(ph[0]-e.hp[0],ph[1]-e.hp[1]);if(d>0)SFX.punch(d);if(d>0)TV.hit(ph[0]-e.hp[0]>=ph[1]-e.hp[1]?"H":"V",d);if(d>=12){const c=$(ph[0]-e.hp[0]>=ph[1]-e.hp[1]?"cH":"cV");c.classList.remove("hit");void c.offsetWidth;c.classList.add("hit")}ph=e.hp.slice();$("hpH").style.width=e.hp[0]+"%";$("hpV").style.width=e.hp[1]+"%"}
     await fwait(beatMs(e));
   }
+  if(AI){if(!skip&&AI.X.size)await aiX(R.E.length);if(!AI.done)AI.ac.abort();
+    if(aiSw.size&&R.post){const sw=t=>aiSw.get(t)||t,P0=R.post;for(const pr of P0.rounds||[])for(const l of pr.lines)l.t=sw(l.t);P0.fin=sw(P0.fin);P0.ko=sw(P0.ko);P0.loseT=sw(P0.loseT);P0.story=sw(P0.story);P0.pre=(P0.pre||[]).map(x=>({who:x.who,t:sw(x.t)}));P0.ai=1}}
   rg.classList.remove("on","paused");paused=false;$("pp").textContent="Pause";$("rnd").textContent="Full time";
   const {w,l,f,when,upset,cards}=R,heroWins=w===a;
   {const sk=skip;skip=false;if(f==="KNOCKOUT"||f==="TKO")SFX.slam();else{SFX.bell(3);SFX.roar()}if(upset)setTimeout(()=>SFX.roar(),900);skip=sk}
@@ -5200,6 +5293,11 @@ function board(){
 let hold=true,gate=null;try{hold=localStorage.getItem("fn_hold")!=="off"}catch(e){}
 const holdUI=()=>{const b=$("hold");b.setAttribute("aria-pressed",hold);b.textContent="FACE-OFF PAUSE: "+(hold?"ON":"OFF")};holdUI();
 const CHN=["NORMAL","WILD","DEATHMATCH"],chUI=()=>{const b=$("chaos");if(!b)return;b.setAttribute("aria-pressed",CH>0);b.textContent="CHAOS: "+CHN[CH]};chUI();if($("chaos"))$("chaos").addEventListener("click",()=>{CH=(CH+1)%3;try{localStorage.setItem("fn_chaos",String(CH))}catch(e){}chUI()});
+const aiUI=()=>{const b=$("aib");if(!b)return;b.setAttribute("aria-pressed",AIB);b.textContent="AI BOOTH: "+(AIB?"ON":"OFF");$("aipw").hidden=!(AIB&&!inArt()&&!aiPass());if(!AIB)aiNote("")};aiUI();
+if($("aib"))$("aib").addEventListener("click",async()=>{AIB=!AIB;try{localStorage.setItem("fn_ai",AIB?"on":"off")}catch(e){}aiUI();
+  if(AIB&&inArt()){aiNote("Connecting the booth...");const s=await getSample();aiNote(s?"AI booth live. Claude calls every fight.":"Claude isn't available here. Local booth it is.")}
+  else if(AIB)aiNote(aiPass()?"AI booth live. Claude calls every fight.":"Enter your booth passcode to switch it on.")});
+if($("aipsave"))$("aipsave").addEventListener("click",()=>{const v=$("aipass").value.trim();if(!v)return;try{localStorage.setItem("fn_aipass",v)}catch(e){}$("aipass").value="";aiUI();aiNote("Passcode saved. AI booth live.")});
   const adUI=()=>{const b=$("ad");b.setAttribute("aria-pressed",AD);b.textContent="AFTER DARK: "+(AD?"ON":"OFF")};adUI();
 $("ad").addEventListener("click",()=>{AD=!AD;try{localStorage.setItem("fn_ad",AD?"on":"off")}catch(e){}adUI()});
 $("hold").addEventListener("click",()=>{hold=!hold;try{localStorage.setItem("fn_hold",hold?"on":"off")}catch(e){}holdUI()});
