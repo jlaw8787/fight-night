@@ -4760,13 +4760,19 @@ async function aiPlay(AI,R,a,b,show){
   /* after an event, play locked lines that sit straight after it (official announcement) */
   const after=async i=>{for(let k=i+1;k<E.length&&!AI.anc.has(k)&&E[k].cls!=="rd";k++)if(req(k)){await playLocal(k);pos=k+1}};
   for(let k=0;k<E.length&&!AI.anc.has(k);k++)if(E[k].who==="Tournament"||E[k].who==="Winner Stays")await playLocal(k);
-  let warm=true;
+  /* no dead air: if Claude hasn't reached the walkouts yet, the local booth opens the show, then Claude takes over */
+  const firstA=Math.min(...AI.anc),hasA=()=>AI.Q.some(q=>q.i!=null);let filled=0;
+  while(!skip&&!hasA()&&!(AI.done&&AI.fail)){let k=pos;while(k<firstA&&(done.has(k)||req(k)))k++;if(k>=firstA)break;
+    if(AI.Q.length&&!filled)break;await upTo(k);await playLocal(k);pos=k+1;filled++}
+  if(filled)while(AI.Q.length&&AI.Q[0].e)AI.Q.shift();
+  let warm=true,dropPre=filled>0;
   for(;;){if(skip)break;
     if(!AI.Q.length&&!AI.done){let o1,o2;const rn=$("rnd"),tv=document.getElementById("tvVen");if(warm){o1=rn.textContent;o2=tv&&tv.textContent;rn.textContent="Booth warming up";if(tv)tv.textContent="Booth warming up"}
       const ok=await AI.next(warm?16000:7000);if(warm){rn.textContent=o1;if(tv&&tv.textContent==="Booth warming up")tv.textContent=o2}warm=false;if(!ok)break}
     if(!AI.Q.length)break;warm=false;const q=AI.Q.shift();
     if(q.rd){const k=E.findIndex((e,x)=>x>=pos&&e.cls==="rd"&&+(e.t.match(/\d/)||[0])[0]===q.rd);if(k>-1){await upTo(k);await playLocal(k);pos=k+1}continue}
     if(q.i!=null){if(done.has(q.i)||q.i<pos)continue;await upTo(q.i);const e=E[q.i];if(q.t&&q.t!==e.t){sw.set(e.t,q.t);e.t=q.t}await playLocal(q.i);pos=q.i+1;await after(q.i);continue}
+    if(dropPre&&q.e&&!done.has(firstA))continue;dropPre=false;
     const e=q.e;e.hp=null;if(rnd)free.push({r:rnd,e,hp:hp.slice()});await show(e)}
   /* anything still owed (stall, failure, skip): finish with the engine's own lines from where Claude got to */
   const clean=AI.done&&!AI.fail,fellBack=!clean&&pos<E.length&&!skip;for(let k=pos;k<E.length;k++){if(done.has(k))continue;if((skip||clean)&&!req(k))continue;await playLocal(k)}

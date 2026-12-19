@@ -26,11 +26,25 @@ Deno.serve(async (req) => {
   const user = String(body.user || "").slice(0, 40000);
   if (!user) return new Response("Empty", { status: 400, headers: h });
 
+  const T0 = Date.now();
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({ model: MODEL, max_tokens: 8000, stream: true, system, messages: [{ role: "user", content: user }] }),
   });
   if (!r.ok || !r.body) { const t = await r.text(); console.error("Claude API error", r.status, t.slice(0, 500)); return new Response(t.slice(0, 500), { status: r.status || 502, headers: h }); }
-  return new Response(r.body, { headers: { ...h, "content-type": "text/event-stream", "cache-control": "no-cache" } });
+  // pass the stream straight through, and log how fast Claude starts and finishes
+  const t0 = T0, dec = new TextDecoder();
+  let first = 0, think = false, out = "";
+  const ts = new TransformStream({
+    transform(chunk, ctl) {
+      const s = dec.decode(chunk, { stream: true });
+      if (!first && s.includes("text_delta")) first = Date.now() - t0;
+      if (s.includes('"thinking')) think = true;
+      const m = s.match(/"output_tokens":\s*(\d+)/g); if (m) out = m[m.length - 1].replace(/\D/g, "");
+      ctl.enqueue(chunk);
+    },
+    flush() { console.log(`booth timing: first text ${first}ms, total ${Date.now() - t0}ms, output tokens ${out}, thinking ${think}`); },
+  });
+  return new Response(r.body.pipeThrough(ts), { headers: { ...h, "content-type": "text/event-stream", "cache-control": "no-cache, no-transform", "x-accel-buffering": "no" } });
 });
