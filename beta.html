@@ -153,7 +153,7 @@ header{position:relative}
 .live.fo-on{display:inline-flex}
 .live.fo-on::before{background:var(--gold);animation:none}
 </style>
-<div class="bcrow"><div class="holdrow"><button class="hold" id="hold" aria-pressed="true">FACE-OFF PAUSE: ON</button></div><button class="hold" id="bc" aria-pressed="true">BROADCAST VIEW: ON</button><button class="hold" id="ad" aria-pressed="false">AFTER DARK: OFF</button></div>
+<div class="bcrow"><div class="holdrow"><button class="hold" id="hold" aria-pressed="true">FACE-OFF PAUSE: ON</button></div><button class="hold" id="bc" aria-pressed="true">BROADCAST VIEW: ON</button><button class="hold" id="ad" aria-pressed="false">AFTER DARK: OFF</button><button class="hold" id="chaos" aria-pressed="false">CHAOS: NORMAL</button></div>
 
 <style>
 .ring{background:var(--bg2);border-radius:20px;padding:clamp(16px,3vw,24px);box-shadow:0 0 0 2px #3a1f55 inset;min-height:150px}
@@ -2947,6 +2947,7 @@ const fwait=ms=>new Promise(r=>{if(reduce||skip)return r();let done=0,last=perfo
 
 /* AFTER DARK: [[uncensored|cheeky]] in any line. Off by default so it's safe to share */
 let AD=false;try{AD=localStorage.getItem("fn_ad")==="on"}catch(e){}
+let CH=0;try{CH=Math.max(0,Math.min(2,+localStorage.getItem("fn_chaos")||0))}catch(e){}
 const KT=K=>AD&&K.ad&&chance(.7)?K.ad:K.tic;
 const spice=t=>String(t).replace(/\[\[([^|\]]*)\|([^\]]*)\]\]/g,(m,a,b)=>AD?a:b);
 /* FLOW: hold each line for as long as it takes to read. Quick punch lines move, story lines breathe, big moments get a build-up */
@@ -4276,16 +4277,92 @@ const TRES_UP=[
  (W,L)=>`Nobody picked ${W.n}. They didn't care.`,
  (W,L)=>`${L.n} were the safe bet. Not anymore.`];
 
+/* CHAOS ENGINE (Dec 2026): night form, wild moments, over-the-top finishers. Level set by the CHAOS button */
+const CHL=[{f:12,s:85,w:.015,wm:1,fat:0,dm:1},{f:24,s:110,w:.11,wm:1,fat:.4,dm:1.08},{f:30,s:125,w:.27,wm:2,fat:.75,dm:1.18}];
+const WILDK=["inter","inter","weapon","weapon","refko","crowd","venue","power","power","mishap","mishap"];
+const WILD={
+ inter:[
+  (x,y,g,z)=>`WAIT A MINUTE! That's ${z.n}! ${z.n} has jumped the barrier and is laying into ${y.n}!`,
+  (x,y,g,z)=>`Out of nowhere, ${z.n} sprints down the aisle and blindsides ${y.n}! Nobody booked ${z.n}! Nobody!`,
+  (x,y,g,z)=>`${z.n} slides in under the bottom rope with a folding chair. ${y.n} turns around just in time to regret it.`,
+  (x,y,g,z)=>`Is that... it IS! ${z.n}, straight out of the crowd and into ${ps(y)} ribs! The ref didn't see a thing!`,
+  (x,y,g,z)=>`${z.n} has been sitting in the front row this whole time. Now ${z.n} is in the ring, and ${y.n} is on the floor.`,
+  (x,y,g,z)=>`${ps(z)} music hits! ${z.n} is HERE, and ${y.n} is in serious trouble!`],
+ weapon:[
+  (x,y)=>`${x.n} reaches under the ring and comes out with a fire extinguisher! ${y.n} gets the whole can!`,
+  (x,y)=>`${x.n} has a folding chair! WHERE DID THAT COME FROM? ${y.n} cops it right across the back!`,
+  (x,y)=>`${x.n} drags a ladder out from under the apron, climbs it for no reason at all, then comes down on ${y.n}.`,
+  (x,y)=>`A shopping trolley! ${x.n} has found a shopping trolley and is ramming ${y.n} into the turnbuckle with it!`,
+  (x,y)=>`${x.n} has a bin lid. A BIN LID! And ${ps(y)} head is ringing like a church bell.`,
+  (x,y)=>`${x.n} grabs the actual ring bell and clangs ${y.n} with it. Ding ding, indeed.`],
+ refko:[
+  (x,y,g)=>`OH NO! ${y.n} swings wild and flattens the ref! ${g.ref.n} is OUT! Nobody's in charge, and ${x.n} knows it!`,
+  (x,y,g)=>`${g.ref.n} gets caught in the crossfire and goes down! With no ref, ${x.n} goes absolutely feral on ${y.n}!`,
+  (x,y,g)=>`The ref is down! THE REF IS DOWN! ${x.n} uses the free ten seconds to do things that are definitely illegal.`,
+  (x,y,g)=>`${g.ref.n} takes an elbow meant for ${x.n} and is now asleep on the canvas. ${x.n} doesn't waste the moment.`],
+ crowd:[
+  (x,y)=>`They've gone through the ropes! ${x.n} and ${y.n} are brawling in the crowd! A bloke in row six holds his drink up out of the way like a hero.`,
+  (x,y)=>`This fight is now in the stands! ${x.n} just put ${y.n} through the merch table!`,
+  (x,y)=>`${x.n} drags ${y.n} up the aisle and throws them into the ticket booth!`,
+  (x,y)=>`They're in the crowd, they're in the crowd! ${y.n} gets thrown onto the commentary table! My headset! MY HEADSET!`,
+  (x,y)=>`${x.n} chases ${y.n} all the way out to the car park and back. ${y.n} comes back looking a lot worse.`],
+ venue:[
+  (x,y,g)=>`The lighting rig at ${g.ven.n} gives way and lands square on ${y.n}! ${x.n} didn't even have to do anything!`,
+  (x,y,g)=>`Part of the stage collapses under ${y.n}! ${x.n} jumps straight down after them!`,
+  (x,y,g)=>`The power's gone out at ${g.ven.n}! Pitch black! Sounds of violence! Lights come back on and ${y.n} is in a heap.`,
+  (x,y,g)=>`The sprinklers go off all over ${g.ven.n}! ${y.n} slips, and ${x.n} is all over it!`,
+  (x,y,g)=>`A massive gust rips through ${g.ven.n} and blows ${y.n} into the corner post. Mother Nature has picked a side.`],
+ power:[
+  (x,y)=>`${x.n} is glowing. Why is ${x.n} glowing? ${x.n} is FULLY POWERED UP, and ${y.n} is about to find out what that means!`,
+  (x,y)=>`${x.n} tears off the top layer and screams at the roof. Something has changed. ${y.n} looks very worried.`,
+  (x,y)=>`SECOND WIND! ${x.n} was cooked ten seconds ago. Now ${x.n} looks fresh out of a long nap!`,
+  (x,y)=>`${x.n} has gone into full beast mode! Eyes red, veins out, and ${y.n} is backing away!`,
+  (x,y)=>`The crowd starts chanting and ${x.n} feeds off it. Every shot ${y.n} lands just makes it worse. Hulk-up time!`],
+ mishap:[
+  (x,y)=>`${y.n} goes for a flying move off the top rope, misses everything, and lands on the timekeeper.`,
+  (x,y)=>`${y.n} tries to showboat, trips over the ref's foot and goes face first into the canvas. ${x.n} can't believe the luck.`,
+  (x,y)=>`${y.n} throws a haymaker so hard it spins them all the way round into the corner post.`,
+  (x,y)=>`${y.n} turns to argue with a fan. Never argue with a fan. ${x.n} blindsides them.`,
+  (x,y)=>`${y.n} pulls something posing for the cameras. You could hear it from the cheap seats. ${x.n} pounces.`]};
+const WILDREACT=["WHAT ARE WE WATCHING?","I've been doing this twenty years. Never seen that. Never want to again.","Is that legal? Doesn't matter. Nothing matters anymore.","Somebody check the rule book. Actually don't. There isn't one tonight.","My mum is watching this. Hi Mum. Sorry Mum.","That'll be on every phone in the country by morning.","I need a minute. Actually, I need a lawyer.","This is the greatest night of my life, and I've been married twice.","They're going to have to rewrite the safety briefing after that.","I've stopped taking notes. What's the point."];
+const FATAL=[
+ (x,y)=>`${x.n} lifts ${y.n} overhead, spins three full laps, and throws them clean into the third row. FINISHED!`,
+ (x,y)=>`${x.n} ties ${ps(y)} arms in a knot, then the legs, then posts the whole parcel out of the ring. Return to sender!`,
+ (x,y)=>`${x.n} launches off the top rope, bounces off the commentary booth, and lands on ${y.n} like a falling fridge. OVER!`,
+ (x,y)=>`${x.n} lands a punch so hard ${y.n} goes straight through the canvas. There's a ${y.n}-shaped hole in the ring. CALL IT!`,
+ (x,y)=>`${x.n} folds ${y.n} up like a deckchair and sits on them. Not getting up. Not getting up for a long time.`,
+ (x,y)=>`${x.n} uppercuts ${y.n} through the roof. We'll let you know when ${y.n} lands.`,
+ (x,y)=>`${x.n} grabs ${y.n} by the ankles, swings them round like a hammer throw, and lets go. Distance! It's over!`,
+ (x,y)=>`${x.n} piledrives ${y.n} so hard the bell rings by itself. GOODNIGHT!`,
+ (x,y)=>`${x.n} spins ${y.n} like a top and boots them out under the bottom rope. ${y.n} is still spinning. Still spinning. It's over.`,
+ (x,y)=>`${x.n} hits ${x.m}, then does it again for the people at home. FATALITY! Kidding. Mostly.`];
+const FORMHOT=[
+ f=>`${f.n} looks switched on tonight. Bouncing on the toes, eyes clear. That's a dangerous version.`,
+ f=>`Word from the warm-up room: ${f.n} was hitting the pads so hard they had to swap pad holders.`,
+ f=>`${f.n} is in career form. You can tell from the walk.`,
+ f=>`I've never seen ${f.n} this relaxed. That should scare people.`];
+const FORMFLAT=[
+ f=>`Something's off with ${f.n} tonight. Slow in the warm-up, yawning in the walkout.`,
+ f=>`I'm hearing ${f.n} barely slept. Big night out, apparently. Bad timing.`,
+ f=>`${f.n} looks flat. Like someone who's just been told the long weekend's cancelled.`,
+ f=>`Rumour is ${f.n} tweaked something in training. Keep an eye on that.`];
+const DMRULES=["Tonight's bout is under DEATHMATCH rules. No ref worth listening to, no rules worth following.","DEATHMATCH rules are in effect. Anything goes. Management takes no responsibility for what happens next.","This is a DEATHMATCH. The insurance company has asked us to stop saying that. We won't.","DEATHMATCH rules tonight. Weapons, run-ins, acts of God. All legal."];
+
 function simulate(a,b,fl){
   const F=[{f:a,hp:100,l:0,t:0,kd:0},{f:b,hp:100,l:0,t:0,kd:0}],R=[];let end=null,usedSig=[0,0],usedWeak=[0,0],usedOwn=[0,0],usedCtr=[0,0];
+  const CL=CHL[CH]||CHL[0],FM=[0,1].map(()=>Math.round((Math.random()*2-1)*CL.f));let wildN=0;
   for(let r=1;r<=3&&!end;r++){
     const rd={r,ex:[],dmg:[0,0],kd:[0,0]};R.push(rd);
     const n=ri(3,4);
     for(let i=0;i<n&&!end;i++){
-      const sa=a.p+Math.random()*70,sb=b.p+Math.random()*70,ai=sa>=sb?0:1,di=1-ai,X=F[ai],Y=F[di],gap=Math.abs(sa-sb);
-      let type,q=Math.random();
+      const sa=a.p+FM[0]+Math.random()*CL.s,sb=b.p+FM[1]+Math.random()*CL.s,gap=Math.abs(sa-sb);let ai=sa>=sb?0:1;
+      let type,q=Math.random(),wk="",wz=null;
+      if(wildN<CL.wm&&!(r===1&&i===0)&&chance(CL.w)){type="wild";wildN++;const dg=(a.p+FM[0])<(b.p+FM[1])?0:1;ai=chance(.62)?dg:1-dg;wk=rnd(WILDK);
+        if(wk==="inter"){const me=F[ai].f,pool=(me.side==="V"?V:H).filter(o=>o.n!==a.n&&o.n!==b.n);wz=pool.length?rnd(pool):null;if(!wz)wk="weapon"}}
+      const di=1-ai,X=F[ai],Y=F[di];
       const own=OWN[X.f.n]&&usedOwn[ai]<Math.min(7,OWN[X.f.n].length),ctr=CTR[X.f.n]&&usedCtr[ai]<2;
-      if(fl>-1&&di===fl&&r>=2&&!usedWeak[ai]&&chance(.55)){type="weak";usedWeak[ai]=1}
+      if(type==="wild"){}
+      else if(fl>-1&&di===fl&&r>=2&&!usedWeak[ai]&&chance(.55)){type="weak";usedWeak[ai]=1}
       else if(q<.08)type="chaos";
       else if(q<.16&&!usedWeak[ai]){type="weak";usedWeak[ai]=1}
       else if(q<.24&&!usedSig[ai]){type="sig";usedSig[ai]=1}
@@ -4295,12 +4372,13 @@ function simulate(a,b,fl){
       else if(gap<12)type="counter";
       else if(q<.66)type="flurry";
       else type="hit";
-      let d=Math.round((4+gap/3.5+Math.random()*10+(type==="weak"||type==="sig"?6:0))*.74);
+      let d=Math.round((4+gap/3.5+Math.random()*10+(type==="weak"||type==="sig"?6:0))*.74*CL.dm);
+      if(type==="wild"){d=ri(16,30)+(CH===2?ri(0,10):0);if(wk==="power")X.hp=Math.min(100,X.hp+15)}
       const back=X.hp<Y.hp-20;
       Y.hp=Math.max(0,Y.hp-d);rd.dmg[ai]+=d;
       X.l+=ri(4,9);X.t+=ri(8,16);Y.l+=ri(0,4);Y.t+=ri(5,12);
-      const ex={ai,di,d,type,back,hp:[F[0].hp,F[1].hp],own:type==="own"?usedOwn[ai]-1:type==="ctr"?usedCtr[ai]-1:0};
-      if(Y.hp===0){ex.out=1;end={how:d>=18?"KNOCKOUT":"TKO",r,w:ai}}
+      const ex={ai,di,d,type,back,hp:[F[0].hp,F[1].hp],own:type==="own"?usedOwn[ai]-1:type==="ctr"?usedCtr[ai]-1:0,k:wk,z:wz};
+      if(Y.hp===0){ex.out=1;if(chance(CL.fat))ex.fatal=1;end={how:ex.fatal||d>=18?"KNOCKOUT":"TKO",r,w:ai}}
       else if(type==="weak"&&Y.hp<50&&chance(.25)){end={how:"FORFEIT",r,w:ai}}
       else if(Y.hp<35&&!/[MTGU]/.test(X.f.t||"")&&chance(.18)){end={how:"SUBMISSION",r,w:ai}}
       else if(d>=20&&chance(.5)||Y.hp<30&&chance(.25)){ex.kd=ri(2,9);Y.kd++;rd.kd[di]++;
@@ -4324,7 +4402,7 @@ function simulate(a,b,fl){
     w=wa>wb?0:1;const ww=Math.max(wa,wb),ll=Math.min(wa,wb);
     end={how:ww===3?"UNANIMOUS DECISION":ll===1?"SPLIT DECISION":"MAJORITY DECISION",r:3,w};
   }
-  return {F,R,end,cards};
+  return {F,R,end,cards,form:FM};
 }
 /* a/an and doubled "the" clean-up on every line */
 const artFix=t=>String(t).replace(/([?!])\.(?=\s|$)/g,"$1").replace(/\b([Tt]he) the\b/g,"$1").replace(/\bright right\b/g,"right").replace(/'s's\b/g,"'s").replace(/\b([Aa]) (?:A|An|The) (?=[A-Z])/g,"$1 ").replace(/(^|[^\w])([Aa]) (8\d*|11|18)(?=[^\d,.]|[,.]\D|$)/g,(m,p,a,n)=>p+a+"n "+n).replace(/([^.])\.(") (?=[a-z])/g,"$1$2 ").replace(/(^|[.!?]\s+|[\s"(])([Aa]) ([A-Za-z][\w'-]*)/g,(m,p,a,w)=>{
@@ -4364,14 +4442,15 @@ function buildFight(a,b,label){
     flag:p=>{if(flag&&chance(p==null?1:p))say(kn,pt(FLAG)(flag))},
     quotes:()=>{for(const f of [b,a]){const q=f.act?say(f.n,`${f.n} ${f.act}.`):say(f.n,`"${qOf(f)}"`);if(q)PRE.push({who:f.n,t:q})}},
     trash:p=>{if(chance(p))say(b.n,pt(TRASH)(b).replace(b.n+": ",""))},
-    stare:()=>say("Ref",pt(STARE)(a,b,g))};
+    stare:()=>say("Ref",pt(STARE)(a,b,g)),
+    form:()=>{if(CH===2)say(RA,pt(DMRULES));for(const i of [0,1]){const v=S.form[i];if(Math.abs(v)>=Math.max(9,(CHL[CH]||CHL[0]).f*.6)&&chance(.8))say(kn,pt(v>0?FORMHOT:FORMFLAT)(P[i]))}}};
   const RUN=ORDER([
     [30,[["intro"],["booth"],["stip"],["tape"],["story"],["match"],["walk"],["pick"],["flag"],["quotes"],["trash",.35],["stare"]]],
     [17,[["walk"],["intro"],["booth"],["stip"],["story"],["tape",.5],["pick"],["flag"],["quotes"],["stare"]]],
     [18,[["booth"],["intro"],["stip"],["story"],["tape"],["match",1],["pick"],["counter"],["flag"],["walk"],["quotes"],["trash",.35],["stare"]]],
     [17,[["intro"],["quotes"],["trash",.6],["booth"],["stip"],["story"],["walk"],["match",1,.5],["pick"],["flag"],["stare"]]],
     [18,[["intro"],["booth"],["stip"],["story"],["walk"],["pick"],["flag",.4],["stare"]]]]);
-  for(const [k,x,p] of RUN){if(k==="tape"&&x!=null&&!chance(x))continue;if(k==="match"&&p!=null&&!chance(p))continue;BL[k](x)}
+  for(const [k,x,p] of RUN){if(k==="tape"&&x!=null&&!chance(x))continue;if(k==="match"&&p!=null&&!chance(p))continue;if(k==="stare")BL.form();BL[k](x)}
 
   let venUsed=0,flagHit=0,kdN=ri(0,3),quirk=0,streak=0,sk0=-1,asked=0;const kdc=[0,0];const rec0=new Set(st.recent||[]),ownOrd=P.map(f=>{const L=OWN[f.n]||[];return shuffle(L.map((_,i)=>i)).sort((i,j)=>rec0.has(hk(L[i]))-rec0.has(hk(L[j])))}),hurtOwn=new Set();const reacted=new Set();const end=S.end;let chanted=0;const midq=new Set();
   for(const rd of S.R){
@@ -4389,7 +4468,8 @@ function buildFight(a,b,label){
       if((ex.d>=13||ex.kd||ex.out)&&chance(.55))say(cn,pt(SETUP)(x,y));
       else if(chance(.22))say(cn,pt(BEAT)(x,y));
       let line;
-      if(ex.type==="chaos"){line=!venUsed&&chance(.75)?(venUsed=1,ven.fx(x,y)):pt(CHAOS)(x,y,g)}
+      if(ex.type==="wild")line=pt(WILD[ex.k])(x,y,g,ex.z);
+      else if(ex.type==="chaos"){line=!venUsed&&chance(.75)?(venUsed=1,ven.fx(x,y)):pt(CHAOS)(x,y,g)}
       else if(ex.type==="weak"){line=pt(WEAK)(x,y);if(flag===y)flagHit=1}
       else if(ex.type==="sig")line=pt(x.act?SIG_SILENT:SIG)(x,y);
       else if(ex.type==="own"){const L=OWN[x.n],raw=L[ownOrd[ex.ai][ex.own]];st.recent=(st.recent||[]).concat(hk(raw)).slice(-500);line=fill(raw,y)}
@@ -4398,10 +4478,12 @@ function buildFight(a,b,label){
       else if(ex.type==="counter")line=pt(COUNTER)(x,y);
       else if(ex.type==="flurry")line=pt(FLURRY)(x,y);
       else line=pt(HIT)(x,y);
-      const tg={ctr:["COUNTER",12],own:["SIGNATURE",12],sig:["SIGNATURE MOVE",14],weak:["WEAK SPOT",14],chaos:["CHAOS",10]}[ex.type]||[ex.d>=17?"BIG SHOT":"EXCHANGE",0];
+      const tg={ctr:["COUNTER",12],own:["SIGNATURE",12],sig:["SIGNATURE MOVE",14],weak:["WEAK SPOT",14],chaos:["CHAOS",10],wild:["CHAOS",20]}[ex.type]||[ex.d>=17?"BIG SHOT":"EXCHANGE",0];
       if(last&&(end.how==="KNOCKOUT"||end.how==="TKO")&&!end.two&&ex.out){
+        if(ex.fatal){if(ex.type==="wild")hl(say(cn,line,{hp:ex.hp}),ex.d+20,"CHAOS");hl(say(cn,pt(FATAL)(x,y),{hp:ex.hp}),ex.d+70,"FINISHER");return}
         hl(say(cn,line,{hp:ex.hp}),ex.d+60,"FINISHER");return}
       hl(say(!ex.kd&&(ex.type==="hit"||ex.type==="counter"||ex.type==="flurry"||!ex.type)&&chance(.12)?kn:cn,line,{hp:ex.hp}),ex.d+tg[1]+(ex.kd?14:0),ex.kd?"KNOCKDOWN":tg[0]);
+      if(ex.type==="wild"&&chance(.75))hl(say(kn,pt(WILDREACT)),10,"THE BOOTH");
       if(ex.type==="weak"&&flag===y&&chance(.8))hl(say(kn,pt(CALLED)(x,y)),9,"CALLED IT");
       if(ex.back){hl(say(cn,pt(COMEBACK)(x)),14,"COMEBACK");if(!chanted&&x.side!=="V"&&chance(.5)){chanted=1;hl(say("Crowd",pt(CHANT)(x)),8,"CROWD")}}
       if(ex.kd){
@@ -5035,7 +5117,8 @@ function board(){
 /* FACE-OFF PAUSE: fighters show up, everything waits until someone rings the bell */
 let hold=true,gate=null;try{hold=localStorage.getItem("fn_hold")!=="off"}catch(e){}
 const holdUI=()=>{const b=$("hold");b.setAttribute("aria-pressed",hold);b.textContent="FACE-OFF PAUSE: "+(hold?"ON":"OFF")};holdUI();
-const adUI=()=>{const b=$("ad");b.setAttribute("aria-pressed",AD);b.textContent="AFTER DARK: "+(AD?"ON":"OFF")};adUI();
+const CHN=["NORMAL","WILD","DEATHMATCH"],chUI=()=>{const b=$("chaos");if(!b)return;b.setAttribute("aria-pressed",CH>0);b.textContent="CHAOS: "+CHN[CH]};chUI();if($("chaos"))$("chaos").addEventListener("click",()=>{CH=(CH+1)%3;try{localStorage.setItem("fn_chaos",String(CH))}catch(e){}chUI()});
+  const adUI=()=>{const b=$("ad");b.setAttribute("aria-pressed",AD);b.textContent="AFTER DARK: "+(AD?"ON":"OFF")};adUI();
 $("ad").addEventListener("click",()=>{AD=!AD;try{localStorage.setItem("fn_ad",AD?"on":"off")}catch(e){}adUI()});
 $("hold").addEventListener("click",()=>{hold=!hold;try{localStorage.setItem("fn_hold",hold?"on":"off")}catch(e){}holdUI()});
 const mk=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
