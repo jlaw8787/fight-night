@@ -27,11 +27,16 @@ Deno.serve(async (req) => {
   if (!user) return new Response("Empty", { status: 400, headers: h });
 
   const T0 = Date.now();
-  const r = await fetch("https://api.anthropic.com/v1/messages", {
+  // Thinking counts toward max_tokens. Give the broadcast plenty of room and keep the planning short,
+  // so Claude starts talking within seconds instead of spending the whole budget thinking.
+  const base = { model: MODEL, max_tokens: 20000, stream: true, system, messages: [{ role: "user", content: user }] };
+  const call = (extra: Record<string, unknown>) => fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-    body: JSON.stringify({ model: MODEL, max_tokens: 8000, stream: true, system, messages: [{ role: "user", content: user }] }),
+    body: JSON.stringify({ ...base, ...extra }),
   });
+  let r = await call({ thinking: { type: "adaptive" }, output_config: { effort: "low" } });
+  if (r.status === 400) { console.error("effort settings refused, retrying plain:", (await r.text()).slice(0, 300)); r = await call({}); }
   if (!r.ok || !r.body) { const t = await r.text(); console.error("Claude API error", r.status, t.slice(0, 500)); return new Response(t.slice(0, 500), { status: r.status || 502, headers: h }); }
   // pass the stream straight through, and log how fast Claude starts and finishes
   const t0 = T0, dec = new TextDecoder();
