@@ -4013,6 +4013,7 @@ function buildFight(a,b,label){
   const post={a,b,wi:end.w,how:f,r:end.r,dec:!!S.cards,cards:S.cards?S.cards.map(c=>c.slice()):null,rounds:PR,fin,ko:(f==="KNOCKOUT"||f==="TKO")?C.ko:"",
     quote:w.act?"...":cap(qv.replace(/^"|"$/g,"")),loseT,story:storyT,upset,next:g.next?g.next.n:"",ven:ven.n,ref:ref.n,cn,kn,stip:stip?stip.pre:"",odds:[odds(pa),odds(1-pa)],rec:[ra.slice(),rb.slice()],
     grudge:isRival(a,b),rematch:!!prev,label:label||"",hpEnd:[F[0].hp,F[1].hp],pre:PRE};
+  if(label==="Winner stays"&&WS){const k=WS.k&&(WS.k===a||WS.k===b)?WS.k:null;post.ws={k:k?k.n:"",ch:k?(k===a?b:a).n:"",n:k?WS.n:0,c:k?WS.n+1:0};post.label=k?"Winner stays: challenger "+(WS.n+1):"Winner stays: opening bout"}
   return {E,w,l,f,when,upset,cards:S.cards?S.cards.map(c=>end.w===0?c[0]+"-"+c[1]:c[1]+"-"+c[0]):null,ref,ven,post};
 }
 function record(w,l){
@@ -4598,7 +4599,7 @@ function toggle(side){
   else{lockV=!lockV;$("cV").classList.toggle("locked",lockV)}
 }
 for(const s of ["H","V"]){const c=$("c"+s);
-  c.addEventListener("click",()=>{if(T)return;if(TAG?(s==="H"?tH:tV):(s==="H"?h:v))toggle(s)});
+  c.addEventListener("click",()=>{if(T||WS)return;if(TAG?(s==="H"?tH:tV):(s==="H"?h:v))toggle(s)});
   c.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();c.click()}})}
 $("go").addEventListener("click",()=>{if(fighting){if(gate){gate();return}skip=true;return}if(WS)wsGo();else if(T&&!tDone())tNext();else if(TAG)tagRun();else fight()});
 $("rH").addEventListener("click",()=>{if(lockH)toggle("H");TAG?rollTag("H"):roll("H")});
@@ -4727,6 +4728,7 @@ function tExit(){
 }
 /* WINNER STAYS: the winner keeps their corner, a fresh challenger from either side walks in, and the run ends when the king loses */
 let WS=null;
+const WSQ=["The line of challengers is getting shorter.","Nobody in the back wants to be next.","The ring is starting to feel like home.","The bookies have stopped taking bets on this one.","Somebody check the rules, this wasn't the plan.","At this point the challengers are drawing straws.","The crowd has stopped asking who and started asking how.","Someone get the next one a helmet."];
 const wsAll=()=>H.concat(V);
 const wsFind=x=>x&&(x[1]==="V"?V:H).find(f=>f.n===x[0]);
 const wsNum=n=>n===1?"1 win":n+" wins";
@@ -4739,7 +4741,7 @@ function wsSeat(){/* king in their corner, challenger in the other */
 function wsPair(){return !WS.k?[WS.a,WS.c]:WS.ks==="H"?[WS.k,WS.c]:[WS.c,WS.k]}
 function wsGoText(){$("go").textContent=WS.k?`FIGHT: CHALLENGER ${WS.n+1}`:"FIGHT: OPENING BOUT"}
 function wsIntro(a,b){if(!WS)return "";if(!WS.k)return "First fight of the night. The winner keeps the ring, the loser goes home. Then the challengers start lining up.";
-  const k=WS.k,c=k===a?b:a;return WS.n>=5?`${k.n} is on ${WS.n} straight and the whole arena knows it. ${c.n} is challenger number ${WS.n+1}. Win this and you take the ring.`:`${k.n} holds the ring with ${wsNum(WS.n)} in a row. ${c.n} is challenger number ${WS.n+1}. Win and you take the spot.`}
+  const k=WS.k,c=k===a?b:a;if(WS.n===1)return `${k.n} just took the ring. ${c.n} walks in as the first challenger. Win and you take the spot.`;return WS.n>=5?`${k.n} is on ${WS.n} straight and the whole arena knows it. ${c.n} is challenger number ${WS.n+1}. Win this and you take the ring.`:`${k.n} holds the ring with ${wsNum(WS.n)} in a row. ${c.n} is challenger number ${WS.n+1}. Win and you take the spot.`}
 function wsRender(){
   const on=!!WS,sec=$("ws");sec.classList.toggle("on",on);
   $("wsStart").textContent=on?"Restart from scratch":"Start winner stays";$("wsNew").hidden=!on||!WS.c;$("wsExit").hidden=!on;
@@ -4748,7 +4750,7 @@ function wsRender(){
   else{const d=document.createElement("div");d.className="wsking";const im=document.createElement("img");im.alt="";const k=WS.k;
     posterFor(k).then(u=>{if(u&&WS&&WS.k===k)im.src=typeof u==="string"?TMU(u):(u.src||"")}).catch(()=>{});
     const t=document.createElement("div");const s1=document.createElement("span");s1.textContent="Holding the ring";const nm=document.createElement("div");nm.className="disp";nm.textContent=k.n;
-    const sub=document.createElement("b");sub.textContent=(k.side==="V"?"Bad guy":"Good guy")+", "+k.s;t.append(s1,nm,sub);
+    const sub=document.createElement("b");sub.textContent=(k.side==="V"?"Bad guy":"Good guy")+(k.s&&k.s!==k.n?", "+k.s:"");t.append(s1,nm,sub);
     const n=document.createElement("div");n.className="wsk";n.textContent=WS.n;const sm=document.createElement("small");sm.textContent=WS.n===1?"win in a row":"wins in a row";n.append(sm);
     d.append(im,t,n);kb.append(d)}
   const nx=$("wsNext");nx.hidden=!(on&&WS.c);if(on&&WS.c){nx.textContent="";nx.append(document.createTextNode(WS.k?`Next challenger: `:`Opening bout: ${WS.a.n} vs `));const e=document.createElement("em");e.textContent=WS.c.n;e.style.color=WS.c.side==="V"?"#ff8a96":"#7fb8ff";nx.append(e,document.createTextNode(` (${WS.c.side==="V"?"bad guy":"good guy"}, power ${WS.c.p})`))}
@@ -4774,11 +4776,11 @@ function wsGo(){if(!WS||!WS.c)return;fight(wsPair(),"Winner stays")}
 function wsAfter(w,l){
   if(!WS)return;const how=lastFin&&lastFin.w===w?fmtF(lastFin.f):"decision";
   if(WS.k&&w===WS.k){WS.n++;WS.beat.push(l.n);WS.log.unshift([w.n,`beats ${l.n} by ${how}. ${wsNum(WS.n)} in a row.`]);wsBank("");
-    addLog("Winner stays",`${w.n} stays! That's ${wsNum(WS.n)} in a row.${WS.n===3?" Somebody stop them.":WS.n===5?" Five straight. This is getting silly.":WS.n===10?" TEN. Somebody call the government.":""}`)}
+    addLog("Winner stays",`${w.n} stays! That's ${wsNum(WS.n)} in a row.${WS.n===3?" Somebody stop them.":WS.n===5?" Five straight. This is getting silly.":WS.n===10?" TEN. Somebody call the government.":WS.n>5?" "+WSQ[(WS.n+WS.id)%WSQ.length]:""}`)}
   else{const old=WS.k,on=WS.n;if(old){WS.log.unshift([w.n,on>1?`ends ${ps(old)} run at ${wsNum(on)} by ${how}. New king of the ring.`:`knocks off ${old.n} by ${how}. New king of the ring.`]);wsBank(w.n)}
     else WS.log.unshift([w.n,`wins the opening bout against ${l.n} by ${how}.`]);
     WS.k=w;WS.ks=w===h?"H":"V";WS.n=1;WS.beat=[l.n];WS.id=Date.now();wsBank("");
-    addLog("Winner stays",old?`${w.n} knocks off ${old.n}${on>1?` and ends a ${on}-fight run`:""}. ${w.n} has the ring now.`:`${w.n} takes the opening bout and keeps the ring.`)}
+    addLog("Winner stays",old?`${w.n} knocks off ${old.n}${on>1?` and ends ${/^(8|11$|18$)/.test(String(on))?"an":"a"} ${on}-fight run`:""}. ${w.n} has the ring now.`:`${w.n} takes the opening bout and keeps the ring.`)}
   WS.c=wsPick();WS.fn=(WS.fn||0)+1;
   setTimeout(()=>{if(!WS||fighting||busy)return;const keepRes=$("res").className;[h,v]=wsPair();show("H",h);show("V",v);
     for(const [id,on] of [["cH",WS.ks==="H"],["cV",WS.ks==="V"]])$(id).classList.toggle("locked",on);$("res").className=keepRes},1800);
@@ -5749,7 +5751,7 @@ const SW=1080,SH=1350;
 function slideList(p){const L=["cover","tape"];for(const r of p.rounds)L.push("r"+r.r);L.push("finish","winner","next");return L}
 function drawSlideClassic(c,p,kind,n,N){const W=SW,H=SH,P=[p.a,p.b],w=P[p.wi],l=P[1-p.wi];bg(c,W,H);
   if(kind==="cover"){
-    gold(c,p.label?p.label.toUpperCase():"FIGHT NIGHT",W/2,150,p.label?64:96);
+    {const t=p.label?p.label.toUpperCase():"FIGHT NIGHT";let z=p.label?64:96;c.font=`400 ${z}px ${BF}`;while(z>36&&c.measureText(t).width>W-120){z-=2;c.font=`400 ${z}px ${BF}`}gold(c,t,W/2,150,z)}
     c.fillStyle=PC.dim;let F=fitT(c,"Live from "+p.ven,s=>`600 ${s}px ${RF}`,W-220,80,34,24,1.2,2);drawL(c,F,W/2,212,1.2);
     const bx=110,bw=W-220;
     for(let i=0;i<2;i++){const y=i?790:330,f=P[i];panel(c,bx,y,bw,270,i?"V":"H");
@@ -6279,14 +6281,19 @@ let slides=[],vid=null;
 const pmsg=t=>{$("pMsg").textContent=t};
 /* SINGLE FIGHT post kit */
 let pCapSv=0,pKitFull=true;
+function wsCapLine(x,h){const R=a=>a[h%a.length];
+  if(!x.k)return R(["👑 Winner Stays, opening bout. The winner keeps the ring.","👑 Winner Stays starts here. Win this and the ring is yours."]);
+  if(x.n===1)return R([`👑 Winner Stays: ${x.k} just took the ring. ${x.ch} wants it.`,`👑 Winner Stays: ${x.k} has the ring. ${x.ch} is first in line.`]);
+  if(x.n>=5)return R([`👑 Winner Stays: ${x.k} is on ${x.n} straight. ${x.ch} is challenger number ${x.c}.`,`👑 Winner Stays: ${x.n} in a row for ${x.k}. Can ${x.ch} end it?`]);
+  return R([`👑 Winner Stays: ${x.k} has ${x.n} in a row. ${x.ch} is next up.`,`👑 Winner Stays: ${x.k} is ${x.n} from ${x.n}. ${x.ch} walks in to stop it.`])}
 function pCaption(P,sv){const a=P.a,b=P.b,A=fInfo(a),B=fInfo(b),h=kHash(a.n+b.n)+sv,out=[];
-  out.push(`${A.em}${B.em} ${a.n} vs ${b.n}`);
+  out.push(`${A.em}${B.em} ${a.n} vs ${b.n}`+(P.ws?"\n"+wsCapLine(P.ws,h):""));
   const tg=kTag(a,b,h);if(tg.length)out.push(tg.join("\n"));
-  {const [x,y]=bySide(a,b);out.push(kCorner(x,"🔵",h)+"\n"+kCorner(y,"🔴",h))}
+  {const [x,y]=P.ws?[a,b]:bySide(a,b);out.push(kCorner(x,"🔵",h)+"\n"+kCorner(y,"🔴",h))}
   out.push("Only one walks out of this arena.");
   out.push("👇 Who you got? Comment before you hit play.");
   out.push("🎬 Full fight in the Reel");
-  const tags=P.tag?["#FightNight","#TagTeam","#DreamMatchup","#WhoWins","#2v2"]:["#FightNight",camTag(a.n),camTag(b.n),"#DreamMatchup","#WhoWins","#WhoWouldWin"];
+  const tags=P.tag?["#FightNight","#TagTeam","#DreamMatchup","#WhoWins","#2v2"]:P.ws?["#FightNight","#WinnerStays",camTag(a.n),camTag(b.n),"#WhoWins"]:["#FightNight",camTag(a.n),camTag(b.n),"#DreamMatchup","#WhoWins","#WhoWouldWin"];
   return out.join("\n\n")+"\n\n"+kTags(tags)}
 function pTimes(P,full){try{const pl=bcPlan(P,full),fin=pl.it.find(x=>x.tag==="THE FINISH");
   return{IN:pl.IN,fe:pl.fe,fin:fin?fin.t0:Math.max(pl.IN,pl.fe-1.5),total:pl.total,rds:pl.it.filter(x=>x.kind==="rd"&&x.r>1).map(x=>[x.r,x.t0])}}catch(e){return null}}
@@ -6479,7 +6486,7 @@ const TV=(()=>{
       const bn=document.createElement("div");bn.className="tv-big";fit(bn,o.w.n,80,.86);const hw=document.createElement("div");hw.className="tv-how";hw.textContent=`by ${fmtF(o.f)}${o.when}`;const sm=document.createElement("small");sm.textContent=o.sub;hw.append(sm);tx.append(kk,bn,hw);
       if(o.pick){const pb=document.createElement("div");pb.className="tv-pick "+(o.pick.ok?"ok":"no");pb.textContent=o.pick.ok?"YOU CALLED IT":"WRONG CALL";const rc=document.createElement("small");rc.textContent="PICKS "+o.pick.rec[0]+"-"+o.pick.rec[1];pb.append(rc);tx.append(pb)}
       const acts=document.createElement("div");acts.className="tv-acts";const btn=(lab,c,fn)=>{const b=document.createElement("button");if(c)b.className=c;b.textContent=lab;b.addEventListener("click",fn);acts.append(b)};
-      if(T&&!tDone())btn("NEXT BOUT","k",()=>el("go").click());else btn(T?"SEE THE BRACKET":"FIGHT AGAIN","k",()=>{close();if(!T)el("go").click();else setTimeout(()=>el("tour").scrollIntoView({behavior:"smooth",block:"start"}),60)});
+      if(T&&!tDone())btn("NEXT BOUT","k",()=>el("go").click());else btn(T?"SEE THE BRACKET":WS?"NEXT UP":"FIGHT AGAIN","k",()=>{close();if(!T)el("go").click();else setTimeout(()=>el("tour").scrollIntoView({behavior:"smooth",block:"start"}),60)});
       btn("VIDEO","",()=>{close();el("sv").click()});btn("POSTS","",()=>{close();el("mk").click()});btn("ARENA","",()=>close());
       W.append(wp,g,cr,tp,top,tx,acts);mode("win");setTimeout(()=>SFX.bed(false),2500)};
     if(skip||reduce||tv.hidden){show();return}
