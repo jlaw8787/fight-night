@@ -31,6 +31,6 @@ Deno.serve(async (req) => {
     headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({ model: MODEL, max_tokens: 8000, stream: true, system, messages: [{ role: "user", content: user }] }),
   });
-  if (!r.ok || !r.body) return new Response(await r.text(), { status: r.status || 502, headers: h });
+  if (!r.ok || !r.body) { const t = await r.text(); console.error("Claude API error", r.status, t.slice(0, 500)); return new Response(t.slice(0, 500), { status: r.status || 502, headers: h }); }
   return new Response(r.body, { headers: { ...h, "content-type": "text/event-stream", "cache-control": "no-cache" } });
 });

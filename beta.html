@@ -4720,7 +4720,7 @@ function aiStart(R,a,b){
     if(art){const sample=await getSample();if(!sample)throw new Error("no sample");
       const r=await sample([{role:"user",content:system+"\n\n"+user}],{modelTier:"default",cache:false,signal:ac.signal,onText:o=>feed(String(o&&o.text||""),false)});feed(String(r&&r.text||""),true)}
     else{const r=await fetch(AI_URL,{method:"POST",headers:{"content-type":"application/json","x-fn-pass":aiPass()},body:JSON.stringify({system,user}),signal:ac.signal});
-      if(!r.ok){if(r.status===401){try{localStorage.removeItem("fn_aipass")}catch(e){}aiUI();aiNote("Wrong booth passcode. Enter it again below.")}throw new Error("http "+r.status)}
+      if(!r.ok){if(r.status===401){try{localStorage.removeItem("fn_aipass")}catch(e){}aiUI();aiNote("Wrong booth passcode. Enter it again below.")}else{let m="";try{m=await r.text();m=(JSON.parse(m).error||{}).message||m}catch(e){}aiNote("AI booth error, using the normal booth: "+String(m).slice(0,140))}throw new Error("http "+r.status)}
       const rd=r.body.getReader(),dec=new TextDecoder();let buf="",full="";
       for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let k;
         while((k=buf.indexOf("\n\n"))>-1){const ev=buf.slice(0,k);buf=buf.slice(k+2);
