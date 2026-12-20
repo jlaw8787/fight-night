@@ -35,8 +35,9 @@ Deno.serve(async (req) => {
     headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({ ...base, ...extra }),
   });
-  let r = await call({ thinking: { type: "adaptive" }, output_config: { effort: "low" } });
-  if (r.status === 400) { console.error("effort settings refused, retrying plain:", (await r.text()).slice(0, 300)); r = await call({}); }
+  // Opus with thinking off: starts talking in a few seconds instead of 10 to 15 (thinking on missed the page's 9 s venue/ref window).
+  let r = await call({ thinking: { type: "disabled" } });
+  if (r.status === 400) { console.error("thinking setting refused, retrying plain:", (await r.text()).slice(0, 300)); r = await call({}); }
   if (!r.ok || !r.body) { const t = await r.text(); console.error("Claude API error", r.status, t.slice(0, 500)); return new Response(t.slice(0, 500), { status: r.status || 502, headers: h }); }
   // pass the stream straight through, and log how fast Claude starts and finishes
   const t0 = T0, dec = new TextDecoder();
@@ -56,3 +57,4 @@ Deno.serve(async (req) => {
   });
   return new Response(r.body.pipeThrough(ts), { headers: { ...h, "content-type": "text/event-stream", "cache-control": "no-cache, no-transform", "x-accel-buffering": "no" } });
 });
+
