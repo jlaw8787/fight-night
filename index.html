@@ -4869,7 +4869,7 @@ You're live. Go.`;
 }
 const aiClean=t=>{t=String(t).replace(/\s*[\u2014\u2013]\s*/g,", ").replace(/\s+/g," ").trim();return !t||t.length>340?"":cap(t)};
 function aiStart(R,a,b){
-  if(!AIB)return null;const art=inArt();
+  if(!AIB)return null;aiNote("");const art=inArt();
   if(!art&&!aiPass()){aiNote("AI booth needs your passcode. Local booth tonight.");return null}
   const {system,user,A}=aiScript(R,a,b),p=R.post,ac=new AbortController(),Q=[];
   const who0=new Set([p.cn,p.kn,"Ring announcer","Ref","Crowd",a.n,b.n,"Interview","Between rounds","Tale of the tape","Stats"]),sil=new Set([a,b].filter(f=>f.act).map(f=>f.n));
@@ -4895,7 +4895,7 @@ function aiStart(R,a,b){
           for(const ln of ev.split("\n")){if(!ln.startsWith("data:"))continue;let j;try{j=JSON.parse(ln.slice(5))}catch(e){continue}
             if(j.type==="content_block_delta"&&j.delta&&j.delta.text){full+=j.delta.text;feed(full,false)}else if(j.type==="error")throw new Error("api")}}}
       feed(full,true)}
-  }catch(e){S.fail=true;if(e&&e.name!=="AbortError")console.log("AI booth fell back:",e&&e.message)}S.done=true})();
+  }catch(e){S.fail=true;if(e&&e.name!=="AbortError"){console.log("AI booth fell back:",e&&e.message);aiNote("AI booth dropped out ("+String(e&&e.message||e).slice(0,80)+"). Built-in booth finished the fight.")}}S.done=true})();
   /* wait for the next queued line: resolves true if one is ready, false on stall or end */
   S.next=ms=>new Promise(res=>{if(Q.length)return res(true);if(S.done)return res(false);const t0=Date.now(),iv=setInterval(()=>{if(Q.length||S.done||skip||Date.now()-t0>ms){clearInterval(iv);res(Q.length>0)}},60)});
   return S;
@@ -4924,7 +4924,7 @@ async function aiPlay(AI,R,a,b,show){
   let warm=true,dropPre=filled>0;
   for(;;){if(skip)break;
     if(!AI.Q.length&&!AI.done){let o1,o2;const rn=$("rnd"),tv=document.getElementById("tvVen");if(warm){o1=rn.textContent;o2=tv&&tv.textContent;rn.textContent="Booth warming up";if(tv)tv.textContent="Booth warming up"}
-      const ok=await AI.next(warm?28000:12000);if(warm){rn.textContent=o1;if(tv&&tv.textContent==="Booth warming up")tv.textContent=o2}warm=false;if(!ok)break}
+      const ok=await AI.next(warm?28000:12000);if(!ok&&!AI.done&&!skip)aiNote(warm?"AI booth didn't start in time. Built-in booth ran this one.":"AI booth went quiet for 12 seconds. Built-in booth finished the fight.");if(warm){rn.textContent=o1;if(tv&&tv.textContent==="Booth warming up")tv.textContent=o2}warm=false;if(!ok)break}
     if(!AI.Q.length)break;warm=false;const q=AI.Q.shift();
     if(q.rd){const k=E.findIndex((e,x)=>x>=pos&&e.cls==="rd"&&+(e.t.match(/\d/)||[0])[0]===q.rd);if(k>-1){await upTo(k);await playLocal(k);pos=k+1}continue}
     if(q.i!=null){if(done.has(q.i)||q.i<pos)continue;await upTo(q.i);const e=E[q.i];if(q.t&&q.t!==e.t){sw.set(e.t,q.t);e.t=q.t}await playLocal(q.i);pos=q.i+1;await after(q.i);continue}
