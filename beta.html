@@ -4783,7 +4783,7 @@ LIVE AND UNHINGED (Kill Tony energy)
 
 TONIGHT'S VENUE AND REF ARE YOURS
 - Invent a fresh venue and referee for this fight, picked to suit the matchup and make it funnier: somewhere from one of their worlds, a cursed or ridiculous real-feeling place, a backyard, a ship, a funeral home, anything with a story. The ref is a character with a name, a look and a problem.
-- Your first two output lines must be exactly: VENUE|name of venue|one line on what makes it special, then REF|ref's name|one line on who they are. Use them all night: the venue does things, the ref gets involved.
+- Your first four output lines must be exactly: VENUE|name of venue|one line on what makes it special, then REF|ref's name|one line on who they are, then BITS|your 3 running bits, a few words each, split by ; then CHAOS|your 3 unscripted moments, a few words each, split by ;. Write them fast, the show is waiting. Use them all night: the venue does things, the ref gets involved.
 - If the engine's notes mention its own venue, ref or a venue gimmick, call it as happening at your venue with your ref.
 
 THE BOOTH
@@ -4830,6 +4830,7 @@ HARD RULES
 - Allowed speakers: the two commentator names, Ring announcer, Ref, Crowd, the two fighter names (in character, a silent fighter never speaks), Walkout, Result, Interview, Between rounds, Tale of the tape, Stats.
 
 OUTPUT, plain text only, one line each, nothing else:
+VENUE|, REF|, BITS| and CHAOS| first, as above
 @ID|speaker|text   calls event ID (W1, X12 and so on)
 speaker|text       any other broadcast line
 speaker^TAG|text   optional on-screen tag for a big non-event line, TAG one of: ${AI_TAGS.join(", ")}
@@ -4840,6 +4841,20 @@ const CALLV={"Rex Holloway":"old-school big-fight voice, booming, loves a dramat
  "Mick Santos":"excitable motormouth who gets carried away, goes up an octave on every big shot, calls the fight like it's the last one on earth",
  "Terry Vance":"smooth veteran, has seen everything, deadpan until something genuinely shocks him, then loses his mind completely",
  "Priya Shah":"fast, precise, savage wit, breaks down technique in one line then roasts it in the next, never lets the colour commentator get away with anything"};
+/* CROSS-FIGHT MEMORY: the last 10 AI broadcasts' venues, refs, running bits, chaos moments and standout lines.
+   Sent with every fight as a do-not-reuse list so nights stop sounding the same. Stays on this device. */
+const AIMEM_K="fn_aimem";
+const aiMemGet=()=>{try{const m=JSON.parse(localStorage.getItem(AIMEM_K)||"[]");return Array.isArray(m)?m:[]}catch(e){return []}};
+function aiMemSave(S,a,b){if(!S||!S.got)return;const top=S.top||[],col=S.col||[];
+  const it={m:a.n+" vs "+b.n,v:S.ven&&S.ven.n||"",r:S.ref&&S.ref.n||"",bits:(S.bits||[]).slice(0,4),chaos:(S.chaos||[]).slice(0,4),lines:top.slice(0,6).concat(col.slice(0,3)).slice(0,8),t:Date.now()};
+  if(!it.v&&!it.bits.length&&!it.lines.length)return;
+  try{localStorage.setItem(AIMEM_K,JSON.stringify([it].concat(aiMemGet()).slice(0,10)))}catch(e){}}
+function aiMemTxt(){const M=aiMemGet();if(!M.length)return "";const u=(k,n)=>[...new Set(M.flatMap(x=>[].concat(x[k]||[])).filter(Boolean))].slice(0,n);
+  const L=[...new Set(M.flatMap(x=>(x.lines||[]).slice(0,5)))].map(t=>"- "+String(t).slice(0,150));let lines=[],len=0;for(const l of L){if(len+l.length>5000)break;lines.push(l);len+=l.length}
+  const part=(h,a)=>a.length?h+": "+a.join("; ")+"\n":"";
+  return `ALREADY USED IN RECENT FIGHTS (the last ${M.length} broadcasts on this show). Never reuse, echo or rework any of it: not the venues, not the refs, not the kind of running bit, not the kind of unscripted moment, not the lines, their jokes or their joke shapes. Tonight has to sound like a different show.
+${part("Venues",u("v",10))}${part("Refs",u("r",10))}${part("Running bits",u("bits",30))}${part("Unscripted moments",u("chaos",30))}${lines.length?"Lines and jokes already done:\n"+lines.join("\n")+"\n":""}
+`}
 function aiScript(R,a,b){
   const p=R.post,K=COLOUR.find(k=>k.n===p.kn)||{},ev=[],A=new Map();let fought=false,hp=[100,100],X=0;
   const nm=f=>f.n+(f.sn&&f.sn!==f.n?` (short name ${f.sn})`:"");
@@ -4861,7 +4876,7 @@ Odds: ${a.n} ${p.odds[0]}, ${b.n} ${p.odds[1]}. Season records: ${a.n} ${p.rec[0
 Chaos setting: ${["Normal","Wild (weird stuff happens)","Deathmatch (anything goes, finishers can be fatal in cartoon fashion)"][CH]||"Normal"}.
 ${p.label?"Event: "+p.label+".\n":""}${p.grudge?"There is a grudge between these two.\n":""}${p.rematch?"This is a rematch.\n":""}Result (fixed): ${R.w.n} beats ${R.l.n} by ${R.f.toLowerCase()}${R.when}.${R.cards?" Scorecards: "+R.cards.join(", ")+".":""}${R.upset?" It's an upset.":""}${p.lt?` Punches landed: ${a.n} ${p.lt[0][0]} of ${p.lt[0][1]}, ${b.n} ${p.lt[1][0]} of ${p.lt[1][1]}.`:""}${p.next?` Next up for the winner could be ${p.next}.`:""}
 
-EVENTS, IN ORDER
+${aiMemTxt()}EVENTS, IN ORDER
 ${ev.join("\n")}
 
 You're live. Go.`;
@@ -4873,17 +4888,18 @@ function aiStart(R,a,b){
   if(!art&&!aiPass()){aiNote("AI booth needs your passcode. Local booth tonight.");return null}
   const {system,user,A}=aiScript(R,a,b),p=R.post,ac=new AbortController(),Q=[];
   const who0=new Set([p.cn,p.kn,"Ring announcer","Ref","Crowd",a.n,b.n,"Interview","Between rounds","Tale of the tape","Stats"]),sil=new Set([a,b].filter(f=>f.act).map(f=>f.n));
-  const S={Q,done:false,fail:false,ac,anc:new Set(A.values()),got:0};let seen=0;
+  const S={Q,done:false,fail:false,ac,anc:new Set(A.values()),got:0,top:[],col:[]};let seen=0;
   const feed=(full,fin)=>{if(/^Thinking/.test(full)&&!full.includes("|"))return;const L=full.split("\n"),n=fin?L.length:L.length-1;
     for(;seen<n;seen++){const s=L[seen].trim();if(!s)continue;let m;
       if(m=s.match(/^#\s*R\s*([23])/i)){Q.push({rd:+m[1]});continue}
+      if(m=s.match(/^(BITS|CHAOS)\s*\|\s*(.+)$/i)){const it=m[2].split(/\s*;\s*/).map(x=>aiClean(x).replace(/[.!]$/,"")).filter(x=>x&&x.length<120).slice(0,4);if(/^b/i.test(m[1]))S.bits=it;else S.chaos=it;continue}
       if(m=s.match(/^(VENUE|REF)\s*\|\s*([^|]{2,60}?)\s*\|\s*(.*)$/i)){const nm=aiClean(m[2]).replace(/[.!]$/,"");if(nm){if(/^v/i.test(m[1]))S.ven={n:nm,d:aiClean(m[3])};else S.ref={n:nm,d:aiClean(m[3])}}continue}
       if(m=s.match(/^@\s*([WX]\d+)\s*\|\s*([^|]+?)\s*\|\s*(.+)$/)){const i=A.get(m[1].toUpperCase());if(i==null)continue;const e=R.E[i];let t=aiClean(m[3]);
         if(e.who==="Walkout"){const f=[a,b].find(f=>e.t.startsWith(f.n));if(f&&!t.startsWith(f.n))t=""}
-        Q.push({i,t});S.got++;continue}
+        Q.push({i,t});S.got++;if(t&&(e.who==="Result"||/KNOCKDOWN|FINISHER/.test(e.tag||"")))S.top.push(t);continue}
       if(m=s.match(/^([^|^]+?)(?:\^([A-Z ]+))?\s*\|\s*(.+)$/)){let w=m[1].trim();const t=aiClean(m[3]);if(!t)continue;
         if(!who0.has(w))w=w===p.cn.split(" ")[0]?p.cn:w===p.kn.split(" ")[0]?p.kn:"";if(!w||sil.has(w))continue;
-        const tg=m[2]&&AI_TAGS.includes(m[2].trim())?m[2].trim():"";Q.push({e:{who:w,t,tag:tg}});S.got++}}};
+        const tg=m[2]&&AI_TAGS.includes(m[2].trim())?m[2].trim():"";Q.push({e:{who:w,t,tag:tg}});S.got++;if(tg)S.top.push(t);else if(w===p.kn&&t.length>45)S.col.push(t)}}};
   (async()=>{try{
     if(art){const sample=await getSample();if(!sample)throw new Error("no sample");
       const r=await sample([{role:"user",content:system+"\n\n"+user}],{modelTier:"default",cache:false,signal:ac.signal,onText:o=>feed(String(o&&o.text||""),false)});feed(String(r&&r.text||""),true)}
@@ -4935,6 +4951,7 @@ async function aiPlay(AI,R,a,b,show){
   if(AI.Q.length&&!skip)for(const q of AI.Q.splice(0))if(q.e&&!fellBack)await show(q.e);
   if(!AI.done)AI.ac.abort();
   swapVR();
+  if(!skip)aiMemSave(AI,a,b);
   /* posts and videos: swap in Claude's calls, drop booth lines that never aired, add Claude's best extras */
   const P0=R.post;if(P0&&AI.got){const s2=t=>sw.get(t)||t,aired=new Set([...done].map(i=>E[i].t));
     for(const pr of P0.rounds||[]){pr.lines=pr.lines.map(l=>Object.assign(l,{t:s2(l.t)})).filter(l=>aired.has(l.t)||sw.has(l.t));
