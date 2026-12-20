@@ -4916,7 +4916,10 @@ async function aiAsk(system,user,ms){const ac=new AbortController(),tm=setTimeou
           if(j.type==="content_block_delta"&&j.delta&&j.delta.text)full+=j.delta.text;else if(j.type==="error")throw new Error("Claude error")}}}
     return full}finally{clearTimeout(tm)}}
 const AI_TAGS=["THE BOOTH","CROWD","TRASH TALK","MOMENTUM","CALLBACK","IN TROUBLE","COMEBACK","ROUND WRAP","REACTION","MEANWHILE"];
-const AI_SYS=ad=>`You are the live TV broadcast for Fight Night, an arcade fight show where fictional good guys and bad guys from movies, TV, cartoons and games fight three-round bouts. The game engine has already decided every exchange, every knockdown and the result. You are on air, calling it as it happens.
+/* Chaos pool: 5 picked at random per fight so the booth doesn't land on the same unscripted moments every night. */
+const AI_CHAOS=["someone storms the commentary desk","a character from one of their worlds grabs a headset for a round","the booth roasts a heckler in the front row until he sits down","a producer screams in someone's earpiece","the colour commentator answers a phone call live","the ref has a full meltdown","the lights cut out","a fan gets pulled out of the crowd to give a scouting report","the booth turns on each other for real for a moment","a dare or bet between the commentators gets made and paid off","the ring announcer refuses to leave the ring","a sponsor read goes badly wrong live","a fighter's ex turns up cageside","the big screen plays the wrong footage","someone's mum rings the booth","the cutman quits mid-round","a rival promoter gets thrown out of the building","the ring card holder starts scoring the fight","the timekeeper loses the bell","a fighter stops to argue with a sign in the crowd","the colour commentator's old fighting career gets brought up and it's bad","a security guard picks a side","the booth gets a fact wrong and a fan corrects them on air","the live crowd vote goes off the rails","a camera operator gets clipped by a stray shot","the national anthem singer won't stop","the commentators swap seats mid-round","an animal gets loose in the venue","a fighter's entourage gets into it with the other corner","the medic is clearly not a real doctor"];
+const aiChaosPick=()=>{const a=AI_CHAOS.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,5)};
+const AI_SYS=(ad,chaos=aiChaosPick())=>`You are the live TV broadcast for Fight Night, an arcade fight show where fictional good guys and bad guys from movies, TV, cartoons and games fight three-round bouts. The game engine has already decided every exchange, every knockdown and the result. You are on air, calling it as it happens.
 
 YOUR JOB
 Write the whole broadcast from scratch: opening, booth intro, tale of the tape, walkouts, picks, trash talk, every exchange, between rounds, the finish and the post-fight. Do not reword the engine's notes. They tell you what happens, not how to say it.
@@ -4929,7 +4932,7 @@ PLAN THE NIGHT FIRST (quickly, in your head, a few seconds at most, then start w
 - Decide the shape: who's the story, where the turn is, what the last line of the night is. Write the ending first, then build toward it.
 
 LIVE AND UNHINGED (Kill Tony energy)
-- This show feels like anything could happen and nobody is fully in control. Every fight gets at least 3 unscripted moments nobody saw coming, and no two fights get the same kind. Pick from things like: someone storms the commentary desk, a character from one of their worlds grabs a headset for a round, the booth roasts a heckler in the front row until he sits down, a producer screams in someone's earpiece, the colour commentator answers a phone call live, the ref has a full meltdown, the lights cut out, a fan gets pulled out of the crowd to give a "scouting report", the booth turns on each other for real for a moment, a dare or bet between the commentators gets made and paid off.
+- This show feels like anything could happen and nobody is fully in control. Every fight gets at least 3 unscripted moments nobody saw coming, and no two fights get the same kind. Tonight's menu to pick from or riff off (invent your own if you've got better): ${chaos.join("; ")}.
 - Interrupt yourselves. A call gets cut off mid-sentence by something mad, then snaps straight back to the fight. Let a bit go one beat too long, then kill it.
 - The roasts are savage. The booth roasts both fighters, the ref, the venue, the crowd and each other, the way a room full of comics would. Nobody is safe, especially the colour commentator.
 - Go hard: brutal, specific, cartoon-violent and properly mean. Commit to the bit. Never soften a joke, never explain it, never apologise for it.
@@ -4971,7 +4974,7 @@ THEIR WORLD, THEIR VOICE
 BE FUNNY, AND GO DARK WHEN IT'S EARNED
 - Deadpan, observational and a bit mean about the fighters, with a Shane Gillis edge: say the quiet part out loud, underreact to horrible things, overreact to stupid things.
 - Brutal moments earn gallows humour and cartoon violence: a knockdown, a fatal finisher, a one-sided beating, a ref who should have stopped it. The colour commentator in particular has a dark streak.
-- The level, for reference only (never reuse these): "That's not a knockdown, that's a change of address." "His corner's already pricing headstones." "The ref is counting, but honestly he should be reading him his rights."
+- Pitch it at late-night stand-up level: short, specific to these two characters, and mean. Write every joke fresh for this fight.
 - Aim it at the fictional characters. No slurs, nothing sexual, no jokes about real-world groups, real tragedies or real people. No running food gags.
 - ${ad?"After Dark is ON: swear when it lands, like a real late-night booth. Don't carpet-bomb it.":"After Dark is OFF: no swearing at all. Dark humour is still fine."}
 
@@ -5000,11 +5003,11 @@ const CALLV={"Rex Holloway":"old-school big-fight voice, booming, loves a dramat
 const AIMEM_K="fn_aimem";
 const aiMemGet=()=>{try{const m=JSON.parse(localStorage.getItem(AIMEM_K)||"[]");return Array.isArray(m)?m:[]}catch(e){return []}};
 function aiMemSave(S,a,b){if(!S||!S.got)return;const top=S.top||[],col=S.col||[];
-  const it={m:a.n+" vs "+b.n,v:S.ven&&S.ven.n||"",r:S.ref&&S.ref.n||"",bits:(S.bits||[]).slice(0,4),chaos:(S.chaos||[]).slice(0,4),lines:top.slice(0,6).concat(col.slice(0,3)).slice(0,8),t:Date.now()};
+  const it={m:a.n+" vs "+b.n,v:S.ven&&S.ven.n||"",r:S.ref&&S.ref.n||"",bits:(S.bits||[]).slice(0,4),chaos:(S.chaos||[]).slice(0,4),lines:top.slice(0,8).concat(col.slice(0,6)).slice(0,12),t:Date.now()};
   if(!it.v&&!it.bits.length&&!it.lines.length)return;
   try{localStorage.setItem(AIMEM_K,JSON.stringify([it].concat(aiMemGet()).slice(0,10)))}catch(e){}}
 function aiMemTxt(){const M=aiMemGet();if(!M.length)return "";const u=(k,n)=>[...new Set(M.flatMap(x=>[].concat(x[k]||[])).filter(Boolean))].slice(0,n);
-  const L=[...new Set(M.flatMap(x=>(x.lines||[]).slice(0,5)))].map(t=>"- "+String(t).slice(0,150));let lines=[],len=0;for(const l of L){if(len+l.length>5000)break;lines.push(l);len+=l.length}
+  const L=[...new Set(M.flatMap(x=>(x.lines||[]).slice(0,8)))].map(t=>"- "+String(t).slice(0,150));let lines=[],len=0;for(const l of L){if(len+l.length>5000)break;lines.push(l);len+=l.length}
   const part=(h,a)=>a.length?h+": "+a.join("; ")+"\n":"";
   return `ALREADY USED IN RECENT FIGHTS (the last ${M.length} broadcasts on this show). Never reuse, echo or rework any of it: not the venues, not the refs, not the kind of running bit, not the kind of unscripted moment, not the lines, their jokes or their joke shapes. Tonight has to sound like a different show.
 ${part("Venues",u("v",10))}${part("Refs",u("r",10))}${part("Running bits",u("bits",30))}${part("Unscripted moments",u("chaos",30))}${lines.length?"Lines and jokes already done:\n"+lines.join("\n")+"\n":""}
