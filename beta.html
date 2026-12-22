@@ -5804,7 +5804,16 @@ Warden Norton|Norton had the best accountant in America in a cell. He let him ha
 Steve Stifler|Stifler threw the best parties in town, and at every single one the most popular person there was his MOM. He still doesn't get why they keep coming back.`;
 /* ROAST PACK (Dec 2026): one bespoke burn per fighter, plus knockdown burns, booth spats, hecklers, ref roasts and eulogies */
 const BURNS={};for(const l of BURN_RAW.split("\n")){const k=l.indexOf("|");if(k>0)BURNS[l.slice(0,k)]=l.slice(k+1)}
-const burnOf=f=>f&&BURNS[f.n]||"";
+/* LEARNED BURNS: the best lines from AI fights go back into the standard booth. Kept on this device, and in the fight log
+   when the booth passcode is on it. Lines from After Dark fights only play with After Dark on */
+let LB={};try{LB=JSON.parse(localStorage.getItem("fn_lburn")||"{}")||{}}catch(e){}
+const lbAdd=(n,t,d)=>{const L=LB[n]=LB[n]||[];if(L.some(x=>x[0]===t))return;L.unshift([t,d?1:0]);LB[n]=L.slice(0,8)};
+const lbKeep=()=>{try{localStorage.setItem("fn_lburn",JSON.stringify(LB))}catch(e){}};
+const lbUsed={};
+const burnOf=f=>{if(!f)return "";const own=BURNS[f.n]||"",L=(LB[f.n]||[]).filter(x=>AD||!x[1]).map(x=>x[0]).concat(own||[]);if(L.length<2)return L[0]||"";
+  /* deal through them all before any repeat */
+  let u=lbUsed[f.n]=lbUsed[f.n]||[];let c=L.filter(t=>!u.includes(t));if(!c.length){const last=u[u.length-1];u=lbUsed[f.n]=[];c=L.filter(t=>t!==last)}
+  const t=c[Math.floor(Math.random()*c.length)];u.push(t);return t};
 /* play-by-play tees it up, colour swings */
 const CUE=[
  (k,f)=>`${k}, say something nice about ${f.n}.`,
@@ -6841,7 +6850,7 @@ DON'T
 - American English, the way sharp American comics talk: ass, guy, man, buddy, mom, parking lot, bar. No Australian or British slang (mate, bloke, arse, mum, nan, reckon, car park, telly, bin) unless a fighter really is Australian or British, and then only from that fighter. Never use em dashes or en dashes. Use commas, full stops, or "..." when someone gets cut off.`;
 const AI_FORM=(tag)=>`LINES, plain text only, one per line, nothing else:
 speaker|text       a normal line. Always a | after the speaker, never a colon
-speaker^TAG|text   a big non-event line with an on-screen tag, one of: ${AI_TAGS.join(", ")}. When the color commentator lands a burn that's funny with no other line around it, 40 to 160 characters, tag it ROAST: those get clipped for the short video. Don't write one just to have one.
+speaker^TAG|text   a big non-event line with an on-screen tag, one of: ${AI_TAGS.join(", ")}. When the color commentator lands a burn that's funny with no other line around it, 40 to 160 characters, tag it ROAST: those get clipped for the short video. Name the fighter in it. Don't write one just to have one.
 @ID|speaker|text   calls event ID from the notes (W1, X12)
 Speakers allowed: the two commentator names in full, Ring announcer, Ref, Crowd, the fighters' names (in their own voice; a silent fighter never speaks), Walkout, Result, Interview, Between rounds, Tale of the tape, Stats. Anyone else who grabs a headset or yells is heard through the booth or as Crowd.`;
 const AI_OPEN=(ad,tag)=>`You are the live TV broadcast for Fight Night, an arcade fight show where fictional characters from movies, TV, cartoons and games fight ${tag?"two against two, tagging in and out":"each other"} over three rounds. You're writing the OPENING only, from going live to just before the first bell. You are on air this second.
@@ -6963,7 +6972,7 @@ function aiStart(R,P){aiLast=null;
         Q.push({i,t});S.got++;heard.push(m[2]+"|"+t);if(t&&(e.who==="Result"||e.bt||/KNOCKDOWN|FINISHER/.test(e.tag||"")))S.top.push(t);continue}
       if(m=s.match(/^([^|^]+?)(?:\^([A-Z ]+))?\s*\|\s*(.+)$/)){let w=m[1].trim();const t=aiClean(m[3]);if(!t)continue;
         const w0=w;w=talk(w);if(!w||sil.has(w)){S.miss.push(s);continue}
-        const tg=m[2]&&AI_TAGS.includes(m[2].trim())?m[2].trim():"";const as=duo(w0,w);Q.push({e:as?{who:w,as,t,tag:tg}:{who:w,t,tag:tg}});S.got++;heard.push(w+(tg?"^"+tg:"")+"|"+t);if(tg)S.top.push(t);else if(w===p.kn&&t.length>45)S.col.push(t)}
+        const tg=m[2]&&AI_TAGS.includes(m[2].trim())?m[2].trim():"";const as=duo(w0,w);Q.push({e:as?{who:w,as,t,tag:tg}:{who:w,t,tag:tg}});S.got++;heard.push(w+(tg?"^"+tg:"")+"|"+t);if(tg==="ROAST"&&w===p.kn)(S.roasts=S.roasts||[]).push(t);if(tg)S.top.push(t);else if(w===p.kn&&t.length>45)S.col.push(t)}
       if(Q.length===got0)S.miss.push(s)}}};
   /* one request to Claude, streamed line by line */
   const ask=async(o,feed,sig)=>{
@@ -7067,7 +7076,7 @@ async function fight(pair,label){
   last=`FIGHT NIGHT: ${a.n} vs ${b.n} at ${R.ven.n}. ${w.n} wins by ${fmtF(f)}${when}.${cards?" Cards: "+cards.join(", ")+".":""}${upset?" Huge upset!":""}${pk?(pk.ok?" Called it.":" Got my pick wrong."):""}`;
   st[w.side==="V"?"v":"h"]++;if(upset)st.u++;record(w,l);
   st.hist.unshift({a:a.n,b:b.n,w:w.n,f}); st.hist=st.hist.slice(0,5);save();board();
-  lastFin={w,l,f,r:R.post?R.post.r:0};post=R.post;savePost(post);$("mkrow").hidden=false;
+  lastFin={w,l,f,r:R.post?R.post.r:0};post=R.post;savePost(post);logFight([a,b],{w:w.n,f});$("mkrow").hidden=false;
   fighting=false;busy=false;if(pair&&WS)wsAfter(w,l);else if(pair)tAfter(w);else $("go").textContent="FIGHT!";
 }
 
@@ -7607,7 +7616,7 @@ async function tagRun(){
   st[heroWins?"h":"v"]++;if(upset)st.u++;
   st.rec=st.rec||{};for(const w of W.mem)(st.rec[w.n]=st.rec[w.n]||[0,0])[0]++;for(const l of L.mem)(st.rec[l.n]=st.rec[l.n]||[0,0])[1]++;
   st.hist.unshift({a:A[0].n+" & "+A[1].n,b:B[0].n+" & "+B[1].n,w:W.mem[0].n+" & "+W.mem[1].n,f});st.hist=st.hist.slice(0,5);save();board();
-  lastFin=null;post=R.post;savePost(post);$("mkrow").hidden=false;
+  lastFin=null;post=R.post;savePost(post);logFight([...tH,...tV],{w:R.W.n,f:R.f});$("mkrow").hidden=false;
   fighting=false;busy=false;$("go").textContent="FIGHT!";
 }
 function setMode(t,quiet){
@@ -7694,6 +7703,21 @@ $("cp").addEventListener("click",async()=>{
   setTimeout(()=>b.textContent="Copy result",1500)});
 /* the whole fight as plain text, one line each, straight from Ringside */
 const transcript=()=>[...$("log").children].filter(li=>!li.classList.contains("empty")).map(li=>{const w=li.querySelector(".who");if(!w)return "\n"+li.textContent;const g=w.querySelector(".tg");return w.firstChild.textContent+(g?" ["+g.textContent+"]":"")+": "+w.nextElementSibling.textContent}).join("\n").trim()+(aiLast&&aiLast.miss.length?"\n\n[CHECK] "+aiLast.miss.length+" AI line"+(aiLast.miss.length>1?"s":"")+" couldn't be used:\n"+aiLast.miss.slice(0,6).join("\n"):"");
+/* FIGHT LOG: every AI fight's transcript is kept so the standard booth can learn from it. No AI involved, so it's free */
+const LOG_URL="https://skxiumrqinvpauwkljwn.supabase.co/functions/v1/fight-log";
+const logAsk=b=>fetch(LOG_URL,{method:"POST",headers:{"content-type":"application/json","x-fn-pass":aiPass()},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+const logQ=()=>{try{const q=JSON.parse(localStorage.getItem("fn_logq")||"[]");return Array.isArray(q)?q:[]}catch(e){return []}},logPut=q=>{try{localStorage.setItem("fn_logq",JSON.stringify(q.slice(-6)))}catch(e){}};
+let logBusy=false;
+async function logSend(){if(logBusy||inArt()||!aiPass())return;logBusy=true;try{for(let q=logQ();q.length;q=logQ()){await logAsk({do:"save",fight:q[0]}).catch(e=>{if(e.message!=="400")throw e});logPut(logQ().filter(x=>x.id!==q[0].id))}}catch(e){console.log("Fight log will retry:",e&&e.message)}logBusy=false}
+function logFight(P,o){const S=aiLast;if(!S||S.got<12)return;const burns=[],seen=new Set(),add=(n,t)=>{if(n&&t&&t.length>40&&t.length<230&&!seen.has(t)){seen.add(t);burns.push([n,t]);lbAdd(n,t,AD)}};
+  /* CARD burns are written about one fighter. A ROAST only counts if it names exactly one fighter, so it still makes sense on another night */
+  for(const f of P)add(f.n,S.card[f.n]);
+  const names=f=>[f.n,f.sn].concat(f.n.split(/ and | & /)).filter(x=>x&&x.length>2);
+  for(const t of S.roasts||[]){const hit=P.filter(f=>names(f).some(n=>t.toLowerCase().includes(n.toLowerCase())));if(hit.length===1)add(hit[0].n,t)}
+  if(burns.length)lbKeep();
+  const p=post||{};logPut(logQ().concat({id:p.sid||Date.now().toString(36),fighters:P.map(f=>f.n),winner:o.w,how:o.f,round:p.r||0,label:p.label||"",play:p.cn||"",color:p.kn||"",dark:AD,chaos:CH,skipped:!!S.skipped,dropped:S.miss.length,transcript:transcript(),burns}));logSend()}
+/* on load: send anything that didn't get through, and pick up burns learned on other devices */
+setTimeout(()=>{if(inArt()||!aiPass())return;logSend();logAsk({do:"burns"}).then(j=>{for(const [n,t,d] of (j.burns||[]).reverse())lbAdd(n,t,d);lbKeep()}).catch(()=>{})},2500);
 $("trs").addEventListener("click",async()=>{const b=$("trs"),t0=transcript(),t=t0&&`[SETTINGS] After Dark ${AD?"ON":"OFF"}, Chaos ${["Normal","Wild","Deathmatch"][CH]||"Normal"}, AI booth ${aiLast?"ON":"OFF"}${aiLast&&aiLast.skipped?", SKIPPED partway":""}\n\n${t0}`;
   try{await navigator.clipboard.writeText(t);b.textContent=t?"Copied":"No fight yet"}catch(e){b.textContent="Copy blocked"}
   setTimeout(()=>b.textContent="Copy transcript",1800)});
