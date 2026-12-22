@@ -4840,6 +4840,19 @@ const FIN={
   (w,l)=>`${l.n} just hit the ref with a chair! DISQUALIFIED!`,
   (w,l)=>`${l.n} bites ${w.n}! The ref has no choice! DISQUALIFIED!`,
   (w,l)=>`${l.n} drags in a bag of illegal gadgets and gets caught red-handed. DISQUALIFIED!`]};
+/* one fight, one finish: when the finisher has already landed, the result line is what it left behind, not another knockout */
+const FINLAND=[
+ (w,l)=>`${l.n} is OUT! Flat on the canvas, and nobody's asking for a count!`,
+ (w,l)=>`${l.n} isn't moving! The ref doesn't bother counting. That's a KNOCKOUT!`,
+ (w,l)=>`One arm twitches. That's all ${l.n} has left. It's OVER!`,
+ (w,l)=>`${l.n} is out cold! ${w.n} is already walking away!`,
+ (w,l)=>`The ref looks at ${l.n}, looks at the doctor, and calls it. KNOCKOUT!`,
+ (w,l)=>`Nobody home! ${l.n} is staring at the lights, and ${w.n} has the win!`,
+ (w,l)=>`${l.n} landed in a shape people don't make. Wave it off, it's DONE!`,
+ (w,l)=>`Count to ten, count to a thousand. ${l.n} is not getting up!`,
+ (w,l)=>`The whole building goes quiet, then it goes nuts. ${l.n} is OUT!`,
+ (w,l)=>`${l.n} is asleep, and ${w.n} didn't even wait to check. KNOCKOUT!`];
+const finPool=(f,E)=>!E.some(e=>e.tag==="FINISHER")?FIN[f]:f==="KNOCKOUT"?FINLAND:f==="TKO"?FIN.TKO.filter(x=>!/unloads/.test(String(x))):FIN[f];
 const UPSET=[
  (w,l)=>`UPSET OF THE YEAR! Power ${w.p} beats power ${l.p}! The bookies are crying into their calculators!`,
  (w,l)=>`NOBODY saw that coming! ${w.n} was the underdog by ${l.p-w.p} power and it did not matter one bit!`,
@@ -7097,7 +7110,7 @@ const BIBLE={
  "Nigel Thorne":"Talks: smug, British, polished cruelty, pretends to be kind then twists the knife, very proper. Tics: 'I'm not laughing at them, I'm laughing near them', 'oh dear', 'no it isn't', legal disclaimers on his own insults. Obsessions: being right, class, other people's failures, his own reputation. Grudges: Americans, Australians, the color commentator next to him, whoever it is. Backstory: flew in from London to be smug at you in person, was dropped from a panel show for 'tone'. Laughs at: humiliation, politely. Loses it: when someone is ruder than him and better at it.",
  "Jamie Whitcomb":"Talks: polite, gentle, earnest, apologetic, then shockingly dark when overwhelmed, writes thank you notes to punches. Tics: 'oh my goodness', apologizing on behalf of fighters, handwritten notes. Obsessions: manners, fairness, his sheltered childhood. Grudges: the boy who pushed him at recess, and he'll tell you about it. Backstory: was a very polite child and is now a very polite adult at a cage fight, came on a work dare and never left. Laughs at: violence, guiltily, he's never felt so alive. Loses it: rudeness to the ref.",
  "Neecy Washington":"Talks: loud, warm, big opinions, talks to the fighters directly like they can hear her, swings between hyping and scolding. Tics: 'OOOH', 'BABY', 'you owe me money?', 'I'm not supposed to stand up but'. Obsessions: who looks good, who's lying, her girls group chat. Grudges: anybody who wastes her time, the security guard who told her to sit. Backstory: brought something for everybody and a lot of opinions, runs the group chat for the whole section. Laughs at: drama, someone getting told. Loses it: the emotional moments. Up, down, up.",
- "Lou Pinkerton":"Talks: soft, gentle country man, worried for everybody, wholesome advice that accidentally becomes dark. Tics: 'oh dear', 'that's okay', lakes, peace and quiet, practical first aid tips. Obsessions: everyone being okay, quiet places, his town. Grudges: none, except a loud neighbor. Backstory: a very gentle man from a very quiet town, here by mistake, came for a fishing expo in the wrong building. Laughs at: almost nothing, he flinches. Loses it: when someone is hurt badly. He gets weirdly fierce about safety.",
+ "Lou Pinkerton":"Talks: soft, gentle country man, worried for everybody, wholesome advice that accidentally becomes dark. Tics: 'oh dear', 'that's okay', lakes, peace and quiet, practical first aid tips. Obsessions: everyone being okay, quiet places, his town. Grudges: none he'll admit to, which is worrying. Backstory: a very gentle man from a very quiet town, here by mistake, came for a fishing expo in the wrong building. Laughs at: almost nothing, he flinches. Loses it: when someone is hurt badly. He gets weirdly fierce about safety.",
  "Wendell Booker":"Talks: confident, sharp, social commentary, sorts everything into two kinds, every observation lands as a rule of life. Tics: 'there's two kinds of people', 'ask anybody with a mortgage', 'that's the list'. Obsessions: how people really are, money, excuses, what separates winners from losers. Grudges: dreamers with no plan, people who say 'it is what it is'. Backstory: sees two kinds of everything, started as a bus driver and learned everything about people from the back seat. Laughs at: someone exposed by their own excuse. Loses it: when someone says 'I'm just being real'."
 };
 const CLASH={
@@ -7109,7 +7122,7 @@ const CLASH={
 };
 const pickK=C=>{const l=CLASH[C.n];if(l&&chance(.75)){const c=COLOUR.filter(k=>l.includes(k.n));if(c.length)return rnd(c)}return rnd(COLOUR)};
 const aiBooth=p=>{const c=BIBLE[p.cn],k=BIBLE[p.kn];if(!c&&!k)return "";
-  return `\nVOICE SHEETS FOR TONIGHT'S BOOTH (every line should sound so much like its speaker you'd know who said it with the name covered)\n${c?"- "+p.cn+" (play-by-play): "+c+"\n":""}${k?"- "+p.kn+" (colour): "+k+"\n":""}These two clash. Find the friction between their sheets and work it all night: a running argument, needling, a grudge that surfaces, and at least one moment where one of them properly loses it.`};
+  return `\nVOICE SHEETS FOR TONIGHT'S BOOTH (every line should sound so much like its speaker you'd know who said it with the name covered)\n${c?"- "+p.cn+" (play-by-play): "+c+"\n":""}${k?"- "+p.kn+" (colour): "+k+"\n":""}These two clash. Find the friction between their sheets and work it all night: a running argument, needling, a grudge that surfaces, and at least one moment where one of them properly loses it. The sheets are who they are, not a list of jokes: a backstory detail comes up once a night at most, from a new angle, and a dark hint about somebody's past never gets the same set-up twice from show to show. Lou has already done his loud neighbor and what's in his tackle box, so both are retired.`};
 function buildFight(a,b,label){
   used.clear();FID++;
   const E=[],C=rnd(CALLERS),K=pickK(C),ven=rnd(VENUES),ref=rnd(REFS);
@@ -7252,7 +7265,7 @@ function buildFight(a,b,label){
     if(F[1-end.w].hp>F[end.w].hp+12)fin=say(cn,pt(ROBBED)(w,l));
     else fin=say(cn,pt(f==="SPLIT DECISION"?VSPLIT:f==="MAJORITY DECISION"?VMAJ:VUNAN)(w,l));
   }else{
-    fin=say("Result",pt(FIN[f])(w,l),{hp:end.w===0?[F[0].hp,0]:[0,F[1].hp]});
+    fin=say("Result",pt(finPool(f,E))(w,l),{hp:end.w===0?[F[0].hp,0]:[0,F[1].hp]});
     if(f==="KNOCKOUT")say("Ref",pt(WAVE)(ref));
     const rt=end.r===3?"in the third and final round":"in round "+end.r;
     say(RA,f==="FORFEIT"?(chance(.5)?`Ladies and gentlemen, ${l.n} has thrown in the towel ${rt}. Your winner by forfeit... ${w.n}!`:`The towel is in ${rt}! ${ps(l)} corner has seen enough. Your winner by forfeit... ${w.n}!`):pt(STOPA)(ref.n,rt,fmtF(f),w.n,"winner"));
@@ -7488,7 +7501,7 @@ function aiScript(R,P){
     if(h&&(fought||e.who==="Result")){const id="X"+(++X);A.set(id,i);const d=hp.map((v,k)=>v-(h[k]==null?v:h[k])),dm=Math.max(...d),tgt=dm>0?P[d.indexOf(dm)]:null;hp=h.slice();
       const by=e.bt?(e.c||[])[0]:tgt?(e.c&&e.c.includes(tgt)?e.c.find(z=>z!==tgt):P.find(z=>sd(z)!==sd(tgt))):null;
       const notes=[];for(let j=i+1;j<R.E.length&&notes.length<3;j++){const n=R.E[j];if(n.hp||n.cls||n.who==="Walkout")break;if(!n.rp&&(n.who==="Ref"||/KNOCKDOWN|STOPPED|THE REF|BACK UP|ELIMINATED|2 ON 1/.test(n.tag||"")))notes.push(n.t)}
-      ev.push(`${id} | ${e.who==="Result"?"RESULT, speaker Result":e.bt?"FRIENDLY FIRE, hits own partner":(e.tag||"EXCHANGE")} | ${tgt&&by?`${by.n} on ${tgt.n}, ${dm} damage`:"no damage"} | HP ${P.map((f,k)=>`${f.sn||f.n} ${h[k]}`).join(", ")} | what happens: ${e.t}${notes.length?" | then: "+notes.join(" / "):""}`);return}
+      ev.push(`${id} | ${e.who==="Result"?"RESULT, speaker Result":e.bt?"FRIENDLY FIRE, hits own partner":(e.tag||"EXCHANGE")} | ${tgt&&by?`${by.n} on ${tgt.n}, ${dm} damage`:"no damage"} | HP ${P.map((f,k)=>`${f.sn||f.n} ${h[k]}`).join(", ")} | what happens: ${e.t}${notes.length?" | then: "+notes.join(" / "):""}${e.who==="Result"&&/KNOCKOUT|TKO/.test(R.f)&&R.E.slice(0,i).some(z=>z.tag==="FINISHER")?" | ONE FINISH: this carries straight on from the event before it. Show what that blow left behind. No new attack, no second knockout, and nobody yells that it's over until this line":""}`);return}
     if(e.who==="Tournament"||e.who==="Winner Stays"||(fought&&e.who==="Ring announcer"))ev.push(`LOCKED | ${e.who} reads: ${e.t}`)});
   const lim=aiBudget(ev,tag),feud=aiFeud(P);
   const tape=(R.E.find(e=>e.who==="Tale of the tape")||{}).t||"",kp=p.kp?`${p.kn} picks ${p.kp} (${p.kpc>=70?"a heavy favorite":p.kpc>=55?"a slight favorite":p.kpc>=45?"a coin flip":"a long shot"}).`:"",W=R.w||R.W,L=R.l||R.L,sides=tag?[p.a.n,p.b.n]:[P[0].n,P[1].n];
@@ -8110,7 +8123,7 @@ function buildTag(A,B){
     else fin=say(cn,f==="SPLIT DECISION"?pt([`Split decision. Could've gone either way, and one judge clearly thought it did.`,`Split decision! Two judges for ${W.n}. The third one wants a word with them.`,`Two to one for ${W.n}. ${L.n} will be filing a complaint.`]):f==="MAJORITY DECISION"?pt([`Majority decision. One judge had it even. The other two saw ${W.n}.`,`Majority decision to ${W.n}. One card level, two going their way.`]):pt([`No complaints there. ${W.n} were the better team on the night.`,`Unanimous. ${W.n} worked together better and it showed.`,`All three judges agree. ${W.n}, no arguments.`,`Clean sweep on the cards for ${W.n}. That's teamwork.`]));
   }else{
     const by=P[end.by],lo=P[end.who];
-    fin=say("Result",pt(FIN[f])(by,lo),{h4:fh,act:[-1,-1]});
+    fin=say("Result",pt(finPool(f,E))(by,lo),{h4:fh,act:[-1,-1]});
     if(f==="KNOCKOUT")say("Ref",pt(WAVE)(ref));
     say(RA,`Ladies and gentlemen, with both members of ${L.n} out of action, referee ${ref.n} stops it ${end.r===3?"in the third and final round":"in round "+end.r}. Your winners by ${fmtF(f)}... ${W.n}!`);
   }
