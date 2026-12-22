@@ -5181,7 +5181,7 @@ const FLAG=[
  f=>`Here's my tip. If ${f.w} turns up, ${f.n} falls apart.`,
  f=>`Quietly, this whole fight might hinge on ${f.w}. ${f.n} has never handled it.`,
  f=>`I've done my homework. ${f.w}. That's where ${f.n} cracks.`,
- f=>`If I was in the other corner, I'd be screaming one thing: ${f.w}.`,
+ f=>`If I had to fight ${f.n}, I'd go straight for the sore spot: ${f.w}.`,
  f=>`${f.n} is tough, sure. Show them ${f.w} and watch what happens.`];
 const CALLED=[
  (x,y)=>`There it is. I told you: ${y.w}. Called it.`,
@@ -7410,7 +7410,7 @@ const AI_OPEN=(ad,tag)=>`You are the live TV broadcast for Fight Night, an arcad
 ${AI_VOICE(ad,tag)}
 
 THE OPENING
-- Your first four lines must be exactly: VENUE|name|one line on what makes it special, then REF|name|one line on who they are, then BITS|2 small things you're planting tonight, split by ; then CHAOS|2 things that will go wrong tonight, split by ;. Invent a fresh venue and ref that suit this matchup. Write them fast.
+- Your first four lines must be exactly: VENUE|name|one line on what makes it special, then REF|name|one line on who they are, then BITS|2 small things you're planting tonight, split by ; then CHAOS|2 things that will go wrong tonight, split by ;. Invent a fresh venue and ref that suit this matchup. Write them fast. Viewers never see or hear those four lines, so say what matters out loud: the ref gets named on air before the bell, and so does anything odd about tonight (why a commentator is here, what's in the box, who's in row one).
 - Then get into it: the booth already mid-conversation, a proper welcome from the ring announcer, the walkouts, one ugly exchange of trash talk between the fighters where both draw blood, a burn if one of them walks into it, a pick from the color commentator that they'll have to live with, and the ref setting the rules. In any order that feels alive. Start tonight's kind of night here.
 - Call every W event once, speaker Walkout, starting with the exact name the note starts with. Don't call or hint at anything that happens after the bell. Never hint who wins.
 - 20 to 26 lines, never more. Stop right before the bell.
@@ -7433,6 +7433,8 @@ HARD RULES
 - Every X event is called exactly once, in order, by a commentator (or "Result" if the note says RESULT).${open?" Call every W event once too, speaker Walkout, starting with the exact name the note starts with.":""}
 - Never change what happens: who hits whom, knockdowns, counts, tags, eliminations, the method, the round, the result. The scorecards and official announcement are read by the engine at LOCKED, so don't write your own.
 - Call it at the venue and with the ref already named${open?" by you":" in the opening"}, even if the notes use others.
+- Never call back to something the viewers were never told. If it isn't in the opening, set it up in a line first, then pay it off.
+- Injuries stick: a broken jaw keeps mumbling, a blind eye stays blind.
 - Never over 40 words in a line.
 
 ${open?`THE OPENING
@@ -7564,7 +7566,7 @@ function aiStart(R,P){aiLast=null;
       if(m=s.match(/^(VENUE|REF)\s*\|\s*([^|]{2,60}?)\s*\|\s*(.*)$/i)){heard.push(s);const nm=aiClean(m[2]).replace(/[.!]$/,"");if(nm){if(/^v/i.test(m[1]))S.ven={n:nm,d:aiClean(m[3])};else S.ref={n:nm,d:aiClean(m[3])}}continue}
       if(m=s.match(/^@\s*([WX]\d+)\s*\|\s*([^|]+?)\s*\|\s*(.+)$/)){const id=m[1].toUpperCase(),i=A.get(id);if(i==null||stage==="open"&&id[0]!=="W")continue;const e=R.E[i];let t=aiClean(m[3]);
         if(e.who==="Walkout"){const f=P.find(f=>e.t.startsWith(f.n));if(f&&t&&!t.startsWith(f.n))t=t.toLowerCase().startsWith(f.n.toLowerCase())?f.n+t.slice(f.n.length):f.n+"! "+t}
-        Q.push({i,t});S.got++;heard.push(m[2]+"|"+t);if(e.who==="Result")S.over=true;if(t&&(e.who==="Result"||e.bt||/KNOCKDOWN|FINISHER/.test(e.tag||"")))S.top.push(t);continue}
+        const cw=e.who==="Result"||e.who==="Walkout"?"":talk(m[2]);Q.push({i,t,w:cw===p.cn||cw===p.kn?cw:""});S.got++;heard.push(m[2]+"|"+t);if(stage==="open"&&S.w1==null)S.w1=heard.length-1;if(e.who==="Result")S.over=true;if(t&&(e.who==="Result"||e.bt||/KNOCKDOWN|FINISHER/.test(e.tag||"")))S.top.push(t);continue}
       if(m=s.match(/^([^|^]+?)(?:\^([A-Z ]+))?\s*\|\s*(.+)$/)){let w=m[1].trim();const t=aiClean(m[3]);if(!t)continue;
         const w0=w;w=talk(w);const g=w?"":guest(w0);if(g)w="Crowd";if(!w||sil.has(w)){S.miss.push(s);continue}
         const tg=m[2]&&AI_TAGS.includes(m[2].trim())?m[2].trim():"";const as=g||duo(w0,w);Q.push({e:as?{who:w,as,t,tag:tg}:{who:w,t,tag:tg}});S.got++;heard.push((g||w)+(tg?"^"+tg:"")+"|"+t);if(tg==="ROAST"&&w===p.kn)(S.roasts=S.roasts||[]).push(t);if(tg)S.top.push(t);else if(w===p.kn&&t.length>45)S.col.push(t)}
@@ -7597,10 +7599,12 @@ function aiStart(R,P){aiLast=null;
   (async()=>{try{
     /* the opener starts talking in a second or two. The main booth is told what was said and writes the fight while the opening plays */
     const said=[];let ok=false;
+    /* the built-in booth had to open the show: Claude's lines before the first walkout never aired, so don't let it call back to them */
+    const onAir=()=>{if(!S.filled)return said;const n=S.w1==null?said.length:S.w1;return said.slice(0,n).filter(l=>/^(VENUE|REF)\s*\|/i.test(l)).concat(S.filled,said.slice(n))};
     try{await ask(J.open,feeder("open",said),ac.signal);ok=S.got>=6}catch(e){if(ac.signal.aborted||e.code===401)throw e;ok=S.got>=6;console.log("AI opener:",e&&e.message)}
     /* the fight itself is the expensive part, so it waits for the bell */
     while(S.wait&&!ac.signal.aborted)await new Promise(r=>setTimeout(r,120));if(ac.signal.aborted)throw new DOMException("changed matchup","AbortError");
-    const fd=feeder("main",[]),job=Object.assign(J.main(ok?said.join("\n"):""),rid?{id:rid}:{}),fm=(f,z)=>{if(!S.main&&f.includes("|"))S.main=true;fd(f,z)};
+    const fd=feeder("main",[]),job=Object.assign(J.main(ok?onAir().join("\n"):""),rid?{id:rid}:{}),fm=(f,z)=>{if(!S.main&&f.includes("|"))S.main=true;fd(f,z)};
     try{await ask(job,fm,mc.signal)}catch(e){if(!rid||ac.signal.aborted||e.code>99||e.message==="api")throw e;/* a hang-up has code 20, a refused request has its http status */console.log("AI booth lost the connection, fetching the saved ending:",e.message);
       if(!await rest(fd)){S.saving=false;aiNote("");await ask(job,fm,ac.signal)}}
   }catch(e){S.fail=true;if(e&&e.name!=="AbortError"&&!ac.signal.aborted){console.log("AI booth fell back:",e&&e.message);aiNote(S.over?"The connection dropped right at the end, so the app picked the highlight itself. Keep the app open while a fight plays.":e.note||"AI booth dropped out ("+String(e&&e.message||e).slice(0,80)+"). Built-in booth finished the fight.")}}S.done=true})();
@@ -7612,7 +7616,7 @@ function aiStart(R,P){aiLast=null;
 }
 /* plays the AI broadcast. Engine lines (rounds, locked announcements, missed events) slot in where they belong */
 async function aiPlay(AI,R,P,show){
-  const E=R.E,done=new Set(),sw=new Map(),free=[];let pos=0,rnd=0,hp=[100,100];
+  const E=R.E,done=new Set(),sw=new Map(),sww=new Map(),free=[];let pos=0,rnd=0,hp=[100,100];
   const req=i=>{const e=E[i];return AI.anc.has(i)||e.cls==="rd"||e.who==="Tournament"||e.who==="Winner Stays"||(i>E.findIndex(x=>x.cls==="rd")&&E.findIndex(x=>x.cls==="rd")>-1&&e.who==="Ring announcer")};
   const v0=R.ven&&R.ven.n,r0=R.ref&&R.ref.n;let swapped=0;
   const swapVR=()=>{const said=n=>[...done].some(i=>E[i].t.includes(n));if(AI.ven&&v0&&!(swapped&1)&&!said(v0)){swapped|=1;R.ven=Object.assign({},R.ven,{n:AI.ven.n});if(R.post)R.post.ven=AI.ven.n}
@@ -7625,11 +7629,11 @@ async function aiPlay(AI,R,P,show){
   const after=async i=>{for(let k=i+1;k<E.length&&!AI.anc.has(k)&&E[k].cls!=="rd";k++)if(req(k)){await playLocal(k);pos=k+1}};
   for(let k=0;k<E.length&&!AI.anc.has(k);k++)if(E[k].who==="Tournament"||E[k].who==="Winner Stays")await playLocal(k);
   /* give Claude a few seconds to name tonight's venue and ref, so the show opens in the right place */
-  if(!AI.ven&&!AI.done){const rn=$("rnd"),o1=rn.textContent,t0=Date.now();rn.textContent="Booth warming up";while(!AI.ven&&!AI.done&&!skip&&Date.now()-t0<9000)await new Promise(r=>setTimeout(r,120));rn.textContent=o1}
+  if(!AI.Q.length&&!AI.done){const rn=$("rnd"),o1=rn.textContent,t0=Date.now();rn.textContent="Booth warming up";while(!AI.Q.length&&!AI.done&&!skip&&Date.now()-t0<12000)await new Promise(r=>setTimeout(r,120));rn.textContent=o1}
   /* no dead air: if Claude hasn't reached the walkouts yet, the local booth opens the show, then Claude takes over */
   const firstA=Math.min(...AI.anc),hasA=()=>AI.Q.some(q=>q.i!=null);let filled=0;
   while(!skip&&!hasA()&&!(AI.done&&AI.fail)){let k=pos;while(k<firstA&&(done.has(k)||req(k)))k++;if(k>=firstA)break;
-    if(AI.Q.length&&!filled)break;await upTo(k);await playLocal(k);pos=k+1;filled++}
+    if(AI.Q.length&&!filled)break;AI.filled=AI.filled||[];AI.filled.push(E[k].who+"|"+fixVR(E[k].t));filled++;await upTo(k);await playLocal(k);pos=k+1}
   if(filled)while(AI.Q.length&&AI.Q[0].e)AI.Q.shift();
   let warm=true,dropPre=filled>0;
   for(;;){if(skip){AI.skipped=true;if(!AI.Q.length)break}
@@ -7637,7 +7641,7 @@ async function aiPlay(AI,R,P,show){
       const ok=await AI.next(warm||!AI.main?30000:14000);if(!ok&&!AI.done&&!skip)aiNote(warm?"AI booth didn't start in time. Built-in booth ran this one.":"AI booth went quiet for 12 seconds. Built-in booth finished the fight.");if(warm){rn.textContent=o1;if(tv&&tv.textContent==="Booth warming up")tv.textContent=o2}warm=false;if(!ok)break}
     if(!AI.Q.length)break;warm=false;const q=AI.Q.shift();
     if(q.rd){const k=E.findIndex((e,x)=>x>=pos&&e.cls==="rd"&&+(e.t.match(/\d/)||[0])[0]===q.rd);if(k>-1){await upTo(k);await playLocal(k);pos=k+1}continue}
-    if(q.i!=null){if(done.has(q.i)||q.i<pos)continue;await upTo(q.i);const e=E[q.i];if(q.t&&q.t!==e.t){sw.set(e.t,q.t);e.t=q.t}await playLocal(q.i);pos=q.i+1;await after(q.i);continue}
+    if(q.i!=null){if(done.has(q.i)||q.i<pos)continue;await upTo(q.i);const e=E[q.i];if(q.w)e.who=q.w;if(q.t&&q.t!==e.t){sw.set(e.t,q.t);if(q.w)sww.set(q.t,q.w);e.t=q.t}await playLocal(q.i);pos=q.i+1;await after(q.i);continue}
     if(dropPre&&q.e&&!done.has(firstA))continue;dropPre=false;
     const e=q.e;e.hp=null;if(rnd)free.push({r:rnd,e,hp:hp.slice()});await show(e)}
   /* anything still owed (stall, failure, skip): finish with the engine's own lines from where Claude got to */
@@ -7648,7 +7652,7 @@ async function aiPlay(AI,R,P,show){
   if(!skip)aiMemSave(AI,P);
   /* posts and videos: swap in Claude's calls, drop booth lines that never aired, add Claude's best extras */
   const P0=R.post;if(P0&&AI.got){const s2=t=>sw.get(t)||t,aired=new Set([...done].map(i=>E[i].t));
-    for(const pr of P0.rounds||[]){pr.lines=pr.lines.map(l=>Object.assign(l,{t:s2(l.t)})).filter(l=>aired.has(l.t)||sw.has(l.t));
+    for(const pr of P0.rounds||[]){pr.lines=pr.lines.map(l=>{const t=s2(l.t);return Object.assign(l,{t,who:sww.get(t)||l.who})}).filter(l=>aired.has(l.t)||sw.has(l.t));
       for(const f of free)if(f.r===pr.r&&f.e.who!==P0.cn&&f.e.t.length<190)pr.lines.push({t:f.e.t,s:(f.e.tag==="ROAST"?30:f.e.tag?9:6)+Math.random()*3,tag:f.e.tag||(f.e.who===P0.kn?"THE BOOTH":f.e.who==="Crowd"?"CROWD":P.some(z=>z.n===f.e.who)?"TRASH TALK":"MEANWHILE"),i:pr.lines.length,who:f.e.who,hp:f.hp})}
     P0.fin=s2(P0.fin);P0.loseT=s2(P0.loseT);P0.story=s2(P0.story);P0.ai=1;P0.rc=AI.card;if(AI.clip&&AI.clip.L.length>2)P0.clip=AI.clip}
 }
