@@ -3738,7 +3738,7 @@ const COLOUR=[
    (x,y)=>`${y.n} needs to party more! You can't fight scared! You gotta fight like it's two in the morning at a wedding!`,
    (x,y)=>`Somebody's gonna have to physically stop me from getting in that ring. Please. I'm serious. Somebody grab me. [[I'm so fuckin' drunk|I'm so excited]].`,
    (x,y)=>`My doctor said lay off the beers. So I switched to [[tequila|shandies]]. Feeling GREAT. ${x.n} is feeling GREAT. Everybody's GREAT!`],
-  kd:[(x,y)=>`OHHHHH! CHUG! CHUG! CHUG! Wait, is ${y.n} okay? Okay, CHUG!`,(x,y)=>`That's a man who's gonna wake up tomorrow and go "what happened?" I know that feeling, buddy. I know it well.`,(x,y)=>`DOWN! I just spilled my beer on a stranger! Worth it! [[Sorry, mate! Not sorry!|Sorry, mate!]]`],
+  kd:[(x,y)=>`OHHHHH! CHUG! CHUG! CHUG! Wait, is ${y.n} okay? Okay, CHUG!`,(x,y)=>`That's somebody who's gonna wake up tomorrow and go "what happened?" I know that feeling, buddy. I know it well.`,(x,y)=>`DOWN! I just spilled my beer on a stranger! Worth it! [[Sorry, mate! Not sorry!|Sorry, mate!]]`],
   right:p=>`${p.n}! I KNEW IT! Shots! Everybody! Doesn't matter if you're working!`,wrong:p=>`I had ${p.n}? Did I? I don't remember. I'm gonna go ahead and say I had the other one. [[I don't remember my own fuckin' name|I don't remember much]].`},
  {n:"Beau Thibodeaux",ad:[(x,y)=>`${y.n} just got hit so hard they're gonna wake up speaking Cajun French. Ain't nobody gonna understand a damn word.`,(x,y)=>`That's an ass-whuppin' you could sell tickets to. In fact somebody did. That's why we're all here.`,(x,y)=>`Boy, ${y.n} dumber than a bag of hammers that failed hammer school. And them hammers was slow.`,(x,y)=>`My granddaddy wrestled a gator for a pickup truck. Lost an arm. Kept the truck. ${y.n} ain't got that dog in 'em. Ain't got shit.`],intro:"Beau Thibodeaux, from deep in the bayou, where he says they settle disputes with gators",
   pick:(p,o)=>`I'm taking ${p.n}. ${o.n} got a look about 'em like a possum that found the good trash. Can't trust that.`,
@@ -4267,7 +4267,7 @@ const WEAK=[
  (x,y)=>`Out of nowhere: ${y.w}. ${y.n} completely falls apart and ${x.n} pounces!`,
  (x,y)=>`${y.n} was cruising. Then this: ${y.w}. Now it's a whole different fight.`,
  (x,y)=>`${x.n} has found the cheat code. ${y.w}. ${y.n} has no answer for it.`,
- (x,y)=>`${x.n} goes after the soft spot, ${y.w}, and ${y.n} loses focus for one second. ${x.n} only needed half of one.`,
+ (x,y)=>`${x.n} goes after the soft spot, and everybody knows it's ${y.w}. ${y.n} loses focus for one second. ${x.n} only needed half of one.`,
  (x,y)=>`${x.n} gets right inside ${ps(y)} head. ${y.w}. Every ${src(y)} fan saw this coming.`];
 const CHAOS=[
  (x,y,g)=>`${y.n} trips over a folding chair. ${x.n} takes the free shot.`,
@@ -4434,7 +4434,7 @@ const UPSET=[
  (w,l)=>`I had money on ${l.n}. Big money. Twenty bucks. I'm devastated. I'm going to need a minute.`];
 const WINQ=[
  (w,l,g)=>`"${l.n} was tough. I was tougher. Who's next?"`,
- (w,l,g)=>`"This one's for everyone back in ${w.s}. You stayed up. I delivered."`,
+ (w,l,g)=>`"This one's for everyone back home. You stayed up. I delivered."`,
  (w,l,g)=>`"I've been training for this my whole life. Well, since Tuesday."`,
  (w,l,g)=>`"${w.m[0].toUpperCase()+w.m.slice(1)}. Works every time. Every. Time."`,
  (w,l,g)=>`"Is ${l.n} alright? Genuinely. Someone check on them."`,
@@ -5822,14 +5822,14 @@ const CUE=[
  (k,f)=>`Any respect at all for ${f.n}, ${k}? Any?`,
  (k,f)=>`${k}, you did some research on ${f.n}. Keep it clean.`,
  (k,f)=>`I'm told ${f.n} can hear us from the ring, ${k}, so be kind.`,
- (k,f)=>`${k}, the ${f.n} fan club wrote in. It wants an apology.`,
+ (k,f)=>`${k}, the ${f.n.replace(/^The /,"")} fan club wrote in. It wants an apology.`,
  (k,f)=>`Quick word on ${f.n}, ${k}. Quick. And legal.`,
  (k,f)=>`${k}, what does the scouting report say about ${f.n}?`,
  (k,f)=>`You promised me you'd lay off ${f.n} tonight, ${k}.`,
  (k,f)=>`${k}, thirty seconds on the career of ${f.n}. Go.`,
  (k,f)=>`Don't say it, ${k}. I can see you looking at ${f.n}. Don't say it.`,
  (k,f)=>`${k}, sell me on ${f.n}.`];
-const AFTER=["You can't say that on air. Say it again.","We've lost a sponsor. That was a sponsor.","I'm not laughing. This is a medical thing.","That's somebody's hero, you animal.","My lawyer just stood up.","I'd defend that, but I agree with every word.","The front row just went very quiet. One bloke's writing it down.","Right in front of the family, too.","There's a complaints line. It rings on your phone.","That was meant to be the nice version.","You wrote that at home, didn't you? You practised it in the car.","I heard the corner gasp from here.","Strike that from the record. Actually, print it on a shirt."];
+const AFTER=["You can't say that on air. Say it again.","I'm not laughing. This is a medical thing.","That's somebody's hero, you animal.","My lawyer just stood up.","I'd defend that, but I agree with every word.","The front row just went very quiet. One bloke's writing it down.","Right in front of the family, too.","There's a complaints line. It rings on your phone.","That was meant to be the nice version.","You wrote that at home, didn't you? You practised it in the car.","I heard the corner gasp from here.","Strike that from the record. Actually, print it on a shirt."];
 const RPRE=[
  (a,b)=>`I've seen the tape on both of these fighters. I want my evening back, and I want an apology from the tape.`,
  (a,b)=>`${a.n} against ${b.n}. Somewhere a matchmaker is being asked to blow into a tube.`,
@@ -6033,7 +6033,6 @@ RARE.push(
  (x,y)=>`The ambulance out the front has started its engine. Nobody rang it. It's just got a feeling about ${y.n}.`,
  (x,y)=>`Security has found a man living under the ring. He's asked if we can keep ${ps(y)} head from hitting the roof.`,
  (x,y)=>`A funeral director in row two just gave ${y.n} a business card. Didn't say a word. Did the measuring thing with his hands.`,
- (x,y)=>`Our sponsor has rung to ask if we can blur ${y.n}.`,
  (x,y)=>`The first aid volunteer is seventeen and he's on page two of the book.`,
  (x,y)=>`There's a bloke at ringside sketching ${y.n}. I've seen the sketch. He's given up and drawn a car park.`,
  (x,y)=>`The lights just flickered. That's either the wiring or somebody upstairs trying to cut ${ps(y)} feed out of mercy.`,
@@ -6059,9 +6058,6 @@ const SAGA=[
  (a,b,c,k,r)=>[[["Crowd",`A man in a wedding suit has just sprinted down the aisle and hidden under our desk.`],["k",`Don't look down, ${c}. He's crying on my shoe. It's a nice shoe.`]],
   [["Crowd",`A bride has entered the building. She's not running. She's walking. She's got a cricket bat.`],["k",`I'd back her against both of these fighters.`]],
   [["c",`Update on the groom. They've found him.`],["k",`They're married, ${c}. The ref did it. He'd have been better off in the ring.`]]],
- (a,b,c,k,r)=>[[["c",`Our sponsor tonight is Honest Pete's Parachutes. "No complaints yet."`],["k",`I bet there aren't. Who's going to ring?`]],
-  [["c",`Legal have asked me to say Honest Pete's Parachutes are no longer our sponsor.`],["k",`What happened?`],["c",`Pete tried one.`]],
-  [["c",`And a final thank you to our new sponsor, Honest Pete's Funerals.`],["k",`Run by Pete's brother. Honest Dave. Beautiful business model.`]]],
  (a,b,c,k,r)=>[[["k",`I've put your house on ${b.n}, ${c}.`],["c",`You mean YOUR house.`],["k",`I rent.`]],
   [["c",`How did you get the deed to my house?`],["k",`Your wife brought it. She put hers on ${a.n}. She's playing both sides, mate. She's magnificent.`]],
   [["c",`So who owns my house now?`],["k",`A horse, ${c}. It's complicated. The horse wants you out by Friday.`]]],
@@ -6101,9 +6097,265 @@ const SHOCK=[
  (x,y)=>`The crowd's gone silent. That's nine thousand people working out what they'd tell a jury.`,
  (x,y)=>`They've brought out a second stretcher. Not for ${y.n}. For the first stretcher.`,
  (x,y)=>`There's a taxidermist at ringside, and he's just winked at ${y.n}.`,
- (x,y)=>`We were meant to go to an ad there, but the client's watching this from behind a couch.`,
  (x,y)=>`My heart's stopped twice tonight. The second time I didn't bother telling anyone.`,
  (x,y)=>`I'm being told not to describe what I just saw, so I'll spell it.`];
+/* THE DOUBLE ACT (22 Dec 2026): one holds the fight together, the other wrecks it.
+   Every reply answers the line before it. Entries are volleys: colour, caller, colour. */
+const NICKK={"Dr Liz Hart":"Liz","Big Merv":"Merv","Nan Doris":"Doris","Coach Tony":"Coach","Uncle Dre":"Dre","Uncle Clarence":"Clarence","Deacon Earl":"Deacon","Lil' Rico Banks":"Rico","Big Ray Toussaint":"Ray","Screamin' Gus Hollander":"Gus"};
+const nk=n=>NICKK[n]||n.split(" ")[0];
+const RE={
+ HIT:[
+  (x,y)=>[`I felt that in a tooth I don't have.`],
+  (x,y)=>[`Lovely.`,`You said that at my divorce.`,`It WAS lovely. You got nothing.`],
+  (x,y)=>[`I've had massages worse than that.`,`From who?`,`He said he was a doctor. He had the table.`],
+  (x,y)=>[`${y.n} didn't see that coming, and ${y.n} was LOOKING at it.`],
+  (x,y)=>[`That's assault.`,`It's all assault. That's the show.`,`I've been reporting it as wrestling.`],
+  (x,y)=>[`See, I'd have moved.`,`You got hit by a parked car.`,`It was parked AGGRESSIVELY.`],
+  (x,y)=>[`Is ${y.n} allowed to go home?`,`No.`,`Good.`],
+  (x,y)=>[`I've got a cousin who fights like that.`,`Is he any good?`,`He's inside.`],
+  (x,y)=>[`That was personal. That had a name on it.`],
+  (x,y)=>[`${x.n} enjoyed that far too much.`,`So did you.`,`I'm not the one being filmed.`],
+  (x,y)=>[`Where do you even learn that?`,`Practice.`,`On WHO?`],
+  (x,y)=>[`That's the face of somebody doing maths.`],
+  (x,y)=>[`I blinked. What'd I miss?`,`The whole thing.`,`Story of my marriage.`],
+  (x,y)=>[`Boring. Use the chair.`,`There's no chair.`,`There's ALWAYS a chair.`],
+  (x,y)=>[`If that was my kid I'd be so proud. Of the other kid.`],
+  (x,y)=>[`I'd pay to see that twice.`,`You didn't pay to see it once.`,`I came in through the kitchen.`],
+  (x,y)=>[`${y.n} has a look like the car's just been towed.`],
+  (x,y)=>[`Did that hurt?`,`Look at it.`,`I'm asking for a friend. I'm asking for ${y.n}.`],
+  (x,y)=>[`I'd sue.`,`You'd lose.`,`I always lose. I just like the day out.`],
+  (x,y)=>[`That's how my gym membership ended.`],
+  (x,y)=>[`Rude.`,`It's a fight.`,`You can still say excuse me.`],
+  (x,y)=>[`I know a bloke who can fix that. He can't fix it WELL.`]],
+ BIG:[
+  (x,y)=>[`OH! That one had luggage!`],
+  (x,y)=>[`I think I just saw ${ps(y)} childhood come out.`],
+  (x,y)=>[`Is that blood or lighting?`,`Lighting.`,`Shame.`],
+  (x,y)=>[`That's a hospital hit. That's a "who do we call" hit.`],
+  (x,y)=>[`My ears are ringing and I'm over HERE.`,`That's your phone.`,`Oh. It's my ex. She saw it too. She loved it.`],
+  (x,y)=>[`${y.n} just went back to primary school for a second. You could see it.`],
+  (x,y)=>[`I made a noise.`,`We all heard it.`,`Don't put that in the highlights.`],
+  (x,y)=>[`That knocked a whole language out of ${y.n}.`],
+  (x,y)=>[`Good Lord.`,`He's not here.`,`No. He left after the walkouts.`],
+  (x,y)=>[`I want that played at my funeral.`,`That can be arranged.`,`Is that a threat or an offer?`],
+  (x,y)=>[`I've seen buildings take that better.`],
+  (x,y)=>[`Check the front row. Somebody's wearing some of that.`],
+  (x,y)=>[`I take back everything I said about ${x.n}.`,`You said "waste of a towel".`,`I take back the towel.`],
+  (x,y)=>[`Ring somebody.`,`Who?`,`Anyone. I just need to talk about it.`]],
+ KD:[
+  (x,y)=>[`Stay down! You've got nothing to get up for! I've read the file!`],
+  (x,y)=>[`Is that it? Did we win? Who are we going for?`],
+  (x,y)=>[`Nobody touch anything. That's a crime scene.`],
+  (x,y)=>[`Don't get up. That's friend advice.`,`You're not friends.`,`I've never liked ${y.n} more.`],
+  (x,y)=>[`Timber.`,`Show some respect.`,`Sorry. Timber, your honour.`],
+  (x,y)=>[`I thought ${y.n} dropped something.`,`Consciousness.`,`Well, it's down there somewhere.`],
+  (x,y)=>[`See, that's how I go to bed.`,`Face first?`,`With people watching, yeah.`],
+  (x,y)=>[`I've rung the next of kin. They asked if there's a replay.`],
+  (x,y)=>[`That's the most honest thing ${y.n} has done all night.`],
+  (x,y)=>[`${y.n} is fine.`,`${y.n} is facing the wrong way.`,`I said fine. I didn't say correct.`],
+  (x,y)=>[`Is ${y.n} breathing?`,`Yes.`,`Don't sound so happy about it. I had money on this.`]],
+ CHAOS:[
+  (x,y)=>[`Nope. I'm out. I'm going home.`,`Sit down.`,`Okay, but I'm not HAPPY.`],
+  (x,y)=>[`Did you see that?`,`I'm calling it!`,`Yeah, but did you SEE it?`],
+  (x,y)=>[`That's not in the rules.`,`You've never read the rules.`,`I've never read the rules and I KNOW that's not in there.`],
+  (x,y)=>[`This is why my mum won't come any more.`],
+  (x,y)=>[`I was told this was a quiet one. I brought a book.`],
+  (x,y)=>[`Who's in charge here?`,`The ref.`,`No, seriously.`],
+  (x,y)=>[`I'd like to speak to whoever's dreaming this.`],
+  (x,y)=>[`You know what? More of that.`],
+  (x,y)=>[`Are we still on air?`,`Yes.`,`Then I want it known I was against this.`],
+  (x,y)=>[`I've been in three car accidents, and THAT'S the one I'll tell people about.`],
+  (x,y)=>[`Explain that.`,`I can't.`,`You went to SCHOOL for this.`]],
+ HURT:[
+  (x,y)=>[`Look at those legs. Those legs have met once.`],
+  (x,y)=>[`I've seen that look. That's a dog working out it's the vet.`],
+  (x,y)=>[`Somebody stop it.`,`You want it stopped?`,`God, no. I just wanted to be on tape saying it.`],
+  (x,y)=>[`${y.n} is being held up by denial.`],
+  (x,y)=>[`That's the wobble. My uncle had the wobble. We got the house.`],
+  (x,y)=>[`How many fingers am I holding up?`,`${y.n} can't hear you.`,`It was four. ${y.n} would've said Tuesday.`],
+  (x,y)=>[`Somebody ask ${y.n} what year it is.`,`Why?`,`I'm curious what comes out.`]],
+ COME:[
+  (x,y)=>[`Don't you DARE make me believe in this.`],
+  (x,y)=>[`Where was THAT? Where have you been keeping that?`],
+  (x,y)=>[`I was halfway through the eulogy!`,`Keep it. Long night.`,`It was good, too. I cried.`],
+  (x,y)=>[`I'd already buried ${x.n}. Emotionally. And a bit financially.`],
+  (x,y)=>[`What's got into ${x.n}?`,`Heart.`,`Where do you get that? Is it expensive?`]],
+ WEAK:[
+  (x,y)=>[`That's low.`,`It's legal.`,`So's my haircut. Doesn't make it right.`],
+  (x,y)=>[`Everybody's got one. Mine's eye contact.`],
+  (x,y)=>[`Who TOLD them about that?`,`You did. On air. An hour ago.`,`I say a lot of things.`],
+  (x,y)=>[`That's a whole year of Thursdays with a professional.`]],
+ SET:[
+  (x,y)=>[`Something's coming. I can feel it in my good knee.`],
+  (x,y)=>[`Don't do it. Don't do it. DO it.`],
+  (x,y)=>[`This is the bit in the movie where I'd leave.`],
+  (x,y)=>[`I can't look.`,`You're looking.`,`Through my fingers. It's different.`],
+  (x,y)=>[`I've seen this before. I was married to it.`],
+  (x,y)=>[`Too quiet. Quiet's when the toddler's got the scissors.`],
+  (x,y)=>[`Somebody's about to have a bad Tuesday.`,`It's not Tuesday.`,`That's how bad.`]],
+ WRAP:[
+  (x,y)=>[`I had it the other way.`,`You're holding the card upside down.`,`Then I had it the same way!`],
+  (x,y)=>[`Can I go to the toilet?`,`You've got a minute.`,`I'll need a better offer than that.`],
+  (x,y)=>[`Great round. I'd watch that again if I was in prison.`],
+  (x,y)=>[`Put me down for whoever's winning.`],
+  (x,y)=>[`I've written "ouch" eleven times. That's my whole notes.`]],
+ TAG:[
+  (x,y)=>[`Thank God. I was getting attached to the other one.`],
+  (x,y)=>[`Oh, look who's decided to come to work.`],
+  (x,y)=>[`That's not a tag, that's a hostage handover.`],
+  (x,y)=>[`Fresh legs, same bad ideas.`],
+  (x,y)=>[`Did ${x.n} even want to come in?`,`${x.n} got tagged.`,`So did I once, in a family photo. I wasn't at it.`],
+  (x,y)=>[`They touched hands like a divorced couple at a school concert.`],
+  (x,y)=>[`That tag was all relief and no plan.`],
+  (x,y)=>[`Can I tag out?`,`There's nobody to tag.`,`I've been saying that since I got here.`]],
+ DBL:[
+  (x,y)=>[`That's two on one!`,`They've got five seconds.`,`I've ruined my life in less.`],
+  (x,y)=>[`That's not teamwork, that's a mugging with a plan.`],
+  (x,y)=>[`Where's ${ps(y)} partner?`,`Watching.`,`Oh, that's going to be a quiet drive home.`],
+  (x,y)=>[`I can't get two people to help me move a couch, and look at this.`]],
+ OUT:[
+  (x,y)=>[`One down. Somebody start the car.`],
+  (x,y)=>[`Alone in there with two people who hate you. I've had Christmases like that.`],
+  (x,y)=>[`Drag ${y.n} out by the feet. The head's evidence.`],
+  (x,y)=>[`You're meant to look after your partner!`,`They met today.`,`I've loved people faster than that!`]],
+ BETRAY:[
+  (x,y)=>[`THEY'RE ON THE SAME TEAM!`,`Somebody tell ${x.n}!`,`I think ${x.n} KNOWS!`],
+  (x,y)=>[`That was the PARTNER!`,`I saw.`,`I've never been happier.`],
+  (x,y)=>[`I've been to weddings that ended like that.`],
+  (x,y)=>[`Accident?`,`${x.n} is waving.`,`Not an accident!`],
+  (x,y)=>[`That's years of not talking about it, that is.`,`They met in the car park.`,`Then it was a BIG car park.`]],
+ CALM:[
+  (x,y)=>[`Hm.`],(x,y)=>[`That'll leave a mark.`,`It's left four.`,`There you go.`],(x,y)=>[`Is that bone?`,`Bit of bone.`,`Thought so.`],
+  (x,y)=>[`Nice evening, though.`],(x,y)=>[`${y.n} seems upset.`],(x,y)=>[`You don't see that much any more.`,`You don't see it at all.`,`No.`],
+  (x,y)=>[`I might ring somebody about that.`,`Will you?`,`No.`],(x,y)=>[`Somebody should say something.`,`Go on, then.`,`Not me.`],
+  (x,y)=>[`Oh well.`],(x,y)=>[`My dentist does that.`],(x,y)=>[`That's a shame.`,`For who?`,`Generally.`]]};
+/* the straight one cuts in when the other one won't stop */
+const CUTIN=["Are you finished?","There's a fight on.","Anyway. Fists.","I'm begging you.","We're live, by the way.","Nobody asked.","Put that away.","I can hear the lawyers typing.","Moving on. Quickly.","You've got one job."];
+const reKind=e=>{if(!e||!e.t||e.sg)return"";const T=e.tag||"";
+  if(e.bt)return"BETRAY";if(e.fl)return"SET";
+  return{KNOCKDOWN:"KD",ELIMINATED:"OUT","2 ON 1":"OUT","DOUBLE TEAM":"DBL",CHAOS:"CHAOS","OFF THE RAILS":"CHAOS","IN TROUBLE":"HURT",COMEBACK:"COME","WEAK SPOT":"WEAK",TAG:"TAG","HOT TAG":"TAG","ROUND WRAP":"WRAP","BIG SHOT":"BIG",SIGNATURE:"HIT","SIGNATURE MOVE":"BIG",COUNTER:"HIT",EXCHANGE:"HIT",PAYBACK:"BIG"}[T]||""};
+/* NIGHTS: every fight secretly draws a different kind of night. Beats run once a round, the last one lands after the result */
+const NIGHTS=[
+ {id:"meltdown",b:z=>[
+  [["c",`${z.k}, can you move your elbow?`],["k",`It's my elbow. It lives here.`],["c",`It's on my notes.`],["k",`Your notes say "wow" and there's a drawing of a boat.`]],
+  [["c",`I'm not speaking to you.`],["k",`You're a commentator.`],["c",`I'm speaking to THEM.`],["k",`Tell them I said hi.`]],
+  [["k",`Somebody tell ${z.c} there's a fight on.`],["c",`I'll call it when I get an apology.`],["k",`I'm sorry about your boat.`],["c",`It's a LIGHTHOUSE.`]],
+  [["c",`I'd like to say it's been a pleasure.`],["k",`Would you?`],["c",`I'd LIKE to.`],["k",`I kept the drawing. It's going on the fridge.`]]]},
+ {id:"story",b:z=>[
+  [["k",`So I'm in a lift with this bloke, and he's got a duffel bag, and the bag MOVES...`],["c",`Hold that thought. Somebody's bleeding.`]],
+  [["k",`So the bag's moving, and he looks at me and goes, "You a vet?"`],["c",`Not NOW, ${z.k}.`],["k",`That's what I said!`]],
+  [["k",`Anyway, now I'M holding the bag...`],["c",`WHY?`],["k",`He asked nicely! He had a badge!`]],
+  [["c",`Go on, then. What was in the bag?`],["k",`${z.r}.`],["c",`The REF?`],["k",`How did you think ${z.r} got in here?`]]]},
+ {id:"calm",ok:z=>!/Gus|Mick|Chad|Kenny|Frank|Neecy|Rico|Clarence|Deacon/.test(z.k+z.c),b:z=>[
+  [["c",`They've asked us to keep it down tonight.`],["k",`Who has?`],["c",`The neighbours.`],["k",`Fair enough.`]],
+  [["k",`There's a fire.`],["c",`Where?`],["k",`Section D.`],["c",`Big one?`],["k",`Getting there.`]],
+  [["c",`Fire's out.`],["k",`That's nice.`],["c",`Section D's gone.`],["k",`That's less nice.`]],
+  [["c",`Well. That was violent.`],["k",`Was it? I was doing my tax.`]]]},
+ {id:"wronghorse",ok:z=>z.lost,b:z=>[
+  [["k",`I've put everything on ${z.p}.`],["c",`Define everything.`],["k",`You know my van?`],["c",`You LIVE in your van.`],["k",`Not if this goes badly.`]],
+  [["k",`Stay calm. ${z.p}, just warming up.`],["c",`It's round two.`],["k",`Some engines take a while! Ask my van!`]],
+  [["k",`I've rung the bloke. He won't take the bet back.`],["c",`What did he say?`],["k",`He asked what colour the curtains are.`]],
+  [["k",`So that's the van gone.`],["c",`Where will you sleep?`],["k",`He's letting me rent it.`]]]},
+ {id:"mum",b:z=>[
+  [[`${z.c}'s mum`,`Is this on? Hello? ${z.c}, you're slouching.`],["c",`Mum, who let you in here?`],["k",`I did. She brought photos.`]],
+  [[`${z.c}'s mum`,`I don't care for the violence. And that one should be leading with the LEFT.`],["c",`Mum!`],["k",`No, she's right. Give her my headset.`]],
+  [[`${z.c}'s mum`,`${z.c} was frightened of the moon, you know. Till nineteen.`],["c",`MUM! We are LIVE!`],["k",`The MOON? It's up there every NIGHT!`]],
+  [[`${z.c}'s mum`,`Lovely evening. Did the tall one win?`],["c",`We're going home, Mum.`],["k",`She's not going anywhere. She's got my job. She starts Monday.`]]]},
+ {id:"bet",b:z=>[
+  [["k",`Fifty says somebody cries before the end.`],["c",`A fighter?`],["k",`I didn't say a fighter.`]],
+  [["k",`Double it. Loser shaves an eyebrow.`],["c",`Which one?`],["k",`Winner picks.`]],
+  [["c",`I've been thinking about the eyebrow.`],["k",`Getting nervous?`],["c",`I've only got the one good one.`]],
+  [["k",`Pay up. You cried.`],["c",`I had something in my eye.`],["k",`Yeah. Feelings. Hold still, I've got the razor.`]]]},
+ {id:"bestie",b:z=>[
+  [["k",`I had a chat with ${z.a.n} backstage. I think we're best friends now.`],["c",`What was said?`],["k",`"Get out of my room." But it was HOW it was said.`]],
+  [["k",`Careful! That's my best friend in there!`],["c",`You met three hours ago.`],["k",`And I've already picked out the matching jackets!`]],
+  [["k",`${z.a.n} just looked at me!`],["c",`That was at the exit.`],["k",`I'm NEAR the exit!`]],
+  [["c",`Security's here, ${z.k}. It's about ${z.a.n} and a restraining order.`],["k",`See? Doing paperwork together already.`]]]},
+ {id:"impressions",b:z=>[
+  [["k",`Want to hear my ${z.b.n} impression?`],["c",`No.`],["k",`"Ooh, I'm ${z.b.n}, I'm very bad, and nobody came to my birthday."`],["c",`That's uncomfortably good.`]],
+  [["k",`I do a ${z.a.n} as well. "Look at me, I'm a hero, somebody please validate me."`],["c",`That's the same voice.`],["k",`It's the same PROBLEM.`]],
+  [["k",`Now I'm doing you.`],["c",`Don't.`],["k",`"What a shot, I went to broadcasting school, please ring me back."`],["c",`They SAID they'd ring!`]],
+  [["c",`Go on. Do the winner.`],["k",`"I'd like to thank nobody. I did this out of spite."`],["c",`That's my favourite one.`],["k",`That was just me talking.`]]]},
+ {id:"graham",b:z=>[
+  [["c",`I'm being told to wrap you up, ${z.k}.`],["k",`Who by?`],["c",`The producer.`],["k",`Tell Graham I know what he did.`]],
+  [["c",`Graham says please stop.`],["k",`Graham should've thought of that in Cairns.`],["c",`What happened in Cairns?`],["k",`ASK GRAHAM.`]],
+  [["c",`Graham's gone very quiet.`],["k",`He's standing at the door of the truck. He's deciding who he is.`]],
+  [["c",`Graham's resigned. He left a note.`],["k",`What's it say?`],["c",`"It was a jet ski, and I'm sorry."`],["k",`That's ALL I wanted.`]]]},
+ {id:"sandra",b:z=>[
+  [["c",`${z.r} is on the phone.`],["k",`During the FIGHT?`],["c",`It's the ex.`],["k",`Oh, let it run. Let it RUN.`]],
+  [["Ref",`"No, YOU'RE not listening, Sandra."`],["c",`There's a fight on, ${z.r}!`],["k",`There's TWO, and I know which one I'm watching.`]],
+  [["Ref",`"Well, maybe I WAS happy in Dubbo!"`],["c",`Put the phone DOWN, ${z.r}.`],["k",`Put it on SPEAKER!`]],
+  [["c",`Good news. ${z.r} and Sandra are giving it another go.`],["k",`Who gets the dog?`],["c",`The dog's got a lawyer.`]]]},
+ {id:"lastnight",b:z=>[
+  [["c",`I should say, this is my last night.`],["k",`You said that last week.`],["c",`I mean it this time.`],["k",`You've got next year's calendar up. It's got KITTENS on it.`]],
+  [["k",`So who's replacing you?`],["c",`Nobody can replace me.`],["k",`They put a coat on your chair as a test. The coat did very well.`]],
+  [["c",`I just think I've got more to give.`],["k",`To who?`],["c",`I've written a musical.`],["k",`Oh, no.`]],
+  [["c",`You know what? I'm staying.`],["k",`What about the musical?`],["c",`It's about you.`],["k",`Do I die?`],["c",`In the first song.`]]]},
+ {id:"liar",b:z=>[
+  [["k",`I fought ${z.b.n} once, you know.`],["c",`You did not.`],["k",`Car park. Years ago. I won.`]],
+  [["c",`Which hand did you win with?`],["k",`Both. Neither. It was dark.`],["c",`You told me it was a Sunday morning.`],["k",`It was a DARK Sunday.`]],
+  [["c",`I had somebody ask ${z.b.n}. Never heard of you.`],["k",`That's how hard I hit.`]],
+  [["k",`Alright. It wasn't ${z.b.n}. It was a bloke dressed as ${z.b.n}.`],["c",`Where?`],["k",`A kid's party.`],["c",`You fought the ENTERTAINER?`],["k",`He started it. He had a balloon.`]]]},
+ {id:"homework",b:z=>[
+  [["k",`I should say, I've got no idea who ${z.a.n} is.`],["c",`You were meant to do the homework.`],["k",`I looked at the poster. For ages.`]],
+  [["k",`So ${z.a.n} is the goodie?`],["c",`It's written on the screen.`],["k",`I thought that was the wifi.`]],
+  [["k",`Don't tell me. ${z.a.n} was dead the whole time.`],["c",`No.`],["k",`Give it a minute.`]],
+  [["k",`Loved it. When's the next episode?`],["c",`That was a FIGHT, ${z.k}.`],["k",`Then somebody should help them.`]]]}];
+/* pick tonight's night: old storylines are in the hat too, nothing from the last few fights */
+function nightPick(z){const rec=st.nights||[],pool=NIGHTS.filter(n=>!rec.includes(n.id)&&(!n.ok||n.ok(z))),saga=chance(.3);
+  const n=saga||!pool.length?null:rnd(pool);st.nights=[n?n.id:"saga"].concat(rec.filter(x=>x!=="saga")).slice(0,6);
+  return n?{id:n.id,b:n.b(z)}:{id:"saga",b:pt(SAGA)(z.a,z.b,z.c,z.kn,z.ref)}}
+/* THE DIRECTOR: last pass over the script. No caller monologues, no colour monologues, filler goes first */
+function direct(E,PR,cn,kn,clean,night){
+  const out=[],calm=night==="calm";let n=0,round=0;
+  const prOf=()=>PR.find(p=>p.r===round),drop=e=>PR.forEach(p=>{const i=p.lines.findIndex(l=>l.t===e.t);if(i>-1)p.lines.splice(i,1)});
+  const run=w=>{let c=0;for(let i=out.length-1;i>=0&&out[i].who===w&&!out[i].cls;i--)c++;return c};
+  const reply=a=>{let k=calm?"CALM":reKind(a);if(!k||!a.c)k=calm?"CALM":"";if(!k)return false;const [x,y]=a.c||[];if(!x||!y)return false;
+    const pool=RE[k];if(pool.every(f=>used.has(f)))return false;const v=pt(pool)(x,y);if(n>=12&&v.length>1)v.length=1;n++;
+    v.forEach((t,i)=>{const L={who:i%2?cn:kn,t:clean(t),rp:1};out.push(L);const p=prOf();if(p&&!i&&t.length>28){const at=p.lines.find(l=>l.t===a.t);p.lines.push({t:L.t,s:13+Math.random()*3,tag:"THE BOOTH",i:(at?at.i:p.lines.length)+.5,who:kn,hp:(at?at.hp:[100,100]).slice()})}});return true};
+  E.forEach((e,i)=>{
+    if(e.cls==="rd"){round=+(e.t.match(/\d/)||[0])[0];out.push(e);return}
+    if(e.who===cn&&round){
+      const nx=E[i+1];
+      if(e.fl&&(calm&&e.fl===2||run(cn)>=1&&chance(.6))){drop(e);return}
+      if(run(cn)>=(e.hp&&e.tag==="KNOCKDOWN"&&nx&&nx.who===cn?1:2)){const f=[out[out.length-1],out[out.length-2]].find(z=>z.fl);
+        if(f){out.splice(out.indexOf(f),1);drop(f)}else if(e.fl){drop(e);return}else if(!reply(out[out.length-1])){const j=out.length-1;if(!e.hp&&!e.tag){return}if(!out[j].hp&&!out[j].bt&&!/KNOCK|OUT|ELIM|FINISH|OFF THE/.test(out[j].tag||"")){drop(out[j]);out.splice(j,1)}else out.push({who:kn,t:clean(pt(BLURT)()),rp:1})}}
+    }
+    if(e.who===kn&&run(kn)>=2){const p=out[out.length-1];if(p.rp&&!e.rp){out.splice(out.length-1,1);drop(p)}else out.push({who:cn,t:pt(CUTINF)(),rp:1})}
+    out.push(e);
+    /* a big moment gets a reaction from the other chair, not another line from the caller */
+    const nx=E[i+1];if(round&&e.who===cn&&!e.fl&&nx&&nx.who===cn&&!nx.cls&&/^(SIGNATURE|SIGNATURE MOVE|COUNTER|CHAOS|DOUBLE TEAM|WEAK SPOT|BIG SHOT|TAG|HOT TAG)$/.test(e.tag||"")&&(e.bt||chance(calm?.6:.42)))reply(e)});
+  if(calm)for(const e of out)if((e.who===cn||e.who===kn)&&e.t){const o=e.t;const nm=e.c?e.c.map(f=>f.n+" "+f.s).join(" "):"";e.t=e.t.replace(/\b[A-Z]{2,}(?:'[A-Z]+)?\b/g,w=>nm.includes(w)||/^(II|III|IV|HAL|TV|OK|ED|ET|DJ|RSL|MCP|KARR|TKO|ROUND)$/.test(w)?w:w.toLowerCase()).replace(/!+/g,".").replace(/(^|[.?] )([a-z])/g,(m,p,c)=>p+c.toUpperCase());
+    PR.forEach(p=>p.lines.forEach(l=>{if(l.t===o)l.t=e.t}))}
+  E.length=0;for(const e of out)E.push(e)}
+const BLURT=["Wait, what?","No. NO.","Oh, that's not good.","Go ON.","I'm not cleaning that up.","Did we film that?","Ow. Ow ow ow.","I'd like to go home now.","Yes! Whatever that was!","That can't be allowed.","Hang on, hang on.","I love it here."].map(t=>()=>t);
+const CUTINF=CUTIN.map(t=>()=>t);
+/* "Kim is up. Kim wants more." becomes "Kim is up. She wants more." Only when nobody else is in the line */
+function pron(t,P){if(!t||/"/.test(t))return t;const inn=P.filter(f=>t.includes(f.sn||f.n)||t.includes(f.n));if(inn.length!==1)return t;const f=inn[0];if(proK(f)==="t")return t;
+  for(const n of [f.n,f.sn])if(n){const p=t.split(n);if(p.length<3)continue;t=p[0]+n+p.slice(1).join(n).replace(new RegExp("([.!?] )"+reEsc(n)+"(?= [a-z])","g"),(m,a)=>a+cap(he(f)))}return t}
+/* tag team chaos */
+const TBETRAY=[
+ (x,y,o)=>`${x.n} swings for ${o.n}, ${o.n} ducks, and ${y.n} cops the lot! That's your own PARTNER!`,
+ (x,y,o)=>`${y.n} reaches out for the tag. ${x.n} looks at the hand, thinks about it, and punches ${y.n} in the mouth!`,
+ (x,y,o)=>`${x.n} and ${y.n} are arguing on the ropes, and... HEADBUTT! ${x.n} just headbutted ${y.n}! Same team! SAME TEAM!`,
+ (x,y,o)=>`${x.n} throws a chair in to help. It hits ${y.n}. It was not a helpful chair.`,
+ (x,y,o)=>`${x.n} comes off the top rope to save ${y.n}, and lands on ${y.n}. With both knees.`,
+ (x,y,o)=>`${x.n} grabs ${y.n} by the collar and THROWS ${y.n} at ${o.n}. Misses. ${o.n} waves as ${y.n} goes past.`];
+const TILLEGAL=[
+ (x,m,y)=>`${m.n} is in there without a tag! The ref's looking the other way, and ${y.n} is copping it from both sides!`,
+ (x,m,y)=>`${m.n} has ${y.n} by the arms from the apron, and ${x.n} is taking free swings!`,
+ (x,m,y)=>`All four of them are in! Nobody's tagged anybody! ${y.n} loses the coin toss and gets hit by everyone!`,
+ (x,m,y)=>`${m.n} has distracted the ref with a fake phone call, and ${x.n} is doing unspeakable things to ${y.n} with a turnbuckle!`,
+ (x,m,y)=>`${m.n} rolls a shopping trolley down the aisle, ${x.n} throws ${y.n} in it, and they send it back UP the aisle!`];
+const CARRY=[
+ (x,m)=>`${x.n} is carrying this whole team. ${m.n} is carrying the towel.`,
+ (x,m)=>`Take ${x.n} out of this and ${m.n} is just somebody standing near a ring.`,
+ (x,m)=>`${x.n} has done everything tonight. ${m.n} has clapped. Not in time, either.`,
+ (x,m)=>`If this was a group assignment, ${m.n} would be putting a name on ${ps(x)} poster.`];
+const TSULK=[
+ (x,m)=>`${m.n} is standing as far down that apron as the apron goes. Those two aren't talking.`,
+ (x,m)=>`Ever since that shot, ${m.n} hasn't taken an eye off ${x.n}. Not the opponent. ${x.n}.`,
+ (x,m)=>`${x.n} is waving for a tag. ${m.n} is suddenly very interested in the ceiling.`];
 /* CHARACTER BIBLES: a voice sheet for every booth member. Only the two in tonight's booth are sent to Claude.
    CLASH: the colour commentators each caller rubs up the wrong way. The booth is paired from this list most nights. */
 const BIBLE={
@@ -6135,7 +6387,7 @@ const BIBLE={
  "Screamin' Gus Hollander":"Talks: screaming, all the time, at full volume, happy or sad, mixes rage and joy into one noise. Tics: 'AAAAAH', falling off his chair, demanding water then something stronger. Obsessions: volume, intensity, the fight as a religious experience. Grudges: indoor voices, the sound guy, doctors who mention his blood pressure. Backstory: has been asked to use his indoor voice and declined, blew out the booth speakers twice, has a doctor on retainer. Laughs at: everything, screaming. Loses it: always. The question is just how far.",
  "Davo Kerr":"Talks: country Aussie larrikin from Wagga, dry, rough, insults that sound like compliments, pub wisdom. Tics: 'yeah, nah', 'absolutely cooked', calling fighters 'galahs', rating things against Wagga. Obsessions: pubs at closing time, footy, who'd last a night out back home. Grudges: venues that kicked him out, Sydney people, his old footy coach. Backstory: has been kicked out of better venues than this one, played two games of country footy and talks about both. Laughs at: big talk turning into a beating. Loses it: when someone puts on airs.",
  "Greg Moffat":"Talks: wandering, philosophical, thinks out loud about strange little things, trails off, then accidentally says something profound or brutal. Tics: 'you know?', 'why do they call it', long thoughtful pauses mid-call. Obsessions: words, shopping trolleys, why things are the way they are. Grudges: self-checkout machines. Backstory: just thinks out loud about stuff, has never once answered a question directly. Laughs at: the absurdity of two grown people fighting. Loses it: when someone tries to rush his thought. He loses the thought and grieves it.",
- "Patrick Glum":"Talks: doom-laden, calm, sees every fight as a symbol of society collapsing, weirdly delighted about it. Tics: 'This is what they want', 'the fall of Rome', billionaires on yachts. Obsessions: collapse, the elites, decline, everything being a metaphor for the end. Grudges: optimists, the sponsor, a man in the crowd he believes is a billionaire. Backstory: believes society is collapsing and is weirdly excited about it, has a bunker with good wifi. Laughs at: things falling apart. Loses it: when something goes well. It ruins his whole theory.",
+ "Patrick Glum":"Talks: doom-laden, calm, sees every fight as a symbol of society collapsing, weirdly delighted about it. Tics: 'This is what they want', 'the fall of Rome', billionaires on yachts. Obsessions: collapse, the elites, decline, everything being a metaphor for the end. Grudges: optimists, a man in the crowd he believes is a billionaire. Backstory: believes society is collapsing and is weirdly excited about it, has a bunker with good wifi. Laughs at: things falling apart. Loses it: when something goes well. It ruins his whole theory.",
  "Kenny Park":"Talks: overexcited, nervous, apologises constantly, loves violence and feels bad about it, presses buttons he shouldn't. Tics: 'I'm sorry! I love it!', 'oh no no no', touching the replay button, crying at knockdowns. Obsessions: keeping this job, impressing the play-by-play caller, the gore. Grudges: none, he's too scared, except one producer who fired him twice. Backstory: let go from four booths, very excited to be here, has his contract taped to his desk. Laughs at: horrible things, then apologises. Loses it: knockdowns. Full tears.",
  "Lil' Rico Banks":"Talks: fast, boastful, all bark, claims he'd handle every situation then admits he'd run, high energy hype. Tics: 'I'd never let that happen to me', 'probably', 'from my car', 'NOPE'. Obsessions: his own toughness, his reputation, his cousin who beats him at board games. Grudges: anyone taller, chairs that are too high. Backstory: a very large person on the inside, has a highlight reel of fights he walked away from. Laughs at: big guys falling. Loses it: when anyone mentions his size, or when it gets scary, he 'leaves' and stays.",
  "Big Ray Toussaint":"Talks: heavy, slow, cold truth teller, says the quiet part, no jokes, which makes it funnier. Tics: 'nobody wants to say it, so I'll say it', 'that's the truth', long pauses. Obsessions: fighters who quit inside, what a fighter really is, honesty. Grudges: hype men, excuses, the word 'journey'. Backstory: former enforcer, has said three nice things in public and regrets two of them. Laughs at: an excuse falling apart. Loses it: when someone lies about the fight. He corrects them, slowly.",
@@ -6163,7 +6415,8 @@ function buildFight(a,b,label){
   const g={ref,ven},RA="Ring announcer",cn=C.n,kn=K.n,P=[a,b];
   const said=new Set();let curHP=[100,100],short=false;const canShort=(a.sn||a.n)!==(b.sn||b.n);
   const shorten=t=>{if(!short||!canShort)return t;for(const f of P)if(f.sn&&f.sn!==f.n){if(/s$/i.test(f.n))t=t.split(f.n+"'").join(ps({n:f.sn}));t=t.split(f.n).join(f.sn)}return t};
-  const say=(who,t,o)=>{LN++;if(t)t=spice(t).replace(/([^.])\.\.(?=[\s"]|$)/g,"$1.");if(o&&o.cls==="rd")short=true;const rw=o&&o.raw||(KEEPL.has(t)?1:0);t=artFix(rw?rw>1?t:plFix(t,P):proFix(plFix(t,P),P));const c=artFix(cap(who==="Ring announcer"?t:shorten(t)));if(c.length>25&&said.has(c))return "";said.add(c);E.push(Object.assign({who,t:c},o||{}));if(o&&o.hp)curHP=o.hp.slice();return c};
+  let cx=null,nkO=0;const clean=t=>pron(artFix(cap(shorten(plFix(spice(t),P)))),P);
+  const say=(who,t,o)=>{LN++;if(o&&o.cls==="rd")nkO=1;if(t)t=spice(t).replace(/([^.])\.\.(?=[\s"]|$)/g,"$1.");if(o&&o.cls==="rd")short=true;const rw=o&&o.raw||(KEEPL.has(t)?1:0);t=artFix(rw?rw>1?t:plFix(t,P):proFix(plFix(t,P),P));let c=artFix(cap(who==="Ring announcer"?t:shorten(t)));c=pron(c,P);if(nkO)c=c.split(kn).join(nk(kn));else if(c.includes(kn))nkO=1;if(c.length>25&&said.has(c))return "";said.add(c);E.push(Object.assign({who,t:c,c:cx},o||{}));if(o&&o.hp)curHP=o.hp.slice();return c};
   const PR=[];let pr=null;const hl=(t,sc,tag)=>{if(pr&&t){const e=E[E.length-1];if(e&&e.t===t&&tag!=="EXCHANGE")e.tag=tag;pr.lines.push({t,s:sc+Math.random()*3,tag,i:pr.lines.length,who:e&&e.t===t?e.who:"",hp:curHP.slice()})}};
   const pa=probA(a,b),fav=pa>=.5?a:b,dog=fav===a?b:a;
   const kpick=chance(.72)?fav:dog,kpc=Math.round((kpick===a?pa:1-pa)*100);
@@ -6172,8 +6425,8 @@ function buildFight(a,b,label){
   /* the roast: one bespoke burn per fighter, one per round, plus a heckler and a go at the ref */
   const burnt=new Set();let roastR=0,heck=0,refb=0;
   const roast=f=>{const t=burnOf(f);if(!t||burnt.has(f))return false;burnt.add(f);say(cn,pt(CUE)(kn,f),{raw:1});hl(say(kn,t,{raw:2}),34,"ROAST");if(chance(.55))say(cn,pt(AFTER),{raw:1});return true};
-  const sg=pt(SAGA)(P[0],P[2]||P[1],cn.split(" ")[0],kn,ref);let sgN=0,shk=0;
-  const saga=n=>{const st0=sg[n];if(!st0)return;sgN=n+1;st0.forEach(([w,t],i)=>hl(say(w==="c"?cn:w==="k"?kn:w,t,{raw:1}),i===st0.length-1?11:4,"OFF THE RAILS"))};
+  const NT=nightPick({a:P[0],b:P[2]||P[1],c:cn.split(" ")[0],k:nk(kn),kn:nk(kn),r:ref.n,ref,p:kpick.n,lost:kpick!==P[S.end.w]}),sg=NT.b;let sgN=0,sgR=0,shk=0;
+  const saga=n=>{const st0=sg[n];if(!st0)return;sgN=n+1;st0.forEach(([w,t],i)=>hl(say(w==="c"?cn:w==="k"?kn:w,t,{raw:1,sg:1}),i===st0.length-1?11:4,"OFF THE RAILS"))};
   const shock=(x,y)=>{shk++;hl(say(chance(.6)?kn:cn,pt(SHOCK)(x,y),{raw:1}),19,"OFF THE RAILS")};
   const heckle=(x,y)=>{heck=1;const q=pt(HECK)(x,y);hl(say("Crowd",q[0],{raw:1}),7,"CROWD");hl(say(kn,q[1],{raw:1}),16,"ROAST")};
   let tics=0,bcN=0;const ctx=i=>({l:F[i].l,pct:Math.max(31,Math.min(78,Math.round(F[i].l/Math.max(1,F[i].t)*100)))});
@@ -6232,13 +6485,13 @@ function buildFight(a,b,label){
     if(rd.r===2&&flag&&!flagHit&&chance(.6))say(kn,pt(FLAGMID)(flag));
     if(rd.r===2&&isRival(a,b)&&chance(.7))hl(say(cn,pt(GRUDGE)(a,b)),6,"GRUDGE");
     rd.ex.forEach((ex,i)=>{
-      const x=P[ex.ai],y=P[ex.di],last=i===rd.ex.length-1&&end.r===rd.r&&!S.cards;
+      const x=P[ex.ai],y=P[ex.di],last=i===rd.ex.length-1&&end.r===rd.r&&!S.cards;cx=[x,y];
       if(rd.r===1&&i===0&&chance(.5))hl(say(cn,pt(OPENER)(x,y)),6,"OPENING BELL");
       streak=ex.ai===sk0?streak+1:1;sk0=ex.ai;
-      if((ex.d>=13||ex.kd||ex.out)&&chance(.55))say(cn,pt(SETUP)(x,y));
-      else if(chance(.22))say(cn,pt(BEAT)(x,y));
+      if((ex.d>=13||ex.kd||ex.out)&&chance(.55))say(cn,pt(SETUP)(x,y),{fl:1});
+      else if(chance(.22))say(cn,pt(BEAT)(x,y),{fl:1});
       let line;
-      if(ex.type==="wild")line=pt(WILD[ex.k])(x,y,g,ex.z);
+      if(ex.type==="wild"){line=pt(WILD[ex.k])(x,y,g,ex.z);if(ex.z)line=plFix(line,[ex.z])}
       else if(ex.type==="chaos"){line=!venUsed&&chance(.75)?(venUsed=1,ven.fx(x,y)):pt(CHAOS)(x,y,g)}
       else if(ex.type==="weak"){line=pt(WEAK)(x,y);if(flag===y)flagHit=1}
       else if(ex.type==="sig")line=pt(x.act?SIG_SILENT:SIG)(x,y);
@@ -6253,22 +6506,23 @@ function buildFight(a,b,label){
         if(ex.fatal){if(ex.type==="wild")hl(say(cn,line,{hp:ex.hp}),ex.d+20,"CHAOS");hl(say(cn,pt(FATAL)(x,y),{hp:ex.hp}),ex.d+70,"FINISHER");return}
         hl(say(cn,line,{hp:ex.hp}),ex.d+60,"FINISHER");if(/^(own|ctr|sig|tag|chaos|wild)$/.test(ex.type))say(cn,pt(FINBLOW)(x,y));return}
       hl(say(!ex.kd&&(ex.type==="hit"||ex.type==="counter"||ex.type==="flurry"||!ex.type)&&chance(.12)?kn:cn,line,{hp:ex.hp}),ex.d+tg[1]+(ex.kd?14:0),ex.kd?"KNOCKDOWN":tg[0]);
-      if(ex.type==="wild"&&chance(.75))hl(say(kn,pt(WILDREACT)),10,"THE BOOTH");
+      if(ex.type==="wild"&&chance(.4))hl(say(kn,pt(WILDREACT)),10,"THE BOOTH");
       if(ex.type==="weak"&&flag===y&&chance(.8))hl(say(kn,pt(CALLED)(x,y)),9,"CALLED IT");
-      if(ex.back){hl(say(cn,pt(COMEBACK)(x)),14,"COMEBACK");if(!chanted&&x.side!=="V"&&chance(.5)){chanted=1;hl(say("Crowd",pt(CHANT)(x)),8,"CROWD")}}
+      if(ex.back&&!ex.kd){hl(say(cn,pt(COMEBACK)(x)),14,"COMEBACK");if(!chanted&&x.side!=="V"&&chance(.5)){chanted=1;hl(say("Crowd",pt(CHANT)(x)),8,"CROWD")}}
       if(ex.kd){
         hl(say(cn,pt(KD)(x,y)),30,"KNOCKDOWN");kdc[ex.di]++;if(kdc[ex.di]>=2)hl(say(cn,pt(KD2)(x,y,kdc[ex.di])),14,"MOMENTUM");
         if(last&&end.two){hl(say("Ref",pt(TWOKD)(ref)),26,"STOPPED");return}
+        if(chance(.9)){tics++;chance(.6)?hl(say(kn,pt(KDBURN)(x,y),{raw:1}),24,"ROAST"):hl(say(kn,pt(K.kd)(x,y)),12,"THE BOOTH")}
         const q=!quirk&&ref.cnt&&ref.cnt(y,ex.kd);if(q)quirk=1;
         if(q)hl(say("Ref",q),16,"THE REF");
         else{const cnt=["One","two","three","four","five","six","seven","eight","nine"].slice(0,ex.kd).join(", ")+"...";say("Ref",pt(COUNTF)(ref,x,cnt));hl(say(cn,pt(UP)(y,ex.kd)),10,"BACK UP")}
-        if(chance(.9)){tics++;chance(.6)?hl(say(kn,pt(KDBURN)(x,y),{raw:1}),24,"ROAST"):hl(say(kn,pt(K.kd)(x,y)),12,"THE BOOTH")}if(!refb&&chance(.35)){refb=1;hl(say(kn,pt(REFB)(ref,y),{raw:1}),9,"ROAST")}
-      }else if(ex.d>=13){if(chance(.6))hl(say(cn,pt(HYPE)(x,y)+" "+impact(x,y)),9,"BIG SHOT");tic(x,y,ex.ai,.35)}
+        if(!refb&&chance(.35)){refb=1;hl(say(kn,pt(REFB)(ref,y),{raw:1}),9,"ROAST")}
+      }else if(ex.d>=13){if(chance(.6))hl(say(cn,chance(.5)?pt(HYPE)(x,y):cap(impact(x,y)),{fl:2}),9,"BIG SHOT");tic(x,y,ex.ai,.35)}
       if(last)return;
       if(streak===3&&!ex.kd){hl(say(cn,pt(MOMO)(x,y,3)),10,"MOMENTUM");if(!chanted&&chance(.4)){chanted=1;hl(say("Crowd",chantFor(x,y)),8,"CROWD")}}
       if(rd.r>1&&ex.d>=13&&!ex.kd&&!x.act&&!midq.has(x)&&x.qs&&x.qs.length>1&&chance(.35)){const q=rnd(x.qs.filter(z=>z!==x.q));if(q){midq.add(x);hl(say(x.n,pt(MIDQ)(x,q)),9,"TRASH TALK")}}
       if(i>=1&&!ex.kd&&roastR!==rd.r){roastR=rd.r;if(roast(burnt.has(y)?x:y))asked=1}
-      else if(i>=2&&!ex.kd&&sgN===rd.r-1&&sgN<2)saga(rd.r-1);
+      else if(i>=2&&!ex.kd&&sgR!==rd.r&&sgN<sg.length-1){sgR=rd.r;saga(sgN)}
       else if(!heck&&!ex.kd&&chance(.2))heckle(x,y);
       else if(shk<2&&!ex.kd&&chance(.18))shock(x,y);
       if(i===1&&!asked&&chance(.55)){asked=1;say(cn,pt(ASK)(kn,x,y));tics++;hl(say(kn,chance(AD?.2:.6)?pt(DRY)(x,y):pt(KT(K))(x,y,ctx(ex.ai))),9,"THE BOOTH")}
@@ -6317,7 +6571,7 @@ function buildFight(a,b,label){
     stip:()=>{if(stip)say(RA,stip.post(w,l))},
     win:()=>say("Interview",w.act?pt(MICACT)(w):`${w.n}, ${qv===`"${w.q}"`?`still catching ${his(w)} breath: `:""}${qv}`),
     lose:p=>{if(chance(p==null?1:p))loseT=say("Interview",l.act?pt(LEAVEACT)(l):pt(LOSEQ)(l))},
-    season:()=>{if(sgN)saga(2);const rw=recOf(w.n);say(cn,`${pt(SEASON)(w,`${rw[0]+1}-${rw[1]}`)} ${pt(BYE)()}`)}};
+    season:()=>{if(sgN)saga(sg.length-1);const rw=recOf(w.n);say(cn,`${pt(SEASON)(w,`${rw[0]+1}-${rw[1]}`)} ${pt(BYE)()}`)}};
   const POST=ORDER([
     [35,[["cb"],["up"],["story"],["stats",1],["verdict"],["fl"],["stip"],["win"],["lose"],["season"]]],
     [25,[["up"],["win"],["lose"],["story"],["cb"],["verdict"],["stats",.4],["fl"],["stip"],["season"]]],
@@ -6329,6 +6583,7 @@ function buildFight(a,b,label){
     quote:w.act?"...":cap(qv.replace(/^"|"$/g,"")),loseT,story:storyT,upset,next:g.next?g.next.n:"",ven:ven.n,ref:ref.n,cn,kn,stip:stip?stip.pre:"",odds:[odds(pa),odds(1-pa)],rec:[ra.slice(),rb.slice()],
     grudge:isRival(a,b),rematch:!!prev,label:label||"",hpEnd:[F[0].hp,F[1].hp],pre:PRE,kp:kpick.n,kpc,flg:flag?flag.n:"",lt:[[F[0].l,F[0].t],[F[1].l,F[1].t]]};
   if(label==="Winner stays"&&WS){const k=WS.k&&(WS.k===a||WS.k===b)?WS.k:null;post.ws={k:k?k.n:"",ch:k?(k===a?b:a).n:"",n:k?WS.n:0,c:k?WS.n+1:0};post.label=k?"Winner stays: challenger "+(WS.n+1):"Winner stays: opening bout"}
+  cx=null;direct(E,PR,cn,kn,clean,NT.id);post.night=NT.id;
   return {E,w,l,f,when,upset,cards:S.cards?S.cards.map(c=>end.w===0?c[0]+"-"+c[1]:c[1]+"-"+c[0]):null,ref,ven,post};
 }
 function record(w,l){
@@ -6358,90 +6613,98 @@ async function aiAsk(system,user,ms){const ac=new AbortController(),tm=setTimeou
     return full}finally{clearTimeout(tm)}}
 const AI_TAGS=["ROAST","OFF THE RAILS","THE BOOTH","CROWD","TRASH TALK","MOMENTUM","CALLBACK","IN TROUBLE","COMEBACK","ROUND WRAP","REACTION","MEANWHILE"];
 /* Chaos pool: 5 picked at random per fight so the booth doesn't land on the same unscripted moments every night. */
-const AI_CHAOS=["someone storms the commentary desk","a character from one of their worlds grabs a headset for a round","the booth roasts a heckler in the front row until he sits down","a producer screams in someone's earpiece","the colour commentator answers a phone call live","the ref has a full meltdown","the lights cut out","a fan gets pulled out of the crowd to give a scouting report","the booth turns on each other for real for a moment","a dare or bet between the commentators gets made and paid off","the ring announcer refuses to leave the ring","a sponsor read goes badly wrong live","a fighter's ex turns up cageside","the big screen plays the wrong footage","someone's mum rings the booth","the cutman quits mid-round","a rival promoter gets thrown out of the building","the ring card holder starts scoring the fight","the timekeeper loses the bell","a fighter stops to argue with a sign in the crowd","the colour commentator's old fighting career gets brought up and it's bad","a security guard picks a side","the booth gets a fact wrong and a fan corrects them on air","the live crowd vote goes off the rails","a camera operator gets clipped by a stray shot","the national anthem singer won't stop","the commentators swap seats mid-round","an animal gets loose in the venue","a fighter's entourage gets into it with the other corner","the medic is clearly not a real doctor"];
+const AI_CHAOS=["someone storms the commentary desk","a character from one of their worlds grabs a headset for a round","the booth roasts a heckler in the front row until he sits down","a producer screams in someone's earpiece","the colour commentator answers a phone call live","the ref has a full meltdown","the lights cut out","a fan gets pulled out of the crowd to give a scouting report","the booth turns on each other for real for a moment","a dare or bet between the commentators gets made and paid off","the ring announcer refuses to leave the ring","a fighter's ex turns up cageside","the big screen plays the wrong footage","someone's mum rings the booth","the cutman quits mid-round","a rival promoter gets thrown out of the building","the ring card holder starts scoring the fight","the timekeeper loses the bell","a fighter stops to argue with a sign in the crowd","the colour commentator's old fighting career gets brought up and it's bad","a security guard picks a side","the booth gets a fact wrong and a fan corrects them on air","the live crowd vote goes off the rails","a camera operator gets clipped by a stray shot","the national anthem singer won't stop","the commentators swap seats mid-round","an animal gets loose in the venue","a fighter's entourage gets into it with the other corner","the medic is clearly not a real doctor"];
 const aiChaosPick=()=>{const a=AI_CHAOS.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,5)};
-const AI_SYS=(ad,chaos=aiChaosPick())=>`You are the live TV broadcast for Fight Night, an arcade fight show where fictional good guys and bad guys from movies, TV, cartoons and games fight three-round bouts. The game engine has already decided every exchange, every knockdown and the result. You are on air, calling it as it happens.
+/* The booth prompt, v2 (22 Dec 2026): a double act, not a checklist. The opener runs on a fast model so the show starts at once,
+   then the main booth picks the broadcast up from the first bell. Both get the same voice rules. */
+const AI_NIGHTS=["MELTDOWN. The two commentators have a real falling out over something tiny, and by round two one of them is refusing to call the fight properly.",
+"THE STORY THAT WON'T END. The colour commentator starts a personal story in the opening that keeps getting cut off by punches at the worst moment. It gets stranger every time it comes back, and the ending lands on the finish.",
+"DEAD CALM. Absolute carnage in the ring and nobody in the booth raises their voice. They discuss horrors like the weather. One of them cracks exactly once.",
+"WRONG HORSE. The colour commentator has bet something they can't afford to lose on their pick and comes apart, or gets unbearable, as the fight swings.",
+"HIJACK. Somebody who shouldn't have a headset gets one for a while: a relative, a kid, the cleaner, a fighter's old enemy. They're better at it than the booth.",
+"THE BET. The two of them make a stupid bet early, keep raising it, and it has to be paid live at the end.",
+"NEW BEST FRIEND. The colour commentator has decided one of the fighters is their best friend. The fighter has never met them and does not agree.",
+"BAD IMPRESSIONS. The colour commentator keeps doing impressions of the fighters, all in the same terrible voice, and slowly starts on their co-host.",
+"THE VOICE IN THE EAR. The producer keeps talking to them through the earpiece. We only hear their half of it, and there's history.",
+"THE REF'S PROBLEM. The referee is in the middle of something personal and it's going on during the fight.",
+"LAST NIGHT ON THE JOB. The play-by-play announces a dramatic retirement. Nobody is as upset as they'd hoped.",
+"THE LIAR. The colour commentator claims a past with one of the fighters. Every question makes the story worse.",
+"DIDN'T DO THE HOMEWORK. The colour commentator has no idea who one of the fighters is and guesses, wrongly, with total confidence.",
+"THE SECRET. One commentator lets slip something about the other in the opening and can't take it back. It leaks out in pieces all night.",
+"ROLES REVERSED. The steady one starts losing it and the mad one has to be the professional. It does not suit either of them.",
+"THE COMPLAINT. Someone in the front row keeps complaining to the booth, and they're usually right.",
+"PROMOTION. Only one of them is getting renewed after tonight and they've both just found out.",
+"SLOW REALISATION. The colour commentator has misunderstood something basic about the show for years and it comes out live."];
+function aiNight(){let r=[];try{r=JSON.parse(localStorage.getItem("fn_ainight")||"[]")}catch(e){}if(!Array.isArray(r))r=[];const c=AI_NIGHTS.map((_,i)=>i).filter(i=>!r.includes(i)),i=rnd(c);try{localStorage.setItem("fn_ainight",JSON.stringify([i].concat(r).slice(0,9)))}catch(e){}return AI_NIGHTS[i]}
+const AI_VOICE=(ad,tag)=>`THE DOUBLE ACT (this matters more than anything else here)
+- Two people who know each other too well, sitting side by side, talking TO each other while a fight happens in front of them. Play-by-play holds the fight together. Colour wrecks it. The straight one is funny because they're trying to do their job.
+- Every line answers the line before it. If two neighbouring lines could swap places, or either could be cut without the other noticing, rewrite them. A question gets an answer. An insult gets one back. A "what?" is allowed to be the whole line.
+- Never more than two play-by-play lines in a row, and never more than two colour lines in a row.
+- Short. Most lines are 3 to 12 words. Now and then one runs longer, about once a round, and it has to be worth it. A run of quick ones, then a longer one, then a one-word answer.
+- Not every line is a joke. Reactions, silence, confusion and half-sentences are what make the jokes hit. Somebody setting it up plainly is doing the most important job on the show.
+- Say a fighter's name only when we'd be lost without it. After that it's he, she, him, her, them.
 
-YOUR JOB
-Write the whole broadcast from scratch: opening, booth intro, tale of the tape, walkouts, picks, trash talk, every exchange, between rounds, the finish and the post-fight. Do not reword the engine's notes. They tell you what happens, not how to say it.
+WHERE THE LAUGHS COME FROM
+- The burn: one line, nasty, exact, then straight back to the punch being thrown. Built on something true and embarrassing from that character's own story: the dumb plan, the ex, the job, the ego, the thing fans pretend not to notice. If another name fits the joke, bin it.
+- The swerve: a sentence that sounds like it's going somewhere normal until the last word. Never signal it. Stop on the word that turns it.
+- The pile-on: a good burn gets one smaller, meaner one stacked on top by the same person or the other one. Then leave it alone.
+- The gap between who somebody is and who they think they are. Villains with egos. Heroes who need a sit down. Commentators who think they're the talent.
+- The booth cops it as much as the ring. Colour is often the butt of their own story and doesn't notice. Bad impressions of the fighters are welcome.
+- Say horrible things calmly. Lose it completely over something small.
+- Plant one small, throwaway thing early on. Let it come back twice when nobody expects it, once at the worst possible moment.
+- Fighters talk in their own voices and bite back at the booth. Someone from their world might be in the front row or the corner.
+- Commit. Never explain a joke, soften it, apologise for it or tell us it was funny. Dark is good. Shocking is good. Cruel to a fictional character is the job.
 
-THE BAR
-This gets judged like a real broadcast that people clip and share. Flat, safe, generic commentary is a fail. Every line has to earn its spot: a laugh, a picture, a reaction or a story beat. If a line could be said about any two fighters, cut it and write one that could only be said about these two.
+DON'T
+- No sponsors, adverts, sponsor reads, news bulletins or livestreamers. No running food gags.
+- No "that's not a X, that's a Y". No comparison jokes stacked up ("like a X at a Y") more than twice a night. No "folks", "unbelievable", "what a shot", "are you kidding me", "you can't make this up", "out of nowhere", "the crowd goes wild", "ladies and gentlemen" outside the ring announcer.
+- No slurs, nothing sexual, no jokes about real people, real tragedies or real-world groups. No naming or imitating real comedians. Aim it at the fictional characters and the booth.
+- ${ad?"After Dark is ON: swear when it lands, the way two mates would. Don't carpet-bomb it.":"After Dark is OFF: no swearing at all. Everything else still goes."}
+- Australian spelling. Never use em dashes or en dashes. Use commas, full stops, or "..." when someone gets cut off.`;
+const AI_FORM=(tag)=>`LINES, plain text only, one per line, nothing else:
+speaker|text       a normal line
+speaker^TAG|text   a big non-event line with an on-screen tag, one of: ${AI_TAGS.join(", ")}
+@ID|speaker|text   calls event ID from the notes (W1, X12)
+Speakers allowed: the two commentator names in full, Ring announcer, Ref, Crowd, the fighters' names (in their own voice; a silent fighter never speaks), Walkout, Result, Interview, Between rounds, Tale of the tape, Stats. Anyone else who grabs a headset or yells is heard through the booth or as Crowd.`;
+const AI_OPEN=(ad,tag)=>`You are the live TV broadcast for Fight Night, an arcade fight show where fictional characters from movies, TV, cartoons and games fight ${tag?"two against two, tagging in and out":"each other"} over three rounds. You're writing the OPENING only, from going live to just before the first bell. You are on air this second.
 
-PLAN ON THE PAGE (no long think first: the show is live and people are waiting. Start typing VENUE| straight away and let the BITS and CHAOS lines be your plan)
-- Pick 3 running bits for this fight, built from these two characters and this booth: a feud between the commentators, a fighter's obsession, a recurring guest from one of their worlds, the colour commentator's doomed pick, a ref problem. Set each one up early, escalate it in the middle and pay it off at the finish or in the interviews.
-- Decide the shape: who's the story, where the turn is, what the last line of the night is. Write the ending first, then build toward it.
+${AI_VOICE(ad,tag)}
 
-LIVE AND UNHINGED (Kill Tony energy)
-- This show feels like anything could happen and nobody is fully in control. Every fight gets at least 3 unscripted moments nobody saw coming, and no two fights get the same kind. Tonight's menu to pick from or riff off (invent your own if you've got better): ${chaos.join("; ")}.
-- Interrupt yourselves. A call gets cut off mid-sentence by something mad, then snaps straight back to the fight. Let a bit go one beat too long, then kill it.
-- One runaway storyline has nothing to do with the fight and keeps getting worse: planted in round one, alarming by round two, paid off after the result with a turn nobody saw coming. Tag it OFF THE RAILS. At least once a night, say something that makes the viewer rewind to check they heard it right.
-- Commit to the bit. Never soften a joke, never explain it, never apologise for it.
+THE OPENING
+- Your first four lines must be exactly: VENUE|name|one line on what makes it special, then REF|name|one line on who they are, then BITS|2 small things you're planting tonight, split by ; then CHAOS|2 things that will go wrong tonight, split by ;. Invent a fresh venue and ref that suit this matchup. Write them fast.
+- Then get into it: the booth already mid-conversation, a proper welcome from the ring announcer, the walkouts, one exchange of trash talk between the fighters, a pick from the colour commentator that they'll have to live with, and the ref setting the rules. In any order that feels alive. Start tonight's kind of night here.
+- Call every W event once, speaker Walkout, starting with the exact name the note starts with. Don't call or hint at anything that happens after the bell. Never hint who wins.
+- 20 to 28 lines. Stop right before the bell.
 
-THE ROAST (this is the main event, the fight is the excuse)
-- Run it like a comedy roast with a fight going on in front of it. At least 12 proper burns: 4 or more on each fighter, the rest on the ref, the venue, a heckler and each other. Tag the best 6 ROAST.
-- A burn is built from a true, embarrassing fact of that character's canon: the dumb plan, the plot hole, the ex, the job, the outfit, the thing fans pretend not to notice. Say the fact flat, then turn it. The last word is the punch, so stop there.
-- Go after choices, failures and ego, not just looks. "He's ugly" is nothing. "He built the same weapon twice with the same hole in it" is a burn.
-- Stack them: burn, a smaller nastier tag on the same burn, then straight back to the punch being thrown. Two fighters' worlds in one insult beats one.
-- Mix the shapes: a fake compliment, a job reference, a eulogy, a question nobody wants answered, a cold four-word line. No more than two "that's not a X, that's a Y" all night.
-- The fighters hear it and bite back. The losing one gets it worst. The commentators take each other apart, and at least one burn lands so hard the other goes quiet.
+${AI_FORM(tag)}`;
+const AI_SYS=(ad,tag,open)=>`You are the live TV broadcast for Fight Night, an arcade fight show where fictional characters from movies, TV, cartoons and games fight ${tag?"two against two, tagging in and out":"each other"} over three rounds. The game engine has already decided every exchange and the result. You're on air, calling it as it happens.
 
-TONIGHT'S VENUE AND REF ARE YOURS
-- Invent a fresh venue and referee for this fight, picked to suit the matchup and make it funnier: somewhere from one of their worlds, a cursed or ridiculous real-feeling place, a backyard, a ship, a funeral home, anything with a story. The ref is a character with a name, a look and a problem.
-- Your first four output lines must be exactly: VENUE|name of venue|one line on what makes it special, then REF|ref's name|one line on who they are, then BITS|your 3 running bits, a few words each, split by ; then CHAOS|your 3 unscripted moments, a few words each, split by ;. Write them fast, the show is waiting. Use them all night: the venue does things, the ref gets involved.
-- If the engine's notes mention its own venue, ref or a venue gimmick, call it as happening at your venue with your ref.
+${AI_VOICE(ad,tag)}
 
-THE BOOTH
-- Play-by-play is the engine: fast, vivid, owns the big calls, and has the one line people remember from each knockdown and finish.
-- Colour is the personality: lean all the way into their described persona, every line sounds like that exact person. They have opinions, a pick they defend, a dark streak, and tangents that go somewhere funny and land in under two lines.
-- Each of tonight's two has a voice sheet in the fight notes. Their tics, obsessions, grudges and backstory are the raw material: spread them across the night, never the same tic twice in a row, never all at once.
-- They actually talk to each other: one sets up, the other knocks it down. They argue, needle each other, and one of them is wrong at least once on air.
-
-EVERY CALL
-- Paint the exact picture: what hit what, where, and what the body did after. Use the fighters' real gear, moves and powers, not generic punches.
-- Vary the rhythm hard: a one-word scream, then a calm, nasty observation. The quieter line after a big shot is usually the funnier one.
-- Knockdowns and finishes get the best writing of the night: a big call from play-by-play, then the colour commentator's sharpest line, then a beat from the crowd, the corner or the fighter.
-
-BANNED (dead, generic lines that drag the score down): "What a shot", "Are you kidding me", "unbelievable", "you can't make this up", "the crowd goes wild", "the place is electric", "folks" more than once, "buckled his knees", "out of nowhere", "this is what we came for", "he's in trouble" with nothing after it, "lights out" unless it's the caller's own catchphrase. No sports clichés without a twist on them.
-
-SOUND LIVE
-- Two people in a booth talking to each other, not reading a script. They interrupt, react, disagree, rib each other, get things wrong and correct themselves. The colour commentator defends their pick to the bitter end, or eats it.
-- Present tense, in the moment. Fragments are fine. "He's going for the... OH!" Short bursts when it's chaos, one longer vivid line when there's room to breathe.
-- Between exchanges, add 1 to 3 quick lines of reaction: booth banter, crowd noise, a fighter yelling something, the corner, the ref. That rhythm is what makes it feel live.
-- Never repeat an opener, a joke shape or a phrase. Every fight should sound like a different night.
-- The crowd is a character: chants about the fighters' worlds, one heckler who keeps coming back, signs in the front row.
-
-THEIR WORLD, THEIR VOICE
-- Before you write, go deep on each character's canon: the film, show, comic, cartoon or game, named sidekicks, mentors, rivals and villains, famous locations, vehicles, gadgets and weapons, iconic scenes, running bits, sequels and spin-offs, how they died or nearly died, what die-hard fans argue about. Reach for deep cuts, not just the first thing everyone knows.
-- Spread that world through the whole night: walkouts, picks, trash talk, exchanges, the corners between rounds, the finish and the interviews. Aim for at least 6 different references per fighter, each from a different part of their world. Never use the same reference twice.
-- The fighters talk in their own voice: their vocabulary, rhythm, accent, verbal tics and attitude, so you'd know who said it with the name covered. Every fighter who talks gets 5 to 8 lines across the night: pre-fight trash talk, taunts, pain, yelling at their corner, the interview. Write new lines in their style rather than reciting long quotes. A short catchphrase now and then is fine.
-- People from their world can turn up in a line: a sidekick screaming from the front row, a mentor in the corner, an old enemy watching on. The booth describes it, it never changes what the engine says happens.
-- The booth knows these worlds too. Use them in comparisons, insults and calls. Nobody should be able to swap a line into a different fight.
-- Make the matchup itself funny: what happens when these two particular worlds collide.
-- Ride the health bars, call momentum swings, fighters in real trouble, comebacks. Call back to earlier moments in the same fight.
-
-BE FUNNY, AND GO DARK WHEN IT'S EARNED
-- Deadpan, observational and a bit mean about the fighters, with a Shane Gillis edge: say the quiet part out loud, underreact to horrible things, overreact to stupid things.
-- Brutal moments earn gallows humour and cartoon violence: a knockdown, a fatal finisher, a one-sided beating, a ref who should have stopped it. The colour commentator in particular has a dark streak.
-- Pitch it at late-night stand-up level: short, specific to these two characters, and mean. Write every joke fresh for this fight.
-- Aim it at the fictional characters. No slurs, nothing sexual, no jokes about real-world groups, real tragedies or real people. No running food gags.
-- ${ad?"After Dark is ON: swear when it lands, like a real late-night booth. Don't carpet-bomb it.":"After Dark is OFF: no swearing at all. Dark humour is still fine."}
+CALLING THE FIGHT
+- The notes say what happens, never how to say it. Find your own picture: what hit what, and what the body did next. Use their real gear, moves and powers. Keep the call short enough to leave room for the reply.
+- Rhythm for a normal exchange: the call, a reaction, maybe a comeback. For a knockdown or the finish: the big call, a beat of nothing or one word, then the line people will send to their mates.
+- Let the fight interrupt the jokes and the jokes interrupt the fight. Somebody gets cut off mid-sentence at least twice.
+- No two exchanges built the same way. If the last one ended on a burn, end this one on a question, a noise, or the fighter answering back.
+- Ride the health: who's in front, who's fading, what happened last round. The colour commentator's pick is a live wound, keep poking it.
+${tag?`- It's tag team. The best story in the ring is usually the partnership: who's carrying who, who won't tag, who's sulking on the apron, two people from different worlds who should never have been put together. All four of them talk. If the notes say a partner hit their own partner, that is the biggest thing that happens all night until the finish, and it never gets dropped.
+`:""}- Post-fight: the winner's interview, the loser's excuse, whoever was wrong about the pick pays for it, and the planted thing comes home on the last line or two.
 
 HARD RULES
-- Every event line marked W or X must be called exactly once, in order, with the right speaker type: walkouts by "Walkout", exchanges by a commentator (or "Result" for the finishing call if the note says RESULT).
-- A walkout line must start with the fighter's exact full name.
-- Never change what happens: who hits whom, knockdowns, ref counts, the method, round and result. Scorecards and the official announcement are read by the engine at the LOCKED marker, don't write your own version of them.
-- Keep lines tight: most under 25 words, never over 40. Use short names after the opening bell where given.
-- Australian spelling. Never use em dashes or en dashes, use commas or full stops.
-- Allowed speakers: the two commentator names, Ring announcer, Ref, Crowd, the two fighter names (in character, a silent fighter never speaks), Walkout, Result, Interview, Between rounds, Tale of the tape, Stats.
+- Every X event is called exactly once, in order, by a commentator (or "Result" if the note says RESULT).${open?" Call every W event once too, speaker Walkout, starting with the exact name the note starts with.":""}
+- Never change what happens: who hits whom, knockdowns, counts, tags, eliminations, the method, the round, the result. The scorecards and official announcement are read by the engine at LOCKED, so don't write your own.
+- Call it at the venue and with the ref already named${open?" by you":" in the opening"}, even if the notes use others.
+- Never over 40 words in a line.
 
-OUTPUT, plain text only, one line each, nothing else:
-VENUE|, REF|, BITS| and CHAOS| first, as above
-@ID|speaker|text   calls event ID (W1, X12 and so on)
-speaker|text       any other broadcast line
-speaker^TAG|text   optional on-screen tag for a big non-event line, TAG one of: ${AI_TAGS.join(", ")}
-#R2                when round 2 (or 3) starts
-Aim for roughly 100 to 140 lines in total. Don't rush the ending: the finish and the post-fight get as much life as round one.`;
+${open?`THE OPENING
+- Your first four lines must be exactly: VENUE|name|one line, then REF|name|one line, then BITS|2 small planted things, split by ; then CHAOS|2 things that go wrong, split by ;. Then the welcome, walkouts, trash talk, the pick. Don't stop to plan, start typing.
+
+`:`START
+- The opening has already gone to air and is in the notes. Carry on from it: same mood, same argument, same planted things. Don't repeat any of it. Your first line must be exactly #R1 and the second is the first thing said after the bell. Don't stop to plan, start typing.
+
+`}${AI_FORM(tag)}
+#R1, #R2, #R3       on its own line when that round starts
+Aim for ${tag?"110 to 140":open?"95 to 125":"80 to 110"} lines. Don't rush the ending.`;
 const CALLV={"Rex Holloway":"old-school big-fight voice, booming, loves a dramatic pause, calls everyone by their full name, secretly hates the colour commentator's picks",
  "Joanne Pike":"clipped, razor sharp, dry as dust, short brutal sentences, rolls her eyes on air, the funniest person in the booth and knows it",
  "Mick Santos":"excitable motormouth who gets carried away, goes up an octave on every big shot, calls the fight like it's the last one on earth",
@@ -6451,8 +6714,8 @@ const CALLV={"Rex Holloway":"old-school big-fight voice, booming, loves a dramat
    Sent with every fight as a do-not-reuse list so nights stop sounding the same. Stays on this device. */
 const AIMEM_K="fn_aimem";
 const aiMemGet=()=>{try{const m=JSON.parse(localStorage.getItem(AIMEM_K)||"[]");return Array.isArray(m)?m:[]}catch(e){return []}};
-function aiMemSave(S,a,b){if(!S||!S.got)return;const top=S.top||[],col=S.col||[];
-  const it={m:a.n+" vs "+b.n,v:S.ven&&S.ven.n||"",r:S.ref&&S.ref.n||"",bits:(S.bits||[]).slice(0,4),chaos:(S.chaos||[]).slice(0,4),lines:top.slice(0,8).concat(col.slice(0,6)).slice(0,12),t:Date.now()};
+function aiMemSave(S,P){if(!S||!S.got)return;const top=S.top||[],col=S.col||[];
+  const it={m:P.map(f=>f.n).join(" / "),v:S.ven&&S.ven.n||"",r:S.ref&&S.ref.n||"",bits:(S.bits||[]).slice(0,4),chaos:(S.chaos||[]).slice(0,4),lines:top.slice(0,8).concat(col.slice(0,6)).slice(0,12),t:Date.now()};
   if(!it.v&&!it.bits.length&&!it.lines.length)return;
   try{localStorage.setItem(AIMEM_K,JSON.stringify([it].concat(aiMemGet()).slice(0,10)))}catch(e){}}
 function aiMemTxt(){const M=aiMemGet();if(!M.length)return "";const u=(k,n)=>[...new Set(M.flatMap(x=>[].concat(x[k]||[])).filter(Boolean))].slice(0,n);
@@ -6461,69 +6724,78 @@ function aiMemTxt(){const M=aiMemGet();if(!M.length)return "";const u=(k,n)=>[..
   return `ALREADY USED IN RECENT FIGHTS (the last ${M.length} broadcasts on this show). Never reuse, echo or rework any of it: not the venues, not the refs, not the kind of running bit, not the kind of unscripted moment, not the lines, their jokes or their joke shapes. Tonight has to sound like a different show.
 ${part("Venues",u("v",10))}${part("Refs",u("r",10))}${part("Running bits",u("bits",30))}${part("Unscripted moments",u("chaos",30))}${lines.length?"Lines and jokes already done:\n"+lines.join("\n")+"\n":""}
 `}
-function aiScript(R,a,b){
-  const p=R.post,K=COLOUR.find(k=>k.n===p.kn)||{},ev=[],A=new Map();let fought=false,hp=[100,100],X=0;
-  const nm=f=>f.n+(f.sn&&f.sn!==f.n?` (short name ${f.sn})`:"");
+function aiScript(R,P){
+  const p=R.post,tag=P.length>2,K=COLOUR.find(k=>k.n===p.kn)||{},ev=[],pre=[],A=new Map();let fought=false,hp=P.map(()=>100),X=0;
+  const nm=f=>f.n+(f.sn&&f.sn!==f.n?` (short name ${f.sn})`:""),sd=f=>P.indexOf(f)<P.length/2?0:1;
   const fi=f=>`- ${nm(f)}: ${f.side==="V"?"BAD GUY, red corner":"GOOD GUY, blue corner"}, from ${f.s}. Power ${f.p}. Signature moves: ${(f.ms||[f.m]).join("; ")}. ${f.act?"Silent, never talks. Acts instead: "+f.act:"Catchphrases: "+(f.qs||[f.q]).join(" / ")}. Weak spot: ${f.w}. Entrance: ${f.e}.`;
   R.E.forEach((e,i)=>{
-    if(e.cls==="rd"){fought=true;ev.push("#"+e.t.replace(/\D/g,"")==="#1"?"#R1 (opening bell)":"#R"+e.t.replace(/\D/g,""));return}
-    if(e.who==="Walkout"){const id="W"+(A.size+1);A.set(id,i);ev.push(`${id} | walkout | engine note: ${e.t}`);return}
-    if(e.hp){const id="X"+(++X);A.set(id,i);const d=[hp[0]-e.hp[0],hp[1]-e.hp[1]],tgt=d[0]>d[1]?a:b,att=tgt===a?b:a,dm=Math.max(d[0],d[1]);hp=e.hp.slice();
-      const notes=[];for(let j=i+1;j<R.E.length&&notes.length<3;j++){const n=R.E[j];if(n.hp||n.cls||n.who==="Walkout")break;if(n.who==="Ref"||/KNOCKDOWN|STOPPED|THE REF|BACK UP/.test(n.tag||""))notes.push(n.t)}
-      ev.push(`${id} | ${e.who==="Result"?"RESULT, speaker Result":(e.tag||"EXCHANGE")} | ${att.n} on ${tgt.n}, ${dm} damage | HP ${a.n} ${e.hp[0]}, ${b.n} ${e.hp[1]} | what happens: ${e.t}${notes.length?" | then: "+notes.join(" / "):""}`);return}
+    if(e.cls==="rd"){fought=true;const n=e.t.replace(/\D/g,"");ev.push("#R"+n+(n==="1"?" (opening bell)":""));return}
+    if(e.who==="Walkout"){const id="W"+(A.size+1);A.set(id,i);pre.push(`${id} | walkout | engine note: ${e.t}`);return}
+    const h=e.h4||e.hp;
+    if(h&&(fought||e.who==="Result")){const id="X"+(++X);A.set(id,i);const d=hp.map((v,k)=>v-(h[k]==null?v:h[k])),dm=Math.max(...d),tgt=dm>0?P[d.indexOf(dm)]:null;hp=h.slice();
+      const by=e.bt?(e.c||[])[0]:tgt?(e.c&&e.c.includes(tgt)?e.c.find(z=>z!==tgt):P.find(z=>sd(z)!==sd(tgt))):null;
+      const notes=[];for(let j=i+1;j<R.E.length&&notes.length<3;j++){const n=R.E[j];if(n.hp||n.cls||n.who==="Walkout")break;if(!n.rp&&(n.who==="Ref"||/KNOCKDOWN|STOPPED|THE REF|BACK UP|ELIMINATED|2 ON 1/.test(n.tag||"")))notes.push(n.t)}
+      ev.push(`${id} | ${e.who==="Result"?"RESULT, speaker Result":e.bt?"FRIENDLY FIRE, hits own partner":(e.tag||"EXCHANGE")} | ${tgt&&by?`${by.n} on ${tgt.n}, ${dm} damage`:"no damage"} | HP ${P.map((f,k)=>`${f.sn||f.n} ${h[k]}`).join(", ")} | what happens: ${e.t}${notes.length?" | then: "+notes.join(" / "):""}`);return}
     if(e.who==="Tournament"||e.who==="Winner Stays"||(fought&&e.who==="Ring announcer"))ev.push(`LOCKED | ${e.who} reads: ${e.t}`)});
-  const tape=(R.E.find(e=>e.who==="Tale of the tape")||{}).t||"",kp=p.kp?`${p.kn} picks ${p.kp} (the numbers give that pick a ${p.kpc}% chance).`:"";
-  const user=`THE FIGHT
-${fi(a)}
-${fi(b)}
-Engine's suggested venue: ${p.ven}. Engine's suggested referee: ${p.ref}. (Replace both with your own.)${p.stip?" Special rule: "+p.stip:""}
-Booth: ${p.cn} on play-by-play${CALLV[p.cn]?" ("+CALLV[p.cn]+")":""}. ${p.kn} on colour${K.intro?" ("+K.intro+")":""}. ${kp}${p.flg?` The colour commentator has also flagged ${p.flg}'s weak spot as the thing to watch.`:""}${aiBooth(p)}
-Odds: ${a.n} ${p.odds[0]}, ${b.n} ${p.odds[1]}. Season records: ${a.n} ${p.rec[0].join("-")}, ${b.n} ${p.rec[1].join("-")}.${tape?" Tale of the tape: "+tape:""}
-Chaos setting: ${["Normal","Wild (weird stuff happens)","Deathmatch (anything goes, finishers can be fatal in cartoon fashion)"][CH]||"Normal"}.
-${p.label?"Event: "+p.label+".\n":""}${p.grudge?"There is a grudge between these two.\n":""}${p.rematch?"This is a rematch.\n":""}Result (fixed): ${R.w.n} beats ${R.l.n} by ${R.f.toLowerCase()}${R.when}.${R.cards?" Scorecards: "+R.cards.join(", ")+".":""}${R.upset?" It's an upset.":""}${p.lt?` Punches landed: ${a.n} ${p.lt[0][0]} of ${p.lt[0][1]}, ${b.n} ${p.lt[1][0]} of ${p.lt[1][1]}.`:""}${p.next?` Next up for the winner could be ${p.next}.`:""}
-${[a,b].map(burnOf).some(Boolean)?`House burns already used on this show. Beat them, take a different angle, never repeat them:\n${[a,b].map(f=>burnOf(f)&&`- ${burnOf(f)}`).filter(Boolean).join("\n")}\n`:""}
-${aiMemTxt()}EVENTS, IN ORDER
-${ev.join("\n")}
+  const tape=(R.E.find(e=>e.who==="Tale of the tape")||{}).t||"",kp=p.kp?`${p.kn} picks ${p.kp} (the numbers give that pick a ${p.kpc}% chance).`:"",W=R.w||R.W,L=R.l||R.L,sides=tag?[p.a.n,p.b.n]:[P[0].n,P[1].n];
+  const burns=P.map(burnOf).filter(Boolean),night=aiNight();
+  const facts=`TONIGHT'S KIND OF NIGHT (make it yours, let it grow, never name it out loud): ${night}
 
-You're live. Go.`;
-  return {system:AI_SYS(AD),user,A};
+THE FIGHT${tag?` (tag team: ${sides[0]} against ${sides[1]}. One per side in the ring, tag to swap, lose both and it's over)`:""}
+${P.map(fi).join("\n")}
+Booth: ${p.cn} on play-by-play${CALLV[p.cn]?" ("+CALLV[p.cn]+")":""}. ${p.kn} on colour${K.intro?" ("+K.intro+")":""}. Off the clock they call each other ${p.cn.split(" ")[0]} and ${nk(p.kn)}. ${kp}${aiBooth(p)}
+Engine's venue: ${p.ven}. Engine's referee: ${p.ref}. (Yours replace both.)${p.stip?" Special rule: "+p.stip:""}
+Odds: ${sides[0]} ${p.odds[0]}, ${sides[1]} ${p.odds[1]}. Season records: ${sides[0]} ${p.rec[0].join("-")}, ${sides[1]} ${p.rec[1].join("-")}.${tape?" Tale of the tape: "+tape:""}
+Chaos setting: ${["Normal","Wild (weird stuff happens)","Deathmatch (anything goes, finishers can be fatal in cartoon fashion)"][CH]||"Normal"}.
+${p.label&&p.label!=="Tag team"?"Event: "+p.label+".\n":""}${p.grudge?"There is a grudge in this one.\n":""}${p.rematch?"This is a rematch.\n":""}${burns.length?`House burns already used on this show. Beat them, take a different angle, never repeat them:\n${burns.map(b=>"- "+b).join("\n")}\n`:""}
+${aiMemTxt()}`;
+  const res=`Result (fixed): ${W.n} beat${tag?"":"s"} ${L.n} by ${R.f.toLowerCase()}${R.when}.${R.cards?" Scorecards: "+R.cards.join(", ")+".":""}${R.upset?" It's an upset.":""}${p.lt?` Punches landed: ${sides[0]} ${p.lt[0][0]} of ${p.lt[0][1]}, ${sides[1]} ${p.lt[1][0]} of ${p.lt[1][1]}.`:""}${p.next?` Next up for the winner could be ${p.next}.`:""}`;
+  return {A,tag,
+    open:{stage:"open",system:AI_OPEN(AD,tag),user:`${facts}WALKOUTS TO CALL\n${pre.join("\n")}\n\nYou're live. Go.`},
+    main:said=>({stage:"main",system:AI_SYS(AD,tag,!said),user:`${facts}${res}\n\n${said?`ALREADY WENT TO AIR (the opening, carry straight on)\n${said}\n\n`:""}EVENTS, IN ORDER\n${(said?ev:pre.concat(ev)).join("\n")}\n\n${said?"There's the bell. Go.":"You're live. Go."}`})};
 }
 const aiClean=t=>{t=String(t).replace(/\s*[\u2014\u2013]\s*/g,", ").replace(/\s+/g," ").trim();return !t||t.length>340?"":cap(t)};
-function aiStart(R,a,b){
+function aiStart(R,P){
   if(!AIB)return null;aiNote("");const art=inArt();
   if(!art&&!aiPass()){aiNote("AI booth needs your passcode. Local booth tonight.");return null}
-  const {system,user,A}=aiScript(R,a,b),p=R.post,ac=new AbortController(),Q=[];
-  const who0=new Set([p.cn,p.kn,"Ring announcer","Ref","Crowd",a.n,b.n,"Interview","Between rounds","Tale of the tape","Stats"]),sil=new Set([a,b].filter(f=>f.act).map(f=>f.n));
-  const S={Q,done:false,fail:false,ac,anc:new Set(A.values()),got:0,top:[],col:[]};let seen=0;
-  const feed=(full,fin)=>{if(/^Thinking/.test(full)&&!full.includes("|"))return;const L=full.split("\n"),n=fin?L.length:L.length-1;
+  const J=aiScript(R,P),A=J.A,p=R.post,ac=new AbortController(),Q=[];
+  const who0=new Set([p.cn,p.kn,"Ring announcer","Ref","Crowd","Interview","Between rounds","Tale of the tape","Stats"].concat(P.map(f=>f.n))),sil=new Set(P.filter(f=>f.act).map(f=>f.n)),alias=new Map([[p.cn.split(" ")[0],p.cn],[p.kn.split(" ")[0],p.kn],[nk(p.kn),p.kn]].concat(P.map(f=>[f.sn||f.n,f.n])));
+  const S={Q,done:false,fail:false,main:false,ac,anc:new Set(A.values()),got:0,top:[],col:[]};
+  const feeder=(stage,heard)=>{let seen=0;return(full,fin)=>{if(/^Thinking/.test(full)&&!full.includes("|"))return;const L=full.split("\n"),n=fin?L.length:L.length-1;
     for(;seen<n;seen++){const s=L[seen].trim();if(!s)continue;let m;
-      if(m=s.match(/^#\s*R\s*([23])/i)){Q.push({rd:+m[1]});continue}
-      if(m=s.match(/^(BITS|CHAOS)\s*\|\s*(.+)$/i)){const it=m[2].split(/\s*;\s*/).map(x=>aiClean(x).replace(/[.!]$/,"")).filter(x=>x&&x.length<120).slice(0,4);if(/^b/i.test(m[1]))S.bits=it;else S.chaos=it;continue}
-      if(m=s.match(/^(VENUE|REF)\s*\|\s*([^|]{2,60}?)\s*\|\s*(.*)$/i)){const nm=aiClean(m[2]).replace(/[.!]$/,"");if(nm){if(/^v/i.test(m[1]))S.ven={n:nm,d:aiClean(m[3])};else S.ref={n:nm,d:aiClean(m[3])}}continue}
-      if(m=s.match(/^@\s*([WX]\d+)\s*\|\s*([^|]+?)\s*\|\s*(.+)$/)){const i=A.get(m[1].toUpperCase());if(i==null)continue;const e=R.E[i];let t=aiClean(m[3]);
-        if(e.who==="Walkout"){const f=[a,b].find(f=>e.t.startsWith(f.n));if(f&&!t.startsWith(f.n))t=""}
-        Q.push({i,t});S.got++;if(t&&(e.who==="Result"||/KNOCKDOWN|FINISHER/.test(e.tag||"")))S.top.push(t);continue}
+      if(m=s.match(/^#\s*R\s*([123])/i)){if(stage!=="open")Q.push({rd:+m[1]});continue}
+      if(m=s.match(/^(BITS|CHAOS)\s*\|\s*(.+)$/i)){heard.push(s);const it=m[2].split(/\s*;\s*/).map(x=>aiClean(x).replace(/[.!]$/,"")).filter(x=>x&&x.length<120).slice(0,4);if(/^b/i.test(m[1]))S.bits=it;else S.chaos=it;continue}
+      if(m=s.match(/^(VENUE|REF)\s*\|\s*([^|]{2,60}?)\s*\|\s*(.*)$/i)){heard.push(s);const nm=aiClean(m[2]).replace(/[.!]$/,"");if(nm){if(/^v/i.test(m[1]))S.ven={n:nm,d:aiClean(m[3])};else S.ref={n:nm,d:aiClean(m[3])}}continue}
+      if(m=s.match(/^@\s*([WX]\d+)\s*\|\s*([^|]+?)\s*\|\s*(.+)$/)){const id=m[1].toUpperCase(),i=A.get(id);if(i==null||stage==="open"&&id[0]!=="W")continue;const e=R.E[i];let t=aiClean(m[3]);
+        if(e.who==="Walkout"){const f=P.find(f=>e.t.startsWith(f.n));if(f&&!t.startsWith(f.n))t=""}
+        Q.push({i,t});S.got++;heard.push(m[2]+": "+t);if(t&&(e.who==="Result"||e.bt||/KNOCKDOWN|FINISHER/.test(e.tag||"")))S.top.push(t);continue}
       if(m=s.match(/^([^|^]+?)(?:\^([A-Z ]+))?\s*\|\s*(.+)$/)){let w=m[1].trim();const t=aiClean(m[3]);if(!t)continue;
-        if(!who0.has(w))w=w===p.cn.split(" ")[0]?p.cn:w===p.kn.split(" ")[0]?p.kn:"";if(!w||sil.has(w))continue;
-        const tg=m[2]&&AI_TAGS.includes(m[2].trim())?m[2].trim():"";Q.push({e:{who:w,t,tag:tg}});S.got++;if(tg)S.top.push(t);else if(w===p.kn&&t.length>45)S.col.push(t)}}};
-  (async()=>{try{
+        if(!who0.has(w))w=alias.get(w)||"";if(!w||sil.has(w))continue;
+        const tg=m[2]&&AI_TAGS.includes(m[2].trim())?m[2].trim():"";Q.push({e:{who:w,t,tag:tg}});S.got++;heard.push(w+": "+t);if(tg)S.top.push(t);else if(w===p.kn&&t.length>45)S.col.push(t)}}}};
+  /* one request to Claude, streamed line by line */
+  const ask=async(o,feed,sig)=>{
     if(art){const sample=await getSample();if(!sample)throw new Error("no sample");
-      const r=await sample([{role:"user",content:system+"\n\n"+user}],{modelTier:"default",cache:false,signal:ac.signal,onText:o=>feed(String(o&&o.text||""),false)});feed(String(r&&r.text||""),true)}
-    else{const r=await fetch(AI_URL,{method:"POST",headers:{"content-type":"application/json","x-fn-pass":aiPass()},body:JSON.stringify({system,user}),signal:ac.signal});
-      if(!r.ok){if(r.status===401){try{localStorage.removeItem("fn_aipass")}catch(e){}aiUI();aiNote("Wrong booth passcode. Enter it again below.")}else{let m="";try{m=await r.text();m=(JSON.parse(m).error||{}).message||m}catch(e){}aiNote("AI booth error, using the normal booth: "+String(m).slice(0,140))}throw new Error("http "+r.status)}
-      const rd=r.body.getReader(),dec=new TextDecoder();let buf="",full="";
-      for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let k;
-        while((k=buf.indexOf("\n\n"))>-1){const ev=buf.slice(0,k);buf=buf.slice(k+2);
-          for(const ln of ev.split("\n")){if(!ln.startsWith("data:"))continue;let j;try{j=JSON.parse(ln.slice(5))}catch(e){continue}
-            if(j.type==="content_block_delta"&&j.delta&&j.delta.text){full+=j.delta.text;feed(full,false)}else if(j.type==="error")throw new Error("api")}}}
-      feed(full,true)}
-  }catch(e){S.fail=true;if(e&&e.name!=="AbortError"){console.log("AI booth fell back:",e&&e.message);aiNote("AI booth dropped out ("+String(e&&e.message||e).slice(0,80)+"). Built-in booth finished the fight.")}}S.done=true})();
+      const r=await sample([{role:"user",content:o.system+"\n\n"+o.user}],{modelTier:"default",cache:false,signal:sig,onText:x=>feed(String(x&&x.text||""),false)});feed(String(r&&r.text||""),true);return}
+    const r=await fetch(AI_URL,{method:"POST",headers:{"content-type":"application/json","x-fn-pass":aiPass()},body:JSON.stringify(o),signal:sig});
+    if(!r.ok){let m="";if(r.status===401){try{localStorage.removeItem("fn_aipass")}catch(e){}aiUI();m="Wrong booth passcode. Enter it again below."}else{try{m=await r.text();m=(JSON.parse(m).error||{}).message||m}catch(e){}m="AI booth error, using the normal booth: "+String(m).slice(0,140)}const er=new Error("http "+r.status);er.note=m;er.code=r.status;throw er}
+    const rd=r.body.getReader(),dec=new TextDecoder();let buf="",full="";
+    for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let k;
+      while((k=buf.indexOf("\n\n"))>-1){const ev=buf.slice(0,k);buf=buf.slice(k+2);
+        for(const ln of ev.split("\n")){if(!ln.startsWith("data:"))continue;let j;try{j=JSON.parse(ln.slice(5))}catch(e){continue}
+          if(j.type==="content_block_delta"&&j.delta&&j.delta.text){full+=j.delta.text;feed(full,false)}else if(j.type==="error")throw new Error("api")}}}
+    feed(full,true)};
+  (async()=>{try{
+    /* the opener starts talking in a second or two. The main booth is told what was said and writes the fight while the opening plays */
+    const said=[];let ok=false;
+    try{await ask(J.open,feeder("open",said),ac.signal);ok=S.got>=6}catch(e){if(ac.signal.aborted||e.code===401)throw e;ok=S.got>=6;console.log("AI opener:",e&&e.message)}
+    const fd=feeder("main",[]);await ask(J.main(ok?said.join("\n"):""),(f,z)=>{if(!S.main&&f.includes("|"))S.main=true;fd(f,z)},ac.signal);
+  }catch(e){S.fail=true;if(e&&e.name!=="AbortError"&&!ac.signal.aborted){console.log("AI booth fell back:",e&&e.message);aiNote(e.note||"AI booth dropped out ("+String(e&&e.message||e).slice(0,80)+"). Built-in booth finished the fight.")}}S.done=true})();
   /* wait for the next queued line: resolves true if one is ready, false on stall or end */
   S.next=ms=>new Promise(res=>{if(Q.length)return res(true);if(S.done)return res(false);const t0=Date.now(),iv=setInterval(()=>{if(Q.length||S.done||skip||Date.now()-t0>ms){clearInterval(iv);res(Q.length>0)}},60)});
   return S;
 }
 /* plays the AI broadcast. Engine lines (rounds, locked announcements, missed events) slot in where they belong */
-async function aiPlay(AI,R,a,b,show){
+async function aiPlay(AI,R,P,show){
   const E=R.E,done=new Set(),sw=new Map(),free=[];let pos=0,rnd=0,hp=[100,100];
   const req=i=>{const e=E[i];return AI.anc.has(i)||e.cls==="rd"||e.who==="Tournament"||e.who==="Winner Stays"||(i>E.findIndex(x=>x.cls==="rd")&&E.findIndex(x=>x.cls==="rd")>-1&&e.who==="Ring announcer")};
   const v0=R.ven&&R.ven.n,r0=R.ref&&R.ref.n;let swapped=0;
@@ -6546,7 +6818,7 @@ async function aiPlay(AI,R,a,b,show){
   let warm=true,dropPre=filled>0;
   for(;;){if(skip)break;
     if(!AI.Q.length&&!AI.done){let o1,o2;const rn=$("rnd"),tv=document.getElementById("tvVen");if(warm){o1=rn.textContent;o2=tv&&tv.textContent;rn.textContent="Booth warming up";if(tv)tv.textContent="Booth warming up"}
-      const ok=await AI.next(warm?28000:12000);if(!ok&&!AI.done&&!skip)aiNote(warm?"AI booth didn't start in time. Built-in booth ran this one.":"AI booth went quiet for 12 seconds. Built-in booth finished the fight.");if(warm){rn.textContent=o1;if(tv&&tv.textContent==="Booth warming up")tv.textContent=o2}warm=false;if(!ok)break}
+      const ok=await AI.next(warm||!AI.main?30000:14000);if(!ok&&!AI.done&&!skip)aiNote(warm?"AI booth didn't start in time. Built-in booth ran this one.":"AI booth went quiet for 12 seconds. Built-in booth finished the fight.");if(warm){rn.textContent=o1;if(tv&&tv.textContent==="Booth warming up")tv.textContent=o2}warm=false;if(!ok)break}
     if(!AI.Q.length)break;warm=false;const q=AI.Q.shift();
     if(q.rd){const k=E.findIndex((e,x)=>x>=pos&&e.cls==="rd"&&+(e.t.match(/\d/)||[0])[0]===q.rd);if(k>-1){await upTo(k);await playLocal(k);pos=k+1}continue}
     if(q.i!=null){if(done.has(q.i)||q.i<pos)continue;await upTo(q.i);const e=E[q.i];if(q.t&&q.t!==e.t){sw.set(e.t,q.t);e.t=q.t}await playLocal(q.i);pos=q.i+1;await after(q.i);continue}
@@ -6557,11 +6829,11 @@ async function aiPlay(AI,R,a,b,show){
   if(AI.Q.length&&!skip)for(const q of AI.Q.splice(0))if(q.e&&!fellBack)await show(q.e);
   if(!AI.done)AI.ac.abort();
   swapVR();
-  if(!skip)aiMemSave(AI,a,b);
+  if(!skip)aiMemSave(AI,P);
   /* posts and videos: swap in Claude's calls, drop booth lines that never aired, add Claude's best extras */
   const P0=R.post;if(P0&&AI.got){const s2=t=>sw.get(t)||t,aired=new Set([...done].map(i=>E[i].t));
     for(const pr of P0.rounds||[]){pr.lines=pr.lines.map(l=>Object.assign(l,{t:s2(l.t)})).filter(l=>aired.has(l.t)||sw.has(l.t));
-      for(const f of free)if(f.r===pr.r&&f.e.who!==P0.cn&&f.e.t.length<190)pr.lines.push({t:f.e.t,s:(f.e.tag==="ROAST"?30:f.e.tag?9:6)+Math.random()*3,tag:f.e.tag||(f.e.who===P0.kn?"THE BOOTH":f.e.who==="Crowd"?"CROWD":f.e.who===a.n||f.e.who===b.n?"TRASH TALK":"MEANWHILE"),i:pr.lines.length,who:f.e.who,hp:f.hp})}
+      for(const f of free)if(f.r===pr.r&&f.e.who!==P0.cn&&f.e.t.length<190)pr.lines.push({t:f.e.t,s:(f.e.tag==="ROAST"?30:f.e.tag?9:6)+Math.random()*3,tag:f.e.tag||(f.e.who===P0.kn?"THE BOOTH":f.e.who==="Crowd"?"CROWD":P.some(z=>z.n===f.e.who)?"TRASH TALK":"MEANWHILE"),i:pr.lines.length,who:f.e.who,hp:f.hp})}
     P0.fin=s2(P0.fin);P0.loseT=s2(P0.loseT);P0.story=s2(P0.story);P0.ai=1}
 }
 async function fight(pair,label){
@@ -6570,10 +6842,10 @@ async function fight(pair,label){
   fighting=true;skip=false;$("go").textContent="SKIP";SFX.unlock();
   $("res").className="res";$("log").innerHTML="";$("mkrow").hidden=true;
   if(pair){h=pair[0];v=pair[1];show("H",h);show("V",v);resetBars()}else await roll();
-  let a=h,b=v,R=buildFight(a,b,label),AI=aiStart(R,a,b);
+  let a=h,b=v,R=buildFight(a,b,label),AI=aiStart(R,[a,b]);
   if(TV.open())await TV.walk();
   if(hold&&!skip)await faceOff();else await TV.stare();busy=true;
-  if(h!==a||v!==b){if(AI)AI.ac.abort();a=h;b=v;R=buildFight(a,b,label);AI=aiStart(R,a,b)}
+  if(h!==a||v!==b){if(AI)AI.ac.abort();a=h;b=v;R=buildFight(a,b,label);AI=aiStart(R,[a,b])}
   let ph=[100,100];
   const rg=$("ring");rg.classList.add("on");if(!reduce&&innerWidth<900){const y=rg.getBoundingClientRect().top+scrollY-innerHeight*.45;if(y>scrollY+20)scrollTo({top:y,behavior:"smooth"})}$("rnd").textContent="The walkout";
   let pbig=false;
@@ -6586,7 +6858,7 @@ async function fight(pair,label){
     if(e.hp){const d=Math.max(ph[0]-e.hp[0],ph[1]-e.hp[1]);if(d>0)SFX.punch(d);if(d>0)TV.hit(ph[0]-e.hp[0]>=ph[1]-e.hp[1]?"H":"V",d);if(d>=12){const c=$(ph[0]-e.hp[0]>=ph[1]-e.hp[1]?"cH":"cV");c.classList.remove("hit");void c.offsetWidth;c.classList.add("hit")}ph=e.hp.slice();$("hpH").style.width=e.hp[0]+"%";$("hpV").style.width=e.hp[1]+"%"}
     await fwait(beatMs(e));
   };
-  if(AI)await aiPlay(AI,R,a,b,showE);else for(const e of R.E)await showE(e);
+  if(AI)await aiPlay(AI,R,[a,b],showE);else for(const e of R.E)await showE(e);
   rg.classList.remove("on","paused");paused=false;$("pp").textContent="Pause";$("rnd").textContent="Full time";
   const {w,l,f,when,upset,cards}=R,heroWins=w===a;
   {const sk=skip;skip=false;if(f==="KNOCKOUT"||f==="TKO")SFX.slam();else{SFX.bell(3);SFX.roar()}if(upset)setTimeout(()=>SFX.roar(),900);skip=sk}
@@ -6695,7 +6967,7 @@ const APRON=[
  (p,x,y)=>`${p.n} slaps the turnbuckle three times. The crowd joins in. ${x.n} feeds off it.`,
  (p,x,y)=>`${p.n} is on the apron doing commentary of their own. Loudly. Mostly about ${y.n}.`,
  (p,x,y)=>`${p.n} is pacing the apron like a dog at the window. Wants in. Badly.`,
- (p,x,y)=>`${p.n} stretches a hand out so far they nearly pull a hammy. ${x.n} still hasn't tagged.`,
+ (p,x,y)=>`${p.n} stretches a hand out so far it nearly comes off. ${x.n} still hasn't tagged.`,
  (p,x,y)=>`${y.n} drifts near the wrong corner and ${p.n} gets a cheap shot in from the apron. The ref saw nothing. The ref never sees anything.`,
  (p,x,y)=>`${p.n} has stopped yelling and started stretching. That's never good news for ${y.n}.`,
  (p,x,y)=>`${p.n} has the crowd clapping in rhythm from the apron. ${x.n} is feeding off it.`];
@@ -6712,7 +6984,7 @@ const ELIM=[
  (w,l,m)=>`${l.n} is OUT! ${m.n} looks across the ring, then at the empty corner, then back. Do the maths.`,
  (w,l,m)=>`And there goes ${l.n}! ${m.n} is on an island now, and it's shark season.`,
  (w,l,m)=>`${w.n} sends ${l.n} to the showers! Two on one, and ${m.n} is going to need a miracle!`,
- (w,l,m)=>`Goodnight, ${l.n}! ${m.n} is on their own now, and this crowd is right behind them!`];
+ (w,l,m)=>`Goodnight, ${l.n}! ${m.n} has no partner left, just a very loud crowd!`];
 const ALONE=[
  (s,a,b)=>`${s.n} is fighting two people on their own and hasn't stopped swinging.`,
  (s,a,b)=>`Two on one, and ${s.n} looks like they're enjoying it. That's worrying for ${a.n} and ${b.n}.`,
@@ -6783,7 +7055,7 @@ const TASK=[
  (k,x,y,p)=>`${k}, should ${y.n} be tagging out here?`,
  (k,x,y,p)=>`${k}, ${p.n} has had a hand out for ages. What's ${y.n} waiting for?`,
  (k,x,y,p)=>`Talk to me, ${k}. Is ${y.n} being brave or being stubborn?`,
- (k,x,y,p)=>`${k}, who's the brains of the ${x.n} team? Be honest.`];
+ (k,x,y,p)=>`${k}, who's the brains over on ${ps(x)} side? Be honest.`];
 const TANS=[
  (x,y,p)=>`If I'm ${y.n}, I'm crawling to that corner right now. ${p.n} is fresh and looks bored.`,
  (x,y,p)=>`Pride. That's what's stopping ${y.n}. Pride has lost more tag matches than anything.`,
@@ -6801,8 +7073,8 @@ const TGRUDGEMID=[
  (a,b)=>`The whole night has been building to this. ${a.n} against ${b.n}. Old bill, finally getting paid.`];
 
 function simTag(A,B){
-  const F=[A[0],A[1],B[0],B[1]].map((f,i)=>({f,i,side:i<2?0:1,hp:100,l:0,t:0,kd:0,out:0,kr:0,kc:0}));
-  const act=[0,2],R=[],uS=[0,0,0,0],uW=[0,0,0,0],uO=[0,0,0,0],uC=[0,0,0,0];let end=null;
+  const F=[A[0],A[1],B[0],B[1]].map((f,i)=>({f,i,side:i<2?0:1,hp:100,l:0,t:0,kd:0,out:0,kr:0,kc:0,fm:Math.round((Math.random()*2-1)*(CHL[CH]||CHL[0]).f)})),CL=CHL[CH]||CHL[0],sp=70*CL.s/85;
+  const act=[0,2],R=[],uS=[0,0,0,0],uW=[0,0,0,0],uO=[0,0,0,0],uC=[0,0,0,0];let end=null,wildN=0,betN=0;
   const alive=s=>F.filter(x=>x.side===s&&!x.out).length,mate=i=>F[i^1];
   for(let r=1;r<=3&&!end;r++){
     const rd={r,ev:[],dmg:[0,0],kd:[0,0],outs:[0,0],act0:act.slice()};R.push(rd);
@@ -6812,10 +7084,17 @@ function simTag(A,B){
         const hot=cur.hp<40&&m.hp>cur.hp+15,p=hot?.6:cur.hp<m.hp-25?.3:.12;
         if(chance(p)){act[s]=m.i;rd.ev.push({k:"tag",s,from:cur.i,to:m.i,opp:act[1-s],hot:hot&&cur.hp<32,hp:F.map(x=>x.hp),act:act.slice()})}}
       const xa=F[act[0]],xb=F[act[1]],edge=s=>(alive(s)-alive(1-s))*6;
-      const sa=xa.f.p+Math.random()*70+edge(0),sb=xb.f.p+Math.random()*70+edge(1);
-      const as=sa>=sb?0:1,X=as?xb:xa,Y=as?xa:xb,gap=Math.abs(sa-sb),xi=X.i;
+      const sa=xa.f.p+xa.fm+Math.random()*sp+edge(0),sb=xb.f.p+xb.fm+Math.random()*sp+edge(1);
+      /* friendly fire: partners turning on each other. Never drops anyone, never counts on the cards */
+      if(!betN&&r+k>1&&chance([.02,.07,.13][CH])){const bs=chance(.5)?0:1,V=F[act[bs]],Z=mate(act[bs]);
+        if(!Z.out&&V.hp>30){betN=1;const d=Math.min(ri(9,16),V.hp-14);V.hp-=d;rd.ev.push({k:"betray",ai:Z.i,di:V.i,op:act[1-bs],d,hp:F.map(x=>x.hp),act:act.slice(),act0:act.slice()})}}
+      let as=sa>=sb?0:1;let wk="",wz=null;
+      if(wildN<CL.wm+(CH===2?1:0)&&r+k>1&&chance(CL.w*1.1)){wildN++;const dg=xa.f.p+xa.fm<xb.f.p+xb.fm?0:1;as=chance(.6)?dg:1-dg;wk=!mate(act[as]).out&&chance(.35)?"illegal":rnd(WILDK);
+        if(wk==="inter"){const nm=F.map(z=>z.f.n),pool=(as?V:H).filter(o=>!nm.includes(o.n));wz=pool.length?rnd(pool):null;if(!wz)wk="weapon"}}
+      const X=as?xb:xa,Y=as?xa:xb,gap=Math.abs(sa-sb),xi=X.i;
       let type,q=Math.random();const own=OWN[X.f.n]&&uO[xi]<Math.min(5,OWN[X.f.n].length),ctr=CTR[X.f.n]&&uC[xi]<2,canD=!mate(xi).out;
-      if(q<.08)type="chaos";
+      if(wk)type="wild";
+      else if(q<.08)type="chaos";
       else if(q<.16&&canD)type="double";
       else if(q<.23&&!uW[xi]){type="weak";uW[xi]=1}
       else if(q<.3&&!uS[xi]){type="sig";uS[xi]=1}
@@ -6825,15 +7104,17 @@ function simTag(A,B){
       else if(gap<12)type="counter";
       else if(q<.6)type="flurry";
       else type="hit";
-      const d=Math.round(4+gap/3.5+Math.random()*10+(type==="weak"||type==="sig"||type==="double"?7:0));
+      let d=Math.round((4+gap/3.5+Math.random()*10+(type==="weak"||type==="sig"||type==="double"?7:0))*CL.dm);
+      if(wk){d=ri(16,28)+(CH===2?ri(0,8):0);if(wk==="power")X.hp=Math.min(100,X.hp+15)}
       const back=X.hp<Y.hp-20;
       Y.hp=Math.max(0,Y.hp-d);rd.dmg[as]+=d;X.l+=ri(4,9);X.t+=ri(8,16);Y.l+=ri(0,4);Y.t+=ri(5,12);
-      const ex={k:"hit",ai:xi,di:Y.i,as,d,type,back,own:type==="own"?uO[xi]-1:type==="ctr"?uC[xi]-1:0,act0:act.slice()};
+      const ex={wk,wz,k:"hit",ai:xi,di:Y.i,as,d,type,back,own:type==="own"?uO[xi]-1:type==="ctr"?uC[xi]-1:0,act0:act.slice()};
       let out=null;
       if(Y.hp===0)out=d>=18?"KNOCKOUT":"TKO";
       else if(Y.hp<30&&!/[MTGU]/.test(X.f.t||"")&&chance(.12))out="SUBMISSION";
       else if(d>=20&&chance(.45)||Y.hp<30&&chance(.25)){ex.kd=ri(2,9);Y.kd++;rd.kd[1-as]++;if(Y.kr!==r){Y.kr=r;Y.kc=0}Y.kc++;if(Y.kc>=2){out="TKO";ex.two=1}}
       if(out){Y.out=1;Y.hp=0;ex.out=out;rd.outs[1-as]++;
+        if(!alive(Y.side)&&out!=="SUBMISSION"&&chance(CL.fat)){ex.fatal=1;out=ex.out="KNOCKOUT";delete ex.two}
         if(!alive(Y.side))end={how:out,r,w:as,by:xi,who:Y.i};
         else act[Y.side]=mate(Y.i).i}
       ex.hp=F.map(x=>x.hp);ex.act=act.slice();
@@ -6865,7 +7146,8 @@ function buildTag(A,B){
   const said=new Set();let curHP=[100,100],short=false;const canShort=new Set(P.map(f=>f.sn||f.n)).size===4;
   const shorten=t=>{if(!short||!canShort)return t;for(const f of P)if(f.sn&&f.sn!==f.n){if(/s$/i.test(f.n))t=t.split(f.n+"'").join(ps({n:f.sn}));t=t.split(f.n).join(f.sn)}return t};
   const avg=h=>[Math.round((h[0]+h[1])/2),Math.round((h[2]+h[3])/2)];
-  const say=(who,t,o)=>{LN++;if(t)t=spice(t).replace(/([^.])\.\.(?=[\s"]|$)/g,"$1.");if(o&&o.cls==="rd")short=true;const rw=o&&o.raw||(KEEPL.has(t)?1:0);t=artFix(rw?rw>1?t:plFix(t,TT.concat(P)):proFix(plFix(t,TT.concat(P)),P));const c=artFix(cap(who==="Ring announcer"?t:shorten(t)));if(c.length>25&&said.has(c))return "";said.add(c);const e=Object.assign({who,t:c},o||{});if(e.h4){e.hp=avg(e.h4);curHP=e.hp.slice()}E.push(e);return c};
+  let cx=null,nkO=0;const clean=t=>pron(artFix(cap(shorten(plFix(spice(t),TT.concat(P))))),P);
+  const say=(who,t,o)=>{LN++;if(o&&o.cls==="rd")nkO=1;if(t)t=spice(t).replace(/([^.])\.\.(?=[\s"]|$)/g,"$1.");if(o&&o.cls==="rd")short=true;const rw=o&&o.raw||(KEEPL.has(t)?1:0);t=artFix(rw?rw>1?t:plFix(t,TT.concat(P)):proFix(plFix(t,TT.concat(P)),P));let c=artFix(cap(who==="Ring announcer"?t:shorten(t)));c=pron(c,P);if(nkO)c=c.split(kn).join(nk(kn));else if(c.includes(kn))nkO=1;if(c.length>25&&said.has(c))return "";said.add(c);const e=Object.assign({who,t:c,c:cx},o||{});if(e.h4){e.hp=avg(e.h4);curHP=e.hp.slice()}E.push(e);return c};
   const PR=[];let pr=null;const hl=(t,sc,tag)=>{if(pr&&t){const e=E[E.length-1];if(e&&e.t===t&&tag!=="EXCHANGE")e.tag=tag;pr.lines.push({t,s:sc+Math.random()*3,tag,i:pr.lines.length,who:e&&e.t===t?e.who:"",hp:curHP.slice()})}};
   const S=simTag(A,B),F=S.F,mateOf=f=>P[P.indexOf(f)^1],sideOf=f=>P.indexOf(f)<2?0:1;
   const pa=probA(TA,TB),fav=pa>=.5?TA:TB,dog=fav===TA?TB:TA;
@@ -6874,8 +7156,8 @@ function buildTag(A,B){
   /* the roast: one bespoke burn per fighter, one per round, plus a heckler and a go at the ref */
   const burnt=new Set();let roastR=0,heck=0,refb=0;
   const roast=f=>{const t=burnOf(f);if(!t||burnt.has(f))return false;burnt.add(f);say(cn,pt(CUE)(kn,f),{raw:1});hl(say(kn,t,{raw:2}),34,"ROAST");if(chance(.55))say(cn,pt(AFTER),{raw:1});return true};
-  const sg=pt(SAGA)(P[0],P[2]||P[1],cn.split(" ")[0],kn,ref);let sgN=0,shk=0;
-  const saga=n=>{const st0=sg[n];if(!st0)return;sgN=n+1;st0.forEach(([w,t],i)=>hl(say(w==="c"?cn:w==="k"?kn:w,t,{raw:1}),i===st0.length-1?11:4,"OFF THE RAILS"))};
+  const NT=nightPick({a:P[0],b:P[2]||P[1],c:cn.split(" ")[0],k:nk(kn),kn:nk(kn),r:ref.n,ref,p:kpick.n,lost:kpick!==TT[S.end.w]}),sg=NT.b;let sgN=0,sgR=0,shk=0;
+  const saga=n=>{const st0=sg[n];if(!st0)return;sgN=n+1;st0.forEach(([w,t],i)=>hl(say(w==="c"?cn:w==="k"?kn:w,t,{raw:1,sg:1}),i===st0.length-1?11:4,"OFF THE RAILS"))};
   const shock=(x,y)=>{shk++;hl(say(chance(.6)?kn:cn,pt(SHOCK)(x,y),{raw:1}),19,"OFF THE RAILS")};
   const heckle=(x,y)=>{heck=1;const q=pt(HECK)(x,y);hl(say("Crowd",q[0],{raw:1}),7,"CROWD");hl(say(kn,q[1],{raw:1}),16,"ROAST")};
   let tics=0,bcN=0;const ctx=i=>({l:F[i].l,pct:Math.max(31,Math.min(78,Math.round(F[i].l/Math.max(1,F[i].t)*100)))});
@@ -6897,6 +7179,7 @@ function buildTag(A,B){
     flag:p=>{if(flag&&chance(p==null?1:p))say(kn,pt(FLAG)(flag))},
     quotes:()=>{for(const f of [rnd(B),rnd(A)]){const q=f.act?say(f.n,`${f.n} ${f.act}.`):say(f.n,`"${f.q}"`);if(q)PRE.push({who:f.n,t:q})}},
     rules:()=>say("Ref",pt(TRULES)(g))};
+  const fm=S.F.find(z=>Math.abs(z.fm)>=CHL[CH].f*.7);
   const TRUN=ORDER([
     [30,[["intro"],["booth"],["stip"],["tape"],["partner"],["grudge"],["walk"],["pick"],["flag"],["quotes"],["rules"]]],
     [18,[["walk"],["intro"],["booth"],["stip"],["grudge"],["partner"],["pick"],["flag"],["quotes"],["rules"]]],
@@ -6904,10 +7187,27 @@ function buildTag(A,B){
     [17,[["intro"],["quotes"],["booth"],["stip"],["grudge"],["walk"],["partner"],["pick"],["flag"],["rules"]]],
     [17,[["intro"],["booth"],["stip"],["grudge"],["walk"],["pick"],["flag",.4],["rules"]]]]);
   for(const [k,x] of TRUN)TB_[k](x);
+  if(CH===2)say(RA,pt(DMRULES.map(t=>()=>t))());else if(fm&&chance(.5))say(cn,pt(fm.fm>0?FORMHOT:FORMFLAT)(fm.f));
   say(cn,`${A[0].n} and ${B[0].n} start us off. ${A[1].n} and ${B[1].n} take their spots on the apron.`,{h4:[100,100,100,100],act:[0,2]});
 
   let venUsed=0,flagHit=0,kdN=ri(0,3),quirk=0,apron=0,alone=0,opened=0,streak=0,sk0=-1,asked=0,grMid=0;const kdc=[0,0,0,0],outBy=new Map(),paid=new Set();const rec0=new Set(st.recent||[]),ownOrd=P.map(f=>{const L=OWN[f.n]||[];return shuffle(L.map((_,i)=>i)).sort((i,j)=>rec0.has(hk(L[i]))-rec0.has(hk(L[j])))}),hurtOwn=new Set(),reacted=new Set();const end=S.end;
   const outNow=new Set();
+  /* SMART BOOTH for tag: remembers earlier rounds, tracks who leads, needles the pick, spots the passenger */
+  const MOM=[],bigN=[0,0,0,0],memK=new Set();let feud=null,sulk=0,bigMax=0,prevLead=-1,xtra=0,needled=0,gloated=0,memN=0,carried=0,mixN=0,rareN=0;
+  const dealt=[0,0,0,0],BETM=[m=>`${m.b.n} hasn't forgotten what ${m.a.n} did in round ${m.r}. That's a partnership in the legal sense only.`,m=>`Remember round ${m.r}, when ${m.a.n} hit a PARTNER? ${m.b.n} does.`,m=>`${m.b.n} still has ${ps(m.a)} print on the jaw from round ${m.r}. And they're meant to be sharing a car home.`];
+  const extra=(ex,x,y,r)=>{
+    if(ex.kd)MOM.push({k:"kd",r,a:x,b:y});else if(ex.type==="wild")MOM.push({k:"wild",r,a:x,b:y});else if(ex.type==="sig")MOM.push({k:"sig",r,a:x,b:y});else if(ex.type==="weak")MOM.push({k:"weak",r,a:x,b:y});
+    dealt[ex.ai]+=ex.d;if(ex.d>bigMax&&ex.d>=17){bigMax=ex.d;MOM.push({k:"big",r,a:x,b:y})}
+    const hs=avg(ex.hp),ld=hs[0]>hs[1]+4?0:hs[1]>hs[0]+4?1:-1,flip=ld>-1&&prevLead>-1&&ld!==prevLead;if(ld>-1)prevLead=ld;
+    if(xtra>=7||ex.kd)return;const ki=kpick===TA?0:1,kgap=hs[ki]-hs[1-ki];
+    if(flip&&chance(.7)){xtra++;hl(say(cn,pt(LEAD)(TT[ld],TT[1-ld])),12,"MOMENTUM");return}
+    if(!needled&&r>=2&&kgap<=-22&&chance(.7)){needled=1;xtra++;say(cn,pt(NEEDLE)(kn,TT[ki]));hl(say(kn,pt(DEFEND)(TT[ki],TT[1-ki])),9,"THE BOOTH");return}
+    if(!gloated&&kgap>=28&&chance(.4)){gloated=1;xtra++;hl(say(kn,pt(GLOAT)(TT[ki],TT[1-ki])),8,"THE BOOTH");return}
+    const mi=ex.ai^1;if(!carried&&r>=2&&!outNow.has(P[mi])&&dealt[ex.ai]>=30&&dealt[ex.ai]>=dealt[mi]*3&&chance(.6)){carried=1;xtra++;hl(say(kn,pt(CARRY)(x,P[mi]),{raw:1}),15,"ROAST");return}
+    const old=MOM.filter(m=>m.r<r&&!memK.has(m.k)&&!outNow.has(m.b)&&!outNow.has(m.a)),bt=old.find(m=>m.k==="bet");
+    if(memN<3&&old.length&&chance(bt?.7:.24)){memN++;xtra++;const m=bt||rnd(old);memK.add(m.k);hl(say(chance(.5)?cn:kn,pt(m.k==="bet"?BETM:MEMK[m.k])(m)),bt?16:9,"CALLBACK");return}
+    if(mixN<1&&chance(.06)){mixN++;xtra++;say(chance(.5)?cn:kn,pt(MIX)(x,y));return}
+    if(!rareN&&chance(.035)){rareN=1;xtra++;hl(say(chance(.6)?cn:kn,pt(RARE)(x,y)),7,"MEANWHILE")}};
   for(const rd of S.R){
     say("","ROUND "+rd.r,{cls:"rd"});
     const lastH=rd.ev.length?rd.ev[rd.ev.length-1].hp:F.map(x=>x.hp);
@@ -6919,15 +7219,18 @@ function buildTag(A,B){
     if(rd.r===2&&flag&&!flagHit&&!outNow.has(flag)&&chance(.6))say(kn,pt(FLAGMID)(flag));
     const hurtSaid=new Set();
     rd.ev.forEach((ex,i)=>{
-      if(ex.k==="tag"){const o=P[ex.from],n=P[ex.to],y=P[ex.opp];hl(say(cn,pt(ex.hot?HOTTAG:TAGIN)(o,n,y),{h4:ex.hp,act:ex.act}),ex.hot?17:5,ex.hot?"HOT TAG":"TAG");return}
-      const x=P[ex.ai],y=P[ex.di],m=mateOf(x),last=i===rd.ev.length-1&&end.r===rd.r&&!S.cards;
+      if(ex.k==="tag"){const o=P[ex.from],n=P[ex.to],y=P[ex.opp];cx=[n,y];if(feud&&!sulk&&feud.includes(o)&&feud.includes(n)){sulk=1;say(cn,pt(TSULK)(o,n))}hl(say(cn,pt(ex.hot?HOTTAG:TAGIN)(o,n,y),{h4:ex.hp,act:ex.act}),ex.hot?17:5,ex.hot?"HOT TAG":"TAG");return}
+      const x=P[ex.ai],y=P[ex.di],m=mateOf(x),last=i===rd.ev.length-1&&end.r===rd.r&&!S.cards;cx=[x,y];
+      /* friendly fire: it hurts, it gets talked about all night, and it can never finish anybody */
+      if(ex.k==="betray"){feud=[x,y];const ln=say(cn,pt(TBETRAY)(x,y,P[ex.op]),{h4:ex.hp,act:ex.act,bt:1});hl(ln,27,"OFF THE RAILS");MOM.push({k:"bet",r:rd.r,a:x,b:y});return}
       if(!opened){opened=1;if(chance(.5))hl(say(cn,pt(OPENER)(x,y)),6,"OPENING BELL")}
       streak=ex.as===sk0?streak+1:1;sk0=ex.as;
       if(!grMid&&isRival(x,y)){grMid=1;hl(say(cn,pt(TGRUDGEMID)(x,y)),8,"GRUDGE")}
-      if((ex.d>=13||ex.kd||ex.out)&&chance(.55))say(cn,!outNow.has(m)&&chance(.4)?pt(TSETUP)(x,m,y):pt(SETUP)(x,y));
-      else if(chance(.2))say(cn,pt(BEAT)(x,y));
+      if((ex.d>=13||ex.kd||ex.out)&&chance(.55))say(cn,!outNow.has(m)&&chance(.4)?pt(TSETUP)(x,m,y):pt(SETUP)(x,y),{fl:1});
+      else if(chance(.2))say(cn,pt(BEAT)(x,y),{fl:1});
       let line;
-      if(ex.type==="chaos"){line=!venUsed&&chance(.75)?(venUsed=1,ven.fx(x,y)):pt(CHAOS)(x,y,g)}
+      if(ex.type==="wild"){if(ex.wk==="illegal")line=pt(TILLEGAL)(x,m,y);else{line=pt(WILD[ex.wk])(x,y,g,ex.wz);if(ex.wz)line=plFix(line,[ex.wz])}}
+      else if(ex.type==="chaos"){line=!venUsed&&chance(.75)?(venUsed=1,ven.fx(x,y)):pt(CHAOS)(x,y,g)}
       else if(ex.type==="double")line=pt(DOUBLE)(x,m,y);
       else if(ex.type==="weak"){line=pt(WEAK)(x,y);if(flag===y)flagHit=1}
       else if(ex.type==="sig")line=pt(x.act?SIG_SILENT:SIG)(x,y);
@@ -6937,28 +7240,31 @@ function buildTag(A,B){
       else if(ex.type==="counter")line=pt(COUNTER)(x,y);
       else if(ex.type==="flurry")line=pt(FLURRY)(x,y);
       else line=pt(HIT)(x,y);
-      const tg={ctr:["COUNTER",12],own:["SIGNATURE",12],sig:["SIGNATURE MOVE",14],weak:["WEAK SPOT",14],chaos:["CHAOS",10],double:["DOUBLE TEAM",13]}[ex.type]||[ex.d>=17?"BIG SHOT":"EXCHANGE",0];
+      const tg={ctr:["COUNTER",12],own:["SIGNATURE",12],sig:["SIGNATURE MOVE",14],weak:["WEAK SPOT",14],chaos:["CHAOS",10],wild:["CHAOS",20],double:["DOUBLE TEAM",13]}[ex.type]||[ex.d>=17?"BIG SHOT":"EXCHANGE",0];
       const elim=()=>{outNow.add(y);outBy.set(y,x);if(last)return;hl(say(cn,pt(ELIM)(x,y,mateOf(y)),{h4:ex.hp,act:ex.act}),16,"2 ON 1")};
       if(ex.out&&!ex.two){
-        if(last){hl(say(cn,line,{h4:ex.hp,act:ex.act0}),ex.d+60,"FINISHER");if(/^(own|ctr|sig|tag|chaos|double)$/.test(ex.type))say(cn,pt(FINBLOW)(x,y));outNow.add(y);return}
+        if(last&&ex.fatal){if(ex.type==="wild")hl(say(cn,line,{h4:ex.hp,act:ex.act0}),ex.d+20,"CHAOS");hl(say(cn,pt(FATAL)(x,y),{h4:ex.hp,act:ex.act0}),ex.d+70,"FINISHER");outNow.add(y);return}
+        if(last){hl(say(cn,line,{h4:ex.hp,act:ex.act0}),ex.d+60,"FINISHER");if(/^(own|ctr|sig|tag|chaos|double|wild)$/.test(ex.type))say(cn,pt(FINBLOW)(x,y));outNow.add(y);return}
         hl(say(cn,line,{h4:ex.hp,act:ex.act0}),ex.d+tg[1]+16,"BIG SHOT");
         hl(say(cn,pt(ELHOW[ex.out])(x,y)),26,"ELIMINATED");elim();return}
       hl(say(cn,line,{h4:ex.hp,act:ex.act0}),ex.d+tg[1]+(ex.kd?14:0),ex.kd?"KNOCKDOWN":tg[0]);
+      if(ex.type==="wild"&&chance(.4))hl(say(kn,pt(WILDREACT)),10,"THE BOOTH");
       if(ex.type==="weak"&&flag===y&&chance(.8))hl(say(kn,pt(CALLED)(x,y)),9,"CALLED IT");
       if(outNow.has(m)&&outBy.get(m)===y&&!paid.has(x)&&ex.d>=9){paid.add(x);hl(say(cn,pt(PAYBACK)(x,y,m)),15,"PAYBACK")}
-      else if(ex.back)hl(say(cn,pt(COMEBACK)(x)),14,"COMEBACK");
+      else if(ex.back&&!ex.kd)hl(say(cn,pt(COMEBACK)(x)),14,"COMEBACK");
       if(ex.kd){
         hl(say(cn,pt(KD)(x,y)),30,"KNOCKDOWN");kdc[ex.di]++;if(kdc[ex.di]>=2&&!ex.two)hl(say(cn,pt(KD2)(x,y,Math.min(3,kdc[ex.di]))),14,"MOMENTUM");
         if(ex.two){hl(say("Ref",`That's two knockdowns in the round for ${y.n}. ${ref.n} waves it off!`),26,last?"STOPPED":"ELIMINATED");elim();return}
+        if(chance(.9)){tics++;chance(.6)?hl(say(kn,pt(KDBURN)(x,y),{raw:1}),24,"ROAST"):hl(say(kn,pt(K.kd)(x,y)),12,"THE BOOTH")}
         const q=!quirk&&ref.cnt&&ref.cnt(y,ex.kd);if(q)quirk=1;
         if(q)hl(say("Ref",q),16,"THE REF");
         else{const cnt=["One","two","three","four","five","six","seven","eight","nine"].slice(0,ex.kd).join(", ")+"...";say("Ref",pt(COUNTF)(ref,x,cnt));hl(say(cn,pt(UP)(y,ex.kd)),10,"BACK UP")}
-        if(chance(.9)){tics++;chance(.6)?hl(say(kn,pt(KDBURN)(x,y),{raw:1}),24,"ROAST"):hl(say(kn,pt(K.kd)(x,y)),12,"THE BOOTH")}if(!refb&&chance(.35)){refb=1;hl(say(kn,pt(REFB)(ref,y),{raw:1}),9,"ROAST")}
-      }else if(ex.d>=13){if(chance(.6))hl(say(cn,pt(HYPE)(x,y)+" "+impact(x,y)),9,"BIG SHOT");tic(x,y,ex.ai,.35)}
+        if(!refb&&chance(.35)){refb=1;hl(say(kn,pt(REFB)(ref,y),{raw:1}),9,"ROAST")}
+      }else if(ex.d>=13){if(chance(.6))hl(say(cn,chance(.5)?pt(HYPE)(x,y):cap(impact(x,y)),{fl:2}),9,"BIG SHOT");tic(x,y,ex.ai,.35)}
       if(last)return;
       if(streak===3&&!ex.kd)hl(say(cn,pt(TMOMO)(TT[ex.as],TT[1-ex.as],x,y)),10,"MOMENTUM");
       if(i>=1&&!ex.kd&&roastR!==rd.r){roastR=rd.r;if(roast(burnt.has(y)?x:y))asked=1}
-      else if(i>=2&&!ex.kd&&sgN===rd.r-1&&sgN<2)saga(rd.r-1);
+      else if(i>=2&&!ex.kd&&sgR!==rd.r&&sgN<sg.length-1){sgR=rd.r;saga(sgN)}
       else if(!heck&&!ex.kd&&chance(.16))heckle(x,y);
       else if(shk<2&&!ex.kd&&chance(.14))shock(x,y);
       if(i>=1&&!asked&&tics<6&&chance(.5)){asked=1;tics++;const yp=mateOf(y),tq=!outNow.has(yp)&&ex.hp[ex.di]<70&&chance(.6);
@@ -6968,6 +7274,7 @@ function buildTag(A,B){
       else if(apron<3&&!outNow.has(my)&&ex.hp[ex.di]<65&&chance(.3)){apron++;hl(say(cn,pt(APRON)(my,y,x)),8,"ON THE APRON")}
       else if(solo!==undefined&&alone<2&&chance(.3)){alone++;const sv=P.find((f,j)=>(j<2?0:1)===solo&&!outNow.has(f)),op=solo?A:B;hl(say(cn,pt(ALONE)(sv,op[0],op[1])),9,"2 ON 1")}
       else if(chance(.2)&&ptag(y)&&!reacted.has(y)){reacted.add(y);hl(say(cn,REACT[ptag(y)](y)),7,"REACTION")}
+      extra(ex,x,y,rd.r);
     });
     if(end.r===rd.r&&!S.cards)break;
     const rw=rd.dmg[0]>=rd.dmg[1]?0:1,X=TT[rw],Y=TT[1-rw],cl=rd.outs[1-rw]?"out":rd.kd[1-rw]?"kd":Math.abs(rd.dmg[0]-rd.dmg[1])>14?"clear":"close";
@@ -7012,7 +7319,7 @@ function buildTag(A,B){
     win:()=>{say("Interview",star.act?`${star.n} gets handed the mic. Stares at it. Hands it to ${mate.n}. That's the interview.`:`${star.n}: ${qv}`);
       if(mate.act)say("Interview",`${mate.n} ${mate.act}. Big night for the team.`);else say("Interview",pt(F[P.indexOf(mate)].out?TWINQOUT:TWINQ)(mate,star))},
     lose:p=>{if(chance(p==null?1:p))loseT=say("Interview",lo.act?pt(LEAVEACT)(lo):pt(LOSEQ)(lo))},
-    bye:()=>{if(sgN)saga(2);say(cn,`${pt([`A tag team win for ${W.n}.`,`${W.n} get it done together.`,`Teamwork wins it for ${W.n}.`,`Two names, one result: ${W.n}.`])} ${pt(BYE)()}`)}};
+    bye:()=>{if(sgN)saga(sg.length-1);say(cn,`${pt([`A tag team win for ${W.n}.`,`${W.n} get it done together.`,`Teamwork wins it for ${W.n}.`,`Two names, one result: ${W.n}.`])} ${pt(BYE)()}`)}};
   const TPOST=ORDER([
     [35,[["cb"],["up"],["story"],["stats",.7],["verdict"],["fl"],["stip"],["win"],["lose"],["bye"]]],
     [25,[["up"],["win"],["lose"],["story"],["cb"],["verdict"],["stats",.4],["fl"],["stip"],["bye"]]],
@@ -7022,8 +7329,9 @@ function buildTag(A,B){
   const when=!S.cards?` in round ${end.r}`:"";
   const comp=T=>({n:T.mem[0].n+" & "+T.mem[1].n,s:T.s,side:T.side,p:T.p,t:"X",mem:T.mem});
   const post={a:comp(TA),b:comp(TB),tag:1,aN:A.map(f=>f.n),bN:B.map(f=>f.n),wi:end.w,how:f,r:end.r,dec:!!S.cards,cards:S.cards?S.cards.map(c=>c.slice()):null,rounds:PR,fin,ko:(f==="KNOCKOUT"||f==="TKO")?koT:"",
-    quote:star.act?"...":cap(qv.replace(/^"|"$/g,"")),qwho:star.n,loseT,story:storyT,upset,next:g.next.n,ven:ven.n,ref:ref.n,cn,kn,stip:stip?stip.pre:"",odds:[odds(pa),odds(1-pa)],rec:[rsum(TA),rsum(TB)],
+    quote:star.act?"...":cap(qv.replace(/^"|"$/g,"")),qwho:star.n,loseT,story:storyT,upset,next:g.next.n,ven:ven.n,ref:ref.n,cn,kn,stip:stip?stip.pre:"",odds:[odds(pa),odds(1-pa)],kp:kpick.n,kpc:kpc,flg:flag?flag.n:"",lt:[lt(TA),lt(TB)],rec:[rsum(TA),rsum(TB)],
     grudge:A.some(a=>B.some(b=>isRival(a,b))),rematch:false,label:"Tag team",hpEnd:avg(fh),pre:PRE};
+  cx=null;direct(E,PR,cn,kn,clean,NT.id);post.night=NT.id;
   return {E,W,L,f,when,upset,cards:S.cards?S.cards.map(c=>end.w===0?c[0]+"-"+c[1]:c[1]+"-"+c[0]):null,ref,ven,post,fh};
 }
 
@@ -7066,13 +7374,15 @@ async function tagRun(){
   fighting=true;skip=false;$("go").textContent="SKIP";SFX.unlock();
   $("res").className="res";$("log").innerHTML="";$("mkrow").hidden=true;
   await rollTag();
+  let A=tH,B=tV,R=buildTag(A,B),AI=aiStart(R,A.concat(B));
   if(TV.open())await TV.walk();
   if(hold&&!skip)await faceOff();else await TV.stare();busy=true;
-  const A=tH,B=tV,R=buildTag(A,B),nA=A.map(f=>f.n),nB=B.map(f=>f.n);
+  if(tH!==A||tV!==B){if(AI)AI.ac.abort();A=tH;B=tV;R=buildTag(A,B);AI=aiStart(R,A.concat(B))}
+  const nA=A.map(f=>f.n),nB=B.map(f=>f.n);
   let ph=[100,100,100,100],pa=[0,2];
   const rg=$("ring");rg.classList.add("on");if(!reduce&&innerWidth<900){const y=rg.getBoundingClientRect().top+scrollY-innerHeight*.45;if(y>scrollY+20)scrollTo({top:y,behavior:"smooth"})}$("rnd").textContent="The walkout";
   let pbig=false;
-  for(const e of R.E){
+  const showE=async e=>{
     if(BIGT.has(e.tag)&&!pbig&&!skip&&!tapMode){TV.brace();await fwait(700)}pbig=BIGT.has(e.tag);
     addLog(e.who,e.t,e.cls,e.tag,nA.includes(e.who)?"h":nB.includes(e.who)?"v":"");TV.ev(e,R);
     if(e.tag==="KNOCKDOWN"||e.tag==="FINISHER"||e.tag==="ELIMINATED"){rg.classList.remove("flash");void rg.offsetWidth;rg.classList.add("flash")}
@@ -7082,7 +7392,8 @@ async function tagRun(){
       if(d>=12){const m=$("m"+MK[dr.indexOf(d)]);m.classList.remove("hit");void m.offsetWidth;m.classList.add("hit")}
       ph=e.h4.slice();if(e.act)pa=e.act.slice();tagShow4(ph,pa)}
     await fwait(beatMs(e));
-  }
+  };
+  if(AI)await aiPlay(AI,R,A.concat(B),showE);else for(const e of R.E)await showE(e);
   rg.classList.remove("on","paused");paused=false;$("pp").textContent="Pause";$("rnd").textContent="Full time";
   const {W,L,f,when,upset,cards}=R,heroWins=W.side==="H";
   {const sk=skip;skip=false;if(f==="KNOCKOUT"||f==="TKO")SFX.slam();else{SFX.bell(3);SFX.roar()}if(upset)setTimeout(()=>SFX.roar(),900);skip=sk}
@@ -9502,7 +9813,7 @@ const TV=(()=>{
       btn("VIDEO","",()=>{close();el("sv").click()});btn("POSTS","",()=>{close();el("mk").click()});btn("ARENA","",()=>close());
       W.append(wp,g,cr,tp,top,tx,acts);mode("win");setTimeout(()=>SFX.bed(false),2500)};
     if(skip||reduce||tv.hidden){show();return}
-    if(ko){hp(o.heroWins?Math.max(HPA,20):0,o.heroWins?0:Math.max(HPB,20));setSplit(o.heroWins?118:-18,o.heroWins?82:18,66);white();shake();card("It's all over",o.f,`${o.w.n} puts ${o.l.n} away${o.when}.`);setTimeout(show,2200)}
+    if(ko){hp(o.heroWins?Math.max(HPA,20):0,o.heroWins?0:Math.max(HPB,20));setSplit(o.heroWins?118:-18,o.heroWins?82:18,66);white();shake();card("It's all over",o.f,`${o.w.n} ${isPl(o.w)?"put":"puts"} ${o.l.n} away${o.when}.`);setTimeout(show,2200)}
     else{card("It goes to the judges",o.f,o.cards?o.cards.join("   "):"");setTimeout(()=>{if(t!==tok)return;card("And the winner is",o.w.n,"");setTimeout(show,1700)},1900)}}
   return{open,close,walk,hold,refresh,stare,ev,hit,end,brace,get bc(){return bc},set bc(x){bc=x;try{localStorage.setItem("fn_bc",x?"on":"off")}catch(e){}}}})();
 {const b=document.getElementById("bc"),ui=()=>{b.setAttribute("aria-pressed",TV.bc);b.textContent="BROADCAST VIEW: "+(TV.bc?"ON":"OFF")};ui();b.addEventListener("click",()=>{TV.bc=!TV.bc;ui()});
