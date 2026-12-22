@@ -7417,6 +7417,15 @@ function aiBudget(ev,tag){
 /* tells the AI booth who hates who, and why. Two or four fighters, both sides checked */
 function aiGrudge(P){const m=P.length/2,o=[];for(const a of P.slice(0,m))for(const b of P.slice(m))if(isRival(a,b)){const y=rivWhy(a,b);o.push(`GRUDGE: ${a.n} and ${b.n} are rivals.${y?" The story: "+y+" Build on that in your own words, don't read it out.":" Use their real history."}`)}
   return o.length?o.slice(0,2).join("\n")+"\n":""}
+/* GRUDGE MATCHES (23 Dec 2026): the feud leads, the booth's running joke stays behind it, and the highlight is about the two of them */
+function aiFeud(P){if(!aiGrudge(P))return null;const T=P.filter(f=>!f.act).map(f=>f.n);
+  return {rule:`THIS IS A GRUDGE MATCH, so the feud between the fighters is tonight's main story.
+- Build it: an old wound early, worse in the middle, and the feud pays off right at the finish.
+- The booth's own running joke stays in the background, a line or two a round, and never two exchanges in a row. The booth takes sides in the feud instead.
+${T.length?`- ${T.length>1?"The fighters go at each other in their own voices":T[0]+" keeps talking at the other side"}: about one line in four after the bell is a fighter talking, and one of those is about the feud just before or after the finish. It counts toward the line limits, it's not extra.
+`:"- Nobody in this feud talks, so the booth tells it through what they do to each other.\n"}
+`,
+    clip:` This was a grudge match, so pick an exchange about the feud: at least half the CLIP lines are about it${T.length?`, at least one is spoken by ${T.join(" or ")}`:""}, and a stranger can tell who hates who. Not the booth's private joke.`}}
 function aiScript(R,P){
   const p=R.post,tag=P.length>2,K=COLOUR.find(k=>k.n===p.kn)||{},ev=[],pre=[],A=new Map();let fought=false,hp=P.map(()=>100),X=0;
   const nm=f=>f.n+(f.sn&&f.sn!==f.n?` (short name ${f.sn})`:""),sd=f=>P.indexOf(f)<P.length/2?0:1;
@@ -7430,7 +7439,7 @@ function aiScript(R,P){
       const notes=[];for(let j=i+1;j<R.E.length&&notes.length<3;j++){const n=R.E[j];if(n.hp||n.cls||n.who==="Walkout")break;if(!n.rp&&(n.who==="Ref"||/KNOCKDOWN|STOPPED|THE REF|BACK UP|ELIMINATED|2 ON 1/.test(n.tag||"")))notes.push(n.t)}
       ev.push(`${id} | ${e.who==="Result"?"RESULT, speaker Result":e.bt?"FRIENDLY FIRE, hits own partner":(e.tag||"EXCHANGE")} | ${tgt&&by?`${by.n} on ${tgt.n}, ${dm} damage`:"no damage"} | HP ${P.map((f,k)=>`${f.sn||f.n} ${h[k]}`).join(", ")} | what happens: ${e.t}${notes.length?" | then: "+notes.join(" / "):""}`);return}
     if(e.who==="Tournament"||e.who==="Winner Stays"||(fought&&e.who==="Ring announcer"))ev.push(`LOCKED | ${e.who} reads: ${e.t}`)});
-  const lim=aiBudget(ev,tag);
+  const lim=aiBudget(ev,tag),feud=aiFeud(P);
   const tape=(R.E.find(e=>e.who==="Tale of the tape")||{}).t||"",kp=p.kp?`${p.kn} picks ${p.kp} (${p.kpc>=70?"a heavy favorite":p.kpc>=55?"a slight favorite":p.kpc>=45?"a coin flip":"a long shot"}).`:"",W=R.w||R.W,L=R.l||R.L,sides=tag?[p.a.n,p.b.n]:[P[0].n,P[1].n];
   const burns=P.map(burnOf).filter(Boolean),night=aiNight();
   const facts=`TONIGHT'S KIND OF NIGHT (make it yours, let it grow, never name it out loud): ${night}
@@ -7446,11 +7455,11 @@ ${aiMemTxt()}`;
   const res=`Result (fixed): ${W.n} beat${tag?"":"s"} ${L.n} by ${R.f.toLowerCase()}${R.when}.${R.cards?" Scorecards: "+R.cards.join(", ")+".":""}${R.upset?" It's an upset.":""}${p.lt?` Punches landed: ${sides[0]} ${p.lt[0][0]} of ${p.lt[0][1]}, ${sides[1]} ${p.lt[1][0]} of ${p.lt[1][1]}.`:""}${p.next?` Next up for the winner could be ${p.next}.`:""}`;
   return {A,tag,
     open:{stage:"open",system:AI_OPEN(AD,tag),user:`${facts}WALKOUTS TO CALL\n${pre.join("\n")}\n\nYou're live. Go.`},
-    main:said=>({stage:"main",system:AI_SYS(AD,tag,!said),user:`${facts}${res}\n\n${said?`ALREADY WENT TO AIR (the opening, carry straight on)\n${said}\n\n`:""}EVENTS, IN ORDER\n${(said?ev:pre.concat(ev)).join("\n")}\n\nKEEP IT TIGHT: ${lim} lines at the very most from the first bell to the last word${said?"":", plus up to 24 for the opening"}. Stick to each round's own number above. Every line earns its spot.
+    main:said=>({stage:"main",system:AI_SYS(AD,tag,!said),user:`${facts}${res}\n\n${said?`ALREADY WENT TO AIR (the opening, carry straight on)\n${said}\n\n`:""}EVENTS, IN ORDER\n${(said?ev:pre.concat(ev)).join("\n")}\n\n${feud?feud.rule:""}KEEP IT TIGHT: ${lim} lines at the very most from the first bell to the last word${said?"":", plus up to 24 for the opening"}. Stick to each round's own number above. Every line earns its spot.
 
 AFTER THE SHOW. None of this is read out. It goes right at the end, after any CARD lines, one item per line, exactly in this form:
 CLIPHOOK|the words on screen in the first second of a 25 second highlight video. 20 to 55 characters, makes somebody stop scrolling, never says who won.
-CLIP|speaker|line   4 to 6 of these: the single best exchange of the night, a set-up that builds to its payoff. Take lines you already wrote and trim them so each is under 100 characters. A stranger who saw nothing else has to get it, so name who or what it's about early. The payoff goes last. Don't give away who won.
+CLIP|speaker|line   4 to 6 of these: the single best exchange of the night, a set-up that builds to its payoff. Take lines you already wrote and trim them so each is under 100 characters. A stranger who saw nothing else has to get it, so name who or what it's about early. The payoff goes last. Don't give away who won.${feud?feud.clip:""}
 CLIPASK|a question that starts an argument in the comments, under 45 characters.
 CLIPCAP|one or two short lines for the caption, funny, about this exchange, never says who won, no hashtags.
 CLIPSONG|song title|artist|which bit to start on. Real, famous, suits this exact exchange or these characters.
