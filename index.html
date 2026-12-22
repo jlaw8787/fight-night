@@ -129,6 +129,9 @@ header{position:relative}
 </style>
 <div class="ctrl">
   <button class="go" id="go">FIGHT!</button>
+  <button class="sm" id="pkH">Pick good guy</button>
+  <button class="sm" id="pkV">Pick bad guy</button>
+  <button class="sm" id="pkR">Pick their rival</button>
   <button class="sm" id="rH">New good guy</button>
   <button class="sm" id="rV">New bad guy</button>
   <button class="sm" id="cp">Copy result</button>
@@ -302,6 +305,28 @@ header{position:relative}
    <input id="spQ" class="spq" type="search" placeholder="Search fighters, shows, venues" autocomplete="off" aria-label="Search saved posts">
    <div class="spf"><button type="button" id="spAllB" aria-pressed="true">All</button><button type="button" id="spTodo" aria-pressed="false">Not posted yet</button><span id="spN"></span></div>
    <ul class="spl" id="spL"></ul>
+  </section>
+ </div>
+</div>
+<style>
+#fpSl[hidden]{display:none}
+.fpl{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.fpl button{width:100%;min-height:56px;display:flex;align-items:center;gap:12px;text-align:left;padding:10px 14px;border-radius:14px;background:#0a0312;color:var(--ink);box-shadow:0 0 0 2px #3a1f55 inset;cursor:pointer}
+.fpl button:focus-visible{outline:3px solid var(--gold)}
+.fpl .fpn{flex:1;min-width:0}.fpl b{display:block;font:400 16px/1.2 Bungee,sans-serif;overflow-wrap:anywhere}
+.fpl small{display:block;margin-top:3px;color:var(--dim);font-size:13px}
+.fpl .fpp{flex:none;color:var(--gold);font:800 14px Rubik,sans-serif}
+.fpl .fpg{color:var(--gold);font-weight:700}
+.fpl li.riv button{box-shadow:0 0 0 2px var(--gold) inset}
+#fp.h h2,#fp.h .fpl b{color:#8fc4ff}#fp.v h2,#fp.v .fpl b{color:#ff9aa6}
+</style>
+<div class="posts" id="fp" hidden role="dialog" aria-modal="true" aria-labelledby="fpT">
+ <div class="pin">
+  <div class="phead"><div><h2 id="fpT">Pick a fighter</h2><p id="fpS"></p></div><button class="x" id="fpX" aria-label="Close">X</button></div>
+  <section class="psec">
+   <input id="fpQ" class="spq" type="search" placeholder="Type a name or a show" autocomplete="off" aria-label="Search fighters">
+   <div class="spf" id="fpSl" hidden><button type="button" data-i="0">Fighter 1</button><button type="button" data-i="1">Fighter 2</button></div>
+   <ul class="fpl" id="fpL"></ul>
   </section>
  </div>
 </div>
@@ -8183,6 +8208,7 @@ function setMode(t,quiet){
   $("arena").classList.toggle("tag",t);
   for(const [id,on] of [["m1",!t],["m2",t]]){$(id).classList.toggle("on",on);$(id).setAttribute("aria-pressed",on)}
   $("rH").textContent=t?"New good guys":"New good guy";$("rV").textContent=t?"New bad guys":"New bad guy";
+  $("pkH").textContent=t?"Pick good guys":"Pick good guy";$("pkV").textContent=t?"Pick bad guys":"Pick bad guy";$("pkR").textContent=t?"Pick their rivals":"Pick their rival";
   $("hint").textContent=t?"Tap a corner to lock that team and only reroll the other side.":"Tap a corner to lock that fighter and only reroll the other side.";
   $("cH").setAttribute("aria-label",t?"Good guys, tap to lock":"Good guy, tap to lock");$("cV").setAttribute("aria-label",t?"Bad guys, tap to lock":"Bad guy, tap to lock");
   lockH=lockV=false;$("cH").classList.remove("locked");$("cV").classList.remove("locked");
@@ -8254,6 +8280,44 @@ for(const s of ["H","V"]){const c=$("c"+s);
 $("go").addEventListener("click",()=>{if(fighting){if(gate){gate();return}skip=true;return}if(WS)wsGo();else if(T&&!tDone())tNext();else if(TAG)tagRun();else fight()});
 $("rH").addEventListener("click",()=>{if(lockH)toggle("H");TAG?rollTag("H"):roll("H")});
 $("rV").addEventListener("click",()=>{if(lockV)toggle("V");TAG?rollTag("V"):roll("V")});
+/* PICK A FIGHTER (23 Dec 2026): search the roster, drop them in and lock them. Pick their rival sets up a grudge match in one tap */
+let fpSide="H",fpSlot=0,fpLast="H";
+const fpNorm=x=>x.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,""),fpSort=x=>x.n.replace(/^the /i,"").toLowerCase();
+const fpIn=s=>(TAG?(s==="H"?tH:tV)||[]:[s==="H"?h:v]).filter(Boolean),fpOther=s=>s==="H"?"V":"H";
+const fpRivals=(s,of)=>(s==="H"?H:V).filter(f=>of.some(o=>isRival(f,o)));
+let fpHintT=0;const fpHint=t=>{const e=$("hint"),base=TAG?"Tap a corner to lock that team and only reroll the other side.":"Tap a corner to lock that fighter and only reroll the other side.";e.textContent=t;clearTimeout(fpHintT);fpHintT=setTimeout(()=>{if(e.textContent===t)e.textContent=base},4000)};
+function fpOk(){if(T||WS){fpHint("Picking works in 1 v 1 and tag team fights.");return false}
+  if(busy||(fighting&&!gate)){fpHint("Pick your fighters once this one's done.");return false}return true}
+function fpLock(s){if(!(s==="H"?lockH:lockV))toggle(s)}
+function fpPut(s,f,slot){warm(f);
+  if(TAG){tagReset();const cur=((s==="H"?tH:tV)||fair2(s==="H"?H:V,s)).slice(),o=1-slot;
+    if(cur[o]===f)cur[o]=cur[slot];cur[slot]=f;if(cur[0]===cur[1])cur[o]=pick((s==="H"?H:V).filter(x=>x!==f));
+    if(s==="H")tH=cur;else tV=cur;tagShowTeam(s,cur)}
+  else{resetBars();if(s==="H")h=f;else v=f;show(s,f)}
+  fpLock(s);$("res").className="res";if(gate){faceShow();TV.refresh()}}
+function fpRender(){const q=fpNorm($("fpQ").value),foe=fpIn(fpOther(fpSide)),mine=fpIn(fpSide),riv=new Set(fpRivals(fpSide,foe)),ul=$("fpL");ul.textContent="";
+  let L=(fpSide==="H"?H:V).filter(f=>!q||fpNorm(f.n).includes(q)||fpNorm(f.s).includes(q));
+  const rk=f=>q&&fpNorm(f.n).startsWith(q)?0:q&&fpNorm(f.n).includes(q)?1:q?2:riv.has(f)?0:1;
+  L.sort((a,b)=>rk(a)-rk(b)||(riv.has(b)-riv.has(a))||(fpSort(a)<fpSort(b)?-1:1));
+  $("fpSl").hidden=!TAG;$("fpSl").querySelectorAll("button").forEach((b,i)=>{b.setAttribute("aria-pressed",i===fpSlot);b.textContent=mine[i]?mine[i].n:"Fighter "+(i+1)});
+  if(!L.length){ul.append(mk("li",null,"Nobody by that name on this side. Check the other corner."));return}
+  for(const f of L){const li=mk("li",riv.has(f)?"riv":""),b=mk("button"),n=mk("span","fpn"),sm=mk("small",null,f.s);b.type="button";
+    if(riv.has(f))sm.append(". ",mk("span","fpg","Rival of "+foe.filter(o=>isRival(f,o)).map(o=>o.n).join(" and ")));
+    n.append(mk("b",null,f.n),sm);b.append(n,mk("span","fpp",String(f.p)));b.addEventListener("click",()=>fpChoose(f));li.append(b);ul.append(li)}}
+function fpChoose(f){if(!fpOk()){fpClose();return}fpPut(fpSide,f,fpSlot);fpLast=fpSide;
+  if(TAG&&fpSlot===0){fpSlot=1;$("fpQ").value="";fpRender();$("fp").scrollTop=0;return}fpClose()}
+function fpOpen(s){if(!fpOk())return;fpSide=s;fpSlot=0;$("fp").className="posts "+(s==="H"?"h":"v");
+  $("fpT").textContent=s==="H"?"Pick a good guy":"Pick a bad guy";$("fpS").textContent=TAG?"Pick two. They stay in until you tap their corner to unlock.":"They stay in until you tap their corner to unlock.";
+  $("fpQ").value="";fpRender();$("fp").hidden=false;$("fp").scrollTop=0;document.body.style.overflow="hidden";try{$("fpQ").focus({preventScroll:true})}catch(e){}}
+function fpClose(){$("fp").hidden=true;document.body.style.overflow="";$(fpSide==="H"?"pkH":"pkV").focus({preventScroll:true})}
+function fpRival(){if(!fpOk())return;const from=lockH!==lockV?(lockH?"H":"V"):fpLast,to=fpOther(from),us=fpIn(from),cur=fpIn(to);
+  if(!us.length){fpHint("Pick a fighter first, then find their rival.");return}
+  let got=0;const used=[];us.forEach((o,i)=>{let R=fpRivals(to,[o]).filter(f=>!used.includes(f));const fresh=R.filter(f=>!cur.includes(f));if(fresh.length)R=fresh;if(!R.length)return;const f=rnd(R);used.push(f);fpPut(to,f,TAG?i:0);got++});
+  if(!got){fpHint(us.map(f=>f.n).join(" and ")+(us.length>1?" have":" has")+" no rival yet. Pick anyone.");return}
+  fpLock(from);fpLast=from;fpHint("Grudge match set. Both corners are locked.")}
+$("pkH").addEventListener("click",()=>fpOpen("H"));$("pkV").addEventListener("click",()=>fpOpen("V"));$("pkR").addEventListener("click",fpRival);
+$("fpX").addEventListener("click",fpClose);$("fpQ").addEventListener("input",fpRender);$("fp").addEventListener("keydown",e=>{if(e.key==="Escape")fpClose()});
+$("fpSl").querySelectorAll("button").forEach((b,i)=>b.addEventListener("click",()=>{fpSlot=i;fpRender()}));
 $("cp").addEventListener("click",async()=>{
   const b=$("cp"),t=last||"No fight yet. Hit FIGHT first.";
   try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch(e){b.textContent="Copy blocked"}
@@ -10819,7 +10883,7 @@ header p{font-size:14px;letter-spacing:.02em}
 .go:active{transform:translateY(2px);box-shadow:none}
 @keyframes bell{50%{filter:brightness(1.12) drop-shadow(0 0 18px rgba(255,210,63,.7))}}
 .ctrl .sm{background:transparent;box-shadow:none;border-radius:0;padding:8px 2px;min-height:44px;font:800 12px/1 Rubik,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);border-bottom:2px solid rgba(201,184,220,.3)}
-.ctrl #rH{color:#8fc4ff;border-color:rgba(90,166,255,.5)}.ctrl #rV{color:#ff9aa6;border-color:rgba(255,123,136,.5)}
+.ctrl #pkR{color:var(--gold);border-color:rgba(255,210,63,.5)}.ctrl #rH,.ctrl #pkH{color:#8fc4ff;border-color:rgba(90,166,255,.5)}.ctrl #rV,.ctrl #pkV{color:#ff9aa6;border-color:rgba(255,123,136,.5)}
 .hold{border-radius:0;box-shadow:none;background:transparent;border:1px solid rgba(255,210,63,.45);font-size:11px;letter-spacing:.16em}
 .hold[aria-pressed=false]{box-shadow:none;border-color:rgba(201,184,220,.3)}
 .snd{border-radius:0;box-shadow:none;background:transparent;border:1px solid rgba(255,210,63,.45);font-size:10px;letter-spacing:.18em;min-height:34px}
