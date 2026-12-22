@@ -6238,6 +6238,21 @@ const reKind=e=>{if(!e||!e.t||e.sg)return"";const T=e.tag||"";
   return{KNOCKDOWN:"KD",ELIMINATED:"OUT","2 ON 1":"OUT","DOUBLE TEAM":"DBL",CHAOS:"CHAOS","OFF THE RAILS":"CHAOS","IN TROUBLE":"HURT",COMEBACK:"COME","WEAK SPOT":"WEAK",TAG:"TAG","HOT TAG":"TAG","ROUND WRAP":"WRAP","BIG SHOT":"BIG",SIGNATURE:"HIT","SIGNATURE MOVE":"BIG",COUNTER:"HIT",EXCHANGE:"HIT",PAYBACK:"BIG"}[T]||""};
 /* NIGHTS: every fight secretly draws a different kind of night. Beats run once a round, the last one lands after the result */
 const NIGHTS=[
+ {id:"aristocrats",ok:()=>AD,b:z=>[
+  [["k",`So an act walks into a talent agent's office. Five grown adults, one unicycle and a bucket.`],["c",`What's in the bucket?`],["k",`Not YET, ${z.c}.`]],
+  [["k",`So now the strongman's pants are off, the tax accountant's oiled to the elbows, and somebody yells "mind the cello"...`],["c",`There's a FIGHT on, ${z.k}!`],["k",`That's what the cello said!`]],
+  [["k",`The curtains are on fire, everybody's nude, and the bucket's fucking FULL.`],["c",`Full of WHAT?`],["k",`The agent's moustache left on its own, ${z.c}. It just walked out.`]],
+  [["k",`So the agent wipes his face and says, "That's the foulest thing I've ever seen. What the fuck do you call yourselves?"`],["c",`Don't you dare.`],["k",`THE ARISTOCRATS!`],["c",`I've got to go and ring my wife.`]]]},
+ {id:"aristocrats2",ok:()=>AD,b:z=>[
+  [["k",`Talent agent's in his office. In come a retired dentist, two bodybuilders and a woman with a leaf blower.`],["c",`No. Not this joke. Not on air.`],["k",`You don't even know what she does with the leaf blower!`]],
+  [["k",`So the dentist's upside down in the filing cabinet, and there's custard on the CEILING...`],["c",`How did it get on the...`],["k",`The LEAF BLOWER, ${z.c}! Keep up!`]],
+  [["c",`All right. What did the bodybuilders do?`],["k",`I thought you weren't listening.`],["c",`I'm not. What did they do?`],["k",`You know how a wheelbarrow works?`],["c",`Oh, for fuck's sake.`]],
+  [["k",`The agent's crying. The carpet's pregnant. He says, "What do you call it?"`],["c",`Go on. Say it.`],["k",`THE ARISTOCRATS!`],["c",`I hate that I waited for that.`]]]},
+ {id:"oneup",ok:()=>AD,b:z=>[
+  [["c",`Worst thing you've ever woken up next to, ${z.k}. Go.`],["k",`A parking inspector.`],["c",`That's not so bad.`],["k",`I'd parked ON him.`]],
+  [["k",`Your turn. Worst place you've ever been caught with your pants down.`],["c",`A christening.`],["k",`Whose?`],["c",`We never got a fucking name.`]],
+  [["c",`Worst thing a doctor's ever said to you.`],["k",`"I've got to show the others."`],["c",`Mine said "is this a prank?"`],["k",`That's my doctor. He told me about you.`]],
+  [["k",`I concede. The christening wins.`],["c",`I haven't told you what was in the font.`],["k",`Turn the cameras off.`]]]},
  {id:"meltdown",b:z=>[
   [["c",`${z.k}, can you move your elbow?`],["k",`It's my elbow. It lives here.`],["c",`It's on my notes.`],["k",`Your notes say "wow" and there's a drawing of a boat.`]],
   [["c",`I'm not speaking to you.`],["k",`You're a commentator.`],["c",`I'm speaking to THEM.`],["k",`Tell them I said hi.`]],
@@ -6785,11 +6800,16 @@ const AI_NIGHTS=["MELTDOWN. The two commentators have a real falling out over so
 "THE GRUDGE FILE. One commentator has brought a written list of everything the other has done to them, and reads from it between knockdowns.",
 "THE NICE ONE SNAPS. The kinder of the two has had enough, and by round two is saying things so vicious the other one is frightened.",
 "THE AUTOPSY. The booth treats one fighter as already dead from the first bell: past tense, belongings, who gets the car. The fighter can hear them."];
-function aiNight(){let r=[];try{r=JSON.parse(localStorage.getItem("fn_ainight")||"[]")}catch(e){}if(!Array.isArray(r))r=[];const c=AI_NIGHTS.map((_,i)=>i).filter(i=>!r.includes(i)),i=rnd(c);try{localStorage.setItem("fn_ainight",JSON.stringify([i].concat(r).slice(0,9)))}catch(e){}return AI_NIGHTS[i]}
+/* After Dark only: the ad lib nights. The first After Dark fight after this update always gets the Aristocrats */
+const AI_NIGHTS_AD=[
+"THE ARISTOCRATS. The colour commentator has decided tonight's the night they tell the oldest, filthiest joke in show business, live, during a fight. The shape never changes: an act walks into a talent agent's office, does the act, the agent asks what they call themselves, and the answer is 'The Aristocrats!' The middle is a brand new act every time, made up on the spot and dragged out all night. It gets fouler, stupider and more specific each time they pick it back up: props, costumes, bodily disasters, things that shouldn't fit, furniture that never recovers, the agent's face. Punches and knockdowns keep cutting them off right before the worst bit, and what's happening in the ring leaks into the story. The play-by-play begs, then argues, then gets hooked and starts asking questions, then adds a detail worse than anything so far. The act is grown adults only, strangers with day jobs who joined a circus: no kids, no family, no animals, nobody from tonight's fight, nobody real, nobody forced. The filth is in the absurd detail and the reactions, never a blow by blow of sex. The very last line of the show, over the body, is 'The Aristocrats!'",
+"THE ONE-UP. The two of them start trading the worst thing they've ever seen, done or woken up next to, and neither will let the other win. Every answer has to top the last one, made up on the spot, with one oddly precise detail that makes it sound true. The ref, the crowd or a fighter can put in an entry. Somebody goes so far that the other one concedes, and it's not who you'd expect.",
+"OFF SCRIPT. The autocue's dead, the producer's gone home, and nobody's going to stop them. They grab whatever just happened and run with it, building one stupid idea on top of another until it's a monster, and then a punch lands and they've got to call it with a straight face."];
+function aiNight(){let r=[];try{r=JSON.parse(localStorage.getItem("fn_ainight")||"[]")}catch(e){}if(!Array.isArray(r))r=[];const N=AD?AI_NIGHTS.concat(AI_NIGHTS_AD):AI_NIGHTS,c=N.map((_,i)=>i).filter(i=>!r.includes(i));let i=rnd(c);if(AD)try{if(!localStorage.getItem("fn_ari")){localStorage.setItem("fn_ari","1");i=AI_NIGHTS.length}}catch(e){}try{localStorage.setItem("fn_ainight",JSON.stringify([i].concat(r).slice(0,9)))}catch(e){}return N[i]}
 const AI_VOICE=(ad,tag)=>`THE DOUBLE ACT (this matters more than anything else here)
 - Two people who know each other too well, sitting side by side, talking TO each other while a fight happens in front of them. Play-by-play holds the fight together. Colour wrecks it. The straight one is funny because they're trying to do their job.
 - Every line answers the line before it. If two neighbouring lines could swap places, or either could be cut without the other noticing, rewrite them. A question gets an answer. An insult gets one back. A "what?" is allowed to be the whole line.
-- Never more than two play-by-play lines in a row, and never more than two colour lines in a row.
+- Never more than two play-by-play lines in a row, and never more than two colour lines in a row unless a riff is really flying.
 - Short. Most lines are 3 to 12 words. Now and then one runs longer, about once a round, and it has to be worth it. A run of quick ones, then a longer one, then a one-word answer.
 - Set-ups and one-word reactions are there to load the next burn. Nothing is filler. If a line isn't the call, a set-up, a burn or a real reaction, cut it. A plain, honest reaction beats a joke that isn't ready.
 - Say a fighter's name only when we'd be lost without it. After that it's he, she, him, her, them.
@@ -6825,6 +6845,7 @@ DON'T
   * Filthy insults are always on the table, never on a schedule. Use one when the moment hands it to you: something that just happened, or that character's own story, ego or gear. One that lands beats five that don't. If a fighter is marked NO SEX JOKES, aim it at another grown-up or the booth, or leave it.
   * Fighters swear back, threaten the booth and say unforgivable things to each other in their own voices.
   * When a line is savage enough, let it stop the show: the other commentator can't speak, the crowd groans, somebody walks out. Earn it, don't plan it.
+  * AD LIB. It should sound made up on the spot by two people trying to break each other. When something funny turns up, chase it: grab the detail, push it one step too far, let the other one push it again. A riff can run four or five short lines with punches cutting across it. They crack up, lose their place, dare each other. Then drop it dead and call the fight.
   * Never wink, never retreat, never "only joking". The best and cruellest line of the night goes over the body at the end.`:"After Dark is OFF: no swearing at all, so the cruelty has to do the work. Don't go any softer."}
 - Australian spelling. Never use em dashes or en dashes. Use commas, full stops, or "..." when someone gets cut off.`;
 const AI_FORM=(tag)=>`LINES, plain text only, one per line, nothing else:
