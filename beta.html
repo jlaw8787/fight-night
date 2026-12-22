@@ -3082,7 +3082,7 @@ let CH=0;try{CH=Math.max(0,Math.min(2,+localStorage.getItem("fn_chaos")||0))}cat
 const KT=K=>AD&&K.ad&&chance(.7)?K.ad:K.tic;
 const spice=t=>String(t).replace(/\[\[([^|\]]*)\|([^\]]*)\]\]/g,(m,a,b)=>AD?a:b);
 /* FLOW: hold each line for as long as it takes to read. Quick punch lines move, story lines breathe, big moments get a build-up */
-const BIGT=new Set(["KNOCKDOWN","FINISHER","ELIMINATED","STOPPED"]),STORYT=new Set(["THE BOOTH","ROUND WRAP","REACTION","GRUDGE","REMATCH","FINAL ROUND","IN TROUBLE","COMEBACK"]);
+const BIGT=new Set(["KNOCKDOWN","FINISHER","ELIMINATED","STOPPED"]),STORYT=new Set(["THE BOOTH","ROAST","OFF THE RAILS","ROUND WRAP","REACTION","GRUDGE","REMATCH","FINAL ROUND","IN TROUBLE","COMEBACK"]);
 const beatMs=e=>{if(e.cls)return 1600;const w=e.t.split(/\s+/).length;
   if(BIGT.has(e.tag))return Math.min(6500,Math.max(2200,500+w*190))+600;
   if(STORYT.has(e.tag))return Math.min(7000,Math.max(2000,600+w*190));
@@ -4082,7 +4082,7 @@ function proFix(t,L){if(!t)return t;const fs=L.filter(Boolean);
   const who=str=>{let best=null;for(const [n,i] of keys){const j=str.indexOf(n);if(j>-1&&(best===null||j<best[0]))best=[j,i]}return best?best[1]:-1};
   const all=new Set(keys.filter(([n])=>t.includes(n)).map(([,i])=>i));if(!all.size||/\b(both|each other)\b/i.test(t))return t;
   /* keep crowd lines alone: "everyone's on their feet" */
-  const masks=[],mk=m=>{masks.push(m);return "\u0001"+(masks.length-1)+"\u0002"};t=t.replace(CROWDP,mk);for(const f of fs)for(const x of [f.w].concat(f.ms||[]))if(x&&x.length>6&&/\b(their|them|they|theirs)\b/.test(x)&&t.includes(x))t=t.split(x).join(mk(x)).replace(/\b(neither|either|both|all|none|one|each|half|most|some|any|two) of them\b/gi,mk).replace(/\b(crowd|fans|front row)( and)? (points|waves|winks|bows|blows a kiss|grins) at them\b/gi,mk).replace(/\blets? them have it\b/gi,mk).replace(/\bleast of all them\b/gi,mk);
+  const masks=[],mk=m=>{masks.push(m);return "\u0001"+(masks.length-1)+"\u0002"};t=t.replace(CROWDP,mk).replace(/\b(neither|either|both|all|none|one|each|half|most|some|any|two) of them\b/gi,mk).replace(/\b(lights?|power)\b[^!?]{0,40}?\bwhen they come back\b/gi,mk).replace(/\bwaves them off\b/gi,mk);for(const f of fs)for(const x of [f.w].concat(f.ms||[]))if(x&&x.length>6&&/\b(their|them|they|theirs)\b/.test(x)&&t.includes(x))t=t.split(x).join(mk(x)).replace(/\b(neither|either|both|all|none|one|each|half|most|some|any|two) of them\b/gi,mk).replace(/\b(crowd|fans|front row)( and)? (points|waves|winks|bows|blows a kiss|grins) at them\b/gi,mk).replace(/\blets? them have it\b/gi,mk).replace(/\bleast of all them\b/gi,mk);
   if(all.size===1){const k=proK(fs[[...all][0]]);if(k!=="t")t=proForms(t,PW[k])}
   else if(all.size===2){const [i1,i2]=[...all];let subj=-1;
     /* the two named fighters are one team ("Katniss and Link"): leave their/them as the team */
@@ -4674,6 +4674,882 @@ function simulate(a,b,fl){
 const artFix=t=>String(t).replace(/([?!])\.(?=\s|$)/g,"$1").replace(/\b([Tt]he) the\b/g,"$1").replace(/\bright right\b/g,"right").replace(/'s's\b/g,"'s").replace(/\b([Aa]) (?:A|An|The) (?=[A-Z])/g,"$1 ").replace(/(^|[^\w])([Aa]) (8\d*|11|18)(?=[^\d,.]|[,.]\D|$)/g,(m,p,a,n)=>p+a+"n "+n).replace(/([^.])\.(") (?=[a-z])/g,"$1$2 ").replace(/(^|[.!?]\s+|[\s"(])([Aa]) ([A-Za-z][\w'-]*)/g,(m,p,a,w)=>{
   if(a==="A"&&!(p===""||/[.!?]/.test(p)))return m;
   const v=/^[aeiou]/i.test(w)&&!/^(one|once|eu|ewe|u[bcdfgklmnprstvz][aeiou])/i.test(w)&&!/^U[A-Z]/.test(w);return v?p+(a==="A"?"An":"an")+" "+w:m});
+const BURN_RAW=`Teenage Mutant Ninja Turtles|Four brothers, one bathroom, raised by a rat in a sewer. That's not an origin story, that's a file at child services.
+Ken and Ryu|Thirty years of the same three moves. Ryu doesn't own shoes and Ken's the brains. Think about that. Ken's the brains.
+RoboCop|RoboCop got shot to pieces, lost his wife and kid, and still had to come in Monday. That's not a hero, that's a bad employment contract.
+Batman|Batman could've fixed Gotham with his chequebook. He bought a car with fins and started punching clowns in alleys.
+Superman|Superman can hear a baby crying in Peru, and he still pretends he didn't get your text about helping you move.
+Wonder Woman|Wonder Woman flies an invisible jet. The jet's invisible, she isn't. It's just a woman sitting down in the sky.
+Spider-Man|Spider-Man has super strength, genius IQ and no money. He's the only man alive who can lift a car and not make a car payment.
+Iron Man|Take the suit off Iron Man and he's a divorced dad with a goatee explaining crypto to you at a wedding.
+Captain America|Captain America slept seventy years and woke up with his arteries, his hair and his opinions all perfectly preserved.
+The Hulk|The Hulk destroys a whole city, turns back into a scientist and wakes up in a stranger's yard with no shirt. That's not a hero, that's my cousin.
+Thor|Thor is a god with a magic hammer and he still got outsmarted by his brother about four hundred times. Lovely hair though. Nothing under it.
+Wolverine|Wolverine is two hundred years old and still picks fights at the bar over a redhead who married his boss.
+Black Panther|Black Panther runs the richest country on earth and hid it from everybody. That's not a king, that's a mate who goes quiet when the bill comes.
+Luke Skywalker|Luke lost a hand, kissed his sister, then moved to an island to drink green milk straight from the source. The dark side dodged a bullet.
+Indiana Jones|You could delete Indiana Jones from his own best movie and the Nazis still melt. Two hours of cardio, achieved nothing.
+John McClane|John McClane will crawl through broken glass for his wife, but ask him to go to one counselling session.
+Rocky Balboa|Rocky's defence is his face. Always has been. Mickey spent years teaching that man to duck, and he took it as a suggestion.
+Rambo|Rambo started a war with an entire town because a sheriff told him to get a haircut. Some blokes just need a sandwich and a lie down.
+Ellen Ripley|Ripley went back for the cat. Whole ship about to blow, everyone's dead, and she's under a console going pss pss pss.
+Sarah Connor|Sarah Connor taught her ten-year-old to rob an ATM and then acted surprised when he turned out weird.
+The T-800 (good one)|A killing machine from the future, and they sent him to babysit. He learnt what crying is before he learnt what a shirt costs.
+Neo|Neo found out his whole life was fake and the first thing he did was buy a long leather coat. That's not the chosen one, that's a divorce.
+Mad Max|Mad Max has one car, one dog and eleven words, and he's managed to lose the car and the dog.
+Crocodile Dundee|Crocodile Dundee has one joke, and it's that his knife is bigger. He's been telling it since 1986. That's not a knife, that's a personality.
+The Ghostbusters|Four grown men with unlicensed nuclear reactors on their backs, and they've got the cheek to charge you for the mess.
+Buffy Summers|Buffy was hired to kill vampires and dated two of them. That's like a pest controller moving in with the rats.
+Optimus Prime|Optimus Prime makes a speech about freedom every eight minutes, then flattens a school bus on the way out. Brother, you're a truck.
+He-Man|He-Man's secret disguise is a tan. Same hair, same face, and nobody at that castle has said a word. They're all just embarrassed for him.
+Mario|Forty years rescuing the same princess from the same turtle. Mario, mate. At some point she's just going there on weekends.
+Sonic|Sonic is the fastest thing alive and he's still late to having a second personality trait.
+Link|Link breaks into your house, smashes every pot you own, takes the change and won't say a word. That's a burglar with nice ears.
+Master Chief|Master Chief is seven foot tall and saved the galaxy, and the only woman who talks to him lives in his hat.
+Lara Croft|Lara Croft calls herself an archaeologist. She's shot more endangered tigers than she's catalogued pots. That's a robbery with a gap year.
+Pikachu|Pikachu refuses to go in the ball. The one job, the one rule, and he rides on the kid's shoulder like a tiny landlord.
+Goku|Goku skipped being a father twice to go training, and he was dead for one of those. Piccolo raised that kid. Piccolo is green.
+Harry Potter|Harry Potter owns a vault full of gold and a map that shows everyone's location, and he still solved every mystery by nearly dying.
+Hermione Granger|Hermione did the homework, the planning and the magic, and it's called Harry Potter. That girl got robbed worse than Gringotts.
+Gandalf|Gandalf knew the giant eagles were an option. He let two little blokes walk for thirteen months in no shoes and said nothing.
+Aragorn|Aragorn was heir to a throne and spent eighty years camping. That's not humility, that's avoiding paperwork. Man smells like a wet tent.
+Matilda|Matilda read every book in the library by age five and used her powers to pour water on people. Terrifying. Someone hide the jugs.
+Shrek|Shrek's whole thing is he wants to be left alone. He's had four movies, a musical and three kids. You're bad at it, mate.
+Buzz Lightyear|Buzz thought he was a real space ranger for half a movie. There's a price sticker on his foot. It was on the FOOT.
+Bandit Heeler|Bandit is every dad's worst enemy. Thanks to him my kids think I should be a horse on a Tuesday. I've got a job, Bandit. Apparently you don't.
+Paddington Bear|Paddington floods your bathroom, sticks your furniture to the ceiling, then stares at you till YOU apologise. That's a con artist in a duffle coat.
+Wallace and Gromit|Wallace built a rocket to get cheese and still needs a dog to put his pants on. Gromit hasn't said a word. That's a hostage.
+Daniel LaRusso|Daniel moved to town, stole a bloke's girlfriend, started every fight, won with an illegal kick, and he's been bringing it up for forty years.
+Marty McFly|Marty nearly wrecked all of time because somebody called him chicken. Four separate times. Give that boy a therapist, not a DeLorean.
+Lloyd and Harry|Two men, one brain cell, and it's in the shop. They drove a sixth of the way across the country in the wrong direction and were proud of it.
+The Dude|The Dude has been in a bathrobe since 1991 and pays for milk with a cheque. This is the most he's moved without a rug being involved.
+Mulan|Mulan fooled a whole army with a haircut and a deep voice. Says a lot about Mulan. Says a LOT more about that army.
+Godzilla|Godzilla saves the city by standing on it. Every time. Two million homeless and they clap him back into the ocean.
+King Kong|King Kong met one blonde and climbed a building about it. Most blokes just send a text at 2am, big fella.
+Ace Ventura|Ace Ventura has one client type and it's animals, because no human being has ever listened to that voice and signed a contract.
+Deadpool|Deadpool can't die and he won't shut up. That's not a superhero, that's my father-in-law at Christmas.
+The Flash|The Flash can run faster than light, and he's used it to break time nine times over the same dead mum. Brother, talk to somebody.
+Aquaman|Aquaman's big power is he knows some fish. We're a long way inland, champ. Who are you calling, a pond?
+Captain Marvel|Captain Marvel turns up at the last ten minutes, does everything, and leaves. She's not an Avenger, she's a consultant.
+Doctor Strange|Doctor Strange wrecked his hands texting and driving, then learnt magic instead of a lesson.
+Ant-Man|Ant-Man left prison, got a suit that makes him tiny, and still wasn't the smallest his ex-wife had ever seen him.
+Groot|Groot has three words. Three. And he's still the most emotionally available bloke in that whole crew.
+Star-Lord|Star-Lord had Thanos beaten, the glove was coming OFF, and he threw a tantrum. Half the universe turned to dust because he can't take news.
+Ash Ketchum|Ash has been ten years old for twenty-five years and he's still in the same hat. Kid's not training, he's truanting.
+Samus Aran|Samus loses every weapon she owns between jobs. Every time. That's not amnesia, that's someone who needs a hook by the door.
+Geralt of Rivia|Geralt has a missing daughter and the world is ending, and he'll still stop to play cards with a dwarf for nine hours.
+The Mandalorian|This is the way, this is the way. Mate, you got lost in your own show and a puppet took your job.
+Obi-Wan Kenobi|Obi-Wan hid Vader's son on Vader's home planet, with Vader's family, under Vader's surname. Nineteen years. Didn't even change the surname.
+Yoda|Nine hundred years old and grammar he has not learnt. Whole Jedi Order he lost, then to a swamp he moved. Leadership, that is not.
+Han Solo|Han Solo did one good thing in 1977 and dined out on it for forty years, then went straight back to dodging his debts and his kid.
+Ethan Hunt|Ethan Hunt's been on eight impossible missions. At what point are they just missions? They're hard, mate. You're doing hard missions.
+James Bond|James Bond is a secret agent who tells every single person his full name. Twice. He says the surname TWICE.
+John Wick|John Wick killed four hundred people over a puppy and a car. His neighbours don't even bring up the hedge.
+Xena|Xena spent ten years burning villages and six years saying sorry in a leather skirt. The villages are still burnt, darling.
+Tarzan|Tarzan was raised by apes, learnt fluent English in a week, and still can't work out trousers.
+Popeye|Popeye's got forearms like legs of ham, one good eye and a tin of spinach for a personality. That's not strength, that's a medical chart.
+Scooby-Doo and Shaggy|Every single time it's a bloke in a mask, and every single time these two are shocked. Fifty years. It's the caretaker, lads.
+Kevin McCallister|Kevin's own family forgot him. Twice. On two separate Christmases. After the first one you'd at least write it on your hand.
+The Bride|The Bride worked through a whole hit list and saved the husband till last. Four hours of violence because nobody wanted mediation.
+Maverick|Maverick has been a captain for thirty years. Everyone he trained is his boss. That's not a rebel, that's a man HR has a folder on.
+Pac-Man|Pac-Man wanders a dark maze eating pills and seeing ghosts. We called it a game. In my town we called it an intervention.
+Black Widow|Black Widow brought two pistols and some tumbling to an alien invasion. Everyone else was a god. She was a PE teacher with a grudge.
+Storm|Storm can control all the weather on earth, and she's used it to make a car park slightly dramatic. Farmers are BEGGING, love.
+Power Rangers|Five teenagers fight a monster for ten minutes, lose, and only THEN bring out the giant robot. Every week. Open with the robot!
+Kratos|Kratos killed his family, then his other family, then a whole religion, and now he wants a medal for taking his boy on one hike.
+Hercules|Hercules went from zero to hero. Then he fell for the first girl who was mean to him. Biceps like boulders, brain like gravel.
+Simba|Simba's dad died, his mum was starving, his uncle took the house, and he was off in the jungle singing with a pig. For YEARS.
+Peter Pan|Peter Pan refuses to grow up, has no job, lives in a hole with six other lads and can't commit. We've all rented with him.
+Ash Williams|Ash had one job. Say three words over a book. He coughed through the last one and the dead rose. He cut off the wrong hand.
+Chun-Li|Chun-Li has the strongest legs on earth and she's spent thirty years using them on the same cop case. Interpol want an update, love.
+Samwise Gamgee|Sam carried the bags, the food, the plan and then the actual bloke, and the parade was for Frodo. Biggest unpaid internship in history.
+Captain Kirk|Captain Kirk fights by falling over with both fists together. Three years in space and nobody taught that man a jab.
+Stitch|Stitch was built in a lab to destroy cities and a five-year-old got him registered as a dog. Council didn't even check.
+Miss Honey|Miss Honey was scared of her aunt for twenty years and got rescued by a six-year-old. Sweetest woman alive. Backbone of a warm custard.
+Sister Mary Clarence|She went into witness protection, disguised as a nun, and formed a CHOIR. On television. That's not hiding, that's a residency.
+Ferris Bueller|Ferris wagged school, wrecked his best mate's life, destroyed a Ferrari and learnt nothing. That kid's in real estate now. Guaranteed.
+Mrs Doubtfire|He lost custody, so he put on a rubber face and broke into the house. We all laughed. Read it back slowly. Read it back SLOWLY.
+Dalton|Dalton's got a philosophy degree and he's a bouncer. Finally, somebody using the degree for what it's worth.
+Johnny Castle|Nobody puts Baby in a corner. She was sitting with her parents, mate. That's a table. You interrupted dinner.
+Forrest Gump|Forrest Gump accidentally won at everything, and he still got ghosted by the same girl for thirty years. Run toward somebody else, Forrest!
+Elle Woods|Elle Woods got into Harvard Law to win back a bloke called Warner. WARNER. She beat the legal system over a man named after a cable company.
+Mary Poppins|Mary Poppins gives your kids sugar and medicine, takes them onto a roof with a chimney sweep, then leaves when the wind changes. No references checked.
+Willy Wonka|Five kids walked into that factory and one walked out, and Wonka gave him the building. That's not a tour, that's a cover-up with a gift shop.
+Mr Miyagi|Mr Miyagi got his fence painted, his deck sanded and four cars waxed, and convinced the kid it was karate. Best tradie rate I've ever seen.
+Babe|Babe is a pig who thinks he's a dog, and he's still the most professional athlete to come out of a farm. That'll do. It'll have to.
+Doc Brown|Doc Brown stole plutonium from terrorists, and his only friend is a teenage boy he met at two in the morning. Nobody asked one question.
+Bill and Ted|These two had a time machine and Napoleon, and they still needed an extension. Wyld Stallyns. One chord. They know ONE chord.
+Wednesday Addams|Wednesday hasn't blinked since birth. She's not scary, she's every kid who works at a record shop and hates that you walked in.
+Austin Powers|Austin Powers was frozen for thirty years, and his teeth had clearly been left out of the freezer.
+Marge Gunderson|Marge solved seven murders while seven months pregnant, and her husband's big news was a duck on a stamp. The THREE CENT stamp, Norm.
+Chief Brody|Chief Brody is scared of water and took a job on an island. An ISLAND. That's not bravery, that's not reading the ad.
+The Iron Giant|A hundred-foot war machine who thinks he's Superman because a kid gave him a comic. Lovely lad. Dumb as a bridge.
+Totoro|Totoro's a giant hairy thing in the woods that only your children can see. And the dad went, oh, that's nice. MOVE HOUSE, MATE.
+Sully and Mike|These two broke into kids' bedrooms at night for a living, and Mike's biggest worry was the logo covering his face.
+Dory|Dory's got a three-second memory, so she's the only fighter tonight who'll lose this and still feel undefeated.
+Hercule Poirot|Everywhere Poirot goes on holiday, somebody dies. Every single time. At some point you stop hiring him and start searching his luggage.
+Sherlock Holmes|Sherlock can tell where you've been from the mud on your boots, and he still can't tell when his only friend wants to punch him.
+Rafiki|Rafiki lives alone in a tree, hits people with a stick and calls it wisdom. There's one at every bus stop.
+Ron Swanson|Ron Swanson hates the government so much he took a salary from it for twenty years. Principles. Moustache. Two ex-wives called Tammy.
+Michael Scott|Michael Scott grilled his own foot and called it a disability. That man has a mug that says World's Best Boss, and he bought it himself.
+Darryl Kerrigan|Darryl built his dream home on a toxic landfill beside an airport and he thinks YOU'RE the one missing out. Tell him he's dreaming.
+Mr Bean|Mr Bean has a teddy, no friends and a padlock on his car. He's the first fighter here whose emergency contact is upholstery.
+Jack Sparrow|Captain Jack lost the same ship so many times they should put a tag on it. All that eyeliner, and he still never sees it coming.
+Inigo Montoya|Inigo spent twenty years preparing one sentence. ONE. He practised it more than most people practise their wedding vows.
+Fezzik|Fezzik's the strongest man alive and the brains of that crew was a bloke who died of poisoning himself. He took ORDERS from that.
+The Goonies|Seven kids, one map, no adults. They chased pirate treasure under a restaurant run by murderers because the rent was due. That's a housing crisis.
+Lassie|Lassie's saved Timmy from the same well so often, you have to ask who's pushing him.
+Furiosa|Furiosa drove all day through a sandstorm and an army, got there, and had to turn round because the place was gone. Google it first, love.
+Leeloo|She's the supreme being, perfect in every way, and she fell for a cab driver with no points left on his licence. Not THAT perfect then.
+Shaun|Shaun didn't notice the zombie apocalypse for half a day because it looked like his normal commute. His plan was the pub. It's always the pub.
+Kermit the Frog|Kermit's run the same theatre for fifty years, and every show's caught fire. Every one. He's not a producer, he's a witness.
+Ted Lasso|Ted Lasso got hired to coach a sport he'd never seen, and they got relegated. But everyone hugged. Tremendous. Put the hugging in the trophy case.
+Homer Simpson|Homer runs safety at a nuclear plant. He got the job by falling asleep near it. His own baby has a better grasp of the exits.
+SpongeBob SquarePants|SpongeBob's been employee of the month 374 times at a two-man restaurant, and he still can't pass a driving test. The other man is Squidward.
+Chewbacca|Chewbacca fought in every war, flew every mission, and they gave medals to the two blokes standing next to him and just let him yell.
+Gizmo|Gizmo comes with three rules, and in both movies they've broken all three before the first ad break. He's not a pet, he's a lawsuit with ears.
+E.T.|E.T. can fly a bike, heal the sick and build a phone out of toys, and he still got left behind by his own family like a jumper at a pub.
+Captain Picard|Captain Picard's answer to every alien attack is a meeting. Seven people, one table, shields at nine per cent. He asks for SUGGESTIONS.
+Edward Scissorhands|An inventor built a whole man, heart and all, and left the hands till last. HANDS. Then he gave him the scissors for in between.
+Uncle Buck|Uncle Buck is who you ring when everyone else has said no. They rang the neighbours first. They rang the ones they don't LIKE first.
+Clark Griswold|Clark put 25,000 lights on the house and couldn't find the switch. He's the only man who's ever been electrocuted by the Christmas spirit.
+Danny Zuko|Danny Zuko dumped a girl for being too nice in front of his mates, then she had to change her whole wardrobe. Danny put on a CARDIGAN.
+Dutch|Dutch beat the Predator by covering himself in mud. All that muscle, all that gear, and the winning strategy was being filthy.
+Mr Incredible|Mr Incredible threw his boss through four walls, lied to his wife for months, and told her it was a conference. We've all heard of that conference.
+Paul Atreides|Paul Atreides moved to a desert, did some drugs, and started a holy war. Most kids come back from a gap year with a bracelet.
+Kim Possible|Kim Possible saves the world every week, and her backup's a bloke with a naked mole rat in his pocket. In his POCKET, Kim.
+Robin Hood|Robin of Locksley, pride of Nottingham, with an accent straight out of a car dealership in California. The Sheriff was right to be suspicious.
+Zorro|Zorro carves his own initial into everything. That's not a hero of the people, that's a kid with a compass at the back of maths.
+Maximus|Maximus had an army, a farm and the emperor's blessing, and he lost the lot because he said "let me sleep on it".
+Leonidas|Leonidas took three hundred men to a war in their undies. Not one of them had a sleeve. They all died, and boy, did they look great.
+Daredevil|Daredevil's a blind lawyer who beats up his own defendants at night. That's a conflict of interest with a stick.
+Blade|Blade wears sunglasses at night, indoors, in a basement. He's not protecting his identity, he just can't find the door.
+Green Lantern|Green Lantern can create anything he can imagine, and every time he imagines a big fist. A big fist! We gave the ring to a toddler!
+Shazam|Shazam has the wisdom of Solomon, and he used it to buy beer and get kicked out of a convenience store.
+Rocket Raccoon|Rocket will tell you he's not a raccoon. He's got the mask, the tail, the hands and the bin. Buddy. Look down.
+Princess Leia|Leia watched her whole planet blow up and comforted the farm boy because he'd lost a bloke he'd known since Tuesday.
+Rey|Rey learnt the Force in an afternoon, then stole somebody else's surname at the end. That's not a Jedi, that's identity fraud.
+Grogu|Grogu is fifty years old and he ate a woman's children on a bus. Everyone went "aww". He's FIFTY.
+Katniss Everdeen|Katniss had two boys fighting over her for three years and reacted to both of them like they'd parked her in.
+Legolas and Gimli|They counted kills like golf scores. Middle-earth is ending, and these two are comparing numbers like dads at a barbecue.
+Jason Bourne|Jason Bourne forgot his own name and still remembers forty ways to kill you with a magazine. Forgot his birthday. Remembered the BIRO.
+Jack Reacher|Jack Reacher owns one toothbrush and no luggage. Four hundred pages of women finding that attractive. Mate, you're homeless.
+Dominic Toretto|Dom Toretto says "family" every nine minutes. He didn't know he had a brother until movie nine. A BROTHER, Dom. You never mentioned it.
+The A-Team|The A-Team fired ten thousand rounds a week for five years and hit nobody. Not one. They weren't mercenaries, they were a noise complaint.
+MacGyver|MacGyver can build a bomb from a paperclip and gum, and he still couldn't build a relationship that lasted past the credits.
+Inspector Gadget|Gadget has four thousand attachments in his hat, and every case got solved by a child and a dog. The city's paying HIM.
+The Doctor|The Doctor owns a time machine and can go anywhere in all of existence, and he keeps ending up in a car park in Cardiff.
+Hellboy|Hellboy was summoned from hell to end the world, and he got distracted by cats and pancakes. The apocalypse got beaten by brunch.
+Van Helsing|Van Helsing turned up to kill Dracula with a machine-gun crossbow and a hat, and the hat had more character development.
+Eleven|Eleven can flip a van with her mind, and she gets a nosebleed doing it. Every season. Somebody pack that girl a TISSUE.
+Elsa|Elsa froze the entire kingdom, ran off up a mountain and sang about how good she felt. People were burning their furniture, Your Majesty.
+Maui|Maui wrote a song about how you should thank him. He stole the heart of the sea and caused the whole problem. You're welcome? YOU'RE WELCOME?
+Woody|Woody pushed his rival out a window because a kid liked the new one better. He's not a toy, he's a true crime podcast in a waistcoat.
+Bugs Bunny|Bugs Bunny has put on a dress to escape the same bald man more times than I can count, and at some point I have questions about both of them.
+Po|Po became the Dragon Warrior by falling out of the sky. The Furious Five trained their whole lives and lost the job to a noodle delivery.
+Puss in Boots|Puss burned through eight lives. One of them was a dishwasher. That's not a swashbuckler, that's my nephew on a jet ski.
+Donkey Kong|Donkey Kong kidnapped a woman, climbed a building site and threw barrels at the plumber. Forty years later he's got a kart and a tie. Good lawyer.
+Doom Slayer|Doom Slayer has fought all of hell without a word because of his pet rabbit. The demons keep asking what they did. Mate, it's the bunny.
+Liu Kang|Liu Kang won the tournament, saved the realm, then died getting ready for the next one. That's not a chosen one, that's a warm-up injury.
+Apollo Creed|Apollo Creed picked a nobody off a list because he liked the name. Worst scouting job in history, and he had TWO goes at it.
+Axel Foley|Axel Foley drove from Detroit to Beverly Hills in that car, and stuffing a banana up a tailpipe is still his whole police method.
+John Matrix|John Matrix killed eighty-one people in an afternoon and carried a tree home. One hand. Nobody helped him with the tree because nobody was left.
+Jack Burton|Jack Burton spent the final battle unconscious because he shot the ceiling and the ceiling won. He thinks he's the hero. He's the DRIVER.
+Snake Plissken|Snake Plissken gets sent into a prison city every time, and every time they have to threaten to blow him up. Nobody's ever tried asking nicely.
+Jon Snow|Jon Snow was the secret king, came back from the dead, rode a dragon, and ended up exactly where he started. In the cold. With a mop.
+Rick Grimes|Rick woke from a coma, found his wife with his best mate, and spent eight seasons yelling CORAL. The zombies weren't even top three.
+Moana|Moana stole a boat, sailed past the reef and saved the world. Her crew was a chicken. The chicken did about half of it.
+Bluey|Bluey has never once put a game away. Seven minutes an episode, and that house looks like a crime scene every single time.
+Hiccup and Toothless|Hiccup shot a dragon out of the sky, felt bad, then put a saddle on him. That's not friendship, that's a very guilty Uber.
+Frodo Baggins|Frodo walked for a year, got to the volcano, and then went "actually, I might keep it". ONE THING, FRODO. ONE THING.
+Arya Stark|Arya trained for years to become no one, learnt to change faces, then beat the final boss by jumping out from nowhere. That's just a cat.
+Trinity|Trinity can hack anything, ride anything, dodge bullets. Then she died in a car crash and spent ten minutes announcing it.
+Jesse Pinkman|Jesse got manipulated by a chemistry teacher for five years, yo. That man failed him in high school and Jesse went back for MORE class.
+Saul Goodman|Saul Goodman had a billboard, a talking inflatable statue and a law degree from American Samoa. He ended up managing a Cinnabon. Justice.
+Happy Gilmore|Happy Gilmore swings a golf club like he's killing a snake and lost a fist fight to a seventy-year-old game show host.
+Jake and Elwood|They said they were on a mission from God, wrecked a hundred police cars, and it was all to pay a tax bill of five grand.
+Agents J and K|The suits, the shades, the flashy pen. They've wiped so many memories, half the crowd's here thinking it's a dentist appointment.
+Joel and Ellie|Joel had one job. Take the girl across the country and save the human race. He got there and went "nah". Then he LIED about it.
+Nathan Drake|Nathan Drake has destroyed every ancient site he's ever visited. He doesn't find lost cities, he finishes them off.
+Luigi|Luigi's been second player for forty years. He's taller, he jumps higher, and they put him in a haunted house on his own. TWICE.
+Crash Bandicoot|Crash's whole skill set is spinning and falling in holes. He wears jeans with no shirt and runs at crates. He's a tradie on a Friday.
+Kirby|Kirby's a pink ball who swallows you whole and wears your personality. That's adorable for exactly as long as it's not you.
+Lightning McQueen|Lightning McQueen is a car with eyes in a world with doors. DOORS. Who's getting in, Lightning? What happened to the people?
+Winnie the Pooh|Pooh's got no pants, no job and he's stuck in his mate's front door. He's not a bear, he's a housemate you can't get rid of.
+Dwight Schrute|Dwight is assistant TO the regional manager, a volunteer deputy, and owns a beet farm. Three jobs, and not one person has asked him to do any.
+Mulder and Scully|Scully saw aliens with her own eyes about forty times and still wrote "swamp gas". Mulder's got a poster. Taxpayers funded nine years of that.
+Rick and Morty|Rick can go to infinite universes, and he's drunk in all of them. Morty's grades are terrible in every single one.
+Bumblebee|Bumblebee talks through the car radio, so he's one bad signal away from threatening you with a mattress ad.
+Ned Flanders|Ned's lent his neighbour every tool he owns for thirty-five years and never got one back. That's not faith, diddly, that's a hostage situation.
+Hank Hill|Hank Hill has feelings about propane that he has never once expressed to his son.
+Napoleon Dynamite|Napoleon fed a llama, drew a liger and did one dance, and he peaked. That was it. That was the whole mountain.
+Shang-Chi|Shang-Chi was raised by a thousand-year-old warlord to be the perfect assassin, and he used it to park cars. In San Francisco. That's braver.
+Adonis Creed|Adonis quit a finance job to get punched in the head in his dead dad's undies. And I've worked in finance. I get it.
+Luke Hobbs|Hobbs flexed his way out of a plaster cast. A PLASTER CAST. The doctor said six weeks and he said "no, triceps".
+Sam and Dean|Fifteen seasons. These two have died more often than my phone. At this point Heaven's just got a revolving door and a loyalty card.
+Leon Kennedy|Leon's first day as a cop was a zombie outbreak, and he still turned up late with that haircut. The fringe has seen things.
+Hawkeye|Hawkeye turned up to an alien invasion with a bow and arrow. He had a god on one side and a Hulk on the other, and he RAN OUT.
+Professor X|Professor X can read every mind on earth, and he still missed that his best mate was building a helmet to stop him.
+Aloy|Aloy solves everything out loud. Every ladder, every rock. "Maybe I could climb that." We know, Aloy. It's bright yellow.
+Frank Drebin|Frank Drebin has driven into every bin in Los Angeles. He's never solved a case. The cases just get tired and confess.
+Miles Morales|Miles got bitten by the spider and his power is going invisible. A teenager who can disappear when you ask about the dishes. Groundbreaking.
+Baymax and Hiro|Baymax is an inflatable nurse. Hiro gave him karate and rocket fists. He was built to ask about your pain, and now he's the cause.
+WALL-E|WALL-E spent seven hundred years alone with a cockroach, then fell for the first iPod that tried to shoot him.
+Carl Fredricksen|Carl tied ten thousand balloons to his house rather than talk to a developer. Took a child with him. ACROSS A BORDER, Carl.
+Rapunzel|Rapunzel had seventy feet of hair, and it took her eighteen years to work out she could tie it to something and leave.
+Merida|Merida turned her mum into a bear to get out of a wedding. Most people just say they're washing their hair. There's a LOT of it to wash.
+Naruto|Naruto's a ninja in bright orange who yells his own name before he attacks. He's not in the shadows, he's on the bonnet of the car.
+Sailor Moon|Sailor Moon's transformation takes a minute and a half. The monster just stands there. Politest villains in the business.
+Judge Dredd|Judge Dredd is the police, the jury and the judge, and he hasn't taken the helmet off in decades. That's not justice, that's a bad scalp.
+Ghost Rider|Ghost Rider's skull is on fire and he rides a motorbike. No helmet. What's it protecting? It's a SKULL. It's on FIRE.
+Snoopy|Snoopy's kid is out there failing at baseball, and he's on the roof pretending to be a World War One pilot. That dog's avoiding something.
+Megamind|Megamind has a head like a hot water system and he finally beat his enemy, then got sad because nobody was left to lose to.
+Westley|Westley left a girl for five years with no letter, came back in a mask and called her heartless. As you wish? She wished you'd WRITE.
+Conan the Barbarian|Conan pushed a wheel in a circle for fifteen years and got huge. Never asked what the wheel did. Nobody knows. It wasn't connected to anything.
+Connor MacLeod|There can be only one, he says, and then they made five more. He's a Scotsman who sounds French next to a Spaniard who sounds Scottish.
+Flash Gordon|Flash Gordon got to space and his plan against an emperor was American football. His own name's on the shirt so he won't forget it.
+Mega Man|Mega Man's got the same enemy, the same castle, the same eight robots, eleven times. Dr Wily begs, he forgives him. That's a toxic friendship.
+Cloud Strife|Cloud's sword is bigger than his body and his backstory belongs to another bloke. He stole a dead man's CV and got the job.
+Riggs and Murtaugh|Murtaugh's been too old for this since 1987. That's four movies of notice. Somebody in payroll owes that man a cake.
+Rick Deckard|Deckard hunts robots for a living, and nobody can tell if he's one, because either way he's got the charm of a filing cabinet.
+Dirty Harry|Dirty Harry lost count of his own bullets. In a gunfight. It's six, Harry. It's always six. You asked the CRIMINAL.
+Sarah Williams|Sarah wished her baby brother away to goblins because she had to babysit on a Saturday. Then had the nerve to say it wasn't fair.
+Atreyu and Falkor|They let the horse drown in a swamp of sadness and traumatised a whole generation. The luck dragon turned up AFTER. Thanks for that, lucky.
+Buddy the Elf|Buddy is a six-foot-three man in yellow tights who thought he was an elf for thirty years. Nobody at the North Pole said a WORD.
+Steve Harrington|Steve started as the cool guy and ended up unpaid childcare. He's lost every fight he's ever been in, and the hair's never moved once.
+Wayne and Garth|Two grown men running a TV show from a basement with a couch and no budget. We laughed then. That's every podcast now.
+Walter Sobchak|Walter pulled a gun over a bowling score, then scattered his mate's ashes from a coffee tin into the wind and onto the Dude. Rules matter, though.
+Ron Burgundy|Ron Burgundy will read anything you put on the teleprompter. ANYTHING. That's not a newsman, that's a parrot in a burgundy suit.
+Kath and Kim|Kim moved home eight weeks into the marriage because Brett made her microwave something. Look at moiye? We're looking. We can't stop.
+Alf Stewart|Alf Stewart's run that surf club through nine cyclones, four plane crashes and a cult, and his only response was "stone the flamin' crows".
+Skippy the Bush Kangaroo|Skippy does one noise and the bloke goes "what's that, Skip, there's two men trapped down the north shaft?" She was ASKING for a carrot.
+The Powerpuff Girls|Three kindergarteners on call for a mayor who can't open a pickle jar. That city has no police. It's got a hotline to a preschool.
+Frozone|Frozone asked where his super suit was during a disaster, and his wife said no. City's exploding and he's losing an argument to a wardrobe.
+Edna Mode|Edna Mode is three foot nothing with opinions twelve foot tall. No capes, she says. She's never had to look at your legs in tights, darling.
+Aang|Aang took one look at his responsibilities, ran away, and froze himself for a hundred years. That's my whole approach to email.
+Remy|Remy's the best chef in Paris and he works by pulling a man's hair under a hat. I've worked in kitchens. That's about average management.
+Silver Surfer|The Silver Surfer has cosmic power and goes across the universe on a surfboard, naked, warning people about his boss. Quit, mate. Just quit.
+Daryl Dixon|Daryl hasn't washed that hair in eleven seasons. The zombies don't bite him because they reckon he's already one of theirs.
+Sub-Zero|Sub-Zero's got an ice power, a mask and a blood feud, and about six of him have died and been replaced by a brother. It's a franchise.
+Jill Valentine|Jill's a master of unlocking, and she was nearly a sandwich because she stood in a room while the ceiling came down. The DOOR was right there.
+Nightcrawler|Nightcrawler can teleport anywhere in a blink, and every time he leaves he smells like a bad egg. Even the exit's rude.
+Michael Knight and KITT|Michael Knight's best friend is his car. The car's smarter, the car's funnier, and the car's been lying to women for him since 1982.
+Johnny 5|Johnny 5 got hit by lightning, came alive, and used the gift of life to do impressions. Even his short circuit's a cry for attention.
+Lion-O|Lion-O is a twelve-year-old in a grown man's body because his pod broke. They gave him a magic sword and a unitard. Nobody rang anyone.
+Cameron Poe|Poe took down a whole plane of murderers with a stuffed bunny in his luggage, and the hair was the most dangerous thing on board.
+Sean Archer|Sean Archer's plan to catch a terrorist was to wear the terrorist's face. Great plan. Where'd you leave YOUR face, Sean? On ice? Unattended?
+Marion Cobretti|Cobra cuts his pizza with scissors. That's it. That's the whole case. The man eats frozen pizza with scissors, in gloves, indoors.
+Tango and Cash|Two best cops in LA and neither one can clear his own name without blowing up a quarry. Tango's got glasses, so he's the smart one.
+John Spartan|John Spartan blew up a building to save one hostage, got frozen for it, thawed out, and couldn't work out the toilet. Three seashells, big fella.
+Casey Ryback|Ryback says he's just a cook. I've worked with cooks. Nobody's saving a battleship, they're out the back smoking.
+Carl Spackler|Carl went to war with a gopher, used plastic explosives, blew up the entire golf course, and the gopher's still dancing. Lost to a GOPHER.
+Peter LaFleur|Peter LaFleur's gym had six members, and one of them thought he was a pirate. His business plan was not opening the mail.
+Ricky Bobby|Ricky Bobby thought he was on fire. He wasn't. He ran round a racetrack in his undies, screaming, not on fire. Shake and bake.
+Bobby Boucher|Bobby Boucher's thirty-one, he lives with his mama, and he will end your life over tap water. Fire extinguishers have less pressure in them.
+Roy McAvoy|Roy McAvoy had the US Open won and hit five balls into a lake to prove a point. The point was that he's an idiot.
+Gordon Bombay|Gordon Bombay got done for drink driving and they gave him CHILDREN. That was the sentence. The kids got the sentence.
+Samurai Jack|Jack got thrown into the future by a demon and spent fifty years looking for a way home. Asked for directions once. Once.
+She-Ra|She-Ra left the evil army because she found a sword that said she was special. That's how most cults get you, love. You went the other way.
+Captain Planet|Captain Planet's weakness is pollution. He fights POLLUTERS. That's like a fireman who's allergic to fire. And they gave the poor kid "Heart".
+Darkwing Duck|Darkwing Duck has a five-line introduction before every fight. By the time he's finished, the crime's done and the crooks have retired.
+Dexter|Dexter's a genius with a secret underground laboratory and he's never once thought to put a lock on the door. Dee Dee just walks in. EVERY DAY.
+Ben Tennyson|Ben's got a watch with ten alien heroes in it, and it gives him the wrong one every time. He's fighting crime with a vending machine.
+Charlie Kelly|Charlie can't read, eats cat food to fall asleep, and he's the hardest worker in that bar. The BAR has the lower standards.
+Dr Melfi|Dr Melfi treated a mob boss for seven years and then read an article that said it wasn't working. Seven YEARS. The mirror cost less.
+Link and Stoney|They dug up a caveman and enrolled him in high school, and he got better marks than Stoney. The bloke who invented fire got more dates, too.
+Goofy and Max|Goofy lied to his son, kidnapped him for a fishing trip and drove them off a cliff. Max still hugged him. That's a kid with no other options.
+Mitch Weaver|Mitch Weaver got fired from fourteen jobs in three months and started a business in being a prick. First career he's qualified for.
+Frank Grimes|Frank Grimes worked hard his whole life, lived above a bowling alley, below another bowling alley, and got beaten by Homer. His own funeral laughed at him.
+Kramer|Kramer has no job, no money and no first knock on a door. He's never paid rent on camera, and he's still the happiest man in that building.
+Billy Madison|Billy Madison is twenty-seven and had to repeat the first grade. He cheered when he passed. The other kids were six. They'd passed QUICKER.
+Brennan and Dale|Combined age eighty, combined income zero. They built bunk beds to make room for activities, and the bunk beds are the only thing that ever left home.
+Bubbles|Bubbles lives in a shed with forty cats and glasses like two fish tanks, and he's the most responsible adult in that trailer park by a mile.
+Roy Munson|Roy Munson has a rubber hand, a comb-over that starts at his neck, and a surname that means failure. The bloke's in the DICTIONARY for this.
+Derek Zoolander|Derek Zoolander has one look and four names for it. He can't turn left. He's fighting tonight, and half the ring is on his left.
+Don Corleone|Don Corleone ran the biggest crime family in New York and couldn't find one son who could run a till.
+Miss Trunchbull|The Trunchbull threw a child over a fence by the plaits and still got a job in education. That's how bad the teacher shortage is.
+Beetlejuice|Beetlejuice has been dead six hundred years and he still smells like he's on his way there. You have to say his name three times because nobody wants to.
+Darth Vader|Vader built the most feared weapon in the galaxy and left a hole in it. Then he built ANOTHER one. With a BIGGER hole.
+Kylo Ren|Kylo Ren's got a helmet he doesn't need, a grandad he never met and a lightsaber with a wiring fault. That's not a Sith, that's a gap year.
+The Joker|The Joker says he's got no plan, then has nine vans, forty henchmen and a boat timetable. That's not chaos, mate, that's event management.
+Lex Luthor|Lex Luthor's a billionaire genius who could've cured everything. He spent forty years angry at one bloke with hair.
+Bane|Bane took over a whole city, broke Batman's back, and nobody caught a word of it. He could've been reading out raffle numbers.
+Thanos|Thanos had infinite power and fixed overpopulation by halving it. You could've DOUBLED THE FOOD, you purple thumb.
+Loki|Loki has died three times for attention. His own brother stopped bringing flowers.
+Hela|Hela got locked away for a thousand years by her dad, came home, redecorated, and got beaten by the building burning down.
+Green Goblin|A millionaire scientist hears a voice in his head and it tells him to buy a glider and a Halloween mask. Get a better voice.
+Magneto|Magneto can control all metal on earth, and his enemies keep locking him up. In buildings. With NAILS in them. He just sits there.
+Shredder|Shredder's got an army of ninjas, armour made of knives and one goal, and he's been losing to teenage reptiles since the eighties.
+M. Bison|Bison says for him it was Tuesday. Mate, you run a country in shoulder pads. Every day's a Tuesday when nobody respects you.
+Bowser|Bowser keeps an axe next to his own bridge. The bridge he stands on. Over the lava. Eight castles, eight axes.
+Dr Robotnik|Robotnik's IQ is 300 and he's shaped like an egg on two pencils. He's built forty death machines and put the weak spot where HE sits.
+Ganondorf|Ganondorf waits a hundred years between attempts and gets beaten by a different kid in the same hat every single time.
+Sauron|Sauron put all his power into a piece of jewellery and lost it. My wife does that at the beach. She didn't lose Mordor.
+Lord Voldemort|Voldemort's been beaten by the same boy eight times, starting when the boy was one. ONE. He lost to a bloke who couldn't sit up.
+Dolores Umbridge|Umbridge is the only person in that whole story people hate more than the actual dark lord, and she did it with stationery and a cardigan.
+Agent Smith|Agent Smith copied himself a hundred times and still couldn't win. Turns out a hundred of a bad idea is just a bigger bad idea.
+The T-1000|The T-1000's made of liquid metal, can be anything on earth, and chose traffic cop. Then he jogged after a truck.
+Hans Gruber|Hans Gruber planned the perfect heist down to the second and got undone by a man with no shoes. He had a TEAM. One of them had a beard.
+Ivan Drago|Drago had computers, steroids and a whole country behind him, and he lost to a man who trained by carrying firewood.
+Clubber Lang|They asked Clubber for a prediction and he said "pain". He never said whose. That was in the small print, big fella.
+The Xenomorph|The perfect organism, they call it. Acid blood, two mouths, no fear. Lost to a woman in her undies and an open door.
+The Predator|He's got invisibility, a shoulder cannon and heat vision, and he takes it all off to box a bodybuilder. You were WINNING, you dreadlocked idiot.
+Freddy Krueger|Freddy can only get you when you're asleep. That's not a monster, that's a mosquito with a jumper.
+Michael Myers|Michael Myers walks everywhere. Teenagers in full sprint, and he's strolling like he's looking for his car. Still gets there. Embarrassing for everyone.
+Pennywise|Pennywise is an ancient cosmic evil from beyond the stars, and he got bullied to death by seven people from Maine.
+Megatron|Megatron leads the most advanced army in the universe and he turned into a gun. A gun somebody ELSE has to hold.
+Skeletor|Skeletor's got rippling abs and no face. All that time at the gym, and he skipped head day.
+Frieza|Frieza said the planet would blow up in five minutes, and then fought for ten episodes. Can't fight, can't rule, can't tell the time.
+Lord Farquaad|Lord Farquaad needs a horse, a box and a run-up to see over his own balcony. He built the castle tall so something would be.
+Cruella de Vil|Cruella needed ninety-nine puppies for a coat and hired the two dumbest men in London to get them. That's not evil, that's bad procurement.
+Scar|Scar wanted to be king so badly he murdered his brother, then let the place go to ruin in about a fortnight. That's every manager I've ever had.
+Ursula|Ursula got a kid to sign a contract, got the voice, got the crown, got the sea, and then lost to the front of a boat.
+Jafar|Jafar had one wish left and all the power in the world, and he wished himself into a lamp. Smartest bloke in the desert.
+Hannibal Lecter|Hannibal Lecter's a brilliant psychiatrist, and somehow he's still the second worst dinner party I've been to.
+Immortan Joe|Immortan Joe controls all the water, wears a horse's teeth, and every one of his wives left on the same day. In his OWN TRUCK.
+Jaws|Jaws had the entire ocean and went after the one boat with explosives on it. That's not a predator, that's a slow learner.
+Biff Tannen|Biff got handed a sports almanac from the future, made billions, and spent it on a jacuzzi. He can't even insult you right. "Make like a tree."
+The Wicked Witch of the West|She's fatally allergic to water. WATER. And there was a full bucket of it in her own castle. Who put it there? WHO WORKS HERE?
+Count Dracula|Dracula's killed by sunlight, garlic, sticks, crosses and not being invited in. He's not the prince of darkness, he's a bloke with a list.
+Mr Burns|Mr Burns tried to block out the sun, and then lost a wrestling match for a lollipop to a baby. The baby won. Clean.
+Dr Evil|Dr Evil froze himself for thirty years, came back and asked for a million dollars. That's a two-bedder in Ipswich, champ.
+Plankton|Plankton's been trying to steal one recipe for twenty-five years. He went to college! He's married to a computer, and SHE'S looking around.
+Mojo Jojo|Mojo Jojo is a genius monkey who explains the plan, then explains that he's explaining the plan, and then gets punched by a kindergartener.
+The Terminator (bad one)|They sent him through time to kill one waitress and he used the phone book. In order. That's not a killing machine, that's a telemarketer.
+Godzilla (angry era)|Angry-era Godzilla flattened Tokyo and nobody even asked why. Three hundred feet tall, and not one person thought to try "are you okay?"
+Doctor Doom|Doctor Doom put the mask on before the metal had cooled. Smartest man alive, and he couldn't wait ten MINUTES.
+Ultron|Ultron got on the internet for five minutes and decided humans had to die. Honestly? Slow. Took me two.
+Venom|Venom's an alien parasite who needs a host, talks rubbish all night and eats everything in the house. I had that. I called him a flatmate.
+Darkseid|Darkseid hunted the whole universe for the anti-life equation, and he left it on Earth. He FORGOT which planet. Write it DOWN, granite face.
+General Zod|Zod says "kneel" to everyone he meets. That's not a general, that's a bloke who can't reach the bottom shelf.
+Harley Quinn|Harley's got a doctorate in psychiatry and she looked at the Joker and went "I can fix him". Hand back the degree.
+Emperor Palpatine|Palpatine foresaw everything, planned for forty years, and got thrown down a hole by the only bloke standing behind him.
+Boba Fett|Boba Fett was the coolest man in the galaxy for four lines, then a blind man bumped him into a hole. Then he got a show, and it got worse.
+Jabba the Hutt|Jabba runs a crime empire and hasn't stood up since the Old Republic. He got strangled with the lead he was holding.
+Chucky|Chucky's two foot tall and made of plastic. Kick him. Just KICK him. Seven movies and nobody's tried a decent punt.
+Jason Voorhees|Jason's mum did all the killing in the first one. He's a grown man in a hockey mask running the family business into the lake.
+Ghostface|Ghostface falls over more furniture than any killer in history. Half his victims escape because he's lost a fight with a couch.
+The Night King|The Night King waited eight thousand years, raised a hundred thousand dead, walked straight to the finish, and got stabbed by a teenager. Eighty minutes.
+Maleficent|Maleficent cursed a baby because she didn't get a party invite. And they were RIGHT not to invite her! Look what she did!
+Hades|Hades had a plan eighteen years in the making and gave it to Pain and Panic. It's in the NAMES, mate. Read the names.
+Captain Hook|Captain Hook got his hand eaten by a crocodile that ticks. It TICKS. You can hear it coming, and he's still been surprised every time.
+Gaston|Gaston's got a neck like a tree and a brain like the bit that's left after. The whole pub sings about him, and he still got knocked back for a buffalo.
+HAL 9000|HAL's the most advanced computer ever built and his big move was not opening a door. My garage does that.
+Draco Malfoy|Draco Malfoy spent seven years threatening to tell his father. He told him. Dad's in prison and he's bald on purpose.
+The Grinch|The Grinch lived alone on a mountain, hated noise and got annoyed by the neighbours. Then he gave it all back. He was RIGHT, and he folded.
+Kingpin|Kingpin runs all the crime in New York, and he's beaten every year by a blind man and a teenager. Lovely white suit, though. For BLOOD work.
+Doctor Octopus|Doc Ock's got four extra arms and he used them to rob a bank. You could've had four JOBS, Otto.
+The Penguin|The Penguin brought an umbrella to a fight with Batman. He's five foot one, he's furious, and he's dressed for a wedding that ended in 1940.
+King Joffrey|King Joffrey had every advantage in life except a personality. The whole realm toasted at his wedding, mostly after.
+Emperor Zurg|Zurg is a galactic emperor whose best weapon fires foam balls. He was beaten by a lift. Straight down the shaft. Going DOWN.
+Vecna|Vecna's been in a dimension of pure horror for years, and the kids beat him with a cassette tape. Side ONE.
+Rita Repulsa|Rita Repulsa spent ten thousand years in a bin, got out, and lost to a high school. Every week. She's got a headache, and she IS one.
+Khan|Khan's a genetically perfect superman, and he forgot space goes up and down. All that brain, and he was beaten by a THIRD DIRECTION.
+Gollum|Gollum lost his job, his friends, his hair and his pants over one ring. I've got a mate like that. Hers was a half carat.
+Zeus|Zeus is king of the gods, lord of thunder, and there isn't a family tree in Greece he hasn't fallen out of.
+Sabretooth|Sabretooth is Wolverine without the metal, the friends or the movie deal. He's the bloke from the band who left before the album.
+Cheetah|Cheetah made a deal with a god for ultimate power and got whiskers. Read the terms, love. You're a house cat with a mortgage.
+Team Rocket|Team Rocket have chased one ten-year-old's pet for twenty-five years. They've never been paid. They own a hot air balloon. HOW?
+The Deadites|The Deadites are ancient demons of unspeakable evil, and they keep losing to a bloke from the hardware section of S-Mart.
+Syndrome|Syndrome didn't get picked as a sidekick at age ten, so he built an island and killed a generation of heroes. We all missed out on the footy team, mate.
+Pinhead|Pinhead spent all day putting two hundred nails in his head on a perfect grid. Shows up when you solve a puzzle. He's a crossword with consequences.
+Gargamel|Gargamel's been hunting people three apples tall, in bright blue, in a green forest, for sixty years. His own cat's embarrassed.
+Wario|Wario's entire identity is another man's hat with the letter upside down. That's not a villain, that's a knock-off at a market.
+Ed Rooney|Ed Rooney left an entire school unsupervised to chase one kid who had a day off. Got bitten by a dog and rode home on the BUS.
+Nurse Ratched|Nurse Ratched ran that ward like a prison with worse music. She'd put you on hold in person.
+Annie Wilkes|Annie Wilkes didn't like how the book ended, so she broke the author's ankles. Imagine her in a comments section. Actually, you've met her.
+Regina George|Regina George peaked at sixteen, wrote her crimes down in a BOOK, and got hit by a bus. In that order. Efficient.
+Gordon Gekko|Gordon Gekko said greed is good, and then did eight years for it. Came out with a brick for a phone. It was the same phone.
+Bill Lumbergh|Yeah, if Bill Lumbergh could go ahead and win a fight, that'd be great. He'll need it by Saturday. And Sunday, too.
+Miranda Priestly|Miranda Priestly sent her assistant into a storm for an unpublished book and has never said please. She's not a boss, she's a weather event.
+Dennis Nedry|Nedry had one job, one road and a can of shaving cream. He turned off the fences to a dinosaur park and THEN checked if he knew the way.
+Tyrannosaurus Rex|Biggest predator that ever lived, and she can't see you if you stand still, and she can't scratch her own nose. Nature got bored halfway.
+Commodus|Commodus was emperor of the known world and still needed to stab a tied-up bloke before the fight. Then he lost the FIGHT.
+The Wet Bandits|These two had a whole street of empty houses and kept going back to the one that was winning. Beaten by an eight-year-old with paint tins.
+Anton Ego|Anton Ego hasn't enjoyed a meal in thirty years, and a rat's stew made him cry. I've had critics like you in, mate. The rat's too good for you.
+Hopper|Hopper ran a protection racket on ANTS. Then he told them out loud there's a hundred of them to every one of him. Out LOUD, you muppet.
+Lotso|Lotso smells like strawberries and runs a daycare like a prison yard. He got left at a picnic once and made it everybody's problem.
+Randall|Randall can turn invisible, and he used it to cheat on his numbers at work. In accounts. He's the scariest thing in accounts.
+Mother Gothel|Mother Gothel stole a baby for the hair. Eighteen years of cooking and singing, no sleep, to stay looking forty-five. Just buy a cream.
+Dr Facilier|Dr Facilier borrowed off the other side at a terrible rate and couldn't make a payment. He's a payday loan in a top hat.
+Prince John|Prince John's got a crown that doesn't fit, sucks his thumb, and cries for his mother. He got taxes off everyone and still couldn't buy a spine.
+Shere Khan|Shere Khan's the king of the jungle, and he got run off by a stick with a bit of fire on it. That's a barbecue, champ. You ran from a barbecue.
+Kaa|Kaa can hypnotise anything alive, sings you to sleep, coils round you, and he has not eaten once. NOT ONCE. Worst snake in the jungle.
+Medusa|One look from Medusa and you turn to stone. Got beaten by a kid holding a mirror. She lost to her own selfie.
+Candyman|You've got to say Candyman's name five times in a mirror. He's not haunting you, he's screening his calls.
+Samara|Samara gives you seven days' notice. SEVEN DAYS. I've had landlords who were scarier than that, and they didn't ring first.
+The Babadook|The Babadook moved into a house in Adelaide uninvited, wrecked the place, and now he lives in the basement eating worms. That's a uni student.
+Stripe|Stripe was born wet, trashed a whole town and died in a garden centre before sunrise. That's not a monster, that's schoolies.
+The Grand High Witch|She flew in every witch in England to announce her plan at a hotel conference. Got undone by a mouse. There were SANDWICHES. It was catered.
+Miss Hannigan|Miss Hannigan ran an orphanage, hated children and drank out of the bath. One interview question. They needed ONE interview question.
+The Other Mother|She built that kid a perfect world, cooked every meal, and all she wanted was to sew on a couple of buttons. Lead with the buttons, love.
+The Borg Queen|The Borg are one mind, no individuals, perfect equality. And they've got a queen. Nobody in the hive mind wants to bring it up.
+Oddjob|Oddjob throws a hat. That's the move. It's a good hat, he throws it once, and then he's a bloke with no hat.
+Mr Potter|Mr Potter found eight grand that wasn't his, kept it, and got away with it. Longest-running unsolved crime in Christmas history. He's just SITTING there.
+Ebenezer Scrooge|Scrooge needed four ghosts to give one man a day off. FOUR. The first ghost was his mate, and he blamed it on the gravy.
+Jack Torrance|Jack Torrance wrote one sentence for five months. I've worked with writers. That's a good winter for some of them.
+Vizzini|Vizzini said never go in against a Sicilian when death is on the line, and died in the middle of laughing about it. Inconceivable. And quick.
+Count Rugen|He's got six fingers on one hand and he's surprised the bloke found him. That's not a clue, mate, that's a hand-delivered invoice.
+Judge Doom|Judge Doom killed a cartoon shoe in front of everyone. A squeaky little shoe. He did it slowly. The FREEWAY was his big dream. A freeway!
+Davy Jones|Davy Jones cut out his own heart over a girl, locked it in a box and grew a squid on his face. We've all had a breakup, mate. Get a haircut.
+Baron Harkonnen|Baron Harkonnen floats because he can't be bothered walking. Richest man in the galaxy, marinating in his own bath, wondering why nobody visits.
+Zorg|Zorg's plan was to help a ball of fire end the world he LIVES in. Then he nearly died choking on a cherry. There's a visionary for you.
+Dr Claw|Dr Claw's been defeated every week by a man with a fan in his hat. "I'll get you next time." It's been forty years. When's next time?
+John Kreese|John Kreese is a grown man with a dojo in a strip mall and a blood feud with a teenager. Strike first, strike hard, get a hobby.
+The Evil Queen|She asked a mirror every day if she was still pretty, and committed murder the first time it hesitated. That's not a queen, that's a comments section.
+Count Olaf|Count Olaf's disguise is a different hat. He's got one eyebrow and a tattoo of an eye on his ankle, and three CHILDREN are the only ones who notice.
+Sideshow Bob|Bob went to Yale, quotes Shakespeare, and he's been outsmarted by a ten-year-old for thirty years. He stepped on nine rakes. In a ROW.
+The Kurgan|The Kurgan's three thousand years old, and his disguise was a leather jacket and safety pins in his neck. Three thousand years to find a look.
+The Sheriff of Nottingham|He threatened to cut a man's heart out with a spoon and cancel Christmas. Couldn't do either. All tantrum, no cutlery.
+Mr Hyde|Mr Hyde is what happens when a doctor has one drink. We've all got a Mr Hyde. Mine's not allowed back at the bowls club.
+Mysterio|Mysterio's got no powers, a fishbowl on his head and a drone subscription. He's not a supervillain, he's a corporate launch event.
+The Riddler|The Riddler commits the perfect crime, and then posts the answers to the police. That's not genius, that's a bloke who wants to be asked about his day.
+ED-209|ED-209 is the future of law enforcement, and it got beaten by a staircase. You can escape him by going to the TOILET. Upstairs.
+Mr Freeze|Mr Freeze has a dying wife, a genius brain and a freeze ray, and his treatment plan was robbing jewellery stores while doing ice puns.
+Scorpion|Scorpion's been yelling "get over here" for thirty years, and he spent most of them chasing the wrong Sub-Zero. Check the ID, champ.
+Shang Tsung|Shang Tsung's absorbed ten thousand warrior souls, and he fights by turning into the bloke who's beating him. That's not sorcery, that's a cover band.
+Goro|Goro's got four arms and lost his title to a man who punched him in the jewels and ran. All that guard, and none of it where it counts.
+The Daleks|The master race of the universe is a pepper grinder with a plunger. They were held off for thirty years by a set of stairs.
+Mystique|Mystique can look like anyone who's ever lived, and she still can't get a birthday card out of her own kids.
+Red Skull|Red Skull touched the magic cube, got shot into space, and ended up a tour guide on a cliff. Seventy years. Two visitors. One star.
+Killmonger|Killmonger won the throne fair and square, and then on day one he burned the magic garden. Day ONE. Couldn't even do an induction.
+Sinestro|They gave a ring of good to a bloke called SINESTRO. Purple head, little moustache, sinister in the name. Nobody at the Lantern office flagged it.
+Black Adam|Black Adam said the hierarchy of power was about to change. It did not. He's gone back to standing in the air with his arms folded.
+Two-Face|Two-Face makes every decision on a coin flip. He's a lawyer, he was the district attorney, and honestly it hasn't changed the conviction rate.
+Poison Ivy|Poison Ivy will murder a man over a pot plant. Sweetheart, I've killed forty of them, and I was TRYING.
+Darth Maul|Darth Maul got cut in half, fell down a shaft, and lived on hatred in a rubbish tip. That's not the dark side, that's my uncle after the divorce.
+General Grievous|Grievous stole every lightsaber he owns, has four arms, and he's got a cough. Built out of a billion dollars of robot and nobody did the lungs.
+President Snow|President Snow ran an empire, crushed every rebellion, and got brought down by a girl who was good at camping. He even coughed evil.
+The Witch-king|No man can kill the Witch-king. He said it every day, to everyone, and he never once thought, hang on, who does that leave?
+Saruman|Saruman was the wisest wizard alive and got beaten by trees. He chopped them all down, and he was SHOCKED that they took it personally.
+Smaug|Smaug's got more gold than any living thing and he's never bought one item. He just lies on it. That's not a dragon, that's a boomer with four houses.
+Bellatrix Lestrange|Bellatrix did fourteen years in the worst prison on earth for a bloke with no nose who never once learnt her birthday.
+Leatherface|Leatherface runs through the bush in an apron with a chainsaw, and he can't catch one hitchhiker. WorkSafe would shut that house in a minute.
+Tai Lung|Tai Lung trained twenty years for a scroll, broke out of the world's worst prison to get it, and it was blank. Got flicked into next week by a panda.
+Elmer Fudd|Elmer Fudd owns nine guns and has never eaten rabbit. Eighty years. The rabbit put on lipstick and he bought it flowers.
+Stinky Pete|Stinky Pete's never been out of his box, and it shows. A collector's item is just a toy nobody wanted to play with, mate.
+King K. Rool|King K. Rool's a crocodile king who starts wars over bananas. He's a crocodile. He doesn't EAT bananas. It was never about the bananas.
+Prince Hans|Hans proposed to a girl after one song. He had twelve older brothers, so he got the hand-me-down plan as well.
+Captain Barbossa|Barbossa stole the treasure, and it turned him into a skeleton who can't taste anything. Ten years with an apple in his hand. He could've read the lid.
+Cipher|Cipher's the world's greatest hacker, and she keeps losing to nine mechanics and a Dodge. Bad hair for a wanted woman, too.
+Colonel Decker|Decker chased the A-Team for years. They drove a black van with a RED STRIPE. There was one. There was ONE of them, Colonel.
+Lord Humungus|Lord Humungus promised everyone safe passage if they just walked away. He said it in a hockey mask and bondage straps. HR would like a word.
+Xerxes|Xerxes brought a million men and a gold chair, and got held up in a hallway by three hundred blokes in undies. It took a tour guide to save him.
+Bullseye|Bullseye never misses. That's his thing. Never misses. And yet here's Daredevil, walking about. Tell me which bit I'm missing.
+The Cyberdemon|Hell gave the Cyberdemon a rocket launcher for an arm, metal legs, twelve foot of muscle, and he fights by walking in a circle.
+The Big Bad Wolf|Big Bad Wolf, he's Death himself, he whistles, he's got two sickles. And he let a cat go because the cat had a nice chat with him.
+The Mummy|The Mummy waited three thousand years to come back for his girlfriend, and she looked at him and ran. She'd had three thousand years to think, too.
+Moff Gideon|Moff Gideon had a cloning lab, a dark sabre and an army, all to get the blood of one baby. Got outfoxed by a babysitter in a bucket.
+The High Evolutionary|He wanted to build the perfect society, and every time it went wrong he blew up the planet. That's not science, that's a bloke with a Lego set.
+Homelander|Homelander can laser a plane in half, and he'd trade the lot for one person saying well done. There's milk in the green room, champ.
+Negan|Negan named a baseball bat after his wife and he talks for forty minutes before every swing. By then the bloke's died of old age.
+Lo Pan|Lo Pan's been cursed for two thousand years and only needed one girl with green eyes. He had two thousand YEARS. He finally got two and got greedy.
+Mola Ram|Mola Ram can pull a beating heart from a man's chest, and he lost the lot on a rope bridge because Indy had a grip and he had a handbag.
+Cersei Lannister|Cersei had a dragon-proof plan, an army and a navy, and she watched the end from a window with a glass of red. Honestly? That's my Sunday.
+Tamatoa|Tamatoa's a fifty-foot crab covered in stolen jewellery, and he got tricked by a bit of glowing algae. Then he fell on his back. Still there.
+M3GAN|M3GAN was built to be a girl's best friend and killed the neighbour's dog by the weekend. Still better behaved than most kids with an iPad.
+Norman Bates|Norman's a lovely young man, very polite, runs a clean motel. Says his mother's not herself today. No, mate. She's YOU today.
+Heisenberg|He did it for the family, he says. He's got no family left, a barrel of money in the desert, and he still made pancakes in his undies.
+Anton Chigurh|The most feared hitman alive, and he walks round with a cattle gun, a coin and the haircut of a boy whose mum owns one bowl.
+Hans Landa|Landa speaks four languages and smokes a pipe the size of a trombone, and he left that war with a souvenir on his forehead. You can't hat that.
+Patrick Bateman|Patrick Bateman says he's a serial killer, and nobody cares, because they can't tell him from the other blokes in the meeting. Nice card, though.
+Tony Montana|Tony Montana had a tiger, a fountain and a mountain of powder on the desk, and he couldn't afford a bloke to watch the BACK door.
+Gus Fring|Gus Fring's so careful he straightened his tie with half a face. Half a FACE. That's not calm, that's a bloke who hasn't found a mirror.
+Ramsay Bolton|Ramsay Bolton starved his own dogs for a week to make a point, and then got tied up next to them. The dogs had been taking notes.
+Jigsaw|Jigsaw wants you to appreciate life, so he built nineteen machines in a warehouse. Mate, you're a retired engineer. Join a Men's Shed.
+Alonzo Harris|Alonzo said King Kong's got nothing on him, and the whole street turned round and went back inside. King Kong would've got a wave.
+Clarence Boddicker|Clarence Boddicker shot a cop into forty pieces and they turned him into a robot. You didn't kill him, mate. You PROMOTED him.
+Blofeld|Blofeld's had fourteen secret bases, and he puts a self-destruct button in every single one. Who's he building it FOR? The cat's stressed.
+Sephiroth|Sephiroth found out he was adopted, burned down a town and tried to hit the planet with a meteor. He's got a seven-foot sword and mummy issues to match.
+Albert Wesker|Wesker planned every betrayal for twenty years in sunglasses, indoors, at night. Got blown up in a volcano. With TWO rockets. For good luck.
+GLaDOS|GLaDOS had total control of the facility, a neurotoxin and a genius brain, and she spent a year of her life as a potato.
+Shao Kahn|Shao Kahn's won whole worlds in battle, and in the middle of every fight he stops to point and laugh. That's when they hit him. EVERY TIME.
+Yzma|Yzma had the poison, the plan and the throne, and she hired Kronk. She'd have done better hiring the squirrel.
+Lord Business|Lord Business is a dad who superglued his kid's Lego. That's it. That's the villain. Every bloke in here went quiet just now.
+The Thing|The Thing can be anyone in the world. Any face, any body. And it went to Antarctica and picked the DOG.
+Kang the Conqueror|Kang's conquered every timeline in existence, and he got beaten by ants. Not Ant-Man. ANTS. They carried him off like a chip.
+Galactus|Galactus is as old as the universe and eats planets, and he gets talked out of it by Reed Richards nearly every time. Order something else, big fella.
+Lord Shen|Lord Shen's a peacock with a cannon who tried to end all pandas over a fortune teller. He heard one bad horoscope and went to WAR.
+Scut Farkus|Scut Farkus had yellow eyes, a coonskin hat and a sidekick, and he got beaten senseless by a kid in mittens. Cried, too. In the snow.
+Bill the Butcher|Bill the Butcher's got a glass eye, forty knives and a moustache like a handlebar, and his whole beef was that somebody else got off a boat second.
+Dr Doofenshmirtz|Doofenshmirtz builds a death ray a day, puts a self-destruct on each one, and his nemesis is a platypus. He's got a kid. She drives herself.
+Jareth the Goblin King|Jareth's a grown king who steals babies, juggles crystal balls and hangs around in those trousers. The maze is the least confusing thing there.
+Krang|Krang's an evil genius brain from another dimension, and he rides around in the belly of a big bald man in undies. He CHOSE that one.
+Pyramid Head|Pyramid Head is the manifestation of guilt and pain, and he's got a metal triangle on his neck and can't see the door. Mind the step, champ.
+Nemesis|Nemesis has one word in his vocabulary, and it's the name of the department he's looking for. He's a courier. He's a big wet courier.
+Thulsa Doom|Thulsa Doom can turn into a giant snake, and he spent his prime running a hippie retreat on a mountain. All that evil and he got into wellness.
+Vigo the Carpathian|Vigo was poisoned, stabbed, shot, stretched and quartered, and he got trapped in a painting. Then he got beaten by people being nice.
+Cobra Commander|Cobra Commander's got tanks, jets and an army of thousands, and in fifty years he has never hit one person. His own men call in sick.
+Ivan Ooze|Ivan Ooze waited six thousand years in an egg and got kneed in the groin by a comet. Purple bloke. Trench coat. Sold slime to children.
+Oogie Boogie|Oogie Boogie is a hessian sack full of bugs with a gambling problem. Pull one thread and he's a pile of regrets on the floor.
+Ra's al Ghul|Ra's is immortal, has an army of ninjas and a magic bath, and he's spent six hundred years trying to get a bloke dressed as a bat to marry his daughter.
+Lord Zedd|Lord Zedd turned up looking like an autopsy, scared every kid in the country, and then got married. Never frightened anyone again. It'll do that.
+Kraven the Hunter|Kraven's hunted every deadly animal on earth, wears the lion as a vest, and he's fixated on a kid from Queens. That's a two-hundred-dollar fine.
+Electro|Electro is pure living electricity. He got beaten by a hose. By a HOSE, mate. Every backyard in the country's got one of those.
+Carnage|Carnage is Venom's kid, and he's redder, louder and worse. That's not a supervillain, that's what happens when the first one sleeps through.
+Deathstroke|Deathstroke's the deadliest assassin alive, uses ninety per cent of his brain, and he's lost to a group of teenagers for forty years. TEEN is in the name.
+Brainiac|Brainiac shrinks whole cities and keeps them in jars. He's a twelfth-level intellect, and he's basically a bloke with a snow globe collection.
+Dormammu|Dormammu's a god from outside of time, and he got annoyed into surrender. Strange just kept knocking. He lost to a door-to-door salesman.
+Professor Ratigan|Ratigan's a sewer rat in a cape who murders anyone who calls him a rat. He had a cat for it. He RANG A BELL. Biggest rat in England.
+Bellwether|Bellwether's the assistant mayor, and she's a sheep who overthrew a government from a broom cupboard. Then she said the whole plan into a pen.
+Scarecrow|Scarecrow's got a PhD, and he uses it to make people breathe their nightmares, with a sack on his head. The sack isn't for you. Those are his looks.
+Prince Humperdinck|Humperdinck started a war, kidnapped his own fiancée, hired a torturer, and at the end he sat down because a sick man in bed told him to.
+Ming the Merciless|Ming rules the universe and got bored, so he pushed a button marked Earthquake. He's got a button for hot hail. HOT HAIL. Who made the labels?
+Dr Wily|Dr Wily's built a castle with a skull on it eleven times. ELEVEN. Same skull. The council must have it on file. The begging's on file too.
+Roy Batty|Roy Batty saw attack ships on fire off the shoulder of Orion, and he spent his last night on earth in the rain with no shirt on, holding a pigeon.
+Gmork|Gmork's a servant of the Nothing. Great boss. Great pension plan. He chased a kid across the world, ran out of puff and explained the plot.
+Fire Lord Ozai|Ozai burned half his son's face, named himself Phoenix King, and lost everything to a bald twelve-year-old who didn't even want to hurt him.
+The Demogorgon|The Demogorgon opens its whole face to bite you, and it got beaten by Christmas lights and a slingshot. A SLINGSHOT. You're all mouth, mate.
+The Nihilists|They believe in nothing, and they still sent a ransom note. They've got a marmot and one hit record between three of them. Nothing's about right.
+Wes Mantooth|Wes Mantooth's been second in the ratings his whole career. He's got a great suit, a bigger moustache, and his mother still watches Channel Four.
+Shooter McGavin|Shooter McGavin waited his whole life for that gold jacket, and he lost it to a hockey player. He eats pieces of what for breakfast, sorry?
+The Governor|The Governor had a town, a wall, hot water, and he gave it all up because he couldn't let a prison go. Kept fish tanks. Don't ask what was in them.
+Kano|Kano's got a laser in his eye, a metal plate on his face and an accent they borrowed off a bloke at a Dapto pub. We're not claiming him.
+Ridley|Ridley's been killed by the same woman eleven times. Cloned, rebuilt, turned to metal, killed again. Mate. She's not that into you.
+King Dedede|King Dedede stole all the food in the kingdom, got beaten by a pink balloon, and crowned himself. Nobody elected that penguin.
+Dr Neo Cortex|Cortex has a giant N on his forehead. It stands for his own name. That's what you do with a lunchbox, not a FACE.
+Juggernaut|Nothing can stop the Juggernaut once he's moving. That's not a power, that's a shopping trolley on a hill.
+The Mandarin|He was the most feared terrorist on earth, and it turned out he was an actor called Trevor. The scariest thing about him was the reviews.
+Doomsday|Doomsday killed Superman, and that's it. That's the whole CV. He's got one line on LinkedIn and he can't spell it.
+Reverse-Flash|Reverse-Flash went back in time to ruin one man's childhood. He's got a time machine for legs, and he's using it to be a bad ex.
+Black Manta|Black Manta has laser eyes, a submarine and a helmet like a boiled egg, and he's spent his life savings trying to kill a bloke who talks to tuna.
+Mumm-Ra|Mumm-Ra has to beg four statues for his muscles every single morning. That's not ancient evil, that's a bloke at Anytime Fitness.
+Krampus|Krampus has one shift a year, and he can't fill it. Santa does the whole planet in a night, and he can't get through one cul-de-sac.
+Count Dooku|Dooku was the most elegant swordsman in the Order, and he got scissored by a teenager while his own boss said "do it". Awkward exit interview.
+Toecutter|Toecutter ran the scariest bikie gang in Australia, and he rode it straight into the front of a truck. Eyes on the road. Learner's stuff.
+The Queen of Hearts|The Queen of Hearts has one solution to every problem, and she's still got no heads. Check the records. Not ONE. The husband pardons them all.
+Professor Moriarty|Moriarty's the Napoleon of crime, a genius with all of Europe in his web, and his final plan was to wrestle a man next to a cliff.
+Frankenstein's Monster|He's made from the best parts of eight different people, and somehow it still came out as a bloke who's scared of a candle.
+Sid Phillips|Sid blew up toys in his backyard, and one day they talked back. He's a garbo now, and he's the only one who KNOWS. No wonder he plays it loud.
+Goldfinger|Goldfinger had Bond strapped to a table and a laser on its way up, and he got talked out of it. Then he fell out of a WINDOW. In a plane.
+KARR|KARR is the same car as KITT, but he puts himself first. That's it. That's the evil version. He's a ute driver.
+Shan Yu|Shan Yu had the biggest army on earth, and he lost it to one girl and one firework. ONE. He had the high ground. It was SNOW.
+Clayton|Clayton's a big-game hunter who got to the jungle and couldn't find a gorilla. Then he lost an argument with a vine. He had the knife. He cut the WRONG ones.
+Cyrus the Virus|Cyrus the Virus has thirty-nine years of life and twenty-five in jail. Smartest crim in the system. The system HAD him, Cyrus. That's the opposite of smart.
+Castor Troy|Castor Troy could've taken any face on earth. He took a cop's face, a cop's house and a cop's MORTGAGE. Fell for his own disguise.
+Simon Phoenix|Phoenix got frozen, and woke up in a city with no guns, no swearing and no police who can fight. He still lost. That's a tutorial level, mate.
+William Strannix|Strannix stole a whole battleship and forgot to check the kitchen. The KITCHEN. That's where the knives are.
+Bennett|Bennett threw away his gun to have a knife fight in a chainmail singlet. He was winning. He HAD the gun. Let off some steam, you goose.
+Chong Li|Chong Li's chest walks into the room first and gets introduced separately. He threw powder in a bloke's eyes and lost to him BLIND.
+The Gopher|The gopher's got no gloves, no plan and no idea there's a fight on. He's just dancing. Best record in the building, too.
+Judge Smails|Judge Smails sentenced boys younger than his putter and cheats at golf in a sailor's hat. He christened a boat, and it sank. It sank FIRST.
+White Goodman|White Goodman's got a codpiece that inflates. He pumped it up HIMSELF. In front of people. He's here to win, and he's still got a pizza in his desk.
+Jean Girard|Jean Girard raced a stock car while reading a novel, and he was winning. Then he asked to be beaten. He came all that way for a handshake.
+Coach Red Beaulieu|Red Beaulieu stole another man's playbook and won everything with it. First original idea he had was losing to a water boy.
+David Simms|David Simms laid up. That's what they'll put on the grave. Safe house, safe hair, safe shot, seven iron. He'd lay up in THIS. Watch him.
+Aku|Aku's the shape-shifting master of darkness who rules the whole future, and his nemesis is one bloke with a sword on foot. He's had fifty YEARS.
+Hordak|Hordak took over a planet, trained Skeletor and stole a baby princess. One got away and the other one started a podcast in a skull.
+Dr Blight|Dr Blight's whole scheme is making pollution. For fun. She's not even selling it! At least the oil companies want a boat!
+Negaduck|Negaduck's enemy number one on every wanted poster, and he put the posters up himself. He's the same duck in a yellow jacket. He's a laundry mix-up.
+Mandark|Mandark's a boy genius with a death lab, a planet-ending laugh, and he can't talk to his rival's sister. Built a robot. Still can't say hi.
+Vilgax|Vilgax has conquered ten worlds, and he's been trying to take a wristwatch off a kid for years. You're twelve feet tall. HOLD HIS ARM.
+Dennis Reynolds|Dennis calls himself a golden god. He's got a bar with no customers, a car he sleeps in, and full make-up on. He's a golden bloke, at best.
+Frank Reynolds|Frank Reynolds was a millionaire, and he gave it up to live in filth, crawl out of couches and share a bed with Charlie. That's an upgrade, he says.
+Tony Soprano|Tony Soprano ran New Jersey in a dressing gown and got his heart broken by ducks. DUCKS. They were in the pool a fortnight.
+Paulie and Christopher|These two got lost in the snow and nearly died in a van sharing sauce packets. They couldn't find a bloke they'd already SHOT.
+Matt Wilson|Matt Wilson's the king of Encino High, and he got dumped for a bloke who'd been outside for ten thousand years. In ICE.
+Pete|Pete bullies his kid, bowls on the roof of his own campervan, and his best mate's Goofy. When Goofy's the better father, hand it back.
+Travis Cole|Travis Cole's a millionaire who hired two idiots, stiffed them on the bill, and they invented revenge as a business. He could've just PAID.
+Newman|Newman's a postman who doesn't deliver mail when it rains. Or on bad days. Or in general. The mail never stops, he says. It did, mate. At YOUR house.
+Eric Gordon|Eric Gordon had the qualifications, the suit and the job, and he lost it to a bloke who failed colouring in. Business ethics finished him. TWO words.
+Derek Huff|Derek Huff makes his family sing in the car, and he's never once enjoyed it. He's got abs, a helicopter, and not one person who'd take his call at 2am.
+Mr Lahey|Mr Lahey says he's not drunk, he IS the liquor. Trailer park supervisor. Supervising WHAT, mate? You fell over the sign.
+Big Ern McCracken|Big Ern McCracken's got a rose in a bowling ball and three strands of hair doing the work of thousands. When he's in motion it's a cry for help.
+Mugatu|Mugatu invented the piano key necktie, had a whole army of male models, and he's the only man in that building who noticed they were all stupid.`;
+/* ROAST PACK (Dec 2026): one bespoke burn per fighter, plus knockdown burns, booth spats, hecklers, ref roasts and eulogies */
+const BURNS={};for(const l of BURN_RAW.split("\n")){const k=l.indexOf("|");if(k>0)BURNS[l.slice(0,k)]=l.slice(k+1)}
+const burnOf=f=>f&&BURNS[f.n]||"";
+/* play-by-play tees it up, colour swings */
+const CUE=[
+ (k,f)=>`${k}, say something nice about ${f.n}.`,
+ (k,f)=>`${k}, for anyone just tuning in, who is ${f.n}?`,
+ (k,f)=>`You've been staring at ${f.n} all night, ${k}. Get it off your chest.`,
+ (k,f)=>`${k}, legal have asked you not to talk about ${f.n}.`,
+ (k,f)=>`Any respect at all for ${f.n}, ${k}? Any?`,
+ (k,f)=>`${k}, you did some research on ${f.n}. Keep it clean.`,
+ (k,f)=>`I'm told ${f.n} can hear us from the ring, ${k}, so be kind.`,
+ (k,f)=>`${k}, the ${f.n} fan club wrote in. It wants an apology.`,
+ (k,f)=>`Quick word on ${f.n}, ${k}. Quick. And legal.`,
+ (k,f)=>`${k}, what does the scouting report say about ${f.n}?`,
+ (k,f)=>`You promised me you'd lay off ${f.n} tonight, ${k}.`,
+ (k,f)=>`${k}, thirty seconds on the career of ${f.n}. Go.`,
+ (k,f)=>`Don't say it, ${k}. I can see you looking at ${f.n}. Don't say it.`,
+ (k,f)=>`${k}, sell me on ${f.n}.`];
+const AFTER=["You can't say that on air. Say it again.","We've lost a sponsor. That was a sponsor.","I'm not laughing. This is a medical thing.","That's somebody's hero, you animal.","My lawyer just stood up.","I'd defend that, but I agree with every word.","The front row just went very quiet. One bloke's writing it down.","Right in front of the family, too.","There's a complaints line. It rings on your phone.","That was meant to be the nice version.","You wrote that at home, didn't you? You practised it in the car.","I heard the corner gasp from here.","Strike that from the record. Actually, print it on a shirt."];
+const RPRE=[
+ (a,b)=>`I've seen the tape on both of these fighters. I want my evening back, and I want an apology from the tape.`,
+ (a,b)=>`${a.n} against ${b.n}. Somewhere a matchmaker is being asked to blow into a tube.`,
+ (a,b)=>`One of these two leaves a legend. The other leaves in a wheelie bin. I've got the bin booked either way.`,
+ (a,b)=>`I had a look in both dressing rooms. ${a.n} was praying. ${b.n} was crying. The mirror was filing a complaint.`,
+ (a,b)=>`If you've got money on ${b.n}, there's a support line. If you've got money on ${a.n}, it's the same line.`,
+ (a,b)=>`They asked for the two best fighters alive. Both were busy, so please welcome ${a.n} and ${b.n}.`,
+ (a,b)=>`I've been to divorces with more chemistry and better footwork than these two are about to show you.`,
+ (a,b)=>`The doctor cleared both fighters tonight. The doctor's also banned from three states, so take that how you like.`,
+ (a,b)=>`Between ${a.n} and ${b.n} there's enough emotional damage in that ring to run a second season.`,
+ (a,b)=>`${b.n} said "I've got nothing to lose". I've seen the house, the car and the haircut. That's accurate.`];
+DRY.push(
+ (x,y)=>`${y.n} is so far behind in this fight, the punches are arriving with a "sorry we missed you" card.`,
+ (x,y)=>`I've seen better defence from a wet paper bag, and the bag had a jab.`,
+ (x,y)=>`${y.n} has two settings, getting hit and about to get hit, and the second one's broken.`,
+ (x,y)=>`If ${y.n} was a building, the council would've put the orange fence up by now.`,
+ (x,y)=>`Somebody told ${y.n} to use the head tonight. That wasn't what the coach meant.`,
+ (x,y)=>`${y.n} is blocking everything with the face. It's a bold system. There's only the one face.`,
+ (x,y)=>`I want to say something positive about ${y.n}. The shoes are on the right feet. I've checked twice.`,
+ (x,y)=>`${y.n} trained eight weeks for this. You could get the same result from eight weeks on the couch and a car accident.`,
+ (x,y)=>`That's not a game plan from ${y.n}, that's a list of injuries in order.`,
+ (x,y)=>`${ps(y)} highlight reel just got shorter. It's a photo now. It's a photo of the walkout.`,
+ (x,y)=>`${x.n} isn't fighting ${y.n}. ${x.n} is evicting ${y.n}.`,
+ (x,y)=>`I've had arguments with a printer that were closer than this.`,
+ (x,y)=>`${y.n} has the reflexes of a statue and half the dignity.`,
+ (x,y)=>`There are crash test dummies watching this going "mate, get out of there".`,
+ (x,y)=>`${ps(y)} chin has been hit so often tonight it's got its own postcode.`,
+ (x,y)=>`Every time ${y.n} throws a punch, a physio somewhere gets a phone call.`,
+ (x,y)=>`${y.n} came in with a chip on the shoulder. ${x.n} has moved it to the liver.`,
+ (x,y)=>`I'd call ${y.n} a punching bag, but the bag swings back.`,
+ (x,y)=>`${y.n} is fighting like the instructions were in Swedish and there were three screws left over.`,
+ (x,y)=>`You know that dream where you try to run and your legs don't work? ${y.n} is having it live, in front of nine thousand people.`,
+ (x,y)=>`${ps(y)} own shadow just moved to the other corner.`,
+ (x,y)=>`Somebody check the contract. I think ${y.n} signed up for a meet and greet.`,
+ (x,y)=>`${y.n} has a face for radio and, after tonight, a voice for texting.`,
+ (x,y)=>`If confidence won fights, ${y.n} would still be losing. ${x.n} has more of that as well.`,
+ (x,y)=>`That's the most anyone from ${src(y)} has been hit without a stunt double and an apology.`,
+ (x,y)=>`${y.n} just went for a big right hand and hit nothing. Second time this year that arm's disappointed everyone who believed in it.`,
+ (x,y)=>`${x.n} hits like a bill you forgot about.`,
+ (x,y)=>`I'd throw in the towel for ${y.n}, but honestly I'd be aiming for the face, just to cover it.`,
+ (x,y)=>`${y.n} keeps getting back up. Nobody's asked for that. There's no loyalty program.`,
+ (x,y)=>`Get a priest for ${y.n}. Not for last rites. Somebody needs to explain where God is.`,
+ (x,y)=>`${ps(y)} ancestors are watching this and pretending to be from a different family.`,
+ (x,y)=>`Somewhere the bloke who sold ${y.n} the gym membership is lying awake.`,
+ (x,y)=>`This is less of a fight and more of a performance review, and ${y.n} is being let go.`,
+ (x,y)=>`${y.n} looks like the "before" photo and the "after" photo and the lawsuit.`,
+ (x,y)=>`I've been hit by a car, and I walked away from it with better posture than ${y.n} has right now.`,
+ (x,y)=>`[[Holy shit|Good grief]], ${y.n} is getting beaten so badly the medic's asked if he can start early.`,
+ (x,y)=>`${y.n} is [[a fuckin' disgrace|a national disgrace]], and I say that as somebody who's been removed from a christening.`,
+ (x,y)=>`Pick a hand, ${y.n}! Either one! Both [[shit|useless]], but pick one!`,
+ (x,y)=>`I wouldn't let ${y.n} guard a sandcastle at low tide.`,
+ (x,y)=>`${ps(y)} mouthguard has filed for separation.`);
+/* straight after a knockdown */
+const KDBURN=[
+ (x,y)=>`Leave ${y.n} there. Put a rope around it and charge ten bucks.`,
+ (x,y)=>`That's the best ${y.n} has looked all night. Flat suits ${him(y)}.`,
+ (x,y)=>`Somebody draw the chalk outline while ${y.n} is still holding the pose.`,
+ (x,y)=>`${y.n} didn't fall, the canvas came up to end it out of pity.`,
+ (x,y)=>`Check the pockets while ${y.n} is down there. I'm not saying take anything. I'm saying check.`,
+ (x,y)=>`That's the first thing ${y.n} has landed on all night.`,
+ (x,y)=>`I've seen flat-pack furniture collapse with more dignity than that.`,
+ (x,y)=>`Quick, somebody ask ${y.n} for a PIN number.`,
+ (x,y)=>`${y.n} went down like the property market in a mining town.`,
+ (x,y)=>`Roll ${y.n} over. No, not to help. I want to see if the face left a print.`,
+ (x,y)=>`That's not unconscious, that's ${y.n} leaving the meeting without saying goodbye.`,
+ (x,y)=>`${y.n} is lying there like a jacket somebody left at a party. Nobody's coming back for it.`,
+ (x,y)=>`Don't wake ${y.n}. Whatever's going on in there right now, it's going better than this.`,
+ (x,y)=>`Ring the family. Tell them it was quick. It wasn't, but tell them.`,
+ (x,y)=>`${ps(y)} soul just left the body, saw the replay and kept walking.`,
+ (x,y)=>`That's how you find a dropped contact lens, ${y.n}. Get right down there. Have a proper look.`,
+ (x,y)=>`Somebody put a blanket on that. Not for warmth. People are eating.`,
+ (x,y)=>`I'm no doctor, but I think ${y.n} is mostly carpet now.`,
+ (x,y)=>`The canvas has asked for ${y.n} to be moved. It's got standards.`,
+ (x,y)=>`Get the dustpan. [[Get the fuckin' big one|Get the big one]].`,
+ (x,y)=>`You could drop ${y.n} off a roof and get the same landing with more grace.`,
+ (x,y)=>`That's six years of training and one second of furniture removal.`];
+/* the booth turning on each other: play-by-play, then colour */
+const SPAT=[
+ (c,k)=>[`${k}, was there ever a time you were good at this?`,`There was. You weren't invited. You've never been invited.`],
+ (c,k)=>[`They told me I'd be working with a professional tonight, ${k}.`,`They told me the same thing. We should sue as a group.`],
+ (c,k)=>[`${k}, you've got something on your face. Oh, no, that's just how it goes.`,`I've seen your headshot, ${c}. They used a different person and it still didn't help.`],
+ (c,k)=>[`I've called fights in nineteen countries, ${k}.`,`And been asked to leave eighteen. The other one closed.`],
+ (c,k)=>[`Your microphone's been off for ten minutes, ${k}. Best ten minutes of my career.`,`Yours has been on for thirty years. Nobody noticed that either.`],
+ (c,k)=>[`Do you even know the rules, ${k}?`,`I know one of us gets paid more. That's the only rule I need, and you should look into it.`],
+ (c,k)=>[`${k}, I've read your autobiography.`,`Then you're the one. The publisher's been trying to find you.`],
+ (c,k)=>[`I had to share a lift with you, ${k}, and I took the stairs on the way out. We were on twelve.`,`I know. I pressed all the buttons so you'd have time to think about it.`],
+ (c,k)=>[`You're an embarrassment to this network, ${k}.`,`${c}, this network's between a shopping channel and a test pattern. I'm the talent.`],
+ (c,k)=>[`My mum thinks you're the funny one, ${k}.`,`She told me. She told me a few things, ${c}. Ring her more.`],
+ (c,k)=>[`${k}, one day somebody's going to punch you in the mouth on this show.`,`They'd have to interrupt you first, ${c}, and nobody's managed it since the nineties.`],
+ (c,k)=>[`Who dressed you tonight, ${k}?`,`Same bloke who dressed you, ${c}. He was laughing the whole time, and now I know why.`],
+ (c,k)=>[`I carry this booth, ${k}.`,`Like a cold, ${c}. You carry it like a cold.`],
+ (c,k)=>[`Say one intelligent thing before the bell, ${k}. One.`,`You should retire.`]];
+/* hecklers get answered */
+const HECK=[
+ (x,y)=>[`"MY NAN HITS HARDER THAN ${y.sn.toUpperCase()}!"`,`She does. I've met her. She got me in the car park.`],
+ (x,y)=>[`"DO SOMETHING, ${y.sn.toUpperCase()}!"`,`That is something, sir. It's losing. It's a full-time job.`],
+ (x,y)=>[`"THIS IS FIXED!"`,`If it was fixed, mate, somebody would've fixed ${ps(y)} jab.`],
+ (x,y)=>[`"I WANT MY MONEY BACK!"`,`You got in through the toilet window, champion. We've got you on camera. You got stuck.`],
+ (x,y)=>[`"I COULD BEAT ${y.sn.toUpperCase()}!"`,`Sir, you needed a break on the stairs. There were four.`],
+ (x,y)=>[`"FINISH IT, ${x.sn.toUpperCase()}!"`,`Listen to this bloke. Never finished a gym membership in his life.`],
+ (x,y)=>[`"BOO!"`,`Look at him. Seventy-dollar ticket, cargo shorts, first word he's said to anyone since March.`],
+ (x,y)=>[`"${y.sn.toUpperCase()}, I LOVE YOU!"`,`That's the only person in here who does, and security just asked for some ID.`],
+ (x,y)=>[`"WAKE UP, REF!"`,`Leave the ref alone. The ref's got a coin on ${x.n} and a taxi waiting.`],
+ (x,y)=>[`"SHOW US SOME HEART!"`,`Give it a minute, mate. ${x.n} is working on getting it out.`],
+ (x,y)=>[`"THROW THE TOWEL!"`,`They threw it in the first. It missed. That's the kind of corner ${y.n} can afford.`],
+ (x,y)=>[`"YOU'RE A BUM, ${y.sn.toUpperCase()}!"`,`Now, that's not fair. Bums have better head movement.`]];
+const REFB=[
+ (r,y)=>`${r.n} is in there checking on ${y.n}. ${r.n} couldn't check a coat.`,
+ (r,y)=>`${r.n} has lost control of this fight. In fairness, ${r.n} lost control of the walk in from the car.`,
+ (r,y)=>`Somebody asked ${r.n} how many fingers. ${r.n} said "Thursday". And that's the REF.`,
+ (r,y)=>`${r.n} got this job because the other applicant was a coat stand, and the coat stand had a better interview.`,
+ (r,y)=>`Good warning from ${r.n} there. Firm, clear, and to the wrong person.`,
+ (r,y)=>`I'm not saying ${r.n} is a bad ref. I'm saying I've seen a lollipop lady with more authority and a better right hook.`,
+ (r,y)=>`${r.n} has had a front row seat for all of it and is still going to need it explained on the drive home.`,
+ (r,y)=>`${r.n} is asking ${y.n} what day it is. ${r.n} is also hoping to find out.`];
+const VENB=[
+ v=>`Lovely crowd in at ${v.n} tonight. About half are here for the fight. The other half have a court-ordered curfew and this counts.`,
+ v=>`Big thanks to ${v.n} for having us. No thanks to whatever's living in the men's.`,
+ v=>`${v.n} has been condemned twice, and both times the inspector left smiling. Ask no questions.`,
+ v=>`I've had a tetanus shot for every minute we've been at ${v.n}, and I'm still going to burn these shoes.`,
+ v=>`${v.n} passed its safety check tonight. It cost me two hundred dollars and a bottle of something brown.`,
+ v=>`Somebody asked where the fire exits are at ${v.n}. Buddy, at ${v.n} the fire uses them.`];
+/* over the body */
+const EUL=[
+ (w,l)=>`We're gathered here tonight for ${l.n}, who's survived by a sports bag, two unpaid parking fines and the bloke who's been told to come and get ${him(l)}.`,
+ (w,l)=>`${l.n} said this fight would change everything. And it has. ${l.n} can only turn left now.`,
+ (w,l)=>`Send the bill to ${l.n}. Send it soon. I wouldn't leave it past the weekend.`,
+ (w,l)=>`I've seen better comebacks from a boomerang made of soup.`,
+ (w,l)=>`${l.n} gave a hundred and ten per cent tonight, and we now know what a hundred and ten per cent of nothing looks like.`,
+ (w,l)=>`This will be talked about for years, ${l.n}. Mostly doctors. Mostly to students.`,
+ (w,l)=>`If you're a fan of ${l.n}, take the shirt off in the car park. Turn it inside out. Tell people you're a painter.`,
+ (w,l)=>`${l.n} will be back. Not to fight. To pick up the tooth.`,
+ (w,l)=>`Somebody's going to have to explain this to ${l.n} tomorrow. Slowly. With puppets.`,
+ (w,l)=>`That's the end for ${l.n}. There's talk of a statue. It's going to be lying down.`,
+ (w,l)=>`${l.n} leaves with nothing but pride. Hang on. No, that's still on the canvas. Can someone grab that?`,
+ (w,l)=>`I'd say ${l.n} should go back to the drawing board, but I've seen the drawing, and it's what did this.`,
+ (w,l)=>`Put ${l.n} in the recovery position. Then put ${him(l)} in the car. Then put the car in the sea.`,
+ (w,l)=>`Good news for ${l.n}. The role's been recast.`];
+const WINB=[
+ (w,l)=>`Well done to ${w.n}, who tonight beat somebody who was barely in the room.`,
+ (w,l)=>`Don't get cocky, ${w.n}. You beat ${l.n}. There are ladders with a better record against ${l.n}.`,
+ (w,l)=>`${w.n} wins, and I'd be more impressed if I hadn't watched it.`,
+ (w,l)=>`Give it up for ${w.n}, the tallest building in a very flat town.`,
+ (w,l)=>`${w.n} is going to be unbearable about this. Was already unbearable. It's just got paperwork now.`,
+ (w,l)=>`Congratulations, ${w.n}. You're the best of the two worst things I've seen today, and I drove here past an accident.`];
+TRASH.push(
+ x=>`${x.n}: "I've read your record. I thought it was a phone number with an area code for losing."`,
+ x=>`${x.n}: "When I'm finished, you're going home in an envelope. One stamp."`,
+ x=>`${x.n}: "I asked your corner for your weakness. I got a spreadsheet back."`,
+ x=>`${x.n}: "Kiss the mirror goodbye. You two won't recognise each other."`,
+ x=>`${x.n}: "I'm not here to beat you. I'm here to become the reason you don't go out much."`,
+ x=>`${x.n}: "Your own mum picked me. She rang. She was very specific."`,
+ x=>`${x.n}: "I've scraped tougher things than you off a windscreen."`,
+ x=>`${x.n}: "Leave your next of kin with the ring girl. And your watch. I like the watch."`,
+ x=>`${x.n}: "You've got a great face for this. It's already halfway there."`);
+BREAK.push(
+ (x,y)=>`${ps(y)} trainer opens the first aid kit, looks at ${y.n}, looks at the kit, and closes it again.`,
+ (x,y)=>`${ps(y)} corner man says "we've got this right where we want it". There's a long silence. Even the bucket looks away.`,
+ (x,y)=>`Somebody in ${ps(y)} corner is quietly updating a resume.`,
+ (x,y)=>`${y.n} asks for honest advice. The trainer says "witness protection".`,
+ (x,y)=>`${ps(y)} cut man has asked for danger money, a second cut man and a priest.`,
+ (x,y)=>`${ps(x)} corner is doing the crossword. Seven letters, "about to lose consciousness". They're looking across at ${y.n} for a hint.`,
+ (x,y)=>`The corner is showing ${y.n} a photo of ${ps(y)} own face so the swelling's got something to aim for.`,
+ (x,y)=>`${ps(y)} corner have stopped giving instructions. It's all goodbyes now.`,
+ (x,y)=>`The doctor shines a light in ${ps(y)} eye and it comes out the other side.`,
+ (x,y)=>`${ps(y)} trainer whispers something. Lip readers at home will know it was "I've left the car running".`);
+CROWD.push(
+ (x,y)=>`There's a sign in row three that says "${y.sn.toUpperCase()}, YOUR SHIFT STARTS AT SIX". Cruel. Laminated, too.`,
+ (x,y)=>`A woman in the front row has put her coat over her kid's head. Not for the violence. For ${ps(y)} footwork.`,
+ (x,y)=>`The ${src(y)} fans have started leaving in small groups so it doesn't look like a decision.`,
+ (x,y)=>`Somebody's selling "I SURVIVED ${y.sn.toUpperCase()}" shirts outside. Ninety per cent off.`,
+ (x,y)=>`The big screen has cut to ${ps(y)} family. The family has cut to the exit.`,
+ (x,y)=>`Someone in section C is holding a candle for ${y.n}. It went out on its own. We all saw it.`,
+ (x,y)=>`A bloke has just proposed at ringside. She's looking at him, then ${y.n}, then him. It's not helping his case.`);
+HURT.push(
+ y=>`${y.n} is so rattled ${his(y)} insurance company just joined the broadcast.`,
+ y=>`The lights are on, nobody's home, and someone's nicked the copper out of ${ps(y)} walls.`,
+ y=>`${y.n} is swaying like the last bloke at a wedding who still thinks there's another song.`,
+ y=>`${ps(y)} brain has left the building. It took the good suitcase.`,
+ y=>`Somebody take ${ps(y)} shoelaces and car keys. We're not letting that drive.`,
+ y=>`${y.n} just threw a combination at the corner post, and the post is ahead on points.`,
+ y=>`There's hurt, there's badly hurt, and there's whatever ${y.n} is doing with that eye.`);
+WINQ.push(
+ (w,l,g)=>`"I'd like to thank ${l.n} for turning up. Physically. The rest never arrived."`,
+ (w,l,g)=>`"Somebody told me ${l.n} was dangerous. I'd like to speak to that person. I'm worried."`,
+ (w,l,g)=>`"I've had harder fights with a fitted sheet. The sheet got a rematch."`,
+ (w,l,g)=>`"Tell ${l.n} I'm sorry. Not now. Wait till the hearing comes back."`,
+ (w,l,g)=>`"I broke a sweat once tonight, and that was in the car park looking for a spot."`,
+ (w,l,g)=>`"${g.next.n}, take a good look at what's left of ${l.n}. That's a brochure."`,
+ (w,l,g)=>`"I carried ${l.n} for as long as I could. Then I remembered I don't like ${him(l)}."`);
+LOSEQ.push(
+ l=>`${l.n}: "I'd like to say something to my fans." Nobody comes forward.`,
+ l=>`${l.n} says it was a tactical nap.`,
+ l=>`${l.n} asks if anyone got the number plate of the truck. There was no truck.`,
+ l=>`${l.n}: "I want to thank my trainer." The trainer has changed clothes and joined the crowd.`,
+ l=>`${l.n} gives a brave, emotional interview to a fire extinguisher. Nobody has the heart to step in.`,
+ l=>`${l.n} says "you should see the other guy". The other one's fine. Right behind you. Dancing.`,
+ l=>`${l.n} announces a retirement. It gets the biggest cheer of the night.`,
+ l=>`${l.n}: "I've got no regrets." The medic reads out a list. It's got chapters.`);
+RARE.push(
+ (x,y)=>`The ambulance out the front has started its engine. Nobody rang it. It's just got a feeling about ${y.n}.`,
+ (x,y)=>`Security has found a man living under the ring. He's asked if we can keep ${ps(y)} head from hitting the roof.`,
+ (x,y)=>`A funeral director in row two just gave ${y.n} a business card. Didn't say a word. Did the measuring thing with his hands.`,
+ (x,y)=>`Our sponsor has rung to ask if we can blur ${y.n}.`,
+ (x,y)=>`The first aid volunteer is seventeen and he's on page two of the book.`,
+ (x,y)=>`There's a bloke at ringside sketching ${y.n}. I've seen the sketch. He's given up and drawn a car park.`,
+ (x,y)=>`The lights just flickered. That's either the wiring or somebody upstairs trying to cut ${ps(y)} feed out of mercy.`,
+ (x,y)=>`Somebody's put ${ps(y)} gym bag online. It's got two bids. One of them's from ${ps(y)} corner.`);
+/* OFF THE RAILS (Dec 2026): one runaway storyline per fight. Starts in round one, gets worse, pays off after the result.
+   Each stage is [speaker, line] pairs. c = play-by-play, k = colour. They never touch who wins. */
+const SAGA=[
+ (a,b,c,k,r)=>[[["c",`Bit of admin. There's a coffin at ringside with a bow on it. ${k}, did you order a coffin?`],["k",`It was cheaper than flowers. I left the name blank. I'm not a monster.`]],
+  [["c",`${k}, the coffin's moved. It was over there. It's closer now.`],["k",`I haven't touched it. Nobody's touched it. Don't look at it.`]],
+  [["c",`The coffin's open, ${k}. It's empty.`],["k",`It's not empty. There's a note. It says "thanks for the lift". We're not doing this show again.`]]],
+ (a,b,c,k,r)=>[[["k",`Quick one, ${c}. I may have sold your car during the walkouts.`],["c",`You did WHAT?`]],
+  [["c",`Who did you sell my car to?`],["k",`He's in row two. He's wearing your jacket. The jacket was in the car, ${c}. I'm not a charity.`]],
+  [["c",`I want my car back, ${k}.`],["k",`So does the bloke in row two. It's been stolen. Out of the car park. By the ref.`]]],
+ (a,b,c,k,r)=>[[["c",`I've just been handed a card. It says the building has "a small issue with the floor".`],["k",`That's fine. That's the one bit we're all using.`]],
+  [["c",`Row F is gone, ${k}. Not empty. Gone.`],["k",`I heard cheering from down there. I think they've started their own fight.`]],
+  [["c",`Update on row F. They've been found.`],["k",`They don't want to come back up. They've elected a leader. They've asked us to respect the border.`]]],
+ (a,b,c,k,r)=>[[["k",`My doctor's rung with my results and I've told him he's on live television.`],["c",`${k}, hang UP.`]],
+  [["k",`Doctor's still on the line. He says sit down. I'm sitting. He says lie down.`],["c",`What have you GOT?`]],
+  [["c",`${k}, what did the doctor say?`],["k",`Wrong number. Some poor bloke called Kevin's got a fortnight. Kevin, if you're watching, great fight, hey?`]]],
+ (a,b,c,k,r)=>[[["c",`We've had a call from a man who says he's got my family.`],["k",`What does he want?`],["c",`He wants us to take them back.`]],
+  [["c",`He's rung again. He's offering money now.`],["k",`How much?`],["c",`Not enough, ${k}. He's only met the eldest.`]],
+  [["c",`Good news. My family's home safe.`],["k",`And the kidnapper?`],["c",`He's in counselling. My mother-in-law's driving him.`]]],
+ (a,b,c,k,r)=>[[["Crowd",`A man in a wedding suit has just sprinted down the aisle and hidden under our desk.`],["k",`Don't look down, ${c}. He's crying on my shoe. It's a nice shoe.`]],
+  [["Crowd",`A bride has entered the building. She's not running. She's walking. She's got a cricket bat.`],["k",`I'd back her against both of these fighters.`]],
+  [["c",`Update on the groom. They've found him.`],["k",`They're married, ${c}. The ref did it. He'd have been better off in the ring.`]]],
+ (a,b,c,k,r)=>[[["c",`Our sponsor tonight is Honest Pete's Parachutes. "No complaints yet."`],["k",`I bet there aren't. Who's going to ring?`]],
+  [["c",`Legal have asked me to say Honest Pete's Parachutes are no longer our sponsor.`],["k",`What happened?`],["c",`Pete tried one.`]],
+  [["c",`And a final thank you to our new sponsor, Honest Pete's Funerals.`],["k",`Run by Pete's brother. Honest Dave. Beautiful business model.`]]],
+ (a,b,c,k,r)=>[[["k",`I've put your house on ${b.n}, ${c}.`],["c",`You mean YOUR house.`],["k",`I rent.`]],
+  [["c",`How did you get the deed to my house?`],["k",`Your wife brought it. She put hers on ${a.n}. She's playing both sides, mate. She's magnificent.`]],
+  [["c",`So who owns my house now?`],["k",`A horse, ${c}. It's complicated. The horse wants you out by Friday.`]]],
+ (a,b,c,k,r)=>[[["Ringside",`The medic has been asked for his licence. He's produced a library card.`],["k",`It's expired as well.`]],
+  [["Ringside",`The medic has now treated four people. All four were fine when he started.`],["c",`${k}, he's coming this way. Look healthy.`]],
+  [["c",`The real doctor's just turned up. He was locked in a cupboard.`],["k",`I miss the first one. He told me I was pregnant. Nobody's ever been that confident about me.`]]],
+ (a,b,c,k,r)=>[[["c",`There's a séance going on in section G. Tickets clearly say no séances.`],["k",`Leave them. Somebody's got to talk to the judges.`]],
+  [["c",`${k}, section G have got through to someone.`],["k",`It's my dad. He's been gone twenty years and he wants to know why I'm sitting like that.`]],
+  [["k",`Section G got through to my dad. He said he'd rather be dead than watch another round of this.`],["c",`He stayed longer than my dad did, and mine was in row one.`]]],
+ (a,b,c,k,r)=>[[["Ringside",`Somebody has let a goat into the arena.`],["c",`Whose goat is that?`],["k",`Don't say goat so loud. He thinks he's a judge.`]],
+  [["Ringside",`The goat has eaten the scorecards.`],["k",`Honestly the first official all night to digest what's going on.`]],
+  [["c",`The goat's been offered a contract.`],["k",`Three fights and a car. MY car, ${c}. He asked for it by name.`]]],
+ (a,b,c,k,r)=>[[["k",`Hands up, I've swapped ${ps(a)} water for something I found in the shed.`],["c",`What was in the bottle?`],["k",`There was a skull on it, but it was a FRIENDLY skull.`]],
+  [["c",`${k}, that shed bottle. ${ps(a)} bucket's got a hole in it now. It's going through the floor.`],["k",`So it's working.`]],
+  [["c",`They've tested that shed bottle, ${k}.`],["k",`And?`],["c",`It's now the main road north. They've had to detour the trucks.`]]],
+ (a,b,c,k,r)=>[[["c",`A man in row three says he's from the future and he knows who wins.`],["k",`Ask him something useful. Ask him if I ever get my own parking spot.`]],
+  [["c",`The time traveller's crying, ${k}. He keeps looking at you and saying "it starts here".`],["k",`What starts here? WHAT STARTS HERE, MATE?`]],
+  [["c",`The time traveller's gone. He left you an envelope.`],["k",`It's a bill. It's from me. I'm charging myself for tonight, and I've put it up forty per cent.`]]],
+ (a,b,c,k,r)=>[[["k",`I should mention I've been legally dead since April. It's a tax thing.`],["c",`You can't say that on television.`],["k",`What are they going to do, ${c}? KILL me?`]],
+  [["c",`${k}, there's a man here from the tax office.`],["k",`Tell him I've passed. Tell him it was peaceful. Ask him to speak at it.`]],
+  [["c",`The tax office have agreed that you're dead, ${k}.`],["k",`Beautiful. What's the catch?`],["c",`They'd like to see the body.`]]]];
+const SHOCK=[
+ (x,y)=>`I need everyone to stay calm. The bell's been stolen. That ringing sound you can hear is in ${ps(y)} head, and we're using it.`,
+ (x,y)=>`Somebody's thrown a set of teeth into the ring. They're not from either fighter. Somebody's just DONATED.`,
+ (x,y)=>`The lad on the big screen's fallen asleep on the button. You're now watching his search history. Oh. Oh, no. Who needs that many ferrets?`,
+ (x,y)=>`We've just had our first ever complaint from a prison. They said it was too violent and could we turn it down.`,
+ (x,y)=>`A psychic in row five has asked for a refund. She's seen how it ends for ${y.n} and she'd like to go home.`,
+ (x,y)=>`There's a man on fire in the car park. He's fine. He's been like that since the undercard. He's got a queue.`,
+ (x,y)=>`The organ donor people have a table in the foyer. They've just moved it ringside and put ${ps(y)} name on a tray.`,
+ (x,y)=>`We've lost contact with the commentary team from the Portuguese feed. The last word we got was "run".`,
+ (x,y)=>`${ps(y)} life insurance has just gone off like a car alarm.`,
+ (x,y)=>`The priest has left. The PRIEST. He said "not my department" and took the wine.`,
+ (x,y)=>`Whoever's handcuffed to the hot water system in the men's, we've got your message. We're having a vote.`,
+ (x,y)=>`I've got a note from the producer. It just says "I quit". It's written on the back of MY contract.`,
+ (x,y)=>`If you're watching at home with children, wake them up. This is how they learn.`,
+ (x,y)=>`Somebody's rung the police about ${x.n}. The police rang back and asked who's winning.`,
+ (x,y)=>`The crowd's gone silent. That's nine thousand people working out what they'd tell a jury.`,
+ (x,y)=>`They've brought out a second stretcher. Not for ${y.n}. For the first stretcher.`,
+ (x,y)=>`There's a taxidermist at ringside, and he's just winked at ${y.n}.`,
+ (x,y)=>`We were meant to go to an ad there, but the client's watching this from behind a couch.`,
+ (x,y)=>`My heart's stopped twice tonight. The second time I didn't bother telling anyone.`,
+ (x,y)=>`I'm being told not to describe what I just saw, so I'll spell it.`];
 /* CHARACTER BIBLES: a voice sheet for every booth member. Only the two in tonight's booth are sent to Claude.
    CLASH: the colour commentators each caller rubs up the wrong way. The booth is paired from this list most nights. */
 const BIBLE={
@@ -4733,14 +5609,21 @@ function buildFight(a,b,label){
   const g={ref,ven},RA="Ring announcer",cn=C.n,kn=K.n,P=[a,b];
   const said=new Set();let curHP=[100,100],short=false;const canShort=(a.sn||a.n)!==(b.sn||b.n);
   const shorten=t=>{if(!short||!canShort)return t;for(const f of P)if(f.sn&&f.sn!==f.n){if(/s$/i.test(f.n))t=t.split(f.n+"'").join(ps({n:f.sn}));t=t.split(f.n).join(f.sn)}return t};
-  const say=(who,t,o)=>{LN++;if(t)t=spice(t).replace(/([^.])\.\.(?=[\s"]|$)/g,"$1.");if(o&&o.cls==="rd")short=true;t=artFix(proFix(plFix(t,P),P));const c=artFix(cap(who==="Ring announcer"?t:shorten(t)));if(c.length>25&&said.has(c))return "";said.add(c);E.push(Object.assign({who,t:c},o||{}));if(o&&o.hp)curHP=o.hp.slice();return c};
+  const say=(who,t,o)=>{LN++;if(t)t=spice(t).replace(/([^.])\.\.(?=[\s"]|$)/g,"$1.");if(o&&o.cls==="rd")short=true;const rw=o&&o.raw;t=artFix(rw?rw>1?t:plFix(t,P):proFix(plFix(t,P),P));const c=artFix(cap(who==="Ring announcer"?t:shorten(t)));if(c.length>25&&said.has(c))return "";said.add(c);E.push(Object.assign({who,t:c},o||{}));if(o&&o.hp)curHP=o.hp.slice();return c};
   const PR=[];let pr=null;const hl=(t,sc,tag)=>{if(pr&&t){const e=E[E.length-1];if(e&&e.t===t&&tag!=="EXCHANGE")e.tag=tag;pr.lines.push({t,s:sc+Math.random()*3,tag,i:pr.lines.length,who:e&&e.t===t?e.who:"",hp:curHP.slice()})}};
   const pa=probA(a,b),fav=pa>=.5?a:b,dog=fav===a?b:a;
   const kpick=chance(.72)?fav:dog,kpc=Math.round((kpick===a?pa:1-pa)*100);
   const flag=chance(.6)?(kpick===a?b:a):null;
   const S=simulate(a,b,flag?P.indexOf(flag):-1),F=S.F;
+  /* the roast: one bespoke burn per fighter, one per round, plus a heckler and a go at the ref */
+  const burnt=new Set();let roastR=0,heck=0,refb=0;
+  const roast=f=>{const t=burnOf(f);if(!t||burnt.has(f))return false;burnt.add(f);say(cn,pt(CUE)(kn,f),{raw:1});hl(say(kn,t,{raw:2}),34,"ROAST");if(chance(.55))say(cn,pt(AFTER),{raw:1});return true};
+  const sg=pt(SAGA)(P[0],P[2]||P[1],cn.split(" ")[0],kn,ref);let sgN=0,shk=0;
+  const saga=n=>{const st0=sg[n];if(!st0)return;sgN=n+1;st0.forEach(([w,t],i)=>hl(say(w==="c"?cn:w==="k"?kn:w,t,{raw:1}),i===st0.length-1?11:4,"OFF THE RAILS"))};
+  const shock=(x,y)=>{shk++;hl(say(chance(.6)?kn:cn,pt(SHOCK)(x,y),{raw:1}),19,"OFF THE RAILS")};
+  const heckle=(x,y)=>{heck=1;const q=pt(HECK)(x,y);hl(say("Crowd",q[0],{raw:1}),7,"CROWD");hl(say(kn,q[1],{raw:1}),16,"ROAST")};
   let tics=0,bcN=0;const ctx=i=>({l:F[i].l,pct:Math.max(31,Math.min(78,Math.round(F[i].l/Math.max(1,F[i].t)*100)))});
-  const tic=(x,y,i,p)=>{if(tics<(AD?9:6)&&chance(AD?Math.min(1,p*1.5):p)){if(bcN<2&&chance(.35)){const q=pt(BACKCHAT)(kn,x,y);tics++;bcN++;say(cn,q[0]);hl(say(kn,q[1]),9,"THE BOOTH");return}let pool=chance(AD?.15:.5)?DRY:KT(K);if(pool.every(f=>used.has(f)))pool=pool===DRY?KT(K):DRY;if(pool.every(f=>used.has(f)))return;tics++;hl(say(kn,pool===DRY?pt(DRY)(x,y):pt(pool)(x,y,ctx(i))),9,"THE BOOTH")}};
+  const tic=(x,y,i,p)=>{if(tics<(AD?9:6)&&chance(AD?Math.min(1,p*1.5):p)){if(bcN<2&&chance(.35)){const sp=chance(.6),q=sp?pt(SPAT)(cn.split(' ')[0],kn):pt(BACKCHAT)(kn,x,y);tics++;bcN++;say(cn,q[0],{raw:1});hl(say(kn,q[1],{raw:1}),sp?12:9,"THE BOOTH");return}let pool=chance(AD?.15:.5)?DRY:KT(K);if(pool.every(f=>used.has(f)))pool=pool===DRY?KT(K):DRY;if(pool.every(f=>used.has(f)))return;tics++;hl(say(kn,pool===DRY?pt(DRY)(x,y):pt(pool)(x,y,ctx(i))),9,"THE BOOTH")}};
 
   if(label)say(label==="Winner stays"?"Winner Stays":"Tournament",label==="Winner stays"?wsIntro(a,b):label+(label==="Grand final"?". This is it. Winner takes the belt.":". Winner moves on, loser goes home."));
   const PRE=[],wq=new Map();
@@ -4748,7 +5631,7 @@ function buildFight(a,b,label){
   const ra=recOf(a.n),rb=recOf(b.n),prev=st.meet&&st.meet[pkey(a,b)];
   const BL={
     intro:()=>{const t=say(RA,pt(INTRO)(a,b,g));if(t)PRE.push({who:RA,t})},
-    booth:()=>say(cn,pt(BOOTH)(C,K)),
+    booth:()=>{say(cn,pt(BOOTH)(C,K));if(chance(.4))say(kn,pt(VENB)(ven),{raw:1})},
     stip:()=>{if(stip)say(RA,"Tonight's special rule: "+stip.pre)},
     tape:()=>say("Tale of the tape",(ra[0]+ra[1]+rb[0]+rb[1]?`${a.n} is ${ra[0]}-${ra[1]} this season, ${b.n} ${rb[0]}-${rb[1]}. `:"")+tale(a,b)),
     story:()=>{if(T&&T.notes){for(const f of P)if(T.notes[f.n])say(cn,`${f.n} is here after ${T.notes[f.n]} in the last round. ${chance(.5)?"Confidence is sky high.":"They'll need to be even better tonight."}`)}
@@ -4756,7 +5639,7 @@ function buildFight(a,b,label){
       if(isRival(a,b))say(cn,pt(GRUDGEPRE)(a,b))},
     match:n=>{let m=matchup(a,b);if(n)m=shuffle(m.slice()).slice(0,n);for(const x of m)say(kn,x)},
     walk:()=>{say("Walkout",`${b.n} ${b.e}. `+pt(BOO));say("Walkout",`${a.n} ${a.e}. `+pt(CHEER))},
-    pick:()=>say(kn,K.pick(kpick,kpick===a?b:a,kpc)),
+    pick:()=>{if(chance(.6))say(kn,pt(RPRE)(a,b),{raw:1});say(kn,K.pick(kpick,kpick===a?b:a,kpc))},
     counter:()=>{if(chance(.65))say(cn,pt(CPICK)(kpick===a?b:a,kpick))},
     flag:p=>{if(flag&&chance(p==null?1:p))say(kn,pt(FLAG)(flag))},
     quotes:()=>{for(const f of [b,a]){const q=f.act?say(f.n,`${f.n} ${f.act}.`):say(f.n,`"${qOf(f)}"`);if(q)PRE.push({who:f.n,t:q})}},
@@ -4825,11 +5708,15 @@ function buildFight(a,b,label){
         const q=!quirk&&ref.cnt&&ref.cnt(y,ex.kd);if(q)quirk=1;
         if(q)hl(say("Ref",q),16,"THE REF");
         else{const cnt=["One","two","three","four","five","six","seven","eight","nine"].slice(0,ex.kd).join(", ")+"...";say("Ref",pt(COUNTF)(ref,x,cnt));hl(say(cn,pt(UP)(y,ex.kd)),10,"BACK UP")}
-        if(chance(.85)&&tics<(AD?9:6)){tics++;hl(say(kn,chance(AD?.1:.35)?pt(DRY)(x,y):pt(K.kd)(x,y)),12,"THE BOOTH")}
+        if(chance(.9)){tics++;chance(.6)?hl(say(kn,pt(KDBURN)(x,y),{raw:1}),24,"ROAST"):hl(say(kn,pt(K.kd)(x,y)),12,"THE BOOTH")}if(!refb&&chance(.35)){refb=1;hl(say(kn,pt(REFB)(ref,y),{raw:1}),9,"ROAST")}
       }else if(ex.d>=13){if(chance(.6))hl(say(cn,pt(HYPE)(x,y)+" "+impact(x,y)),9,"BIG SHOT");tic(x,y,ex.ai,.35)}
       if(last)return;
       if(streak===3&&!ex.kd){hl(say(cn,pt(MOMO)(x,y,3)),10,"MOMENTUM");if(!chanted&&chance(.4)){chanted=1;hl(say("Crowd",chantFor(x,y)),8,"CROWD")}}
       if(rd.r>1&&ex.d>=13&&!ex.kd&&!x.act&&!midq.has(x)&&x.qs&&x.qs.length>1&&chance(.35)){const q=rnd(x.qs.filter(z=>z!==x.q));if(q){midq.add(x);hl(say(x.n,pt(MIDQ)(x,q)),9,"TRASH TALK")}}
+      if(i>=1&&!ex.kd&&roastR!==rd.r){roastR=rd.r;if(roast(burnt.has(y)?x:y))asked=1}
+      else if(i>=2&&!ex.kd&&sgN===rd.r-1&&sgN<2)saga(rd.r-1);
+      else if(!heck&&!ex.kd&&chance(.2))heckle(x,y);
+      else if(shk<2&&!ex.kd&&chance(.18))shock(x,y);
       if(i===1&&!asked&&chance(.55)){asked=1;say(cn,pt(ASK)(kn,x,y));tics++;hl(say(kn,chance(AD?.2:.6)?pt(DRY)(x,y):pt(KT(K))(x,y,ctx(ex.ai))),9,"THE BOOTH")}
       if(!hurtSaid&&ex.hp[ex.di]<35&&!ex.kd){hurtSaid=1;if(FL[y.n]&&!hurtOwn.has(y)){hurtOwn.add(y);hl(say(cn,fill(FL[y.n][2],x)),18,"IN TROUBLE")}else hl(say(cn,pt(y.act?noQ(HURT):HURT)(y)),11,"IN TROUBLE")}
       else if(chance(.25)&&ptag(y)&&!reacted.has(y)){reacted.add(y);hl(say(cn,REACT[ptag(y)](y)),7,"REACTION")}
@@ -4871,16 +5758,16 @@ function buildFight(a,b,label){
     up:()=>{if(upset)say("Shock",pt(UPSET)(w,l))},
     story:()=>{if(story)storyT=say(cn,pt(STORY[story])(w,l))},
     stats:p=>{if(chance(p))say("Stats",pt(STATS)(w,l,[F[end.w].l,F[end.w].t],[F[1-end.w].l,F[1-end.w].t]))},
-    verdict:()=>{say(kn,kpick===w?K.right(kpick):K.wrong(kpick));if(flag&&!flagHit&&flag===l&&chance(.6))say(kn,pt(NEVER)(flag))},
+    verdict:()=>{say(kn,kpick===w?K.right(kpick):K.wrong(kpick));if(!roast(l))roast(w);if(chance(.8))say(kn,pt(S.cards?WINB:EUL)(w,l),{raw:1});if(flag&&!flagHit&&flag===l&&chance(.6))say(kn,pt(NEVER)(flag))},
     fl:()=>{if(FL[w.n])say(cn,fill(FL[w.n][3],l))},
     stip:()=>{if(stip)say(RA,stip.post(w,l))},
     win:()=>say("Interview",w.act?pt(MICACT)(w):`${w.n}, ${qv===`"${w.q}"`?`still catching ${his(w)} breath: `:""}${qv}`),
     lose:p=>{if(chance(p==null?1:p))loseT=say("Interview",l.act?pt(LEAVEACT)(l):pt(LOSEQ)(l))},
-    season:()=>{const rw=recOf(w.n);say(cn,`${pt(SEASON)(w,`${rw[0]+1}-${rw[1]}`)} ${pt(BYE)()}`)}};
+    season:()=>{if(sgN)saga(2);const rw=recOf(w.n);say(cn,`${pt(SEASON)(w,`${rw[0]+1}-${rw[1]}`)} ${pt(BYE)()}`)}};
   const POST=ORDER([
     [35,[["cb"],["up"],["story"],["stats",1],["verdict"],["fl"],["stip"],["win"],["lose"],["season"]]],
     [25,[["up"],["win"],["lose"],["story"],["cb"],["verdict"],["stats",.4],["fl"],["stip"],["season"]]],
-    [20,[["up"],["story"],["fl"],["stip"],["win"],["lose",.5],["season"]]],
+    [20,[["up"],["story"],["fl"],["verdict"],["stip"],["win"],["lose",.5],["season"]]],
     [20,[["verdict"],["up"],["story"],["cb"],["stats",.6],["fl"],["stip"],["lose"],["win"],["season"]]]]);
   for(const [k,x] of POST)PO[k](x);
   const when=!S.cards&&f!=="FORFEIT"&&f!=="DISQUALIFICATION"||f==="FORFEIT"||f==="DISQUALIFICATION"?` in round ${end.r}`:"";
@@ -4915,7 +5802,7 @@ async function aiAsk(system,user,ms){const ac=new AbortController(),tm=setTimeou
         for(const ln of ev.split("\n")){if(!ln.startsWith("data:"))continue;let j;try{j=JSON.parse(ln.slice(5))}catch(e){continue}
           if(j.type==="content_block_delta"&&j.delta&&j.delta.text)full+=j.delta.text;else if(j.type==="error")throw new Error("Claude error")}}}
     return full}finally{clearTimeout(tm)}}
-const AI_TAGS=["THE BOOTH","CROWD","TRASH TALK","MOMENTUM","CALLBACK","IN TROUBLE","COMEBACK","ROUND WRAP","REACTION","MEANWHILE"];
+const AI_TAGS=["ROAST","OFF THE RAILS","THE BOOTH","CROWD","TRASH TALK","MOMENTUM","CALLBACK","IN TROUBLE","COMEBACK","ROUND WRAP","REACTION","MEANWHILE"];
 /* Chaos pool: 5 picked at random per fight so the booth doesn't land on the same unscripted moments every night. */
 const AI_CHAOS=["someone storms the commentary desk","a character from one of their worlds grabs a headset for a round","the booth roasts a heckler in the front row until he sits down","a producer screams in someone's earpiece","the colour commentator answers a phone call live","the ref has a full meltdown","the lights cut out","a fan gets pulled out of the crowd to give a scouting report","the booth turns on each other for real for a moment","a dare or bet between the commentators gets made and paid off","the ring announcer refuses to leave the ring","a sponsor read goes badly wrong live","a fighter's ex turns up cageside","the big screen plays the wrong footage","someone's mum rings the booth","the cutman quits mid-round","a rival promoter gets thrown out of the building","the ring card holder starts scoring the fight","the timekeeper loses the bell","a fighter stops to argue with a sign in the crowd","the colour commentator's old fighting career gets brought up and it's bad","a security guard picks a side","the booth gets a fact wrong and a fan corrects them on air","the live crowd vote goes off the rails","a camera operator gets clipped by a stray shot","the national anthem singer won't stop","the commentators swap seats mid-round","an animal gets loose in the venue","a fighter's entourage gets into it with the other corner","the medic is clearly not a real doctor"];
 const aiChaosPick=()=>{const a=AI_CHAOS.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,5)};
@@ -4927,15 +5814,23 @@ Write the whole broadcast from scratch: opening, booth intro, tale of the tape, 
 THE BAR
 This gets judged like a real broadcast that people clip and share. Flat, safe, generic commentary is a fail. Every line has to earn its spot: a laugh, a picture, a reaction or a story beat. If a line could be said about any two fighters, cut it and write one that could only be said about these two.
 
-PLAN THE NIGHT FIRST (quickly, in your head, a few seconds at most, then start writing straight away: the broadcast is live and people are waiting)
+PLAN ON THE PAGE (no long think first: the show is live and people are waiting. Start typing VENUE| straight away and let the BITS and CHAOS lines be your plan)
 - Pick 3 running bits for this fight, built from these two characters and this booth: a feud between the commentators, a fighter's obsession, a recurring guest from one of their worlds, the colour commentator's doomed pick, a ref problem. Set each one up early, escalate it in the middle and pay it off at the finish or in the interviews.
 - Decide the shape: who's the story, where the turn is, what the last line of the night is. Write the ending first, then build toward it.
 
 LIVE AND UNHINGED (Kill Tony energy)
 - This show feels like anything could happen and nobody is fully in control. Every fight gets at least 3 unscripted moments nobody saw coming, and no two fights get the same kind. Tonight's menu to pick from or riff off (invent your own if you've got better): ${chaos.join("; ")}.
 - Interrupt yourselves. A call gets cut off mid-sentence by something mad, then snaps straight back to the fight. Let a bit go one beat too long, then kill it.
-- The roasts are savage. The booth roasts both fighters, the ref, the venue, the crowd and each other, the way a room full of comics would. Nobody is safe, especially the colour commentator.
-- Go hard: brutal, specific, cartoon-violent and properly mean. Commit to the bit. Never soften a joke, never explain it, never apologise for it.
+- One runaway storyline has nothing to do with the fight and keeps getting worse: planted in round one, alarming by round two, paid off after the result with a turn nobody saw coming. Tag it OFF THE RAILS. At least once a night, say something that makes the viewer rewind to check they heard it right.
+- Commit to the bit. Never soften a joke, never explain it, never apologise for it.
+
+THE ROAST (this is the main event, the fight is the excuse)
+- Run it like a comedy roast with a fight going on in front of it. At least 12 proper burns: 4 or more on each fighter, the rest on the ref, the venue, a heckler and each other. Tag the best 6 ROAST.
+- A burn is built from a true, embarrassing fact of that character's canon: the dumb plan, the plot hole, the ex, the job, the outfit, the thing fans pretend not to notice. Say the fact flat, then turn it. The last word is the punch, so stop there.
+- Go after choices, failures and ego, not just looks. "He's ugly" is nothing. "He built the same weapon twice with the same hole in it" is a burn.
+- Stack them: burn, a smaller nastier tag on the same burn, then straight back to the punch being thrown. Two fighters' worlds in one insult beats one.
+- Mix the shapes: a fake compliment, a job reference, a eulogy, a question nobody wants answered, a cold four-word line. No more than two "that's not a X, that's a Y" all night.
+- The fighters hear it and bite back. The losing one gets it worst. The commentators take each other apart, and at least one burn lands so hard the other goes quiet.
 
 TONIGHT'S VENUE AND REF ARE YOURS
 - Invent a fresh venue and referee for this fight, picked to suit the matchup and make it funnier: somewhere from one of their worlds, a cursed or ridiculous real-feeling place, a backyard, a ship, a funeral home, anything with a story. The ref is a character with a name, a look and a problem.
@@ -5032,7 +5927,7 @@ Booth: ${p.cn} on play-by-play${CALLV[p.cn]?" ("+CALLV[p.cn]+")":""}. ${p.kn} on
 Odds: ${a.n} ${p.odds[0]}, ${b.n} ${p.odds[1]}. Season records: ${a.n} ${p.rec[0].join("-")}, ${b.n} ${p.rec[1].join("-")}.${tape?" Tale of the tape: "+tape:""}
 Chaos setting: ${["Normal","Wild (weird stuff happens)","Deathmatch (anything goes, finishers can be fatal in cartoon fashion)"][CH]||"Normal"}.
 ${p.label?"Event: "+p.label+".\n":""}${p.grudge?"There is a grudge between these two.\n":""}${p.rematch?"This is a rematch.\n":""}Result (fixed): ${R.w.n} beats ${R.l.n} by ${R.f.toLowerCase()}${R.when}.${R.cards?" Scorecards: "+R.cards.join(", ")+".":""}${R.upset?" It's an upset.":""}${p.lt?` Punches landed: ${a.n} ${p.lt[0][0]} of ${p.lt[0][1]}, ${b.n} ${p.lt[1][0]} of ${p.lt[1][1]}.`:""}${p.next?` Next up for the winner could be ${p.next}.`:""}
-
+${[a,b].map(burnOf).some(Boolean)?`House burns already used on this show. Beat them, take a different angle, never repeat them:\n${[a,b].map(f=>burnOf(f)&&`- ${burnOf(f)}`).filter(Boolean).join("\n")}\n`:""}
 ${aiMemTxt()}EVENTS, IN ORDER
 ${ev.join("\n")}
 
@@ -5112,7 +6007,7 @@ async function aiPlay(AI,R,a,b,show){
   /* posts and videos: swap in Claude's calls, drop booth lines that never aired, add Claude's best extras */
   const P0=R.post;if(P0&&AI.got){const s2=t=>sw.get(t)||t,aired=new Set([...done].map(i=>E[i].t));
     for(const pr of P0.rounds||[]){pr.lines=pr.lines.map(l=>Object.assign(l,{t:s2(l.t)})).filter(l=>aired.has(l.t)||sw.has(l.t));
-      for(const f of free)if(f.r===pr.r&&f.e.who!==P0.cn&&f.e.t.length<160)pr.lines.push({t:f.e.t,s:(f.e.tag?9:6)+Math.random()*3,tag:f.e.tag||(f.e.who===P0.kn?"THE BOOTH":f.e.who==="Crowd"?"CROWD":f.e.who===a.n||f.e.who===b.n?"TRASH TALK":"MEANWHILE"),i:pr.lines.length,who:f.e.who,hp:f.hp})}
+      for(const f of free)if(f.r===pr.r&&f.e.who!==P0.cn&&f.e.t.length<190)pr.lines.push({t:f.e.t,s:(f.e.tag==="ROAST"?30:f.e.tag?9:6)+Math.random()*3,tag:f.e.tag||(f.e.who===P0.kn?"THE BOOTH":f.e.who==="Crowd"?"CROWD":f.e.who===a.n||f.e.who===b.n?"TRASH TALK":"MEANWHILE"),i:pr.lines.length,who:f.e.who,hp:f.hp})}
     P0.fin=s2(P0.fin);P0.loseT=s2(P0.loseT);P0.story=s2(P0.story);P0.ai=1}
 }
 async function fight(pair,label){
@@ -5416,27 +6311,34 @@ function buildTag(A,B){
   const said=new Set();let curHP=[100,100],short=false;const canShort=new Set(P.map(f=>f.sn||f.n)).size===4;
   const shorten=t=>{if(!short||!canShort)return t;for(const f of P)if(f.sn&&f.sn!==f.n){if(/s$/i.test(f.n))t=t.split(f.n+"'").join(ps({n:f.sn}));t=t.split(f.n).join(f.sn)}return t};
   const avg=h=>[Math.round((h[0]+h[1])/2),Math.round((h[2]+h[3])/2)];
-  const say=(who,t,o)=>{LN++;if(t)t=spice(t).replace(/([^.])\.\.(?=[\s"]|$)/g,"$1.");if(o&&o.cls==="rd")short=true;t=artFix(proFix(plFix(t,TT.concat(P)),P));const c=artFix(cap(who==="Ring announcer"?t:shorten(t)));if(c.length>25&&said.has(c))return "";said.add(c);const e=Object.assign({who,t:c},o||{});if(e.h4){e.hp=avg(e.h4);curHP=e.hp.slice()}E.push(e);return c};
+  const say=(who,t,o)=>{LN++;if(t)t=spice(t).replace(/([^.])\.\.(?=[\s"]|$)/g,"$1.");if(o&&o.cls==="rd")short=true;const rw=o&&o.raw;t=artFix(rw?rw>1?t:plFix(t,TT.concat(P)):proFix(plFix(t,TT.concat(P)),P));const c=artFix(cap(who==="Ring announcer"?t:shorten(t)));if(c.length>25&&said.has(c))return "";said.add(c);const e=Object.assign({who,t:c},o||{});if(e.h4){e.hp=avg(e.h4);curHP=e.hp.slice()}E.push(e);return c};
   const PR=[];let pr=null;const hl=(t,sc,tag)=>{if(pr&&t){const e=E[E.length-1];if(e&&e.t===t&&tag!=="EXCHANGE")e.tag=tag;pr.lines.push({t,s:sc+Math.random()*3,tag,i:pr.lines.length,who:e&&e.t===t?e.who:"",hp:curHP.slice()})}};
   const S=simTag(A,B),F=S.F,mateOf=f=>P[P.indexOf(f)^1],sideOf=f=>P.indexOf(f)<2?0:1;
   const pa=probA(TA,TB),fav=pa>=.5?TA:TB,dog=fav===TA?TB:TA;
   const kpick=chance(.72)?fav:dog,kpc=Math.round((kpick===TA?pa:1-pa)*100);
   const flag=chance(.5)?rnd((kpick===TA?TB:TA).mem):null;
+  /* the roast: one bespoke burn per fighter, one per round, plus a heckler and a go at the ref */
+  const burnt=new Set();let roastR=0,heck=0,refb=0;
+  const roast=f=>{const t=burnOf(f);if(!t||burnt.has(f))return false;burnt.add(f);say(cn,pt(CUE)(kn,f),{raw:1});hl(say(kn,t,{raw:2}),34,"ROAST");if(chance(.55))say(cn,pt(AFTER),{raw:1});return true};
+  const sg=pt(SAGA)(P[0],P[2]||P[1],cn.split(" ")[0],kn,ref);let sgN=0,shk=0;
+  const saga=n=>{const st0=sg[n];if(!st0)return;sgN=n+1;st0.forEach(([w,t],i)=>hl(say(w==="c"?cn:w==="k"?kn:w,t,{raw:1}),i===st0.length-1?11:4,"OFF THE RAILS"))};
+  const shock=(x,y)=>{shk++;hl(say(chance(.6)?kn:cn,pt(SHOCK)(x,y),{raw:1}),19,"OFF THE RAILS")};
+  const heckle=(x,y)=>{heck=1;const q=pt(HECK)(x,y);hl(say("Crowd",q[0],{raw:1}),7,"CROWD");hl(say(kn,q[1],{raw:1}),16,"ROAST")};
   let tics=0,bcN=0;const ctx=i=>({l:F[i].l,pct:Math.max(31,Math.min(78,Math.round(F[i].l/Math.max(1,F[i].t)*100)))});
-  const tic=(x,y,i,p)=>{if(tics<(AD?9:6)&&chance(AD?Math.min(1,p*1.5):p)){if(bcN<2&&chance(.35)){const q=pt(BACKCHAT)(kn,x,y);tics++;bcN++;say(cn,q[0]);hl(say(kn,q[1]),9,"THE BOOTH");return}let pool=chance(AD?.15:.5)?DRY:KT(K);if(pool.every(f=>used.has(f)))pool=pool===DRY?KT(K):DRY;if(pool.every(f=>used.has(f)))return;tics++;hl(say(kn,pool===DRY?pt(DRY)(x,y):pt(pool)(x,y,ctx(i))),9,"THE BOOTH")}};
+  const tic=(x,y,i,p)=>{if(tics<(AD?9:6)&&chance(AD?Math.min(1,p*1.5):p)){if(bcN<2&&chance(.35)){const sp=chance(.6),q=sp?pt(SPAT)(cn.split(' ')[0],kn):pt(BACKCHAT)(kn,x,y);tics++;bcN++;say(cn,q[0],{raw:1});hl(say(kn,q[1],{raw:1}),sp?12:9,"THE BOOTH");return}let pool=chance(AD?.15:.5)?DRY:KT(K);if(pool.every(f=>used.has(f)))pool=pool===DRY?KT(K):DRY;if(pool.every(f=>used.has(f)))return;tics++;hl(say(kn,pool===DRY?pt(DRY)(x,y):pt(pool)(x,y,ctx(i))),9,"THE BOOTH")}};
   const sum=T=>T.mem[0].p+T.mem[1].p,rsum=T=>T.mem.reduce((s,f)=>{const r=recOf(f.n);return[s[0]+r[0],s[1]+r[1]]},[0,0]);
   const ttale=()=>{const d=sum(TA)-sum(TB),f=d>0?TA:TB,o=f===TA?TB:TA;return Math.abs(d)<=10?`Dead even on paper. Pure coin flip.`:Math.abs(d)>=50?`${f.n} have a massive edge. Someone check on ${o.n}.`:`${f.n} have the edge on paper. Fights aren't won on paper.`};
 
   const PRE=[];
   const TB_={
     intro:()=>{const t=say(RA,pt(TINTRO)(TA,TB,g));if(t)PRE.push({who:RA,t})},
-    booth:()=>say(cn,pt(BOOTH)(C,K)),
+    booth:()=>{say(cn,pt(BOOTH)(C,K));if(chance(.4))say(kn,pt(VENB)(ven),{raw:1})},
     stip:()=>{if(stip)say(RA,"Tonight's special rule: "+stip.pre)},
     tape:()=>say("Tale of the tape",`${TA.n}: combined power ${sum(TA)}. ${TB.n}: combined power ${sum(TB)}. `+ttale()),
     partner:()=>{const T0=chance(.5)?A:B;say(kn,pt(PARTNER)(T0[0],T0[1]))},
     grudge:()=>{let gr=0;for(const a of A)for(const b of B)if(!gr&&isRival(a,b)){gr=1;say(cn,pt(TGRUDGE)(a,b))}},
     walk:()=>{say("Walkout",`${B[0].n} ${B[0].e}. Then ${B[1].n} ${B[1].e}. `+pt(BOO));say("Walkout",`${A[0].n} ${A[0].e}. Then ${A[1].n} ${A[1].e}. `+pt(CHEER))},
-    pick:()=>say(kn,K.pick(kpick,kpick===TA?TB:TA,kpc)),
+    pick:()=>{if(chance(.6))say(kn,pt(RPRE)(rnd(A),rnd(B)),{raw:1});say(kn,K.pick(kpick,kpick===TA?TB:TA,kpc))},
     counter:()=>{if(chance(.65))say(cn,pt(CPICK)(kpick===TA?TB:TA,kpick))},
     flag:p=>{if(flag&&chance(p==null?1:p))say(kn,pt(FLAG)(flag))},
     quotes:()=>{for(const f of [rnd(B),rnd(A)]){const q=f.act?say(f.n,`${f.n} ${f.act}.`):say(f.n,`"${f.q}"`);if(q)PRE.push({who:f.n,t:q})}},
@@ -5497,10 +6399,14 @@ function buildTag(A,B){
         const q=!quirk&&ref.cnt&&ref.cnt(y,ex.kd);if(q)quirk=1;
         if(q)hl(say("Ref",q),16,"THE REF");
         else{const cnt=["One","two","three","four","five","six","seven","eight","nine"].slice(0,ex.kd).join(", ")+"...";say("Ref",pt(COUNTF)(ref,x,cnt));hl(say(cn,pt(UP)(y,ex.kd)),10,"BACK UP")}
-        if(chance(.85)&&tics<(AD?9:6)){tics++;hl(say(kn,chance(AD?.1:.35)?pt(DRY)(x,y):pt(K.kd)(x,y)),12,"THE BOOTH")}
+        if(chance(.9)){tics++;chance(.6)?hl(say(kn,pt(KDBURN)(x,y),{raw:1}),24,"ROAST"):hl(say(kn,pt(K.kd)(x,y)),12,"THE BOOTH")}if(!refb&&chance(.35)){refb=1;hl(say(kn,pt(REFB)(ref,y),{raw:1}),9,"ROAST")}
       }else if(ex.d>=13){if(chance(.6))hl(say(cn,pt(HYPE)(x,y)+" "+impact(x,y)),9,"BIG SHOT");tic(x,y,ex.ai,.35)}
       if(last)return;
       if(streak===3&&!ex.kd)hl(say(cn,pt(TMOMO)(TT[ex.as],TT[1-ex.as],x,y)),10,"MOMENTUM");
+      if(i>=1&&!ex.kd&&roastR!==rd.r){roastR=rd.r;if(roast(burnt.has(y)?x:y))asked=1}
+      else if(i>=2&&!ex.kd&&sgN===rd.r-1&&sgN<2)saga(rd.r-1);
+      else if(!heck&&!ex.kd&&chance(.16))heckle(x,y);
+      else if(shk<2&&!ex.kd&&chance(.14))shock(x,y);
       if(i>=1&&!asked&&tics<6&&chance(.5)){asked=1;tics++;const yp=mateOf(y),tq=!outNow.has(yp)&&ex.hp[ex.di]<70&&chance(.6);
         say(cn,tq?pt(TASK)(kn,x,y,yp):pt(ASK)(kn,x,y));hl(say(kn,tq?pt(TANS)(x,y,yp):chance(AD?.2:.6)?pt(DRY)(x,y):pt(KT(K))(x,y,ctx(ex.ai))),9,"THE BOOTH")}
       const my=mateOf(y),solo=[0,1].find(s=>P.filter((f,j)=>(j<2?0:1)===s&&!outNow.has(f)).length===1);
@@ -5546,17 +6452,17 @@ function buildTag(A,B){
     up:()=>{if(upset)say("Shock",pt(TUPSET)(W,L))},
     story:()=>{storyT=story==="solo"?say(cn,pt(TSTORY.solo)(star)):story?say(cn,pt(TSTORY[story])(W,L)):""},
     stats:p=>{if(chance(p))say("Stats",chance(.5)?`${W.n} landed ${sw[0]} of ${sw[1]} shots between them. ${L.n} landed ${sl[0]} of ${sl[1]}.`:pt(STATS)(W,L,sw,sl))},
-    verdict:()=>{say(kn,kpick===W?K.right(kpick):K.wrong(kpick));if(flag&&!flagHit&&L.mem.includes(flag)&&chance(.6))say(kn,pt(NEVER)(flag))},
+    verdict:()=>{say(kn,kpick===W?K.right(kpick):K.wrong(kpick));if(!roast(lo))roast(star);if(chance(.8))say(kn,pt(S.cards?WINB:EUL)(star,lo),{raw:1});if(flag&&!flagHit&&L.mem.includes(flag)&&chance(.6))say(kn,pt(NEVER)(flag))},
     fl:()=>{if(FL[star.n])say(cn,fill(FL[star.n][3],lo))},
     stip:()=>{if(stip)say(RA,stip.post(star,lo))},
     win:()=>{say("Interview",star.act?`${star.n} gets handed the mic. Stares at it. Hands it to ${mate.n}. That's the interview.`:`${star.n}: ${qv}`);
       if(mate.act)say("Interview",`${mate.n} ${mate.act}. Big night for the team.`);else say("Interview",pt(F[P.indexOf(mate)].out?TWINQOUT:TWINQ)(mate,star))},
     lose:p=>{if(chance(p==null?1:p))loseT=say("Interview",lo.act?pt(LEAVEACT)(lo):pt(LOSEQ)(lo))},
-    bye:()=>say(cn,`${pt([`A tag team win for ${W.n}.`,`${W.n} get it done together.`,`Teamwork wins it for ${W.n}.`,`Two names, one result: ${W.n}.`])} ${pt(BYE)()}`)};
+    bye:()=>{if(sgN)saga(2);say(cn,`${pt([`A tag team win for ${W.n}.`,`${W.n} get it done together.`,`Teamwork wins it for ${W.n}.`,`Two names, one result: ${W.n}.`])} ${pt(BYE)()}`)}};
   const TPOST=ORDER([
     [35,[["cb"],["up"],["story"],["stats",.7],["verdict"],["fl"],["stip"],["win"],["lose"],["bye"]]],
     [25,[["up"],["win"],["lose"],["story"],["cb"],["verdict"],["stats",.4],["fl"],["stip"],["bye"]]],
-    [20,[["up"],["story"],["fl"],["stip"],["win"],["lose",.5],["bye"]]],
+    [20,[["up"],["story"],["fl"],["verdict"],["stip"],["win"],["lose",.5],["bye"]]],
     [20,[["verdict"],["up"],["story"],["cb"],["stats",.6],["fl"],["stip"],["lose"],["win"],["bye"]]]]);
   for(const [k,x] of TPOST)TP[k](x);
   const when=!S.cards?` in round ${end.r}`:"";
