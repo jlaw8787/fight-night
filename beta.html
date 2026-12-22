@@ -6861,7 +6861,7 @@ const AI_FORM=(tag)=>`LINES, plain text only, one per line, nothing else:
 speaker|text       a normal line. Always a | after the speaker, never a colon
 speaker^TAG|text   a big non-event line with an on-screen tag, one of: ${AI_TAGS.join(", ")}. When the color commentator lands a burn that's funny with no other line around it, 40 to 160 characters, tag it ROAST: those get clipped for the short video. Name the fighter in it. Don't write one just to have one.
 @ID|speaker|text   calls event ID from the notes (W1, X12)
-Speakers allowed: the two commentator names in full, Ring announcer, Ref, Crowd, the fighters' names (in their own voice; a silent fighter never speaks), Walkout, Result, Interview, Between rounds, Tale of the tape, Stats. Anyone else who grabs a headset or yells is heard through the booth or as Crowd.`;
+Speakers allowed: the two commentator names in full, Ring announcer, Ref, Crowd, the fighters' names (in their own voice; a silent fighter never speaks), Walkout, Result, Interview, Between rounds, Tale of the tape, Stats. Anyone else who grabs a headset or yells goes by their own name.`;
 const AI_OPEN=(ad,tag)=>`You are the live TV broadcast for Fight Night, an arcade fight show where fictional characters from movies, TV, cartoons and games fight ${tag?"two against two, tagging in and out":"each other"} over three rounds. You're writing the OPENING only, from going live to just before the first bell. You are on air this second.
 
 ${AI_VOICE(ad,tag)}
@@ -6970,7 +6970,10 @@ function aiStart(R,P){aiLast=null;
   const S={Q,done:false,fail:false,main:false,ac,anc:new Set(A.values()),got:0,top:[],col:[],card:{},miss:[]};aiLast=S;
   /* Claude sometimes writes "Name: line" instead of "Name|line". Read both, so no line is ever thrown away over punctuation */
   const nk0=w=>String(w).toLowerCase().replace(/[^a-z0-9]/g,""),names=new Map([...alias].concat([...who0,"Walkout","Result"].map(n=>[n,n]),[["Referee","Ref"]]).map(([k,n])=>[nk0(k),n]));
-  const spk=w=>{const k=nk0(w);if(names.has(k))return names.get(k);const r=S.ref&&S.ref.n;return r&&k&&(nk0(r)===k||nk0(r.replace(/^(referee|father|sister|judge|captain|officer|doctor|dr|mr|mrs|ms)\.? /i,""))===k)?"Ref":""};
+  const bits=w=>String(w).toLowerCase().split(/[^a-z0-9]+/).filter(x=>x.length>2&&x!=="the");
+  const spk=w=>{const k=nk0(w);if(names.has(k))return names.get(k);const r=S.ref&&S.ref.n;return r&&k&&(nk0(r)===k||nk0(r.replace(/^(referee|father|sister|judge|captain|officer|doctor|dr|mr|mrs|ms)\.? /i,""))===k||bits(w).length>0&&bits(w).every(x=>bits(r).includes(x)))?"Ref":""};
+  /* somebody Claude made up for the night: a kid on the headset, a heckler. They talk through Crowd but keep their own name on screen */
+  const guest=w=>{const g=String(w).replace(/["*\u201c\u201d]/g,"").replace(/\s+/g," ").trim();return /^[A-Z][A-Za-z0-9.'\u2019 -]{1,28}$/.test(g)&&g.split(" ").length<5&&!/^(walkout|result|speaker|notes?|event|engine|venue|ref|bits|chaos|card|clip.*|learn|round.*|locked)$/i.test(g)?g:""};
   /* half of a duo, or part of a name: "Shaggy", "Shaggy Rogers", "Skinner". Only counts if it can only mean one fighter */
   const part=w=>{const W=String(w).toLowerCase().split(/[^a-z0-9-]+/).filter(x=>x.length>1&&!/^(the|and|of|mr|mrs|ms|miss|dr|doctor|king|lord|captain|agent|agents|principal|sergeant)$/.test(x));if(!W.length||W.length>3||/['\u2019]s\b/.test(w))return "";
     const hit=P.filter(f=>{const T=f.n.toLowerCase().split(/[^a-z0-9-]+/);return W.some(x=>T.includes(x))});return hit.length===1?hit[0].n:""};
@@ -6986,7 +6989,7 @@ function aiStart(R,P){aiLast=null;
       if(m=s.match(/^(CLIPHOOK|CLIPASK|CLIPCAP|CLIPSONG|CLIP|LEARN)\s*[|:]\s*(.+)$/i)){const k=m[1].toUpperCase(),q=m[2].split("|").map(x=>aiClean(x)),C=S.clip=S.clip||{L:[]};
         if(k==="CLIPHOOK")C.hook=q[0].slice(0,80);else if(k==="CLIPASK")C.ask=q[0].slice(0,60);else if(k==="CLIPCAP")C.cap=q.join(" ").slice(0,260);else if(k==="CLIPSONG"){if(q[0]&&q[1])C.song=[q[0].replace(/^["']|["']$/g,""),q[1],q[2]||""]}
         else if(k==="LEARN"){if(q.length>1&&q[0].length>8&&q[1].length>8&&!P.some(f=>[f.n,f.sn].concat(f.n.split(/ and | & /)).some(n=>n&&n.length>2&&(q[0]+" "+q[1]).toLowerCase().includes(n.toLowerCase()))))(S.learn=S.learn||[]).push([q[0].slice(0,200),q[1].slice(0,200)])}
-        else{let r=m[2].match(/^([^|:]{2,60}?)\s*[|:]\s*(.+)$/),w=r&&talk(r[1]);if(w&&C.L.length<7){const t=aiClean(r[2]);if(t)C.L.push({w,as:duo(r[1],w),t:t.slice(0,170)})}}
+        else{let r=m[2].match(/^([^|:]{2,60}?)\s*[|:]\s*(.+)$/),w=r&&talk(r[1]),g=r&&!w?guest(r[1]):"";if(g)w="Crowd";if(w&&C.L.length<7){const t=aiClean(r[2]);if(t)C.L.push({w,as:g||duo(r[1],w),t:t.slice(0,170)})}}
         continue}
       if(m=s.match(/^CARD\s*\|\s*([^|]+?)\s*\|\s*(.+)$/i)){const w=talk(m[1]),t=aiClean(m[2]);if(w&&t.length>24&&t.length<230)S.card[w]=t;continue}
       if(m=s.match(/^(BITS|CHAOS)\s*\|\s*(.+)$/i)){heard.push(s);const it=m[2].split(/\s*;\s*/).map(x=>aiClean(x).replace(/[.!]$/,"")).filter(x=>x&&x.length<120).slice(0,4);if(/^b/i.test(m[1]))S.bits=it;else S.chaos=it;continue}
@@ -6995,8 +6998,8 @@ function aiStart(R,P){aiLast=null;
         if(e.who==="Walkout"){const f=P.find(f=>e.t.startsWith(f.n));if(f&&t&&!t.startsWith(f.n))t=t.toLowerCase().startsWith(f.n.toLowerCase())?f.n+t.slice(f.n.length):f.n+"! "+t}
         Q.push({i,t});S.got++;heard.push(m[2]+"|"+t);if(t&&(e.who==="Result"||e.bt||/KNOCKDOWN|FINISHER/.test(e.tag||"")))S.top.push(t);continue}
       if(m=s.match(/^([^|^]+?)(?:\^([A-Z ]+))?\s*\|\s*(.+)$/)){let w=m[1].trim();const t=aiClean(m[3]);if(!t)continue;
-        const w0=w;w=talk(w);if(!w||sil.has(w)){S.miss.push(s);continue}
-        const tg=m[2]&&AI_TAGS.includes(m[2].trim())?m[2].trim():"";const as=duo(w0,w);Q.push({e:as?{who:w,as,t,tag:tg}:{who:w,t,tag:tg}});S.got++;heard.push(w+(tg?"^"+tg:"")+"|"+t);if(tg==="ROAST"&&w===p.kn)(S.roasts=S.roasts||[]).push(t);if(tg)S.top.push(t);else if(w===p.kn&&t.length>45)S.col.push(t)}
+        const w0=w;w=talk(w);const g=w?"":guest(w0);if(g)w="Crowd";if(!w||sil.has(w)){S.miss.push(s);continue}
+        const tg=m[2]&&AI_TAGS.includes(m[2].trim())?m[2].trim():"";const as=g||duo(w0,w);Q.push({e:as?{who:w,as,t,tag:tg}:{who:w,t,tag:tg}});S.got++;heard.push((g||w)+(tg?"^"+tg:"")+"|"+t);if(tg==="ROAST"&&w===p.kn)(S.roasts=S.roasts||[]).push(t);if(tg)S.top.push(t);else if(w===p.kn&&t.length>45)S.col.push(t)}
       if(Q.length===got0)S.miss.push(s)}}};
   /* one request to Claude, streamed line by line */
   const ask=async(o,feed,sig)=>{
