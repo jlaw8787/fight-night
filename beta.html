@@ -6802,7 +6802,7 @@ DON'T
 - Australian spelling. Never use em dashes or en dashes. Use commas, full stops, or "..." when someone gets cut off.`;
 const AI_FORM=(tag)=>`LINES, plain text only, one per line, nothing else:
 speaker|text       a normal line
-speaker^TAG|text   a big non-event line with an on-screen tag, one of: ${AI_TAGS.join(", ")}
+speaker^TAG|text   a big non-event line with an on-screen tag, one of: ${AI_TAGS.join(", ")}. Tag ROAST on the colour commentator's best burns, two or three a round, 40 to 160 characters each and funny with no other line around them: those get clipped for the short video.
 @ID|speaker|text   calls event ID from the notes (W1, X12)
 Speakers allowed: the two commentator names in full, Ring announcer, Ref, Crowd, the fighters' names (in their own voice; a silent fighter never speaks), Walkout, Result, Interview, Between rounds, Tale of the tape, Stats. Anyone else who grabs a headset or yells is heard through the booth or as Crowd.`;
 const AI_OPEN=(ad,tag)=>`You are the live TV broadcast for Fight Night, an arcade fight show where fictional characters from movies, TV, cartoons and games fight ${tag?"two against two, tagging in and out":"each other"} over three rounds. You're writing the OPENING only, from going live to just before the first bell. You are on air this second.
@@ -6839,7 +6839,7 @@ ${open?`THE OPENING
 - Your first four lines must be exactly: VENUE|name|one line, then REF|name|one line, then BITS|2 small planted things, split by ; then CHAOS|2 things that go wrong, split by ;. Then the welcome, walkouts, trash talk, the pick. Don't stop to plan, start typing.
 
 `:`START
-- The opening has already gone to air and is in the notes. Carry on from it: same mood, same argument, same planted things. Don't repeat any of it. Before the bell, load up: 8 lines of AMMO|fighter's name|burn, shared evenly between the fighters. These never go to air. Each one is a finished joke about something true and shameful in that character's own story, worse than anything in the opening. Then #R1 on its own line, then the first thing said after the bell. Fire the best ammo at the moments it hurts most, sharpened to fit, and bin anything that's only mean and not funny. Don't stop to plan, start typing.
+- The opening has already gone to air and is in the notes. Carry on from it: same mood, same argument, same planted things. Don't repeat any of it. Before the bell, load up. First, one line per fighter of CARD|fighter's name|burn: this fills the screen at the start of the short video, so it's the most savage, quotable thing you write all night. Two or three short sentences, 60 to 170 characters, set-up first and the killer line last, makes sense to someone who's seen nothing else, and never used again in the fight. Then 8 lines of AMMO|fighter's name|burn, shared evenly between the fighters. The AMMO lines never go to air as written. Each one is a finished joke about something true and shameful in that character's own story, worse than anything in the opening. Then #R1 on its own line, then the first thing said after the bell. Fire the best ammo at the moments it hurts most, sharpened to fit, and bin anything that's only mean and not funny. Don't stop to plan, start typing.
 
 `}${AI_FORM(tag)}
 #R1, #R2, #R3       on its own line when that round starts
@@ -6899,10 +6899,11 @@ function aiStart(R,P){
   if(!art&&!aiPass()){aiNote("AI booth needs your passcode. Local booth tonight.");return null}
   const J=aiScript(R,P),A=J.A,p=R.post,ac=new AbortController(),Q=[];
   const who0=new Set([p.cn,p.kn,"Ring announcer","Ref","Crowd","Interview","Between rounds","Tale of the tape","Stats"].concat(P.map(f=>f.n))),sil=new Set(P.filter(f=>f.act).map(f=>f.n)),alias=new Map([[p.cn.split(" ")[0],p.cn],[p.kn.split(" ")[0],p.kn],[nk(p.kn),p.kn]].concat(P.map(f=>[f.sn||f.n,f.n])));
-  const S={Q,done:false,fail:false,main:false,ac,anc:new Set(A.values()),got:0,top:[],col:[]};
+  const S={Q,done:false,fail:false,main:false,ac,anc:new Set(A.values()),got:0,top:[],col:[],card:{}};
   const feeder=(stage,heard)=>{let seen=0;return(full,fin)=>{if(/^Thinking/.test(full)&&!full.includes("|"))return;const L=full.split("\n"),n=fin?L.length:L.length-1;
     for(;seen<n;seen++){const s=L[seen].trim();if(!s)continue;let m;
       if(m=s.match(/^#\s*R\s*([123])/i)){if(stage!=="open")Q.push({rd:+m[1]});continue}
+      if(m=s.match(/^CARD\s*\|\s*([^|]+?)\s*\|\s*(.+)$/i)){const w=who0.has(m[1])?m[1]:alias.get(m[1]),t=aiClean(m[2]);if(w&&t.length>24&&t.length<230)S.card[w]=t;continue}
       if(m=s.match(/^(BITS|CHAOS)\s*\|\s*(.+)$/i)){heard.push(s);const it=m[2].split(/\s*;\s*/).map(x=>aiClean(x).replace(/[.!]$/,"")).filter(x=>x&&x.length<120).slice(0,4);if(/^b/i.test(m[1]))S.bits=it;else S.chaos=it;continue}
       if(m=s.match(/^(VENUE|REF)\s*\|\s*([^|]{2,60}?)\s*\|\s*(.*)$/i)){heard.push(s);const nm=aiClean(m[2]).replace(/[.!]$/,"");if(nm){if(/^v/i.test(m[1]))S.ven={n:nm,d:aiClean(m[3])};else S.ref={n:nm,d:aiClean(m[3])}}continue}
       if(m=s.match(/^@\s*([WX]\d+)\s*\|\s*([^|]+?)\s*\|\s*(.+)$/)){const id=m[1].toUpperCase(),i=A.get(id);if(i==null||stage==="open"&&id[0]!=="W")continue;const e=R.E[i];let t=aiClean(m[3]);
@@ -6973,7 +6974,7 @@ async function aiPlay(AI,R,P,show){
   const P0=R.post;if(P0&&AI.got){const s2=t=>sw.get(t)||t,aired=new Set([...done].map(i=>E[i].t));
     for(const pr of P0.rounds||[]){pr.lines=pr.lines.map(l=>Object.assign(l,{t:s2(l.t)})).filter(l=>aired.has(l.t)||sw.has(l.t));
       for(const f of free)if(f.r===pr.r&&f.e.who!==P0.cn&&f.e.t.length<190)pr.lines.push({t:f.e.t,s:(f.e.tag==="ROAST"?30:f.e.tag?9:6)+Math.random()*3,tag:f.e.tag||(f.e.who===P0.kn?"THE BOOTH":f.e.who==="Crowd"?"CROWD":P.some(z=>z.n===f.e.who)?"TRASH TALK":"MEANWHILE"),i:pr.lines.length,who:f.e.who,hp:f.hp})}
-    P0.fin=s2(P0.fin);P0.loseT=s2(P0.loseT);P0.story=s2(P0.story);P0.ai=1}
+    P0.fin=s2(P0.fin);P0.loseT=s2(P0.loseT);P0.story=s2(P0.story);P0.ai=1;P0.rc=AI.card}
 }
 async function fight(pair,label){
   if(fighting){skip=true;return}
@@ -9530,7 +9531,8 @@ function bcFace(c,p,lt,dur){const W=VW,P=[p.a,p.b],k=ease(lt/.5),sp=[.76+(1-k)*.
   if((p.grudge||p.rematch)&&lt>.4){c.globalAlpha=Math.min(1,(lt-.4)/.2);pill(c,p.grudge?"GRUDGE MATCH":"REMATCH",W/2,VH-250,36,PC.vil,"#fff");c.globalAlpha=1}}
 /* ROAST CARD: the quick video opens on a burn for each corner. Set-up reads first, the punchline slams in */
 const RCARD=4.1,RFACE=1.7;
-function roastOf(f){for(const m of shuffle((f.mem||[f]).slice())){const t=burnOf(m);if(!t)continue;
+function roastOf(f,rc){/* the AI booth's own card for this fight comes first, the house burn is the backup */
+  const M=shuffle((f.mem||[f]).slice()),own=M.filter(m=>rc&&rc[m.n]);for(const m of own.length?own:M){const t=rc&&rc[m.n]||burnOf(m);if(!t)continue;
   const S=t.match(/[^.!?]+(?:\.\.\.|[.!?])+["']?\s*/g)||[t];let cut=S.length-1;while(cut>1&&S.slice(cut).join("").trim().length<22)cut--;
   if(S.length<2)return{n:m.n,f:m,a:"",b:t.trim(),t};return{n:m.n,f:m,a:S.slice(0,cut).join("").trim(),b:S.slice(cut).join("").trim(),t}}return null}
 function bcRoast(c,p,i,r,lt,dur){const W=VW,f=[p.a,p.b][i],side=i?"V":"H",hit=1.75,sl=lt-hit;
@@ -9548,7 +9550,7 @@ function bcRoast(c,p,i,r,lt,dur){const W=VW,f=[p.a,p.b][i],side=i?"V":"H",hit=1.
 function bcPlan(p,full){const P=[p.a,p.b];let pl;
   if(full){const fp=fullPlan(p);pl={it:fp.it,fe:fp.fe,IN:F_IN,FIN:F_FIN,WIN:F_WIN,END:F_END}}
   else{/* quick one, about half a minute: roast, roast, face-off, then the big hit and the booth's best comeback each round */
-    const R=[roastOf(p.a),roastOf(p.b)],ok=R[0]&&R[1],IN=ok?RCARD*2+RFACE:3.6,it=[],gone=new Set(R.filter(Boolean).map(r=>r.t));let t=IN,prev=[100,100];
+    const R=[roastOf(p.a,p.rc),roastOf(p.b,p.rc)],ok=R[0]&&R[1],IN=ok?RCARD*2+RFACE:3.6,it=[],gone=new Set(R.filter(Boolean).map(r=>r.t));let t=IN,prev=[100,100];
     const dur=x=>Math.max(1.9,Math.min(4.2,.9+x.length/32)),TALK=new Set(["ROAST","OFF THE RAILS","THE BOOTH","TRASH TALK","CALLED IT"]);
     for(const rd of p.rounds){const L=rd.lines.filter(l=>l.t&&l.t.length<=190&&!gone.has(l.t)).sort((a,b)=>b.s-a.s),h=L.find(l=>!TALK.has(l.tag)),b=L.find(l=>TALK.has(l.tag)&&l.t.length>24&&l.tag!=="OFF THE RAILS")||L.find(l=>l.tag==="OFF THE RAILS");
       it.push({kind:"rd",r:rd.r,t0:t,d:.6,prev,hp:prev});t+=.6;const two=[h,b].filter(Boolean).sort((a,b)=>a.i-b.i);
