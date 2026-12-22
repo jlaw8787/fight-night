@@ -3641,7 +3641,7 @@ Sonny Koufax|Sonny drops the toll arm on @ and asks for exact change.|Sonny thro
 Joe Dirt|Joe drops a box of fireworks down @'s pants and reads the names off the box.|Joe swings a mop like it's a guitar, and the solo goes on for a while.|Joe hits @ with a bowling ball he won't let anybody call a bowling ball.|Joe backs a car with no engine into @ by pushing it. That's dedication.|@ swings and gets a fist full of mullet. It's glued. It isn't coming.|@ charges. Joe says keep on keepin' on, and @ does, straight past him.
 Stanley Hudson|Stanley leans back in the office chair, and it runs over @'s fingers.|Stanley swats @ with the crossword. Nine letters. Unconscious.|Stanley laughs once, for the first time in a year, and @ is so shocked they walk into the elbow.|Stanley rolls downstairs on the stair-lift straight through @'s shins. He never looks up.|@ swings. Stanley's not there. It's 5:01.|@ charges. Stanley says "no", and it works, and nobody knows why.
 Dee Reynolds|Dee slaps @ with both hands at once, like she's putting out a fire.|Dee hits @ with a bar stool and blames Charlie before anybody asks.|Dee kicks @ so high up that people sitting down felt it.|Dee tries out an accent on @, and it's so bad that @ covers their ears, and there's the fist.|@ swings. Dee flaps out of the way. She'd hate that word.|@ charges. Dee shoves Dennis in front, and he's not even in this fight.
-Dewey Cox|Dewey smashes up the ring, and @ just happens to be in it.|Dewey karates @. That's all he's calling it. He karates them.|Dewey tears out a second sink. Where's he getting the sinks?|Dewey hits @ with a duet, and it's all in the wording.|@ swings. Dewey's gone smell-blind and wanders the other way.|@ charges. Dewey swings the machete behind him without looking. That's how it always happens.
+Dewey Cox|Dewey smashes up the ring, and @ just happens to be in it.|Dewey karates @. That's all he's calling it. He karates them.|Dewey tears a sink out of somewhere and swings it at @. There wasn't a sink there before.|Dewey hits @ with a duet, and it's all in the wording.|@ swings. Dewey's gone smell-blind and wanders the other way.|@ charges. Dewey swings the machete behind him without looking. That's how it always happens.
 Chazz Michael Michaels|Chazz goes for the Iron Lotus. It's taken a head off before. @ gets off light with a nose.|Chazz whips @ with a scarf he's been wearing instead of a shirt.|Chazz skates backwards at @ holding eye contact, and that's worse than the kick.|Chazz sets his hands on fire, forgets why and claps @ on both ears.|@ swings. Chazz arches under it like there's music on.|@ charges and hits the ice. Where'd the ice come from? Chazz brings his own.
 Dewey Finn|Dewey stage dives, and this time there's somebody under it, and it's @.|Dewey draws the whole history of rock on a chalkboard and hits @ with the chalkboard.|Dewey swings the guitar by the neck. It was his roommate's.|Dewey does a high kick, and the pants go, and @ gets the pants.|@ swings. Dewey says that's detention.|@ charges. Dewey's asleep on the floor again, and @ goes right over the top.
 Gob Bluth|Gob runs @ over at nine miles an hour and says "come on!" like @ did it.|Gob pulls a scarf out of his sleeve, then another scarf, then a wrench.|Gob shows off the suit. He tells @ what the suit cost. Then he hits @ in it.|Gob does the chicken dance at @, and no chicken's ever done that, and there's the foot.|@ swings. Gob throws down smoke, and we can all see him walking away.|@ charges. Gob's got a puppet out. Nobody wants the puppet out.
@@ -7445,14 +7445,14 @@ const CALLV={"Rex Holloway":"old-school big-fight voice, booming, loves a dramat
 const AIMEM_K="fn_aimem";
 const aiMemGet=()=>{try{const m=JSON.parse(localStorage.getItem(AIMEM_K)||"[]");return Array.isArray(m)?m:[]}catch(e){return []}};
 function aiMemSave(S,P){if(!S||!S.got)return;const top=S.top||[],col=S.col||[];
-  const it={m:P.map(f=>f.n).join(" / "),v:S.ven&&S.ven.n||"",r:S.ref&&S.ref.n||"",bits:(S.bits||[]).slice(0,4),chaos:(S.chaos||[]).slice(0,4),lines:top.slice(0,8).concat(col.slice(0,6)).slice(0,12),t:Date.now()};
+  const it={m:P.map(f=>f.n).join(" / "),v:S.ven&&S.ven.n||"",r:S.ref&&S.ref.n||"",bits:(S.bits||[]).slice(0,4),chaos:(S.chaos||[]).slice(0,4),nm:[...(S.nm||[])].slice(0,6),lines:top.slice(0,8).concat(col.slice(0,6)).slice(0,12),t:Date.now()};
   if(!it.v&&!it.bits.length&&!it.lines.length)return;
   try{localStorage.setItem(AIMEM_K,JSON.stringify([it].concat(aiMemGet()).slice(0,10)))}catch(e){}}
 function aiMemTxt(){const M=aiMemGet();if(!M.length)return "";const u=(k,n)=>[...new Set(M.flatMap(x=>[].concat(x[k]||[])).filter(Boolean))].slice(0,n);
   const L=[...new Set(M.flatMap(x=>(x.lines||[]).slice(0,8)))].map(t=>"- "+String(t).slice(0,150));let lines=[],len=0;for(const l of L){if(len+l.length>5000)break;lines.push(l);len+=l.length}
   const part=(h,a)=>a.length?h+": "+a.join("; ")+"\n":"";
   return `ALREADY USED IN RECENT FIGHTS (the last ${M.length} broadcasts on this show). Never reuse, echo or rework any of it: not the venues, not the refs, not the kind of running bit, not the kind of unscripted moment, not the lines, their jokes or their joke shapes. Tonight has to sound like a different show.
-${part("Venues",u("v",10))}${part("Refs",u("r",10))}${part("Running bits",u("bits",30))}${part("Unscripted moments",u("chaos",30))}${lines.length?"Lines and jokes already done:\n"+lines.join("\n")+"\n":""}
+${part("Venues",u("v",10))}${part("Refs",u("r",10))}${part("Names of made-up people (pick new ones, first names too)",u("nm",30))}${part("Running bits",u("bits",30))}${part("Unscripted moments",u("chaos",30))}${lines.length?"Lines and jokes already done:\n"+lines.join("\n")+"\n":""}
 `}
 /* Claude can't count a whole show, but it can keep a round short. So the line budget is split up and written beside each
    round and the ending, sized by how much happens there. Changes the notes in place, returns the total */
@@ -7502,7 +7502,9 @@ Engine's venue: ${p.ven}. Engine's referee: ${p.ref}. (Yours replace both.)
 Season records: ${sides[0]} ${p.rec[0].join("-")}, ${sides[1]} ${p.rec[1].join("-")}.${tape?" Tale of the tape: "+tape:""}
 Chaos setting, for you only, never explain it on air: ${["Normal","Wild (weird stuff happens)","Deathmatch (anything goes, finishers can be fatal in cartoon fashion)"][CH]||"Normal"}.
 ${p.label&&p.label!=="Tag team"?"Event: "+p.label+".\n":""}${aiGrudge(P)}${p.rematch?"This is a rematch.\n":""}${burns.length?`House burns already used on this show. Beat them, take a different angle, never repeat them:\n${burns.map(b=>"- "+b).join("\n")}\n`:""}
-NAMES: anyone you invent (crowd, crew, family, friends) gets a fresh, unusual name. Never a famous character's name, never Linda, Walt, Dennis or Matilda. If a stranger is going to jump in later, show them to us early, so it pays off instead of coming from nowhere.
+NAMES: anyone you invent (crowd, crew, family, friends) gets a fresh, unusual name. Never a famous character's name, never Linda, Walt, Dennis, Matilda, Thessaly or Brenda. If a stranger is going to jump in later, show them to us early, so it pays off instead of coming from nowhere.
+BIG FACTS: everyone knows one huge thing about each fighter (an age, a body count, a dead relative, a famous scene). Say it out loud once, twice at the very most across the whole show, opening included, and don't sneak it back in with a new number or wording. After that, go after something else from their story.
+FIRST TIMES: never say second, another or again about something viewers haven't seen tonight. If an engine note says it, call it as the first.
 ${aiMemTxt()}`;
   const res=`Result (fixed): ${W.n} beat${tag?"":"s"} ${L.n} by ${R.f.toLowerCase()}${R.when}.${R.cards?" Scorecards: "+R.cards.join(", ")+".":""}${R.upset?" It's an upset.":""}${p.lt?` Punches landed: ${sides[0]} ${p.lt[0][0]} of ${p.lt[0][1]}, ${sides[1]} ${p.lt[1][0]} of ${p.lt[1][1]}.`:""}${p.next?` Next up for the winner could be ${p.next}.`:""}`;
   return {A,tag,
@@ -7526,7 +7528,7 @@ function aiStart(R,P){aiLast=null;
   if(!art&&!aiPass()){aiNote("AI booth needs your passcode. Local booth tonight.");return null}
   const J=aiScript(R,P),A=J.A,p=R.post,ac=new AbortController(),Q=[];
   const who0=new Set([p.cn,p.kn,"Ring announcer","Ref","Crowd","Interview","Between rounds","Tale of the tape","Stats"].concat(P.map(f=>f.n))),sil=new Set(P.filter(f=>f.act).map(f=>f.n)),alias=new Map([[p.cn.split(" ")[0],p.cn],[p.kn.split(" ")[0],p.kn],[nk(p.kn),p.kn]].concat(P.map(f=>[f.sn||f.n,f.n])));
-  const S={Q,done:false,fail:false,main:false,saving:false,ac,anc:new Set(A.values()),got:0,top:[],col:[],card:{},miss:[]};aiLast=S;
+  const S={Q,done:false,fail:false,main:false,saving:false,ac,anc:new Set(A.values()),got:0,top:[],col:[],card:{},miss:[],nm:new Set()};aiLast=S;
   /* Claude sometimes writes "Name: line" instead of "Name|line". Read both, so no line is ever thrown away over punctuation */
   const nk0=w=>String(w).toLowerCase().replace(/[^a-z0-9]/g,""),names=new Map([...alias].concat([...who0,"Walkout","Result"].map(n=>[n,n]),[["Referee","Ref"]]).map(([k,n])=>[nk0(k),n]));
   const bits=w=>String(w).toLowerCase().split(/[^a-z0-9]+/).filter(x=>x.length>2&&x!=="the");
@@ -7557,7 +7559,7 @@ function aiStart(R,P){aiLast=null;
         if(e.who==="Walkout"){const f=P.find(f=>e.t.startsWith(f.n));if(f&&t&&!t.startsWith(f.n))t=t.toLowerCase().startsWith(f.n.toLowerCase())?f.n+t.slice(f.n.length):f.n+"! "+t}
         const cw=e.who==="Result"||e.who==="Walkout"?"":talk(m[2]);Q.push({i,t,w:cw===p.cn||cw===p.kn?cw:""});S.got++;heard.push(m[2]+"|"+t);if(stage==="open"&&S.w1==null)S.w1=heard.length-1;if(e.who==="Result")S.over=true;if(t&&(e.who==="Result"||e.bt||/KNOCKDOWN|FINISHER/.test(e.tag||"")))S.top.push(t);continue}
       if(m=s.match(/^([^|^]+?)(?:\^([A-Z ]+))?\s*\|\s*(.+)$/)){let w=m[1].trim();const t=aiClean(m[3]);if(!t)continue;
-        const w0=w;w=talk(w);const g=w?"":guest(w0);if(g)w="Crowd";if(!w||sil.has(w)){S.miss.push(s);continue}
+        const w0=w;w=talk(w);const g=w?"":guest(w0);if(g){w="Crowd";S.nm.add(g)}if(!w||sil.has(w)){S.miss.push(s);continue}
         const tg=m[2]&&AI_TAGS.includes(m[2].trim())?m[2].trim():"";const as=g||duo(w0,w);Q.push({e:as?{who:w,as,t,tag:tg}:{who:w,t,tag:tg}});S.got++;heard.push((g||w)+(tg?"^"+tg:"")+"|"+t);if(tg==="ROAST"&&w===p.kn)(S.roasts=S.roasts||[]).push(t);if(tg)S.top.push(t);else if(w===p.kn&&t.length>45)S.col.push(t)}
       if(Q.length===got0)S.miss.push(s)}}};
   /* SAVED ENDINGS: the server keeps writing and saving the fight if this phone loses its connection. rest() waits for the finished
