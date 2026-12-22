@@ -5980,14 +5980,13 @@ function wsFrame(c,pl,t){c.setTransform(1,0,0,1,0,0);
   if(t<pl.intro){wsIntroF(c,pl,t);return}
   if(t<pl.end){const n=Math.min(pl.fs.length-1,Math.floor((t-pl.intro)/pl.per)),m=pl.fs[n];wsCardF(c,pl,m,(t-m.t0)/pl.per,n);return}
   wsEndF(c,pl,t-pl.end)}
-function wsCaption(sv){const pl=wsPlan(),f0=pl.fs[0],h=kHash(String(WS.id)+pl.count)+sv,R=a=>a[h%a.length],out=[];if(!f0)return "";
-  const a=f0.A,b=f0.B,A=fInfo(a),B=fInfo(b);
-  out.push("👑 FIGHT NIGHT: WINNER STAYS 👑");
-  out.push(`${pl.fs.length} fights. 1 ring.\n`+R(["Win and you stay. Lose and you're gone.","Every challenger, start to finish, in one Reel.","Nobody picks their opponent. Nobody gets a rest."]));
-  out.push(`${A.em}${B.em} ${f0.open?"Opening bout":"First up"}: ${a.n} vs ${b.n}`);
-  out.push(kCorner(a,"🔵",h)+"\n"+kCorner(b,"🔴",h));
-  out.push("Only one is left holding the ring.");out.push("👇 Who you got? Comment before you hit play.");out.push("🎬 The whole run in the Reel");
-  return out.join("\n\n")+"\n\n"+kTags(["#FightNight","#WinnerStays","#KingOfTheRing","#DreamMatchup","#WhoWins"])}
+function wsCaption(t){const pl=wsPlan(),f0=pl.fs[0];if(!f0)return "";
+  const n=pl.fs.length,a=f0.A,b=f0.B,B=capBody(a,b,t),c=Math.floor(t/2),R=z=>z[c%z.length];
+  const out=[R(["👑 FIGHT NIGHT: WINNER STAYS 👑","👑 WINNER STAYS 👑",`👑 ${n} FIGHTS. 1 RING. 👑`])+"\n"+R([`${n} fights. Win and you stay. Lose and you're gone.`,"Every challenger, start to finish, in one Reel.","Nobody picks their opponent. Nobody gets a rest.",`${n} fights back to back. The ring never cooled down.`,"Same ring all night. New problem every few minutes."])];
+  out.push(`${R(f0.open?["Opening bout","It starts with","First through the ropes"]:["First up","We pick it up at","Next in line"])}: ${capTitle(a,b,t)}`);
+  out.push(...B.bl,B.end?R(["Only one is left holding the ring.","Somebody has to stop this."]):"",R(["👇 Who's left standing at the end? Call it now.","👇 Who you got? Comment before you hit play.","💬 How long is the longest run? Guess below.","👇 Who should walk in next?","🗣️ Name one fighter who'd clear this whole ring.","👇 Which one of these did you not see coming?","💬 Pick your king of the ring before you watch."]),B.reel?R(["🎬 The whole run in the Reel","▶️ Every fight is in the Reel","🎬 Start to finish above"]):"");
+  return out.filter(Boolean).join("\n\n")+"\n\n"+kTags(["#FightNight","#WinnerStays",R(["#KingOfTheRing","#LastOneStanding"]),camTag(a.n),capPick(CAP_TAGS,t)])}
+const wsCapKey=()=>"w"+(WS?WS.id+"_"+(WS.fights||[]).length:0);
 function wsMusic(sv){const pl=wsPlan(),L=[];if(!pl.fs.length)return L;const f0=pl.fs[0],k=pl.last.W,K=fInfo(k),pl3=f=>proK(f)==="t";
   const F=fightTrack(f0.A,f0.B,sv,[K.song]),rev=m=>m.t0+pl.per*.42;
   L.push(`0:00 to 0:02: Boxing bell ring. Search "boxing bell" in sounds.`);
@@ -5999,7 +5998,7 @@ function wsMusic(sv){const pl=wsPlan(),L=[];if(!pl.fs.length)return L;const f0=p
   L.push(`One track only? Use "${F[0]}" on its own and start it so the drop lands at ${ts(rev(key))}.`);
   return L}
 function wsKitShow(){const k=$("wsKit");k.hidden=false;let tot=0;try{tot=wsPlan().total}catch(e){}
-  $("wsCap").textContent=wsCaption(wsSv);$("wsPlanH").textContent=`Music plan (${ts(tot)})`;kPlanList("wsPlan",wsMusic(wsSv));$("wsCopy").textContent="Copy caption"}
+  $("wsCap").textContent=wsCaption(capT(wsCapKey()));$("wsPlanH").textContent=`Music plan (${ts(tot)})`;kPlanList("wsPlan",wsMusic(wsSv));$("wsCopy").textContent="Copy caption"}
 const wsName=ext=>{const m=wsPlan().last;return `fight-night-winner-stays-${m?slug(m.W.n)+"-"+m.n+"-in-a-row":"run"}.${ext}`};
 async function wsMake(){if(!WS||wsBusy||fighting||busy)return;const pl0=wsPlan();if(pl0.fs.length<2)return;wsBusy=true;const b=$("wsVid"),lab=b.textContent;
   document.querySelectorAll("#wsShare button").forEach(x=>x.disabled=true);wsVidReset();wsKitShow();$("wsVBox").hidden=false;
@@ -6014,7 +6013,7 @@ $("wsVid").addEventListener("click",wsMake);
 $("wsSaveV").addEventListener("click",async()=>{if(!wsVid)return;const c=await cSave(wsVid.blob,wsVid.name);if(c==="saved"){wsMsg("Saved "+wsVid.name+".");return}if(c==="cancel")return;
   const r=await shareFiles([wsVid]);if(r==="shared"||r==="cancel")return;dl(wsVid.blob,wsVid.name);wsMsg("Saved "+wsVid.name+". If nothing downloaded, press and hold the video and pick Save to Photos.")});
 $("wsCopy").addEventListener("click",()=>tCopyCap("wsCap","wsCopy"));
-$("wsCapNew").addEventListener("click",()=>{wsSv++;wsKitShow()});
+$("wsCapNew").addEventListener("click",()=>{capT(wsCapKey(),1);wsSv++;wsKitShow()});
 $("wsStart").addEventListener("click",wsStart);
 $("wsNew").addEventListener("click",wsNew);if($("wsRetire"))$("wsRetire").addEventListener("click",wsRetire);
 $("wsExit").addEventListener("click",wsExit);
@@ -6800,30 +6799,71 @@ function kCorner(f,dot,h){const WS=["Weak spot","Kryptonite","Achilles heel"][(h
 const bySide=(x,y)=>x&&y&&x.side==="V"&&y.side!=="V"?[y,x]:[x,y];
 function kTags(list){const out=[];for(const t of list){if(t&&!out.includes(t))out.push(t);if(out.length===5)break}return out.join(" ")}
 function kPlanList(id,items){const ol=$(id);ol.textContent="";items.forEach(t=>{const li=document.createElement("li");const i=t.indexOf(": ");if(i>0&&i<26){const b=document.createElement("b");b.textContent=t.slice(0,i+1);li.append(b,document.createTextNode(" "+t.slice(i+2)))}else li.textContent=t;ol.append(li)})}
+/* CAPTION STYLES: 12 different posts, dealt in turn across every kit so two in a row never share a style.
+   Each post keeps its number, so reopening a saved post shows the same caption. Winner never named. */
+const capT=(key,next)=>{let d;try{d=JSON.parse(localStorage.getItem("fn_capt")||"null")}catch(e){d=null}
+  if(!d||!Array.isArray(d.m))d=capT.d||{n:Math.floor(Math.random()*3000),m:[]};
+  let x=d.m.find(y=>y[0]===key);if(x&&!next)return x[1];
+  d.n++;d.m=d.m.filter(y=>y[0]!==key);d.m.unshift([key,d.n]);d.m=d.m.slice(0,120);capT.d=d;try{localStorage.setItem("fn_capt",JSON.stringify(d))}catch(e){}return d.n};
+const CAP_CTA=["👇 Who you got? Comment before you hit play.","👇 Lock your pick in below. No editing it after.","👇 One name in the comments. That's all we need.","🗣️ Call it now: who wins, and which round?","👇 Tag the mate who'll get this one wrong.","💬 Pick a side and defend it.","👇 Winner and how. Go.","🤔 Who are you backing, and why are you wrong?","👇 Drop your pick, then watch.","🔮 Predictions below. We're keeping receipts.","👇 Say it with your chest. Who wins?","💬 Knockout or decision? Tell us below.","👇 Which corner are you in?","🗣️ Give us your winner and one good reason.","👇 First pick only. No changing your mind at the bell.","💬 Get your excuse in early. Who did you pick?","👇 Send this to someone who'd pick the other one.","🔵 or 🔴? Pick one below.","👇 Who's going home early? Comment first, watch second.","💬 Tell us we're wrong before you've even watched it.","👇 How many rounds does this last?","🗣️ Your pick, in one word.","👇 Be honest, who were you going for before you read this?","💬 Best prediction gets pinned.","👇 Name your winner. Then name who they should fight next."];
+const CAP_END=["Only one walks out of this arena.","Somebody's having a long drive home.","One of them is about to have a very bad night.","The ref has asked for a pay rise.","No draws. No mercy. No refunds.","Bell's about to go.","One ring. Two problems.","Neither of them read the waiver.","This was never going to be sensible.","Someone's reputation doesn't survive this.","The front row has been warned.","It gets weird. Stay for it.","There's no polite way for this to end."];
+const CAP_REEL=["🎬 Full fight in the Reel","▶️ Hit play for the full fight","🎬 The whole thing's in the Reel","🔔 Ring the bell. Full fight above","▶️ Every round is in the Reel","🎬 Watch it to the end","🍿 Full fight above. Get comfortable"];
+const CAP_TAGS=["#DreamMatchup","#WhoWins","#WhoWouldWin","#FantasyFight","#VersusBattle"];
+const capMs=f=>f.mem||[f];
+/* one hand-written line about f, aimed at o; anything that sounds like a result is left out */
+const CAP_NO=/\b(wins?|won|winner|loses?|lost|knock(s|ed)? out|knockout|ko|out cold|it's over|all over|decision|belt|finish\w*|count(s|ed)?|the end|goodnight|good night|hit(s|ting)? the canvas|stays? there|stays? down|unconscious|flat on)\b/i;
+function capLine(f,o,t,ctr){const m=capMs(f)[t%capMs(f).length],y=capMs(o)[t%capMs(o).length],src=((ctr?CTR[m.n]:OWN[m.n])||[]).filter(l=>typeof l==="string"&&l&&!CAP_NO.test(l)&&l.length<190);
+  return src.length?plFix(fill(src[t%src.length],y),[y]):""}
+function capSay(f,t){const m=capMs(f)[t%capMs(f).length],I=fInfo(m);return I.qs.length?`${m.n}: "${endP(I.qs[t%I.qs.length])}"`:I.act?endP(`${m.n} ${I.act}`):`${m.n}: no comment.`}
+function capWalk(f){return capMs(f).map(m=>{const I=fInfo(m),e=I.e||"walks out to a big reaction";return endP(/^[A-Z]/.test(e)?e:`${m.n} ${e}`)}).join(" ")}
+function capFacts(f,t){const m=capMs(f)[t%capMs(f).length],I=fInfo(m);return{n:m.n,mv:I.ms[t%I.ms.length]||"pure stubbornness",mv2:I.ms[(t+1)%I.ms.length]||"pure stubbornness",w:I.w||"a slow start",s:m.s||""}}
+const CAP_STY=["classic","stare","tape","short","ways","vote","walk","beat","paper","corner","swing","chat"];
+/* body of a post: hook goes above the names, blocks go under them. a and b keep their corners */
+function capBody(a,b,t){const sty=CAP_STY[t%12],c=Math.floor(t/12),R=(arr,o)=>arr[(c+(o||0))%arr.length],x=capFacts(a,c),y=capFacts(b,c),BL=(p,q)=>"🔵 "+p+"\n🔴 "+q,g=(u,l)=>[u,l];
+  if(sty==="stare")return{sty,hook:R(["🎤 THE STARE-DOWN","🎤 WORDS WERE EXCHANGED","🎤 THE PRESS CONFERENCE GOT HEATED"]),bl:[capSay(a,c)+"\n"+capSay(b,c+1),R(["That's all the talking done.","Nobody shook hands.","Security stepped in at that point.","Somebody's about to eat those words."])],reel:1};
+  if(sty==="tape"){const T=(f,z,d)=>`${d} ${f.n.toUpperCase()}\n`+(z.s&&!f.mem?`From: ${z.s}\n`:"")+(f.p?`Power: ${Math.round(f.p)}\n`:"")+`Best shot: ${z.mv}\nWeak spot: ${z.w}`;return{sty,hook:"📋 TALE OF THE TAPE",bl:[T(a,x,"🔵"),T(b,y,"🔴")],reel:1}}
+  if(sty==="short")return{sty,hook:"",bl:[R(["That's it. That's the post.","Yes, really.","We don't pick them. The wheel does.","No further questions.","You read that right.","Nobody asked for this. You're welcome.","Your childhood is not ready."])]};
+  if(sty==="ways"){const p=capLine(a,b,c),q=capLine(b,a,c);if(p&&q)return{sty,hook:R(["🔮 TWO WAYS THIS GOES","🔮 PICK YOUR ENDING","🔮 IT'S ONE OF THESE"]),bl:[BL(p,q),R(["Or neither. It's been that kind of season.","One of those is a lot closer than the other.","The booth can't agree either."])]}}
+  if(sty==="vote")return{sty,hook:R(["🗳️ POLLS ARE OPEN","🗳️ TIME TO VOTE","🗳️ PICK A SIDE"]),cta:R(["👇 🔵 or 🔴 in the comments. No sitting on the fence.","👇 Vote with a 🔵 or a 🔴. Voting shuts at the bell.","👇 Drop a 🔵 or a 🔴. We're counting."]),bl:[`🔵 if you trust ${x.mv}\n🔴 if you trust ${y.mv}`],reel:1};
+  if(sty==="walk")return{sty,hook:R(["🚨 LIGHTS DOWN. CROWD UP.","🚨 HERE THEY COME","🚨 WALKOUTS ARE ON"]),bl:[capWalk(a),"Then the music changes.",capWalk(b)],end:1};
+  if(sty==="beat")return{sty,hook:R(["🧠 HOW TO WIN THIS FIGHT","🧠 THE CHEAT SHEET","🧠 WE DID THE HOMEWORK"]),bl:[`To beat ${x.n}: ${x.w}.\nTo beat ${y.n}: ${y.w}.`,R(["Only one of them read this.","Easy to write down. Harder to do.","Neither corner has thanked us."])],reel:1};
+  if(sty==="paper"&&a.p&&b.p){const p=Math.round(a.p),q=Math.round(b.p),d=Math.abs(p-q),hi=p>q?a:b;return{sty,hook:"📊 ON PAPER",bl:[`🔵 ${a.n}: ${p}\n🔴 ${b.n}: ${q}`,d<3?R(["You couldn't split them with a credit card.","Dead level. Somebody has to ruin it."]):d<12?R([`${hi.n} by a nose. Noses get broken.`,`Slight edge to ${hi.n}. Slight.`]):R([`${hi.n} by a mile. The last bloke who trusted the numbers is still sulking.`,`Looks like a mismatch for ${hi.n}. We've seen worse numbers pull it off.`]),`The number doesn't know about ${(hi===a?y:x).mv}.`]}}
+  if(sty==="corner")return{sty,hook:R(["🪣 CORNER TALK","🪣 LAST WORDS FROM THE CORNER","🪣 OVERHEARD BEFORE THE BELL"]),bl:[`🔵 Watch out for ${y.mv}. And ${y.mv2}.\n🔴 Watch out for ${x.mv}. And ${x.mv2}.`,R(["Good advice. Nobody's listening.","Mouthguards in.","That was the whole game plan."])],reel:1};
+  if(sty==="swing"){const p=capLine(a,b,c,1),q=capLine(b,a,c,1);if(p&&q)return{sty,hook:R(["⚠️ WHAT HAPPENS IF YOU SWING FIRST","⚠️ GO ON, THROW ONE","⚠️ THE SCOUTING REPORT"]),bl:[`🔵 Swing at ${a.n}:\n${p}`,`🔴 Swing at ${b.n}:\n${q}`]}}
+  if(sty==="chat")return{sty,hook:R(["📱 THE GROUP CHAT IS SPLIT","📱 THIS STARTED AN ARGUMENT","📱 SETTLE THIS FOR US"]),bl:[R([`💬 ${a.n}, easy.\n💬 Did you forget about ${y.mv}?\n💬 Did you forget about ${x.mv}?\n💬 I'm muting this chat.`,`💬 ${b.n} and it's not close.\n💬 One word: no.\n💬 That's not an argument.\n💬 Fine. ${x.mv[0].toUpperCase()+x.mv.slice(1)}.`,`💬 Who's everyone got?\n💬 ${a.n}\n💬 ${b.n}\n💬 And that's how the family dinner ended.`])],reel:1};
+  return{sty:"classic",hook:"",bl:[kTag(a,b,t).join("\n"),BL(kCorner(a,"🔵",c).slice(3),kCorner(b,"🔴",c).slice(3))].filter(Boolean),end:1,reel:1}}
+const capPick=(arr,t)=>arr[t%arr.length];
+/* closing lines and hashtags; pools are odd sizes so they never line up with the 12 styles */
+function capClose(B,t,reel){const o=[];if(B.end)o.push(capPick(CAP_END,t));o.push(B.cta||capPick(CAP_CTA,t));if(B.reel&&reel)o.push(reel);return o}
+function capShow(f){const s=capMs(f)[0].s;return s?camTag(s):""}
+function capTitle(a,b,t){const A=fInfo(a),B=fInfo(b);return[`${A.em}${B.em} ${a.n} vs ${b.n}`,`${A.em} ${a.n} vs ${b.n} ${B.em}`,`🥊 ${a.n} vs ${b.n}`][Math.floor(t/2)%3]}
 /* TOURNAMENT post kit: one per Day video, winner never in the caption */
 let tKitRk=null,tKitSv=0;
 const tRoundTag=rk=>rk==null?"#Tournament":camTag(RNAME(rk,T.L));
 function tMain(rk){const k=rk==null?0:rk,n=T[k].length;let best=null,bs=-1;for(let i=0;i<n/2;i++){const [x,y]=tPair(k,i),s=x.p+y.p-Math.abs(tSeed(x)-tSeed(y));if(s>bs){bs=s;best=[x,y]}}return bySide(best[0],best[1])}
-function tCaption(rk,sv){const N=T.N,L=T.L,full=rk==null,out=[],h=kHash(String(T.when)+rk)+sv,R=(arr,o)=>arr[(h+(o||0))%arr.length];
-  if(full){const t1=T[0].filter(f=>f.side!=="V").sort((x,y)=>tSeed(x)-tSeed(y))[0],v1=T[0].filter(f=>f.side==="V").sort((x,y)=>tSeed(x)-tSeed(y))[0];
-    out.push("🏆 FIGHT NIGHT TOURNAMENT 🏆");
-    out.push(`${N} enter. 1 leaves.\n`+R(["Every fight, start to finish, in one Reel.","The whole bracket in one go. No waiting a week."]));
-    if(t1&&v1)out.push(kCorner(t1,"🔵")+"\n"+kCorner(v1,"🔴"));
-    out.push("Only one walks out with the belt.");out.push("👇 Pick your champion before you hit play.");out.push("🎬 The whole tournament in the Reel");
-    return out.join("\n\n")+"\n\n"+kTags(["#FightNight","#FightNightTournament","#Tournament","#DreamMatchup","#WhoWins"])}
-  const RN=RNAME(rk,L),d=rk+1,n=T[rk].length,[a,b]=tMain(rk),A=fInfo(a),B=fInfo(b);
-  if(rk===L-1){out.push(`🏆 FIGHT NIGHT TOURNAMENT: GRAND FINAL 🏆`);out.push(`${A.em}${B.em} ${a.n} vs ${b.n}`);
-    const tg=kTag(a,b,h);if(tg.length)out.push(tg.join("\n"));
-    const road=f=>tPath(f).filter(s=>s.k<rk).map(s=>s.o.n);
-    out.push(kCorner(a,"🔵")+` Seed ${tSeed(a)}, through ${tAnd(road(a))}.\n`+kCorner(b,"🔴")+` Seed ${tSeed(b)}, through ${tAnd(road(b))}.`);
-    out.push("Only one walks out with the belt.");out.push("👇 Who you got? Comment before you hit play.");out.push("🎬 The grand final in the Reel");
-    return out.join("\n\n")+"\n\n"+kTags(["#FightNight","#FightNightTournament","#GrandFinal",camTag(a.n),camTag(b.n)])}
-  out.push(`🏆 FIGHT NIGHT TOURNAMENT: DAY ${d} 🏆`);
-  out.push((rk===0?`${N} enter. 1 leaves.`:`${n} left. ${n/2} go home.`)+"\n"+R([`${n/2} fights today. No second chances.`,`${RN} day. Win and you are one step closer to the belt.`,`${n/2} fights, ${n/2} winners, ${n/2} long walks back to the change rooms.`]));
-  out.push(`${A.em}${B.em} Main event: ${a.n} vs ${b.n}\n`+kTag(a,b,h).join("\n"));
-  out.push(kCorner(a,"🔵",h)+"\n"+kCorner(b,"🔴",h));
-  out.push("Only one walks out of this arena.");out.push("👇 Who you got? Comment before you hit play.");out.push(`🎬 ${RN} in the Reel`);
-  return out.join("\n\n")+"\n\n"+kTags(["#FightNight","#FightNightTournament",tRoundTag(rk),"#DreamMatchup","#WhoWins"])}
+function tCaption(rk,t){const N=T.N,L=T.L,full=rk==null,c=Math.floor(t/2),R=(z,o)=>z[(c+(o||0))%z.length],out=[],fin=(o,g)=>o.filter(Boolean).join("\n\n")+"\n\n"+kTags(g);
+  if(full){const by=s=>T[0].filter(f=>(f.side==="V")===s).sort((x,y)=>tSeed(x)-tSeed(y)),g=by(false),d=by(true),k=t%4;
+    out.push(R(["🏆 FIGHT NIGHT TOURNAMENT 🏆",`🏆 ${N} ENTER. 1 LEAVES. 🏆`,"🏆 ONE NIGHT. ONE BELT. 🏆"])+"\n"+R(["Every fight, start to finish, in one Reel.","The whole bracket in one go. No waiting a week.",`${N-1} fights. One belt.`,`${N} walked in. The bus home seats ${N-1}.`]));
+    if(g[0]&&d[0]){if(k===0)out.push(kCorner(g[0],"🔵",c)+"\n"+kCorner(d[0],"🔴",c));
+      else if(k===1)out.push("The field includes:\n"+[g[0],d[0],g[1],d[1]].filter(Boolean).map(f=>`${fInfo(f).em} ${f.n}`).join("\n"));
+      else if(k===2)out.push(capSay(g[0],c)+"\n"+capSay(d[0],c+1));
+      else{const o=T[0].slice().sort((x,y)=>tSeed(y)-tSeed(x))[0];out.push(`Top seed: ${tSeed(g[0])<tSeed(d[0])?g[0].n:d[0].n}\nBottom seed: ${o.n}\nSeeds mean nothing once the bell goes.`)}}
+    out.push(R(["👇 Pick your champion before you hit play.","💬 Who's your winner, and who's your dark horse?","👇 Name your final two.","🗣️ Who goes out way too early? Call it.","👇 Lock in a champion. No swapping after round one."],1),t%2?R(["🎬 The whole tournament in the Reel","▶️ Every fight, one Reel"]):"");
+    return fin(out,["#FightNight","#FightNightTournament",g[0]?camTag(g[0].n):"",d[0]?camTag(d[0].n):"",capPick(CAP_TAGS,t)])}
+  const RN=RNAME(rk,L),n=T[rk].length,[a,b]=tMain(rk),B=capBody(a,b,t),ttl=capTitle(a,b,t);
+  if(rk===L-1){const road=f=>tAnd(tPath(f).filter(s=>s.k<rk).map(s=>s.o.n));
+    out.push(R(["🏆 FIGHT NIGHT TOURNAMENT: GRAND FINAL 🏆","🏆 THE GRAND FINAL 🏆","🏆 THIS IS FOR THE BELT 🏆"])+"\n"+ttl,...B.bl,
+      R([`How they got here:\n🔵 Seed ${tSeed(a)}, through ${road(a)}\n🔴 Seed ${tSeed(b)}, through ${road(b)}`,`${a.n} went through ${road(a)}.\n${b.n} went through ${road(b)}.`]),
+      R(["Only one walks out with the belt.","One belt. Two people already measuring their waist.","Second place gets a handshake."]),R(["👇 Who you got? Comment before you hit play.","👇 Who's taking the belt home?","💬 Last chance to pick a champion.","🗣️ Champion and round. Go."]),B.reel?R(["🎬 The grand final in the Reel","▶️ Hit play for the final"]):"");
+    return fin(out,["#FightNight","#FightNightTournament","#GrandFinal",camTag(a.n),camTag(b.n)])}
+  const oth=[];for(let i=0;i<n/2;i++){const p=tPair(rk,i);if(!p.includes(a))oth.push(p)}
+  out.push(R([`🏆 FIGHT NIGHT TOURNAMENT: DAY ${rk+1} 🏆`,`🏆 DAY ${rk+1}: ${RN.toUpperCase()} 🏆`,`🏆 TOURNAMENT DAY ${rk+1} 🏆`])+"\n"+R([rk===0?`${N} enter. 1 leaves.`:`${n} left. ${n/2} go home.`,`${n/2} fights today. No second chances.`,`${RN} day. Win and you're one step closer to the belt.`,`${n/2} fights, ${n/2} long walks back to the change rooms.`]));
+  out.push(R(["Main event","Top of the card","The big one"])+": "+ttl,...B.bl);
+  if(oth.length&&t%3)out.push(R(["Also on the card:","Also today:","And there's more:"])+"\n"+oth.slice(0,3).map(p=>`${p[0].n} vs ${p[1].n}`).join("\n")+(oth.length>3?`\nPlus ${oth.length-3} more`:""));
+  if(B.end)out.push(capPick(CAP_END,t));
+  out.push(R(["👇 Who you got? Comment before you hit play.","👇 Who's still here tomorrow?","💬 Pick every winner. We dare you.","🗣️ Who's your upset of the day?","👇 Whose bracket is about to die?","💬 Who wins the main event? Call it below.","👇 Name one who's going home today."]),B.reel?R([`🎬 ${RN} in the Reel`,"▶️ All of today's fights in the Reel"]):"");
+  return fin(out,["#FightNight","#FightNightTournament",tRoundTag(rk),camTag(a.n),camTag(b.n)])}
+const tCapKey=rk=>"t"+(T?T.when:0)+"_"+rk;
 function tMusic(rk,sv){let pl;try{pl=tPlan(rk)}catch(e){return[]}const L=[],full=rk==null;
   const [a,b]=tMain(rk),A=fInfo(a),pl3=f=>proK(f)==="t",is=f=>pl3(f)?"are":"is",wins=f=>pl3(f)?"win":"wins";
   const endF=pl.fin?T[T.L][0]:tMain(rk+1)[0],F=fightTrack(a,b,sv,[fInfo(endF).song]),start=pl.ms[0].t0,rev=m=>m.t0+pl.per*.4;
@@ -6838,13 +6878,13 @@ function tMusic(rk,sv){let pl;try{pl=tPlan(rk)}catch(e){return[]}const L=[],full
   return L}
 function tKitShow(rk){if(!T)return;if(rk!==tKitRk){tKitRk=rk;tKitSv=0}const k=$("tKit");k.hidden=false;
   $("tKitH").textContent=rk==null?"Post kit: whole tournament":`Post kit: Day ${rk+1}, ${RNAME(rk,T.L)}`;
-  $("tCap").textContent=tCaption(rk,tKitSv);let tot=0;try{tot=tPlan(rk).total}catch(e){}$("tPlanH").textContent=`Music plan (${ts(tot)})`;kPlanList("tPlan",tMusic(rk,tKitSv));
+  $("tCap").textContent=tCaption(rk,capT(tCapKey(rk)));let tot=0;try{tot=tPlan(rk).total}catch(e){}$("tPlanH").textContent=`Music plan (${ts(tot)})`;kPlanList("tPlan",tMusic(rk,tKitSv));
   $("tCopy").textContent="Copy caption"}
 async function tCopyCap(ci,bi){ci=typeof ci==="string"?ci:"tCap";bi=bi||"tCopy";const t=$(ci).textContent,b=$(bi);let ok=false;
   try{await navigator.clipboard.writeText(t);ok=true}catch(e){const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.append(ta);ta.select();try{ok=document.execCommand("copy")}catch(_){}ta.remove()}
   b.textContent=ok?"Copied":"Press and hold the caption to copy";setTimeout(()=>{b.textContent="Copy caption"},1800)}
 $("tCopy").addEventListener("click",()=>tCopyCap("tCap","tCopy"));
-$("tCapNew").addEventListener("click",()=>{tKitSv++;tKitShow(tKitRk)});
+$("tCapNew").addEventListener("click",()=>{if(!T)return;capT(tCapKey(tKitRk),1);tKitSv++;tKitShow(tKitRk)});
 $("tVid").addEventListener("click",()=>tMake(null,$("tVid")));
 $("tSaveV").addEventListener("click",()=>{if(tVid)tSaveFile(tVid,"If nothing downloaded, press and hold the video and pick Save to Photos.")});
 
@@ -7576,15 +7616,11 @@ function wsCapLine(x,h){const R=a=>a[h%a.length];
   if(x.n===1)return R([`👑 Winner Stays: ${x.k} just took the ring. ${x.ch} wants it.`,`👑 Winner Stays: ${x.k} has the ring. ${x.ch} is first in line.`]);
   if(x.n>=5)return R([`👑 Winner Stays: ${x.k} is on ${x.n} straight. ${x.ch} is challenger number ${x.c}.`,`👑 Winner Stays: ${x.n} in a row for ${x.k}. Can ${x.ch} end it?`]);
   return R([`👑 Winner Stays: ${x.k} has ${x.n} in a row. ${x.ch} is next up.`,`👑 Winner Stays: ${x.k} is ${x.n} from ${x.n}. ${x.ch} walks in to stop it.`])}
-function pCaption(P,sv){const a=P.a,b=P.b,A=fInfo(a),B=fInfo(b),h=kHash(a.n+b.n)+sv,out=[];
-  out.push(`${A.em}${B.em} ${a.n} vs ${b.n}`+(P.ws?"\n"+wsCapLine(P.ws,h):""));
-  const tg=kTag(a,b,h);if(tg.length)out.push(tg.join("\n"));
-  {const [x,y]=P.ws?[a,b]:bySide(a,b);out.push(kCorner(x,"🔵",h)+"\n"+kCorner(y,"🔴",h))}
-  out.push("Only one walks out of this arena.");
-  out.push("👇 Who you got? Comment before you hit play.");
-  out.push("🎬 Full fight in the Reel");
-  const tags=P.tag?["#FightNight","#TagTeam","#DreamMatchup","#WhoWins","#2v2"]:P.ws?["#FightNight","#WinnerStays",camTag(a.n),camTag(b.n),"#WhoWins"]:["#FightNight",camTag(a.n),camTag(b.n),"#DreamMatchup","#WhoWins","#WhoWouldWin"];
-  return out.join("\n\n")+"\n\n"+kTags(tags)}
+function pCaption(P,t){const a=P.a,b=P.b,[x,y]=P.ws?[a,b]:bySide(a,b),B=capBody(x,y,t),ttl=capTitle(x,y,t),out=[(B.hook?B.hook+"\n":"")+ttl+(P.ws?"\n"+wsCapLine(P.ws,t):"")];
+  out.push(...B.bl,...capClose(B,t,capPick(CAP_REEL,t)));
+  const X=capPick(CAP_TAGS,t),tags=P.tag?["#FightNight","#TagTeam",...capMs(x).concat(capMs(y)).map((f,i,z)=>camTag(z[(i+t)%z.length].n)),X]:P.ws?["#FightNight","#WinnerStays",camTag(a.n),camTag(b.n),X]:["#FightNight",camTag(a.n),camTag(b.n),capShow(t%2?a:b),X,"#WhoWins"];
+  return out.filter(Boolean).join("\n\n")+"\n\n"+kTags(tags)}
+const pCapKey=()=>"p"+(post.sid||kHash(post.a.n+post.b.n+(post.r||0)+post.how));
 function pTimes(P,full){try{const pl=bcPlan(P,full),fin=pl.it.find(x=>x.tag==="THE FINISH");
   return{IN:pl.IN,fe:pl.fe,fin:fin?fin.t0:Math.max(pl.IN,pl.fe-1.5),total:pl.total,rds:pl.it.filter(x=>x.kind==="rd"&&x.r>1).map(x=>[x.r,x.t0])}}catch(e){return null}}
 function pMusic(P,full,sv){const a=P.a,b=P.b,[A,B]=walkPair(a,b),w=P.wi===0?a:b,W=P.wi===0?A:B,F=fightTrack(a,b,sv),T=pTimes(P,full);if(!T)return[];
@@ -7597,7 +7633,7 @@ function pMusic(P,full,sv){const a=P.a,b=P.b,[A,B]=walkPair(a,b),w=P.wi===0?a:b,
   L.push(`One track only? Use "${F[0]}" on its own and start it so the drop lands at ${ts(T.fin)}.`);
   return L}
 let pMusSv=0;
-function pKitShow(){if(!post)return;$("pCap").textContent=pCaption(post,pCapSv);const mk=pKitFull?"f":"q",ai=post.mus&&post.mus[mk]&&post.musOn;
+function pKitShow(){if(!post)return;$("pCap").textContent=pCaption(post,capT(pCapKey()));const mk=pKitFull?"f":"q",ai=post.mus&&post.mus[mk]&&post.musOn;
   $("pPlanH").textContent=`Music plan${ai?", Claude's pick":""} (${pKitFull?"full fight":"quick one"}, ${ts((pTimes(post,pKitFull)||{total:0}).total)})`;kPlanList("pPlan",ai?post.mus[mk]:pMusic(post,pKitFull,pMusSv));$("pCopy").textContent="Copy caption"}
 const MUS_SYS=`You are the music supervisor for Fight Night, an arcade fight show where fictional good guys and bad guys from movies, TV, cartoons and games fight. You pick the music for a silent short-form fight video that will be posted as an Instagram Reel or TikTok, with the music added inside the app.
 
@@ -7696,7 +7732,7 @@ async function recVid(full){SFX.unlock();const b=$(full?"pFull":"pRec"),o=$(full
   b.disabled=o.disabled=false}
 $("pRec").addEventListener("click",()=>recVid(false));
 $("pCopy").addEventListener("click",()=>tCopyCap("pCap","pCopy"));
-$("pCapNew").addEventListener("click",()=>{pCapSv++;pKitShow()});
+$("pCapNew").addEventListener("click",()=>{if(!post)return;capT(pCapKey(),1);pKitShow()});
 $("pMusNew").addEventListener("click",()=>{if(post)post.musOn=0;pMusSv++;pKitShow()});
 $("pMusAI").addEventListener("click",pMusicAI);
 $("pFull").addEventListener("click",()=>recVid(true));
