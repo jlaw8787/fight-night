@@ -6825,7 +6825,7 @@ WHAT KEEPS IT FUNNY
 
 DON'T
 - No sponsors, adverts, sponsor reads, news bulletins or livestreamers. No running food gags.
-- No "that's not a X, that's a Y". No comparison jokes stacked up ("like a X at a Y") more than twice a night. No "folks", "unbelievable", "what a shot", "are you kidding me", "you can't make this up", "out of nowhere", "the crowd goes wild", "ladies and gentlemen" outside the ring announcer.
+- No "that's not a X, that's a Y", in one sentence or two. No comparison jokes stacked up ("like a X at a Y") more than twice a night. No "folks", "unbelievable", "what a shot", "are you kidding me", "you can't make this up", "out of nowhere", "the crowd goes wild", "ladies and gentlemen" outside the ring announcer.
 - No slurs, no real people, no real tragedies, no naming or imitating real comedians. ${ad?"Everything else about a fictional character is fair game: looks, weight, age, hygiene, God, priests, hell, exes, affairs, how bad they are in bed. Sexual insults about grown adults are a regular part of the show: rotten in bed, unwanted, badly equipped, caught in the act, left for somebody worse. Crude and quick, never a graphic description of sex, never about force or anyone under age. If a joke touches race, religion, disability, sexuality or gender, the person's behaviour is the punchline, never the group.":"Nothing sexual. Race, religion, disability, sexuality and gender are never the punchline."} If a character is a kid, at school, or marked NO SEX JOKES, roast the ego and the schemes, and nothing sexual about them or anyone's dealings with them, ever.
 - ${ad?`AFTER DARK IS ON. This is the uncut late show and the whole reason people switch it on. Offensive as hell and properly funny. If it can only be one of those, funny wins.
   * Swear like two people who've already been sacked: fuck, shit, ass, bastard, prick, asshole, all of it. Put it where it lands hardest, on the burn, the knockdown and the finish. A swear word sharpens a joke, it never is the joke.
@@ -6840,7 +6840,7 @@ DON'T
   * Never wink, never retreat, never "only joking". The best and cruellest line of the night goes over the body at the end.`:"After Dark is OFF: no swearing at all, so the cruelty has to do the work. Don't go any softer."}
 - American English, the way sharp American comics talk: ass, guy, man, buddy, mom, parking lot, bar. No Australian or British slang (mate, bloke, arse, mum, nan, reckon, car park, telly, bin) unless a fighter really is Australian or British, and then only from that fighter. Never use em dashes or en dashes. Use commas, full stops, or "..." when someone gets cut off.`;
 const AI_FORM=(tag)=>`LINES, plain text only, one per line, nothing else:
-speaker|text       a normal line
+speaker|text       a normal line. Always a | after the speaker, never a colon
 speaker^TAG|text   a big non-event line with an on-screen tag, one of: ${AI_TAGS.join(", ")}. When the color commentator lands a burn that's funny with no other line around it, 40 to 160 characters, tag it ROAST: those get clipped for the short video. Don't write one just to have one.
 @ID|speaker|text   calls event ID from the notes (W1, X12)
 Speakers allowed: the two commentator names in full, Ring announcer, Ref, Crowd, the fighters' names (in their own voice; a silent fighter never speaks), Walkout, Result, Interview, Between rounds, Tale of the tape, Stats. Anyone else who grabs a headset or yells is heard through the booth or as Crowd.`;
@@ -6852,7 +6852,7 @@ THE OPENING
 - Your first four lines must be exactly: VENUE|name|one line on what makes it special, then REF|name|one line on who they are, then BITS|2 small things you're planting tonight, split by ; then CHAOS|2 things that will go wrong tonight, split by ;. Invent a fresh venue and ref that suit this matchup. Write them fast.
 - Then get into it: the booth already mid-conversation, a proper welcome from the ring announcer, the walkouts, one ugly exchange of trash talk between the fighters where both draw blood, a burn if one of them walks into it, a pick from the color commentator that they'll have to live with, and the ref setting the rules. In any order that feels alive. Start tonight's kind of night here.
 - Call every W event once, speaker Walkout, starting with the exact name the note starts with. Don't call or hint at anything that happens after the bell. Never hint who wins.
-- 20 to 28 lines. Stop right before the bell.
+- 20 to 26 lines, never more. Stop right before the bell.
 
 ${AI_FORM(tag)}`;
 const AI_SYS=(ad,tag,open)=>`You are the live TV broadcast for Fight Night, an arcade fight show where fictional characters from movies, TV, cartoons and games fight ${tag?"two against two, tagging in and out":"each other"} over three rounds. The game engine has already decided every exchange and the result. You're on air, calling it as it happens.
@@ -6905,7 +6905,7 @@ ${part("Venues",u("v",10))}${part("Refs",u("r",10))}${part("Running bits",u("bit
 function aiScript(R,P){
   const p=R.post,tag=P.length>2,K=COLOUR.find(k=>k.n===p.kn)||{},ev=[],pre=[],A=new Map();let fought=false,hp=P.map(()=>100),X=0;
   const nm=f=>f.n+(f.sn&&f.sn!==f.n?` (short name ${f.sn})`:""),sd=f=>P.indexOf(f)<P.length/2?0:1;
-  const fi=f=>`- ${nm(f)}: ${f.side==="V"?"BAD GUY, red corner":"GOOD GUY, blue corner"}, from ${f.s}. ${KIDS.has(f.n)?"NO SEX JOKES about this one (a kid, a school student or a children's character). ":""}Power ${f.p}. Signature moves: ${(f.ms||[f.m]).join("; ")}. ${f.act?"Silent, never talks. Acts instead: "+f.act:"Catchphrases: "+(f.qs||[f.q]).join(" / ")}. Weak spot: ${f.w}. Entrance: ${f.e}.`;
+  const fi=f=>`- ${nm(f)}: ${f.side==="V"?"BAD GUY, red corner":"GOOD GUY, blue corner"}, from ${f.s}. ${KIDS.has(f.n)?"NO SEX JOKES about this one (a kid, a school student or a children's character). ":""}Power ${f.p} (never say it on air). Signature moves: ${(f.ms||[f.m]).join("; ")}. ${f.act?"Silent, never talks. Acts instead: "+f.act:"Catchphrases: "+(f.qs||[f.q]).join(" / ")}. Weak spot: ${f.w}. Entrance: ${f.e}.`;
   R.E.forEach((e,i)=>{
     if(e.cls==="rd"){fought=true;const n=e.t.replace(/\D/g,"");ev.push("#R"+n+(n==="1"?" (opening bell)":""));return}
     if(e.who==="Walkout"){const id="W"+(A.size+1);A.set(id,i);pre.push(`${id} | walkout | engine note: ${e.t}`);return}
@@ -6915,7 +6915,7 @@ function aiScript(R,P){
       const notes=[];for(let j=i+1;j<R.E.length&&notes.length<3;j++){const n=R.E[j];if(n.hp||n.cls||n.who==="Walkout")break;if(!n.rp&&(n.who==="Ref"||/KNOCKDOWN|STOPPED|THE REF|BACK UP|ELIMINATED|2 ON 1/.test(n.tag||"")))notes.push(n.t)}
       ev.push(`${id} | ${e.who==="Result"?"RESULT, speaker Result":e.bt?"FRIENDLY FIRE, hits own partner":(e.tag||"EXCHANGE")} | ${tgt&&by?`${by.n} on ${tgt.n}, ${dm} damage`:"no damage"} | HP ${P.map((f,k)=>`${f.sn||f.n} ${h[k]}`).join(", ")} | what happens: ${e.t}${notes.length?" | then: "+notes.join(" / "):""}`);return}
     if(e.who==="Tournament"||e.who==="Winner Stays"||(fought&&e.who==="Ring announcer"))ev.push(`LOCKED | ${e.who} reads: ${e.t}`)});
-  const tape=(R.E.find(e=>e.who==="Tale of the tape")||{}).t||"",kp=p.kp?`${p.kn} picks ${p.kp} (the numbers give that pick a ${p.kpc}% chance).`:"",W=R.w||R.W,L=R.l||R.L,sides=tag?[p.a.n,p.b.n]:[P[0].n,P[1].n];
+  const tape=(R.E.find(e=>e.who==="Tale of the tape")||{}).t||"",kp=p.kp?`${p.kn} picks ${p.kp} (the numbers give that pick a ${p.kpc}% chance, never say a percentage on air).`:"",W=R.w||R.W,L=R.l||R.L,sides=tag?[p.a.n,p.b.n]:[P[0].n,P[1].n];
   const burns=P.map(burnOf).filter(Boolean),night=aiNight();
   const facts=`TONIGHT'S KIND OF NIGHT (make it yours, let it grow, never name it out loud): ${night}
 
@@ -6924,7 +6924,7 @@ ${P.map(fi).join("\n")}
 Booth: ${p.cn} on play-by-play${CALLV[p.cn]?" ("+CALLV[p.cn]+")":""}. ${p.kn} on color${K.intro?" ("+K.intro+")":""}. Off the clock they call each other ${p.cn.split(" ")[0]} and ${nk(p.kn)}. ${kp}${aiBooth(p)}
 Engine's venue: ${p.ven}. Engine's referee: ${p.ref}. (Yours replace both.)${p.stip?" Special rule: "+p.stip:""}
 Odds: ${sides[0]} ${p.odds[0]}, ${sides[1]} ${p.odds[1]}. Season records: ${sides[0]} ${p.rec[0].join("-")}, ${sides[1]} ${p.rec[1].join("-")}.${tape?" Tale of the tape: "+tape:""}
-Chaos setting: ${["Normal","Wild (weird stuff happens)","Deathmatch (anything goes, finishers can be fatal in cartoon fashion)"][CH]||"Normal"}.
+Chaos setting, for you only, never explain it on air: ${["Normal","Wild (weird stuff happens)","Deathmatch (anything goes, finishers can be fatal in cartoon fashion)"][CH]||"Normal"}.
 ${p.label&&p.label!=="Tag team"?"Event: "+p.label+".\n":""}${p.grudge?"There is a grudge in this one.\n":""}${p.rematch?"This is a rematch.\n":""}${burns.length?`House burns already used on this show. Beat them, take a different angle, never repeat them:\n${burns.map(b=>"- "+b).join("\n")}\n`:""}
 ${aiMemTxt()}`;
   const res=`Result (fixed): ${W.n} beat${tag?"":"s"} ${L.n} by ${R.f.toLowerCase()}${R.when}.${R.cards?" Scorecards: "+R.cards.join(", ")+".":""}${R.upset?" It's an upset.":""}${p.lt?` Punches landed: ${sides[0]} ${p.lt[0][0]} of ${p.lt[0][1]}, ${sides[1]} ${p.lt[1][0]} of ${p.lt[1][1]}.`:""}${p.next?` Next up for the winner could be ${p.next}.`:""}`;
@@ -6933,24 +6933,32 @@ ${aiMemTxt()}`;
     main:said=>({stage:"main",system:AI_SYS(AD,tag,!said),user:`${facts}${res}\n\n${said?`ALREADY WENT TO AIR (the opening, carry straight on)\n${said}\n\n`:""}EVENTS, IN ORDER\n${(said?ev:pre.concat(ev)).join("\n")}\n\n${said?"There's the bell. Go.":"You're live. Go."}`})};
 }
 const aiClean=t=>{t=String(t).replace(/\s*[\u2014\u2013]\s*/g,", ").replace(/\s+/g," ").trim();return !t||t.length>340?"":cap(t)};
-function aiStart(R,P){
+let aiLast=null;
+function aiStart(R,P){aiLast=null;
   if(!AIB)return null;aiNote("");const art=inArt();
   if(!art&&!aiPass()){aiNote("AI booth needs your passcode. Local booth tonight.");return null}
   const J=aiScript(R,P),A=J.A,p=R.post,ac=new AbortController(),Q=[];
   const who0=new Set([p.cn,p.kn,"Ring announcer","Ref","Crowd","Interview","Between rounds","Tale of the tape","Stats"].concat(P.map(f=>f.n))),sil=new Set(P.filter(f=>f.act).map(f=>f.n)),alias=new Map([[p.cn.split(" ")[0],p.cn],[p.kn.split(" ")[0],p.kn],[nk(p.kn),p.kn]].concat(P.map(f=>[f.sn||f.n,f.n])));
-  const S={Q,done:false,fail:false,main:false,ac,anc:new Set(A.values()),got:0,top:[],col:[],card:{}};
+  const S={Q,done:false,fail:false,main:false,ac,anc:new Set(A.values()),got:0,top:[],col:[],card:{},miss:[]};aiLast=S;
+  /* Claude sometimes writes "Name: line" instead of "Name|line". Read both, so no line is ever thrown away over punctuation */
+  const spk=w=>who0.has(w)||w==="Walkout"||w==="Result"?w:alias.get(w)||"";
+  const tidy=s=>{s=s.replace(/\*\*/g,"").replace(/^[-\u2022]\s+/,"");let m;
+    if(m=s.match(/^@?\s*\[?([WX]\d+)\]?(?=[\s|:])[\s|:]*(.+)$/)){const r=m[2].match(/^([^|:]{2,60}?)(?:\s*\[[^\]]*\]|\^[A-Z ]+)?\s*[|:]\s*(.+)$/),ok=r&&(spk(r[1].trim())||/^[^:]*\|/.test(m[2]));return "@"+m[1]+"|"+(ok?r[1].trim():p.cn)+"|"+(ok?r[2]:m[2])}
+    if((m=s.match(/^([^|:^\[]{2,60}?)\s*(?:(?:\^|\[)\s*([A-Z ]+?)\s*\]?)?\s*[|:]\s*(.+)$/))&&spk(m[1].trim()))return m[1].trim()+(m[2]?"^"+m[2]:"")+"|"+m[3];
+    return s};
   const feeder=(stage,heard)=>{let seen=0;return(full,fin)=>{if(/^Thinking/.test(full)&&!full.includes("|"))return;const L=full.split("\n"),n=fin?L.length:L.length-1;
-    for(;seen<n;seen++){const s=L[seen].trim();if(!s)continue;let m;
+    for(;seen<n;seen++){const s=tidy(L[seen].trim());if(!s)continue;let m;const got0=Q.length;
       if(m=s.match(/^#\s*R\s*([123])/i)){if(stage!=="open")Q.push({rd:+m[1]});continue}
       if(m=s.match(/^CARD\s*\|\s*([^|]+?)\s*\|\s*(.+)$/i)){const w=who0.has(m[1])?m[1]:alias.get(m[1]),t=aiClean(m[2]);if(w&&t.length>24&&t.length<230)S.card[w]=t;continue}
       if(m=s.match(/^(BITS|CHAOS)\s*\|\s*(.+)$/i)){heard.push(s);const it=m[2].split(/\s*;\s*/).map(x=>aiClean(x).replace(/[.!]$/,"")).filter(x=>x&&x.length<120).slice(0,4);if(/^b/i.test(m[1]))S.bits=it;else S.chaos=it;continue}
       if(m=s.match(/^(VENUE|REF)\s*\|\s*([^|]{2,60}?)\s*\|\s*(.*)$/i)){heard.push(s);const nm=aiClean(m[2]).replace(/[.!]$/,"");if(nm){if(/^v/i.test(m[1]))S.ven={n:nm,d:aiClean(m[3])};else S.ref={n:nm,d:aiClean(m[3])}}continue}
       if(m=s.match(/^@\s*([WX]\d+)\s*\|\s*([^|]+?)\s*\|\s*(.+)$/)){const id=m[1].toUpperCase(),i=A.get(id);if(i==null||stage==="open"&&id[0]!=="W")continue;const e=R.E[i];let t=aiClean(m[3]);
         if(e.who==="Walkout"){const f=P.find(f=>e.t.startsWith(f.n));if(f&&!t.startsWith(f.n))t=""}
-        Q.push({i,t});S.got++;heard.push(m[2]+": "+t);if(t&&(e.who==="Result"||e.bt||/KNOCKDOWN|FINISHER/.test(e.tag||"")))S.top.push(t);continue}
+        Q.push({i,t});S.got++;heard.push(m[2]+"|"+t);if(t&&(e.who==="Result"||e.bt||/KNOCKDOWN|FINISHER/.test(e.tag||"")))S.top.push(t);continue}
       if(m=s.match(/^([^|^]+?)(?:\^([A-Z ]+))?\s*\|\s*(.+)$/)){let w=m[1].trim();const t=aiClean(m[3]);if(!t)continue;
-        if(!who0.has(w))w=alias.get(w)||"";if(!w||sil.has(w))continue;
-        const tg=m[2]&&AI_TAGS.includes(m[2].trim())?m[2].trim():"";Q.push({e:{who:w,t,tag:tg}});S.got++;heard.push(w+": "+t);if(tg)S.top.push(t);else if(w===p.kn&&t.length>45)S.col.push(t)}}}};
+        if(!who0.has(w))w=alias.get(w)||"";if(!w||sil.has(w)){S.miss.push(s);continue}
+        const tg=m[2]&&AI_TAGS.includes(m[2].trim())?m[2].trim():"";Q.push({e:{who:w,t,tag:tg}});S.got++;heard.push(w+(tg?"^"+tg:"")+"|"+t);if(tg)S.top.push(t);else if(w===p.kn&&t.length>45)S.col.push(t)}
+      if(Q.length===got0)S.miss.push(s)}}};
   /* one request to Claude, streamed line by line */
   const ask=async(o,feed,sig)=>{
     if(art){const sample=await getSample();if(!sample)throw new Error("no sample");
@@ -7679,7 +7687,7 @@ $("cp").addEventListener("click",async()=>{
   try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch(e){b.textContent="Copy blocked"}
   setTimeout(()=>b.textContent="Copy result",1500)});
 /* the whole fight as plain text, one line each, straight from Ringside */
-const transcript=()=>[...$("log").children].filter(li=>!li.classList.contains("empty")).map(li=>{const w=li.querySelector(".who");if(!w)return "\n"+li.textContent;const g=w.querySelector(".tg");return w.firstChild.textContent+(g?" ["+g.textContent+"]":"")+": "+w.nextElementSibling.textContent}).join("\n").trim();
+const transcript=()=>[...$("log").children].filter(li=>!li.classList.contains("empty")).map(li=>{const w=li.querySelector(".who");if(!w)return "\n"+li.textContent;const g=w.querySelector(".tg");return w.firstChild.textContent+(g?" ["+g.textContent+"]":"")+": "+w.nextElementSibling.textContent}).join("\n").trim()+(aiLast&&aiLast.miss.length?"\n\n[CHECK] "+aiLast.miss.length+" AI line"+(aiLast.miss.length>1?"s":"")+" couldn't be used:\n"+aiLast.miss.slice(0,6).join("\n"):"");
 $("trs").addEventListener("click",async()=>{const b=$("trs"),t=transcript();
   try{await navigator.clipboard.writeText(t);b.textContent=t?"Copied":"No fight yet"}catch(e){b.textContent="Copy blocked"}
   setTimeout(()=>b.textContent="Copy transcript",1800)});
