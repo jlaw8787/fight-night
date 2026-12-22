@@ -1,7 +1,15 @@
 // Fight Night AI booth: passes a fight script to Claude and streams the rewritten broadcast back.
 // Secrets (Supabase > Edge Functions > Secrets): ANTHROPIC_API_KEY, FN_PASSCODE
 const ORIGINS = ["https://jlaw8787.github.io"];
-const MODEL = "claude-opus-5-5";
+// Three jobs. "open": a fast model with thinking off, so the show starts in a second or two.
+// "main": the fight itself, written while the opening plays. No stage: the older page, exactly as before.
+type Setup = { model: string; max: number; settings: Record<string, unknown>[] };
+const LOW = { thinking: { type: "adaptive" }, output_config: { effort: "low" } };
+const SETUPS: Record<string, Setup> = {
+  open: { model: "claude-sonnet-5-5", max: 3000, settings: [{ thinking: { type: "between_tools" }, output_config: { effort: "low" } }, LOW, {}] },
+  main: { model: "claude-opus-5-6", max: 20000, settings: [LOW, {}, { model: "claude-opus-5-5", ...LOW }] },
+  classic: { model: "claude-opus-5-5", max: 20000, settings: [LOW, {}] },
+};
 
 const cors = (o: string | null) => ({
   "Access-Control-Allow-Origin": o && (ORIGINS.includes(o) || o.startsWith("http://localhost")) ? o : ORIGINS[0],
@@ -20,37 +28,38 @@ Deno.serve(async (req) => {
   const key = Deno.env.get("ANTHROPIC_API_KEY");
   if (!key) return new Response("No API key set", { status: 500, headers: h });
 
-  let body: { system?: string; user?: string };
+  let body: { system?: string; user?: string; stage?: string };
   try { body = await req.json(); } catch { return new Response("Bad JSON", { status: 400, headers: h }); }
   const system = String(body.system || "").slice(0, 12000);
   const user = String(body.user || "").slice(0, 40000);
   if (!user) return new Response("Empty", { status: 400, headers: h });
 
+  const stage = body.stage === "open" || body.stage === "main" ? body.stage : "classic";
+  const { model: MODEL, max, settings } = SETUPS[stage];
   const T0 = Date.now();
   // Thinking counts toward max_tokens. Give the broadcast plenty of room and keep the planning short,
   // so Claude starts talking within seconds instead of spending the whole budget thinking.
-  const base = { model: MODEL, max_tokens: 20000, stream: true, system, messages: [{ role: "user", content: user }] };
+  const base = { model: MODEL, max_tokens: max, stream: true, system, messages: [{ role: "user", content: user }] };
   const call = (extra: Record<string, unknown>) => fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({ ...base, ...extra }),
   });
-  // Opus 5.5 refuses thinking "disabled". Adaptive thinking at low effort is the fastest setting it accepts,
-  // so it starts talking in seconds instead of 20 to 80 (full thinking missed the page's 9 s venue/ref window).
-  let r = await call({ thinking: { type: "adaptive" }, output_config: { effort: "low" } });
-  if (r.status === 400) { console.error("thinking setting refused, retrying plain:", (await r.text()).slice(0, 300)); r = await call({}); }
+  // Try the quickest setting first. If this model won't take it, step down to the next one.
+  let r = await call(settings[0]);
+  for (let k = 1; [400, 403, 404].includes(r.status) && k < settings.length; k++) { console.error(`${stage}: setting ${k} refused, stepping down:`, (await r.text()).slice(0, 300)); r = await call(settings[k]); }
   if (!r.ok || !r.body) { const t = await r.text(); console.error("Claude API error", r.status, t.slice(0, 500)); return new Response(t.slice(0, 500), { status: r.status || 502, headers: h }); }
   // pass the stream straight through, and log how fast Claude starts and finishes
   const t0 = T0, dec = new TextDecoder();
   let first = 0, think = false, out = "";
   let logged = false;
-  const logT = (end: string) => { if (logged) return; logged = true; console.log(`booth timing (${MODEL}): first text ${first}ms, total ${Date.now() - t0}ms, output tokens ${out}, thinking ${think}, ${end}`); };
+  const logT = (end: string) => { if (logged) return; logged = true; console.log(`booth timing (${stage}, ${MODEL}): first text ${first}ms, total ${Date.now() - t0}ms, output tokens ${out}, thinking ${think}, ${end}`); };
   req.signal.addEventListener("abort", () => logT("closed early by the page"));
   const ts = new TransformStream({
     transform(chunk, ctl) {
       const s = dec.decode(chunk, { stream: true });
       if (!first && s.includes("text_delta")) first = Date.now() - t0;
-      if (s.includes('"thinking')) think = true;
+      if (s.includes('"type":"thinking"')) think = true;
       const m = s.match(/"output_tokens":\s*(\d+)/g); if (m) out = m[m.length - 1].replace(/\D/g, "");
       ctl.enqueue(chunk);
     },
@@ -58,5 +67,3 @@ Deno.serve(async (req) => {
   });
   return new Response(r.body.pipeThrough(ts), { headers: { ...h, "content-type": "text/event-stream", "cache-control": "no-cache, no-transform", "x-accel-buffering": "no" } });
 });
-
-
