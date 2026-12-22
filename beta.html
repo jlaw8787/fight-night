@@ -198,7 +198,7 @@ header{position:relative}
   <div class="fo" id="fo" hidden></div>
   <ol id="log"><li class="empty">The crowd is waiting. Hit FIGHT to start the first bout.</li></ol>
   <div class="res" id="res"></div>
-  <div class="mkrow" id="mkrow" hidden><button class="mk sv" id="sv">Save fight video</button><button class="mk" id="mk">Make posts</button></div>
+  <div class="mkrow" id="mkrow" hidden><button class="mk sv" id="sv">Save fight video</button><button class="mk" id="mk">Make posts</button><button class="mk" id="trs">Copy transcript</button></div>
 </section>
 <div style="height:20px"></div>
 
@@ -7678,6 +7678,11 @@ $("cp").addEventListener("click",async()=>{
   const b=$("cp"),t=last||"No fight yet. Hit FIGHT first.";
   try{await navigator.clipboard.writeText(t);b.textContent="Copied"}catch(e){b.textContent="Copy blocked"}
   setTimeout(()=>b.textContent="Copy result",1500)});
+/* the whole fight as plain text, one line each, straight from Ringside */
+const transcript=()=>[...$("log").children].filter(li=>!li.classList.contains("empty")).map(li=>{const w=li.querySelector(".who");if(!w)return "\n"+li.textContent;const g=w.querySelector(".tg");return w.firstChild.textContent+(g?" ["+g.textContent+"]":"")+": "+w.nextElementSibling.textContent}).join("\n").trim();
+$("trs").addEventListener("click",async()=>{const b=$("trs"),t=transcript();
+  try{await navigator.clipboard.writeText(t);b.textContent=t?"Copied":"No fight yet"}catch(e){b.textContent="Copy blocked"}
+  setTimeout(()=>b.textContent="Copy transcript",1800)});
 let T=null;
 let TSZ=8;try{if(+localStorage.getItem("fn_tsize")===16)TSZ=16}catch(e){}
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
