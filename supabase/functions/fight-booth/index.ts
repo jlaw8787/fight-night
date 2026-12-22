@@ -37,6 +37,45 @@ function fit(name: string, v: unknown, max: number) {
   return s.slice(0, max);
 }
 
+// SAVED ENDINGS: the fight itself is also kept on the server for about a day (table fight_endings).
+// If a phone loses its connection partway, Claude carries on here and the page fetches the rest with {do:"rest", id}.
+const DB = `${Deno.env.get("SUPABASE_URL")}/rest/v1/fight_endings`;
+const dbKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+const db = (query: string, init: RequestInit = {}, prefer = "return=minimal") => fetch(DB + query, {
+  ...init, headers: { apikey: dbKey, authorization: `Bearer ${dbKey}`, "content-type": "application/json", prefer },
+});
+async function store(id: string, status: string, body = "") {
+  try {
+    const r = await db("?on_conflict=id", { method: "POST", body: JSON.stringify({ id, status, body }) }, "resolution=merge-duplicates,return=minimal");
+    if (!r.ok) console.error("ending not saved:", r.status, (await r.text()).slice(0, 200));
+  } catch (e) { console.error("ending not saved:", String(e).slice(0, 200)); }
+}
+// Reads its own copy of Claude's stream to the end, whether or not the phone is still there, then saves the text.
+async function keep(id: string, stream: ReadableStream<Uint8Array>, started: Promise<void>) {
+  const dec = new TextDecoder();
+  let buf = "", text = "", ok = false;
+  try {
+    for await (const chunk of stream) {
+      buf += dec.decode(chunk, { stream: true });
+      let k;
+      while ((k = buf.indexOf("\n")) > -1) {
+        const line = buf.slice(0, k); buf = buf.slice(k + 1);
+        if (!line.startsWith("data:")) continue;
+        try {
+          const j = JSON.parse(line.slice(5));
+          if (j.type === "content_block_delta" && j.delta?.text) text += j.delta.text;
+          else if (j.type === "message_stop") ok = true;
+        } catch { /* not a full event, skip it */ }
+      }
+    }
+  } catch (e) { console.error("ending stream broke:", String(e).slice(0, 200)); }
+  await started;
+  await store(id, ok ? "done" : "failed", text);
+  console.log(`ending ${ok ? "saved" : "incomplete"}: ${text.length} characters`);
+  const old = new Date(Date.now() - 864e5).toISOString();
+  await db(`?created_at=lt.${encodeURIComponent(old)}`, { method: "DELETE" }).catch(() => {});
+}
+
 // Passes the stream straight through and logs one line: how fast Claude started and finished.
 function timed(stage: string, model: string, t0: number, signal: AbortSignal) {
   const dec = new TextDecoder();
@@ -72,8 +111,16 @@ Deno.serve(async (req) => {
   const key = Deno.env.get("ANTHROPIC_API_KEY");
   if (!key) return say("No API key set", 500);
 
-  let body: { system?: string; user?: string; stage?: string } | null;
+  let body: { system?: string; user?: string; stage?: string; id?: string; do?: string } | null;
   try { body = await req.json(); } catch { return say("Bad JSON", 400); }
+  const id = /^[a-z0-9]{8,40}$/.test(String(body?.id || "")) ? String(body?.id) : "";
+  if (body?.do === "rest") {
+    if (!id) return say("No fight id", 400);
+    const r = await db(`?id=eq.${id}&select=status,body`).catch(() => null);
+    if (!r?.ok) return say("Couldn't read the ending", 502);
+    const row = (await r.json())[0];
+    return new Response(JSON.stringify({ status: row?.status || "none", text: row?.body || "" }), { headers: { ...h, "content-type": "application/json" } });
+  }
   const stage = body?.stage === "open" || body?.stage === "main" ? body.stage : "classic";
   const system = fit(`${stage} prompt`, body?.system, MAX_SYSTEM);
   const user = fit(`${stage} fight notes`, body?.user, MAX_USER);
@@ -81,13 +128,20 @@ Deno.serve(async (req) => {
 
   const { model, max, settings } = JOBS[stage];
   const t0 = Date.now();
+  const saved = stage === "main" && !!id;
+  const started = saved ? store(id, "writing") : Promise.resolve();
+  let finish = () => {};
+  // deno-lint-ignore no-explicit-any
+  if (saved) (globalThis as any).EdgeRuntime?.waitUntil(new Promise<void>((ok) => { finish = ok; })); // stay awake until it's saved
+  const failed = async () => { if (saved) { await started; await store(id, "failed"); finish(); } };
   // Thinking counts toward max_tokens, so max leaves plenty of room for the broadcast itself.
   const base = { model, max_tokens: max, stream: true, system, messages: [{ role: "user", content: user }] };
   const call = (extra: Extra) => fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({ ...base, ...extra }),
-    signal: req.signal, // page closed or skipped: stop Claude too, so it isn't paid for
+    // The opening stops if the page goes away, so it isn't paid for. A fight with an id is finished and saved instead.
+    signal: saved ? undefined : req.signal,
   });
 
   try {
@@ -99,13 +153,21 @@ Deno.serve(async (req) => {
     if (!r.ok || !r.body) {
       const t = (await r.text()).slice(0, 500);
       console.error("Claude API error", r.status, t);
+      await failed();
       return say(t, r.ok ? 502 : r.status);
     }
     const used = String(settings[k].model || model);
-    return new Response(r.body.pipeThrough(timed(stage, used, t0, req.signal)), {
+    let out = r.body;
+    if (saved) {
+      const [phone, mine] = r.body.tee();
+      out = phone;
+      keep(id, mine, started).finally(() => finish());
+    }
+    return new Response(out.pipeThrough(timed(stage, used, t0, req.signal)), {
       headers: { ...h, "content-type": "text/event-stream", "cache-control": "no-cache, no-transform", "x-accel-buffering": "no" },
     });
   } catch (e) {
+    await failed();
     if (req.signal.aborted) return say("Closed", 499);
     console.error("Couldn't reach Claude:", String(e).slice(0, 300));
     return say("Couldn't reach Claude", 502);

@@ -7164,7 +7164,7 @@ WHAT KEEPS IT FUNNY
 DON'T
 - No sponsors, adverts, sponsor reads, news bulletins or livestreamers. No running food gags.
 - No "that's not a X, that's a Y", in one sentence or two. No comparison jokes stacked up ("like a X at a Y") more than twice a night. No "folks", "unbelievable", "what a shot", "are you kidding me", "you can't make this up", "out of nowhere", "the crowd goes wild", "ladies and gentlemen" outside the ring announcer.
-- No slurs, no real people, no real tragedies, no naming or imitating real comedians. ${ad?"Everything else about a fictional character is fair game: looks, weight, age, hygiene, God, priests, hell, exes, affairs, how bad they are in bed. Sexual insults about grown adults are a regular part of the show: rotten in bed, unwanted, badly equipped, caught in the act, left for somebody worse. Crude and quick, never a graphic description of sex, never about force or anyone under age. If a joke touches race, religion, disability, sexuality or gender, the person's behaviour is the punchline, never the group.":"Nothing sexual. Race, religion, disability, sexuality and gender are never the punchline."} If a character is a kid, at school, or marked NO SEX JOKES, roast the ego and the schemes, and nothing sexual about them or anyone's dealings with them, ever.
+- No slurs, no real people, no real tragedies, no naming or imitating real comedians. ${ad?"Everything else about a fictional character is fair game: looks, weight, age, hygiene, God, priests, hell, exes, affairs, how bad they are in bed. Sexual insults about grown adults are a regular part of the show: rotten in bed, unwanted, badly equipped, caught in the act, left for somebody worse. Crude and quick, never a graphic description of sex, never about force or anyone under age. If a joke touches race, religion, disability, sexuality or gender, the person's behaviour is the punchline, never the group.":"Nothing sexual. Race, religion, disability, sexuality and gender are never the punchline."} If a character is a kid, at school, or marked NO SEX JOKES, roast the ego and the schemes, and nothing sexual, romantic or about dating, ever, from anyone.
 - ${ad?`AFTER DARK IS ON. This is the uncut late show and the whole reason people switch it on. Offensive as hell and properly funny. If it can only be one of those, funny wins.
   * Swear like two people who've already been sacked: fuck, shit, ass, bastard, prick, asshole, all of it. It's how they talk, all night, on ordinary lines too, and hardest on the burn, the knockdown and the finish. A swear word sharpens a joke, it never is the joke.
   * The best burns make somebody say "you can't say that". If the other one has something worse, they say it. If not, let it sit. If a line would survive a complaints department, go again.
@@ -7254,7 +7254,7 @@ function aiBudget(ev,tag){
 function aiScript(R,P){
   const p=R.post,tag=P.length>2,K=COLOUR.find(k=>k.n===p.kn)||{},ev=[],pre=[],A=new Map();let fought=false,hp=P.map(()=>100),X=0;
   const nm=f=>f.n+(f.sn&&f.sn!==f.n?` (short name ${f.sn})`:""),sd=f=>P.indexOf(f)<P.length/2?0:1;
-  const fi=f=>`- ${nm(f)}: ${f.side==="V"?"BAD GUY, red corner":"GOOD GUY, blue corner"}, from ${f.s}. ${KIDS.has(f.n)?"NO SEX JOKES about this one (a kid, a school student or a children's character). ":""}${f.p>=80?"Terrifyingly strong":f.p>=62?"Strong":f.p>=45?"Middling strength":"No business being in a ring"}. Signature moves: ${(f.ms||[f.m]).join("; ")}. ${f.act?"Silent, never talks. Acts instead: "+f.act:"Catchphrases: "+(f.qs||[f.q]).join(" / ")}. Weak spot: ${f.w}. Entrance: ${f.e}.`;
+  const fi=f=>`- ${nm(f)}: ${f.side==="V"?"BAD GUY, red corner":"GOOD GUY, blue corner"}, from ${f.s}. ${KIDS.has(f.n)?"NO SEX JOKES about this one (a kid, a school student or a children's character), and no dating, flirting, romance or looks jokes either. ":""}${f.p>=80?"Terrifyingly strong":f.p>=62?"Strong":f.p>=45?"Middling strength":"No business being in a ring"}. Signature moves: ${(f.ms||[f.m]).join("; ")}. ${f.act?"Silent, never talks. Acts instead: "+f.act:"Catchphrases: "+(f.qs||[f.q]).join(" / ")}. Weak spot: ${f.w}. Entrance: ${f.e}.`;
   R.E.forEach((e,i)=>{
     if(e.cls==="rd"){fought=true;const n=e.t.replace(/\D/g,"");ev.push("#R"+n+(n==="1"?" (opening bell)":""));return}
     if(e.who==="Walkout"){const id="W"+(A.size+1);A.set(id,i);pre.push(`${id} | walkout | engine note: ${e.t}`);return}
@@ -7299,7 +7299,7 @@ function aiStart(R,P){aiLast=null;
   if(!art&&!aiPass()){aiNote("AI booth needs your passcode. Local booth tonight.");return null}
   const J=aiScript(R,P),A=J.A,p=R.post,ac=new AbortController(),Q=[];
   const who0=new Set([p.cn,p.kn,"Ring announcer","Ref","Crowd","Interview","Between rounds","Tale of the tape","Stats"].concat(P.map(f=>f.n))),sil=new Set(P.filter(f=>f.act).map(f=>f.n)),alias=new Map([[p.cn.split(" ")[0],p.cn],[p.kn.split(" ")[0],p.kn],[nk(p.kn),p.kn]].concat(P.map(f=>[f.sn||f.n,f.n])));
-  const S={Q,done:false,fail:false,main:false,ac,anc:new Set(A.values()),got:0,top:[],col:[],card:{},miss:[]};aiLast=S;
+  const S={Q,done:false,fail:false,main:false,saving:false,ac,anc:new Set(A.values()),got:0,top:[],col:[],card:{},miss:[]};aiLast=S;
   /* Claude sometimes writes "Name: line" instead of "Name|line". Read both, so no line is ever thrown away over punctuation */
   const nk0=w=>String(w).toLowerCase().replace(/[^a-z0-9]/g,""),names=new Map([...alias].concat([...who0,"Walkout","Result"].map(n=>[n,n]),[["Referee","Ref"]]).map(([k,n])=>[nk0(k),n]));
   const bits=w=>String(w).toLowerCase().split(/[^a-z0-9]+/).filter(x=>x.length>2&&x!=="the");
@@ -7333,6 +7333,19 @@ function aiStart(R,P){aiLast=null;
         const w0=w;w=talk(w);const g=w?"":guest(w0);if(g)w="Crowd";if(!w||sil.has(w)){S.miss.push(s);continue}
         const tg=m[2]&&AI_TAGS.includes(m[2].trim())?m[2].trim():"";const as=g||duo(w0,w);Q.push({e:as?{who:w,as,t,tag:tg}:{who:w,t,tag:tg}});S.got++;heard.push((g||w)+(tg?"^"+tg:"")+"|"+t);if(tg==="ROAST"&&w===p.kn)(S.roasts=S.roasts||[]).push(t);if(tg)S.top.push(t);else if(w===p.kn&&t.length>45)S.col.push(t)}
       if(Q.length===got0)S.miss.push(s)}}};
+  /* SAVED ENDINGS: the server keeps writing and saving the fight if this phone loses its connection. rest() waits for the finished
+     text and feeds it in. The feeder already knows which lines it has had, so it picks up exactly where it stopped */
+  const rid=art?"":Date.now().toString(36)+Math.random().toString(36).slice(2,12),mc=new AbortController();ac.signal.addEventListener("abort",()=>mc.abort());
+  const dropNote="Connection dropped. Getting the rest of the fight from the server.";
+  const rest=async feed=>{S.saving=true;aiNote(dropNote);let none=0;
+    for(let i=0;i<45;i++){if(ac.signal.aborted)throw new DOMException("stopped","AbortError");let j=null;const c=new AbortController(),tm=setTimeout(()=>c.abort(),8000);
+      try{const r=await fetch(AI_URL,{method:"POST",headers:{"content-type":"application/json","x-fn-pass":aiPass()},body:JSON.stringify({do:"rest",id:rid}),signal:c.signal});if(r.ok)j=await r.json()}catch(e){}clearTimeout(tm);
+      if(j&&j.status==="done"){feed(String(j.text||""),true);S.main=true;aiNote("");return true}
+      if(j&&j.status==="failed")break;if(j&&j.status==="none"&&++none>2)return false;
+      await new Promise(r=>setTimeout(r,2000))}
+    throw new Error("the ending couldn't be fetched")};
+  /* the stream has gone quiet mid-fight: hang up and fetch the saved copy instead. False means there's nothing to fetch */
+  S.kick=()=>{if(!rid||!S.main||S.saving||S.done)return false;S.saving=true;mc.abort();return true};
   /* one request to Claude, streamed line by line */
   const ask=async(o,feed,sig)=>{
     if(art){const sample=await getSample();if(!sample)throw new Error("no sample");
@@ -7351,10 +7364,14 @@ function aiStart(R,P){aiLast=null;
     try{await ask(J.open,feeder("open",said),ac.signal);ok=S.got>=6}catch(e){if(ac.signal.aborted||e.code===401)throw e;ok=S.got>=6;console.log("AI opener:",e&&e.message)}
     /* the fight itself is the expensive part, so it waits for the bell */
     while(S.wait&&!ac.signal.aborted)await new Promise(r=>setTimeout(r,120));if(ac.signal.aborted)throw new DOMException("changed matchup","AbortError");
-    const fd=feeder("main",[]);await ask(J.main(ok?said.join("\n"):""),(f,z)=>{if(!S.main&&f.includes("|"))S.main=true;fd(f,z)},ac.signal);
+    const fd=feeder("main",[]),job=Object.assign(J.main(ok?said.join("\n"):""),rid?{id:rid}:{}),fm=(f,z)=>{if(!S.main&&f.includes("|"))S.main=true;fd(f,z)};
+    try{await ask(job,fm,mc.signal)}catch(e){if(!rid||ac.signal.aborted||e.code>99||e.message==="api")throw e;/* a hang-up has code 20, a refused request has its http status */console.log("AI booth lost the connection, fetching the saved ending:",e.message);
+      if(!await rest(fd)){S.saving=false;aiNote("");await ask(job,fm,ac.signal)}}
   }catch(e){S.fail=true;if(e&&e.name!=="AbortError"&&!ac.signal.aborted){console.log("AI booth fell back:",e&&e.message);aiNote(S.over?"The connection dropped right at the end, so the app picked the highlight itself. Keep the app open while a fight plays.":e.note||"AI booth dropped out ("+String(e&&e.message||e).slice(0,80)+"). Built-in booth finished the fight.")}}S.done=true})();
   /* wait for the next queued line: resolves true if one is ready, false on stall or end */
-  S.next=ms=>new Promise(res=>{if(Q.length)return res(true);if(S.done)return res(false);const t0=Date.now(),iv=setInterval(()=>{if(Q.length||S.done||skip||Date.now()-t0>ms){clearInterval(iv);res(Q.length>0)}},60)});
+  S.next=ms=>new Promise(res=>{if(Q.length)return res(true);if(S.done)return res(false);let el=0;const iv=setInterval(()=>{el+=60;/* counts ticks, not clock time, so a phone that was locked doesn't look like a stall */
+    if(!Q.length&&!S.done&&!skip&&el>ms&&!S.saving&&S.kick())el=0;
+    if(Q.length||S.done||skip||el>(S.saving?70000:ms)){clearInterval(iv);res(Q.length>0)}},60)});
   return S;
 }
 /* plays the AI broadcast. Engine lines (rounds, locked announcements, missed events) slot in where they belong */
@@ -8075,10 +8092,10 @@ const logQ=()=>{try{const q=JSON.parse(localStorage.getItem("fn_logq")||"[]");re
 let logBusy=false;
 async function logSend(){if(logBusy||inArt()||!aiPass())return;logBusy=true;try{for(let q=logQ();q.length;q=logQ()){await logAsk({do:"save",fight:q[0]}).catch(e=>{if(e.message!=="400")throw e});logPut(logQ().filter(x=>x.id!==q[0].id))}}catch(e){console.log("Fight log will retry:",e&&e.message)}logBusy=false}
 function logFight(P,o){const S=aiLast;if(!S||S.got<12)return;const burns=[],seen=new Set(),add=(n,t)=>{if(n&&t&&t.length>40&&t.length<230&&!seen.has(t)){seen.add(t);burns.push([n,t]);lbAdd(n,t,AD)}};
-  /* CARD burns are written about one fighter. A ROAST only counts if it names exactly one fighter, so it still makes sense on another night */
+  /* CARD burns are written about one fighter. A ROAST only counts if it opens on exactly one fighter, so it still makes sense on another night */
   for(const f of P)add(f.n,S.card[f.n]);
   const names=f=>[f.n,f.sn].concat(f.n.split(/ and | & /)).filter(x=>x&&x.length>2);
-  for(const t of S.roasts||[]){const hit=P.filter(f=>names(f).some(n=>t.toLowerCase().includes(n.toLowerCase())));if(hit.length===1)add(hit[0].n,t)}
+  for(const t of S.roasts||[]){const hit=P.filter(f=>names(f).some(n=>{const k=t.toLowerCase().indexOf(n.toLowerCase());return k>-1&&k<45}));if(hit.length===1)add(hit[0].n,t)}
   if(burns.length)lbKeep();for(const [x,y] of S.learn||[])lsAdd(x,y,AD);lsKeep();
   const p=post||{};logPut(logQ().concat({id:p.sid||Date.now().toString(36),fighters:P.map(f=>f.n),winner:o.w,how:o.f,round:p.r||0,label:p.label||"",play:p.cn||"",color:p.kn||"",dark:AD,chaos:CH,skipped:!!S.skipped,dropped:S.miss.length,transcript:transcript(),burns,banter:S.learn||[],clip:S.clip||null}));logSend()}
 /* on load: send anything that didn't get through, and pick up burns learned on other devices */
