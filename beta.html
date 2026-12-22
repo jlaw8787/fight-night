@@ -3794,14 +3794,177 @@ async function reel(side){
 }
 async function roll(which){
   if(busy)return;busy=true;resetBars();
-  const jobs=[];
-  if(which!=="V"&&!lockH){const nh=fair(H,"H",h?[h.n]:[]);warm(nh);jobs.push(reel("H").then(()=>{h=nh;show("H",h)}))}
-  if(which!=="H"&&!lockV){const nv=fair(V,"V",v?[v.n]:[]);warm(nv);jobs.push(reel("V").then(()=>{v=nv;show("V",v)}))}
+  const jobs=[],rv=!which&&!lockH&&!lockV?rivalNight():null;
+  if(which!=="V"&&!lockH){const nh=rv?rv[0]:fair(H,"H",h?[h.n]:[]);warm(nh);jobs.push(reel("H").then(()=>{h=nh;show("H",h)}))}
+  if(which!=="H"&&!lockV){const nv=rv?rv[1]:fair(V,"V",v?[v.n]:[]);warm(nv);jobs.push(reel("V").then(()=>{v=nv;show("V",v)}))}
   await Promise.all(jobs);
   if(!h){h=fair(H,"H");show("H",h)}if(!v){v=fair(V,"V");show("V",v)}
   busy=false;if(gate){faceShow();TV.refresh()}
 }
 
+/* WHY THEY HATE EACH OTHER (22 Dec 2026): good guy|bad guy|the story, said on air and given to the AI booth. Everyone has at least one rival now */
+const RIVWHY=new Map(`Rambo|Colonel Jessup|Jessup's the guy who signs the orders. Rambo's the guy who gets left behind by them, and he's got questions.
+Buffy Summers|The Babadook|Buffy's put down everything with teeth. Then a picture book moved into her basement and won't leave.
+Master Chief|GLaDOS|She's another computer voice in his helmet, and this one keeps promising him cake.
+Lara Croft|Medusa|Lara broke into her temple, and she walked out with the good vase.
+Bandit Heeler|Miss Hannigan|She told his girls to scrub the floor. He'd turned it into a game by lunch, and she's never forgiven him.
+Paddington Bear|Cruella de Vil|She looked him up and down once and asked how he'd do as a collar.
+Wallace and Gromit|Dr Doofenshmirtz|Rival inventors, one patent office, and each side says the other one stole the trousers.
+King Kong|Tyrannosaurus Rex|Kong's already broken one jaw in that family. Tonight the family's here.
+Ace Ventura|Dennis Nedry|Nedry let every animal in the park out, then got eaten by one. Ace is only upset about half of that.
+Deadpool|Carnage|Two red suits, two mouths that won't shut, and each of them says the other one's the knockoff.
+Geralt of Rivia|The Evil Queen|She put out a contract for a heart in a box. He delivered. She never paid.
+Ethan Hunt|HAL 9000|Ethan's beaten every locked door on earth. HAL's the one door that says no.
+John Wick|Percy Wetmore|Percy stomped a harmless little mouse. John Wick's heard what he does to pets.
+Xena|Chong Li|Chong Li pointed at her and said she's next. By then she'd already hit him.
+Popeye|King Hippo|Hippo ate the spinach. All of it. He didn't open the can first.
+The Bride|Bill the Butcher|Another Bill. She's got a list, and she isn't checking last names.
+Maverick|Howard Payne|Maverick's got a need for speed. Payne's the reason you can't drop below fifty.
+Pac-Man|Samara|He's eaten ghosts his whole life. She's the first one to come out of the screen and complain.
+Stitch|Angelica Pickles|She put him on a leash and sat him at a tea party. He ate the leash. Then the party.
+Sister Mary Clarence|Nino Brown|She's already hid from one gangster in a convent. She's done hiding from the next one.
+Mrs Doubtfire|Miranda Priestly|She applied for the nanny job. Miranda looked at the outfit and said no. That face takes four hours.
+Dalton|Deebo|Deebo took somebody's bike out of Dalton's parking lot. Dalton was nice about it. That part's over.
+Johnny Castle|Sue Sylvester|Sue cut his dance number and sat it in the corner. You know how he feels about corners.
+Forrest Gump|Sergeant Hartman|Hartman screamed in his face for eight straight weeks. Forrest thought they were friends.
+Elle Woods|Warden Norton|She took one look at the warden's bookkeeping and found the money. What, like it's hard?
+Babe|Leatherface|A polite little pig, against a guy from a long line of butchers.
+Bill and Ted|Dr Facilier|They beat Death at board games. Facilier's friends on the other side lost a lot of money that night.
+Wednesday Addams|The Grady Twins|They asked her to come and play with them forever. She said yes, and she brought a shovel.
+Austin Powers|Dr Evil|Same father, same freezer, same thirty years. Only one of them got hugged.
+The Iron Giant|Brainiac|Brainiac says a machine is whatever it was built to be. The Giant picked something else.
+Totoro|Lotso|They're both big, soft and good for a cuddle. Only one of them will wait at the bus stop with you.
+Dory|Ursula|Dory signed one of Ursula's contracts. Ursula wants what she's owed, and Dory's never seen her before in her life.
+Hercule Poirot|Hannibal Lecter|Poirot went to one dinner at Lecter's place. He counted the guests twice.
+Ron Swanson|Bill Lumbergh|Lumbergh asked him to come in on Saturday. Ron said no. Then he quit a job he doesn't even have there.
+Darryl Kerrigan|Logan Roy|Logan made an offer on Darryl's house. Darryl told him he's dreaming, and nobody's ever told Logan that.
+Mr Bean|Dick Dastardly|Bean took his parking spot, his front wheel and his place in the race. He has no idea he did it.
+The Goonies|The Leprechaun|Somebody's got his gold. It's in their marble bag.
+Lassie|The Graboid|There's a kid down a hole again. This time something dug it.
+Kermit the Frog|Audrey II|They're both green. He sings about how hard that is. The other one sings about eating people.
+Ted Lasso|Tony Perkis|One coach believes in everybody he meets. The other one took a summer camp hostage and filmed it.
+SpongeBob SquarePants|Plankton|Twenty years after one recipe, and Plankton's been beaten every time by a guy with a spatula.
+Chewbacca|Dark Helmet|Helmet laughed at the hair. Somebody should've told him what a Wookiee does with arms.
+E.T.|Ghostface|E.T. only wants to phone home. Ghostface keeps tying up the line.
+Edward Scissorhands|Freddy Krueger|Two guys with blades for fingers. One of them does hedges.
+Uncle Buck|Principal Vernon|Buck's told one school principal exactly what he thinks of her. Vernon's heard about it, and he's next.
+Clark Griswold|The Grinch|Twenty-five thousand Christmas lights on one house, and the Grinch is standing next to the fuse box.
+Danny Zuko|Regina George|She says the leather jacket's over. He's been wearing it since 1958.
+Kim Possible|Bellwether|That sweet little sheep said she'd never seen a death ray before. Kim found four in her gym bag.
+Zorro|Little Bill Daggett|Little Bill doesn't allow masks, swords or heroes in his town. Zorro signed his front door. Twice.
+Jason Bourne|John Doe|One of them can't remember his name. The other one won't tell you his.
+Jack Reacher|JR Ewing|Reacher got off a bus in Dallas for a cup of coffee, and he's just found out who owns the town.
+MacGyver|Jigsaw|Jigsaw built the perfect trap. MacGyver got out with chewing gum, then took it apart for the springs.
+Hellboy|Damien Thorn|They were both born to end the world. One of them quit and got a cat.
+Maui|Dormammu|Maui roped the sun so the days would last longer. Dormammu lives in the dark, and he took it personally.
+Axel Foley|Alonzo Harris|Axel bends the rules with a banana in a tailpipe. Alonzo bent them until he owned them.
+Snake Plissken|Warden Norton|A man in a suit once promised Plissken a pardon. He's not falling for another one.
+Bluey|Angelica Pickles|Angelica changed the rules halfway through, then said it was her game anyway.
+Hiccup and Toothless|Smaug|Smaug found out there's a dragon who wears a saddle. He's calling it a disgrace to the species.
+Jake and Elwood|Hans Landa|They've driven guys who like that uniform off a bridge before. They're on a mission.
+Agents J and K|The Killer Klowns|Illegal landing, no paperwork and a circus tent parked in a field. K wants it gone by midnight.
+Joel and Ellie|Leatherface|They've been invited into a lot of friendly farmhouses. They know what it means when nobody asks about the meat.
+Nathan Drake|Vaas Montenegro|Vaas has buried him, drowned him and set him on fire. Drake keeps climbing back up, and it's driving Vaas insane.
+Winnie the Pooh|Kaa|Kaa tried to hypnotize him once. There was nothing in there to grab.
+Dwight Schrute|Patrick Bateman|It started over a business card. Dwight's has a beet on it.
+Luke Hobbs|Deathstroke|Hobbs was sent to bring him in. He came back with the van. Well, the doors.
+Aloy|M3GAN|Aloy's spent her life putting down machines that went bad. This one's wearing a bow.
+Miles Morales|Kraven the Hunter|Kraven spent years hunting the one Spider-Man. Then somebody told him there's thousands.
+Baymax and Hiro|Nurse Ratched|They both ask you how you're feeling. Only one of them cares what you say.
+WALL-E|Lord Business|Business wants the whole world glued in place. WALL-E's been cleaning up after guys like him for seven hundred years.
+Carl Fredricksen|Judge Doom|Doom wanted to put a freeway through the house. The house left.
+Rapunzel|Mother Gothel|Eighteen years locked in a tower, and Gothel had the nerve to call it parenting.
+Merida|Prince John|He ran an archery contest to trap a thief. She turned up, won it, and kept the prize.
+Naruto|Sho'nuff|The two loudest mouths in martial arts, and they both glow when they're mad.
+Sailor Moon|Maleficent|Maleficent's used to princesses who go to sleep. This one brought four friends and a weaponized tiara.
+Judge Dredd|The Queen of Hearts|He says he's the law. She says off with his head. Neither one's ever held a trial.
+Ghost Rider|Pinhead|They both work for hell. One got the motorcycle. The other one got the pins, and he's noticed.
+Snoopy|The Wicked Witch of the West|She owned the sky over Kansas until a beagle on a doghouse got on her tail.
+Megamind|Doctor Doom|They both say they're the biggest brain in the room. With one of them it's a measurement.
+Riggs and Murtaugh|Norman Stansfield|Two good cops and one very bad one, and the bad one's humming.
+Dirty Harry|Anton Chigurh|One of them asks if you feel lucky. The other one makes you call it.
+Wayne and Garth|Beetlejuice|He bought ad time on their show and said his own name three times. Now he's in the basement and he won't leave.
+Kath and Kim|Miranda Priestly|They asked her what's hot this season. She said leaving.
+Alf Stewart|Hopper|Hopper's gang ate everything behind the bait shop. Alf's called them galahs, and that's not even the right animal.
+Skippy the Bush Kangaroo|Boris and Natasha|They're used to a moose and a squirrel. This one's already told the ranger everything.
+Johnny 5|GLaDOS|He wants input. She wants test subjects. He's thanked her twice.
+Marion Cobretti|T-Bag|Cobra says crime's a disease. He's read T-Bag's file, and he washed his hands after.
+Tango and Cash|Phil Leotardo|Phil did twenty years in the can and never stops talking about it. These two did a weekend and left by the roof.
+Gordon Bombay|Tony Perkis|They both got handed a bunch of kids nobody believed in. Bombay bought them jerseys. Perkis took their phones and their lunch.
+Tommy Callahan|Gordon Gekko|Gekko came to buy the brake pad factory and shut it down. Tommy set fire to his desk. That was the sales pitch.
+Frank the Tank|Chet Donnelly|Chet says he ran the best house party ever thrown. Frank says he was naked at a better one.
+Doctor Zoidberg|Mr Hyde|Two doctors. One turns into a monster after work. The other one's patients would take the trade.
+Captain Holt|Rod Farva|Farva asked for a transfer to Holt's precinct. Holt laughed. Nobody in the building had heard it before.
+Hodor|The Night King|Hodor held one door against that army. Tonight he's coming out through it.
+The Fonz|Tommy DeVito|Tommy asked if he was some kind of clown. The Fonz combed his hair and said "Ayyy." Wrong answer.
+ALF|Dr Evil|Dr Evil's hairless cat is missing, and ALF keeps picking his teeth.
+Al Bundy|Livia Soprano|She came in for shoes and told him he should've died young. He said he's been trying.
+Dr House|Annie Wilkes|She says she's his number one fan. He's only got the one good leg left.
+Omar Little|Nino Brown|Omar only robs drug dealers. Nino owns a whole building full of them.
+Groundskeeper Willie|Sideshow Bob|Somebody left Willie's rakes all over the yard. Bob found every one of them with his face.
+Bob Belcher|Brick Top|Brick Top offered him a great price on pork. Bob asked what the pigs had been eating.
+Beavis and Butt-Head|Candyman|They said his name five times in a mirror. They thought it was a store.
+Andy Dwyer|Michael Myers|Andy's known him for years. He thinks Michael's just shy.
+Kevin Malone|Milton Waddams|Kevin borrowed Milton's stapler. Somebody check where the exits are.
+Del Boy and Rodney|Ebenezer Scrooge|Del sold him a clock and swore it'd make him a millionaire by next year. Scrooge kept the receipt.
+Basil Fawlty|Norman Bates|Two hotels, both run by men who are terrified of a woman upstairs. Norman's gets better reviews.
+Father Jack|Damien Thorn|The son of the devil sat in Father Jack's chair. He was told to move, and not politely.
+Blackadder|Prince John|Another idiot with a crown. Blackadder's been working for them for four hundred years, and he's out of patience.
+Winston Wolf|Patrick Bateman|The Wolf solves problems. He walked into Bateman's apartment, looked around and doubled his rate.
+Phil Connors|Dormammu|Phil's lived the same day about ten thousand times. Dormammu tried it for one afternoon and begged for it to stop.
+Alan Garner|Tyler Durden|Tyler has one rule, and it's don't talk about the club. Alan's had shirts made.
+McLovin|Handsome Jack|They both picked themselves a cooler name. Only one of them's got it on a license.
+Brick Tamland|Ursula|Brick killed a guy with a trident once. Ursula wants to know where he got it.
+President Camacho|Yzma|Yzma poisoned her last boss. Camacho will drink anything if it's green enough.
+Tallahassee|Pennywise|His buddy's scared of clowns. Tallahassee said he'd take care of it.
+Drax|Gaston|They've both told this entire arena they've got the best body in it.
+Korg|Lord Zedd|Korg tried to start a revolution with Zedd's staff. He'd have done it too, but he ran out of pamphlets.
+Paul Blart|Max Cady|Cady's scared of no prison on earth. He's never been held by mall security.
+Jay and Silent Bob|Principal Vernon|They hitchhiked to Shermer, Illinois looking for the movies. Vernon's the only guy who was there.
+Cousin Eddie|JR Ewing|Eddie parked the RV on the Ewing front lawn. Then he emptied it.
+Del Griffith|Norman Bates|Del's stayed in worse motels. Then he washed his socks in the sink, and Mother came downstairs.
+Muriel Heslop|Regina George|Girls like Regina told Muriel she was bringing them down. She's been waiting years to answer one of them.
+Bernie Lomax|Jason Voorhees|Two dead guys who won't stay down. Only one of them does his own walking.
+Ted Striker|Colonel Jessup|Jessup said surely he can't handle the truth. You already know what Striker told him.
+Miss Piggy|The Evil Queen|The mirror got asked who's the fairest of them all. It said the pig. It got asked again.
+Johnny Bravo|Gaston|One mirror. Two men. Neither one's leaving.
+Sophia Petrillo|Livia Soprano|Picture it. The old country, a long time ago. Livia borrowed a pan, and she never gave it back.
+Emilio Lopez|Mr Han|Nobody sneaks up on Mr Han in his own fortress. Emilio's been standing behind him for an hour.
+Fletch|Logan Roy|Fletch charged his lunch to Logan's club for a month. Then he printed everything he heard there.
+Ernest P Worrell|Oogie Boogie|Ernest opened a sack to see what was in it. It was bugs. The sack's still mad about it.
+Lieutenant Dan|Electro|Lieutenant Dan sat up a mast and asked a lightning storm if that's all it had. Electro was working that night.
+Tim Taylor|Leatherface|Tim looked at the chainsaw and said it needs more power. That's the nicest thing anyone's said to that family.
+Dale Gribble|HAL 9000|Dale's been telling everybody the computers are listening. HAL was listening.
+The Mask|Judge Doom|Doom keeps a barrel of dip for cartoons. He can't work out if this guy counts.
+Sonny Koufax|Miss Hannigan|Sonny got stuck with one kid and fell apart when he had to give him back. She had a houseful and couldn't name three.
+Joe Dirt|Audrey II|Joe loved a rock from outer space until he found out what it was. Something else from space just called him handsome.
+Dewey Cox|Dr Facilier|Dewey swears he never sold his soul for the music. Facilier's got the paperwork right here.
+Dewey Finn|Sue Sylvester|He taught ten-year-olds to rock. She cut the school's music budget to buy a fog machine.
+Tracy Jordan|Les Grossman|Grossman turned down Tracy's movie. He did it by phone, and the phone never recovered.
+Rod Kimble|Deebo|Deebo borrowed Rod's moped. He's got no plans to bring it back.
+MacGruber|Howard Payne|Payne builds bombs with a timer on them. MacGruber's never once beaten the timer.
+Riddick|Scarecrow|Scarecrow locked himself in the dark with Riddick to find out what scares him. Five minutes later he wanted the light on.
+Machete|El Guapo|El Guapo says he has a plethora of men. Machete don't know plethora. Machete knows machete.
+Jimmy Dugan|Sergeant Hartman|Jimmy says there's no crying in baseball. Hartman says there's no baseball.
+Norm Peterson|Francis Begbie|Begbie threw a glass off a balcony for no reason at all. It was Norm's, and it was full.
+Uncle Phil|Don Corleone|The Don likes to keep judges in his pocket. Uncle Phil won't fit, and he isn't for sale.
+Randy the Ram|King Hippo|Hippo's got a bandage over his one weak spot. Randy's got a whole chest that needs one.
+Vinny Gambini|Max Cady|Cady spent fourteen years hunting the lawyer who blew his case. Vinny failed the bar five times.
+Fred Flintstone|Tyrannosaurus Rex|It used to work for him down at the quarry. He never paid it overtime.
+Woody|Chucky|Two dolls who move when you're not looking. One's got a snake in his boot. The other one's got a knife.
+Gandalf|Gargamel|Two wizards, one job opening. One got the staff. The other one got a cat and some mushrooms to yell at.
+Jesse Pinkman|Heisenberg|He taught that kid chemistry, wrecked his whole life, and still says he did it for family.
+Sherlock Holmes|Professor Ratigan|He says he's the greatest criminal mind in London. Holmes checked the baseboards.
+Batman|Ra's al Ghul|He trained him, lied to him and burned his house down. That's the closest thing Batman's got to a dad.
+Tarzan|Shere Khan|Tarzan's already killed one big cat. Khan's here about his cousin.
+Kevin McCallister|The Other Mother|Kevin wished his family would disappear. She's got a new one all ready for him, with buttons.
+Mary Poppins|The Grand High Witch|The Witch wants every child in England gone. Mary came down on the wind and asked to see her references.
+Frank Drebin|Tony Montana|Drebin knocked on the wrong mansion to return a lamp. He's met the little friend.
+Remy|Kronk|There's one kitchen. Kronk's got spinach puffs in the oven, and there's a rat on the counter.`.split("\n").map(l=>{const [a,b,w]=l.split("|");if(!RIVALS.some(r=>r[0]===a&&r[1]===b))RIVALS.push([a,b]);return [a+"|"+b,w]}));
+const rivWhy=(a,b)=>RIVWHY.get(a.n+"|"+b.n)||RIVWHY.get(b.n+"|"+a.n)||"";
+/* about one random spin in eight is a rivalry. Remembers the last 150 so the same ones don't keep coming up */
+function rivalNight(){if(Math.random()>.125)return null;const k=x=>x.join("|"),seen=st.rivs||[],lately=new Set((st.seenH||[]).slice(-40).concat((st.seenV||[]).slice(-40))),c=RIVALS.filter(x=>!seen.includes(k(x))&&!lately.has(x[0])&&!lately.has(x[1]));if(!c.length)return null;
+  const x=rnd(c),a=H.find(f=>f.n===x[0]),b=V.find(f=>f.n===x[1]);if(!a||!b)return null;st.rivs=[k(x)].concat(seen).slice(0,150);for(const [s,f] of [["seenH",a],["seenV",b]])st[s]=(st[s]||[]).filter(n=>n!==f.n).concat(f.n);save();return [a,b]}
 const isRival=(a,b)=>RIVALS.some(([x,y])=>(x===a.n&&y===b.n)||(x===b.n&&y===a.n));
 const ABBR=/(?:\b(?:Inc|Mr|Mrs|Ms|Dr|St|Jr|Sr|vs|Lt|Sgt|Capt|Prof|Mt|Co)|(?:^|[^A-Za-z])[A-Z])\.\s$/;
 const cap=t=>t.replace(/(^|[.!?] )([a-z])/g,(m,p,c,o,str)=>p&&(ABBR.test(str.slice(0,o+p.length))||str.slice(Math.max(0,o-2),o+1)==="...")?m:p+c.toUpperCase());
@@ -6929,7 +7092,7 @@ function buildFight(a,b,label){
     tape:()=>say("Tale of the tape",(ra[0]+ra[1]+rb[0]+rb[1]?`${a.n} is ${ra[0]}-${ra[1]} this season, ${b.n} ${rb[0]}-${rb[1]}. `:"")+tale(a,b)),
     story:()=>{if(T&&T.notes){for(const f of P)if(T.notes[f.n])say(cn,`${f.n} is here after ${T.notes[f.n]} in the last round. ${chance(.5)?"Confidence is sky high.":"They'll need to be even better tonight."}`)}
       if(prev)say(cn,pt(REMATCH)(prev,prev===a.n?b.n:a.n));
-      if(isRival(a,b))say(cn,pt(GRUDGEPRE)(a,b))},
+      if(isRival(a,b)){say(cn,pt(GRUDGEPRE)(a,b));const y=rivWhy(a,b);if(y)say(chance(.5)?cn:kn,y,{raw:2})}},
     match:n=>{let m=matchup(a,b);if(n)m=shuffle(m.slice()).slice(0,n);for(const x of m)say(kn,x)},
     walk:()=>{say("Walkout",`${b.n} ${b.e}. `+pt(BOO));say("Walkout",`${a.n} ${a.e}. `+pt(CHEER))},
     pick:()=>{if(chance(.6))say(kn,pt(RPRE)(a,b),{raw:1});say(kn,K.pick(kpick,kpick===a?b:a,kpc))},
@@ -7251,6 +7414,9 @@ function aiBudget(ev,tag){
   ev.push(`[after the result: ${end} lines at most, then stop]`);
   return sum;
 }
+/* tells the AI booth who hates who, and why. Two or four fighters, both sides checked */
+function aiGrudge(P){const m=P.length/2,o=[];for(const a of P.slice(0,m))for(const b of P.slice(m))if(isRival(a,b)){const y=rivWhy(a,b);o.push(`GRUDGE: ${a.n} and ${b.n} are rivals.${y?" The story: "+y+" Build on that in your own words, don't read it out.":" Use their real history."}`)}
+  return o.length?o.slice(0,2).join("\n")+"\n":""}
 function aiScript(R,P){
   const p=R.post,tag=P.length>2,K=COLOUR.find(k=>k.n===p.kn)||{},ev=[],pre=[],A=new Map();let fought=false,hp=P.map(()=>100),X=0;
   const nm=f=>f.n+(f.sn&&f.sn!==f.n?` (short name ${f.sn})`:""),sd=f=>P.indexOf(f)<P.length/2?0:1;
@@ -7275,7 +7441,7 @@ Booth: ${p.cn} on play-by-play${CALLV[p.cn]?" ("+CALLV[p.cn]+")":""}. ${p.kn} on
 Engine's venue: ${p.ven}. Engine's referee: ${p.ref}. (Yours replace both.)${p.stip?" Special rule: "+p.stip:""}
 Season records: ${sides[0]} ${p.rec[0].join("-")}, ${sides[1]} ${p.rec[1].join("-")}.${tape?" Tale of the tape: "+tape:""}
 Chaos setting, for you only, never explain it on air: ${["Normal","Wild (weird stuff happens)","Deathmatch (anything goes, finishers can be fatal in cartoon fashion)"][CH]||"Normal"}.
-${p.label&&p.label!=="Tag team"?"Event: "+p.label+".\n":""}${p.grudge?"There is a grudge in this one.\n":""}${p.rematch?"This is a rematch.\n":""}${burns.length?`House burns already used on this show. Beat them, take a different angle, never repeat them:\n${burns.map(b=>"- "+b).join("\n")}\n`:""}
+${p.label&&p.label!=="Tag team"?"Event: "+p.label+".\n":""}${aiGrudge(P)}${p.rematch?"This is a rematch.\n":""}${burns.length?`House burns already used on this show. Beat them, take a different angle, never repeat them:\n${burns.map(b=>"- "+b).join("\n")}\n`:""}
 ${aiMemTxt()}`;
   const res=`Result (fixed): ${W.n} beat${tag?"":"s"} ${L.n} by ${R.f.toLowerCase()}${R.when}.${R.cards?" Scorecards: "+R.cards.join(", ")+".":""}${R.upset?" It's an upset.":""}${p.lt?` Punches landed: ${sides[0]} ${p.lt[0][0]} of ${p.lt[0][1]}, ${sides[1]} ${p.lt[1][0]} of ${p.lt[1][1]}.`:""}${p.next?` Next up for the winner could be ${p.next}.`:""}`;
   return {A,tag,
@@ -7338,7 +7504,7 @@ function aiStart(R,P){aiLast=null;
   const rid=art?"":Date.now().toString(36)+Math.random().toString(36).slice(2,12),mc=new AbortController();ac.signal.addEventListener("abort",()=>mc.abort());
   const dropNote="Connection dropped. Getting the rest of the fight from the server.";
   const rest=async feed=>{S.saving=true;aiNote(dropNote);let none=0;
-    for(let i=0;i<45;i++){if(ac.signal.aborted)throw new DOMException("stopped","AbortError");let j=null;const c=new AbortController(),tm=setTimeout(()=>c.abort(),8000);
+    for(let i=0;i<150;i++){if(ac.signal.aborted)throw new DOMException("stopped","AbortError");let j=null;const c=new AbortController(),tm=setTimeout(()=>c.abort(),8000);
       try{const r=await fetch(AI_URL,{method:"POST",headers:{"content-type":"application/json","x-fn-pass":aiPass()},body:JSON.stringify({do:"rest",id:rid}),signal:c.signal});if(r.ok)j=await r.json()}catch(e){}clearTimeout(tm);
       if(j&&j.status==="done"){feed(String(j.text||""),true);S.main=true;aiNote("");return true}
       if(j&&j.status==="failed")break;if(j&&j.status==="none"&&++none>2)return false;
@@ -7755,7 +7921,7 @@ function buildTag(A,B){
     stip:()=>{if(stip)say(RA,"Tonight's special rule: "+stip.pre)},
     tape:()=>say("Tale of the tape",`${TA.n}: combined power ${sum(TA)}. ${TB.n}: combined power ${sum(TB)}. `+ttale()),
     partner:()=>{const T0=chance(.5)?A:B;say(kn,pt(PARTNER)(T0[0],T0[1]))},
-    grudge:()=>{let gr=0;for(const a of A)for(const b of B)if(!gr&&isRival(a,b)){gr=1;say(cn,pt(TGRUDGE)(a,b))}},
+    grudge:()=>{let gr=0;for(const a of A)for(const b of B)if(!gr&&isRival(a,b)){gr=1;say(cn,pt(TGRUDGE)(a,b));const y=rivWhy(a,b);if(y)say(kn,y,{raw:2})}},
     walk:()=>{say("Walkout",`${B[0].n} ${B[0].e}. Then ${B[1].n} ${B[1].e}. `+pt(BOO));say("Walkout",`${A[0].n} ${A[0].e}. Then ${A[1].n} ${A[1].e}. `+pt(CHEER))},
     pick:()=>{if(chance(.6))say(kn,pt(RPRE)(rnd(A),rnd(B)),{raw:1});say(kn,K.pick(kpick,kpick===TA?TB:TA,kpc))},
     counter:()=>{if(chance(.65))say(cn,pt(CPICK)(kpick===TA?TB:TA,kpick))},
@@ -8061,7 +8227,7 @@ function faceShow(){const fo=$("fo");fo.textContent="";fo.append(mk("div","fo-t"
   if(TAG&&tH&&tV){const A=team(tH,"H"),B=team(tV,"V");A.nick="Good guys";B.nick="Bad guys";g.append(foSide("h",null,A),mk("div","fo-vs","VS"),foSide("v",null,B));fo.append(g);
     const pa=Math.round((tH[0].p+tH[1].p)/2),pb=Math.round((tV[0].p+tV[1].p)/2);fo.append(mk("p",null,`Team power ${pa} against ${pb}. ${Math.abs(pa-pb)<=5?"Dead even.":(pa>pb?"Good guys":"Bad guys")+" on top, on paper."}`))}
   else if(h&&v){g.append(foSide("h",h),mk("div","fo-vs","VS"),foSide("v",v));fo.append(g);fo.append(mk("p",null,tale(h,v)));
-    if(isRival(h,v))fo.append(mk("p",null,"And this one is personal. Real history between these two."));
+    if(isRival(h,v))fo.append(mk("p",null,"GRUDGE MATCH. "+(rivWhy(h,v)||"Real history between these two.")));
     const prev=st.meet&&st.meet[pkey(h,v)];if(prev)fo.append(mk("p",null,`They've met before. ${prev} walked out the winner last time.`))}
   fo.append(pickRow(),mk("p","fo-h","Make your pick. Ring the bell when you're ready."));fo.hidden=false}
 function faceOff(){return new Promise(r=>{myPick=null;const rg=$("ring"),lv=rg.querySelector(".live");
@@ -10513,7 +10679,7 @@ const TV=(()=>{
     r1.append(mk("span",null,pa),i1,mk("small",null,TAG?"TEAM POWER":"POWER"),i2,mk("span",null,pb));
     const r2=mk("div","tv-sr");r2.append(mk("span",null,rec(A)),mk("i"),mk("small",null,"RECORD"),mk("i"),mk("span",null,rec(B)));tw.append(r1,r2);
     let line;if(TAG)line=Math.abs(pa-pb)<=5?`${pa} against ${pb}. Dead even on paper.`:(pa>pb?"Good guys":"Bad guys")+" on top, on paper.";
-    else{line=tale(A[0],B[0]);if(isRival(A[0],B[0]))line+=" And this one is personal.";const prev=st.meet&&st.meet[pkey(A[0],B[0])];if(prev)line+=` Last time, ${prev} walked out the winner.`}
+    else{line=tale(A[0],B[0]);if(isRival(A[0],B[0])){const y=rivWhy(A[0],B[0]);line=y?"Grudge match. "+y:line+" And this one is personal."}const prev=st.meet&&st.meet[pkey(A[0],B[0])];if(prev)line+=` Last time, ${prev} walked out the winner.`}
     tw.append(mk("div","tv-line",line),pickRow());const bell=mk("button","tv-bell","RING THE BELL");bell.addEventListener("click",()=>el("go").click());tw.append(bell);
     if(!T){const rr=mk("div","tv-rr");for(const [k,lab] of [["H",(TAG?"↻ New good guys":"↻ New good guy")],["V",(TAG?"New bad guys ↻":"New bad guy ↻")]]){const b=mk("button",null,lab);b.addEventListener("click",()=>{if(!busy)el("r"+k).click()});rr.append(b)}tw.append(rr)}}
   function hold(x){if(!on)return;el("tvLive").className="tv-live"+(x?" onhold":"");el("tvLive").textContent=x?"ON HOLD":"LIVE";el("tvVen").textContent=x?"Face-off":"Fight Night";if(x){mode("face");setSplit(76,24,100);tape()}}
