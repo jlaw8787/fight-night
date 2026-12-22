@@ -281,9 +281,10 @@ header{position:relative}
 .thumb img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
 .thumb span{position:absolute;top:6px;left:6px;background:var(--gold);color:#3b1d00;font-weight:800;font-size:12px;border-radius:99px;padding:1px 8px}
 .pbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.pbtns .sm[aria-pressed="true"]{background:var(--gold);color:#3b1d00}
 .pbtns .main{background:var(--gold);color:#3b1d00;font-weight:800;padding:10px 18px}
 .pmsg{color:var(--gold);font-size:14px;min-height:1.3em;margin:10px 0 0}
-.pvid{display:block;width:min(100%,320px);aspect-ratio:9/16;margin:12px auto 0;border-radius:14px;background:#000}
+.pvid{display:block;width:min(100%,320px);aspect-ratio:9/16;margin:12px auto 0;border-radius:14px;background:#000}.pvid[hidden]{display:none}
 .precbox{position:relative;width:min(100%,260px);margin:12px auto 0}
 .precbox canvas{display:block;width:100%;aspect-ratio:9/16;border-radius:14px;background:#000}
 .pbar{height:8px;border-radius:99px;background:rgba(0,0,0,.4);margin-top:8px;overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--gold)}
@@ -315,14 +316,15 @@ header{position:relative}
   </section>
   <section class="psec">
    <h3>Video</h3>
-   <p>9:16 for Reels, TikTok or Stories. Quick one is about half a minute: a roast for each fighter, then the best hits and burns. Full fight is the spin, then the Ringside calls round by round, then the result, up to 59 seconds. Keep this screen open until it finishes.</p>
-   <div class="pbtns"><button class="main" id="pFull">Record the full fight</button><button class="sm" id="pRec">Record the quick one</button><button class="sm" id="pSaveV" hidden>Save the video</button></div>
+   <p>9:16 for Reels, TikTok or Stories. Highlight is the one best exchange of the night, under 30 seconds, built to stop people scrolling. Quick one is a roast for each fighter, then the best hits. Full fight is the spin, then the Ringside calls round by round, then the result, up to 59 seconds. Keep this screen open until it finishes.</p>
+   <div class="pbtns"><button class="main" id="pClip">Record the highlight</button><button class="sm" id="pFull">Record the full fight</button><button class="sm" id="pRec">Record the quick one</button><button class="sm" id="pSaveV" hidden>Save the video</button></div>
    <div class="precbox" id="pVidBox" hidden><canvas id="pCan" width="1080" height="1920"></canvas><div class="pbar"><i id="pBar"></i></div></div>
    <video class="pvid" id="pVid" hidden controls playsinline loop muted></video>
   </section>
   <section class="psec">
    <h3>Post kit</h3>
-   <p>Caption in your Fight Night post layout, plus a music plan timed to this video. The caption never gives away the winner.</p>
+   <p>Each video gets its own caption and music plan. Nothing gives away the winner.</p>
+   <div class="pbtns" role="group" aria-label="Which video is this kit for" style="margin:0 0 12px"><button class="sm" id="pKc" aria-pressed="true">Highlight</button><button class="sm" id="pKq" aria-pressed="false">Quick one</button><button class="sm" id="pKf" aria-pressed="false">Full fight</button></div>
    <pre class="tcap" id="pCap"></pre>
    <div class="pbtns"><button class="main" id="pCopy">Copy caption</button><button class="sm" id="pCapNew">Another caption</button></div>
    <div class="tmus"><b id="pPlanH">Music plan</b><ol class="tplan" id="pPlan"></ol></div>
@@ -5809,6 +5811,10 @@ const BURNS={};for(const l of BURN_RAW.split("\n")){const k=l.indexOf("|");if(k>
 let LB={};try{LB=JSON.parse(localStorage.getItem("fn_lburn")||"{}")||{}}catch(e){}
 const lbAdd=(n,t,d)=>{const L=LB[n]=LB[n]||[];if(L.some(x=>x[0]===t))return;L.unshift([t,d?1:0]);LB[n]=L.slice(0,8)};
 const lbKeep=()=>{try{localStorage.setItem("fn_lburn",JSON.stringify(LB))}catch(e){}};
+let LS=[];try{LS=JSON.parse(localStorage.getItem("fn_lspat")||"[]");if(!Array.isArray(LS))LS=[]}catch(e){}
+const lsF=new Map(),lsAdd=(a,b,d)=>{if(!a||!b||LS.some(x=>x[0]===a))return;LS.unshift([a,b,d?1:0]);LS=LS.slice(0,150)},lsKeep=()=>{try{localStorage.setItem("fn_lspat",JSON.stringify(LS))}catch(e){}};
+/* learned booth exchanges, in the same shape as SPAT. toString gives each its own fingerprint, so the no-repeat memory works */
+const learned=()=>LS.filter(x=>AD||!x[2]).map(x=>{let f=lsF.get(x[0]);if(!f){f=(c,k)=>x.slice(0,2).map(t=>t.replace(/\{C\}/g,c).replace(/\{K\}/g,nk(k)));f.toString=()=>x[0]+x[1];lsF.set(x[0],f)}return f});
 const lbUsed={};
 const burnOf=f=>{if(!f)return "";const own=BURNS[f.n]||"",L=(LB[f.n]||[]).filter(x=>AD||!x[1]).map(x=>x[0]).concat(own||[]);if(L.length<2)return L[0]||"";
   /* deal through them all before any repeat */
@@ -6590,7 +6596,7 @@ function buildFight(a,b,label){
   const shock=(x,y)=>{shk++;hl(say(chance(.6)?kn:cn,pt(SHOCK)(x,y),{raw:1}),19,"OFF THE RAILS")};
   const heckle=(x,y)=>{heck=1;const q=pt(HECK)(x,y);hl(say("Crowd",q[0],{raw:1}),7,"CROWD");hl(say(kn,q[1],{raw:1}),16,"ROAST")};
   let tics=0,bcN=0;const ctx=i=>({l:F[i].l,pct:Math.max(31,Math.min(78,Math.round(F[i].l/Math.max(1,F[i].t)*100)))});
-  const tic=(x,y,i,p)=>{if(tics<(AD?9:6)&&chance(AD?Math.min(1,p*1.5):p)){if(bcN<2&&chance(.35)){const sp=chance(.6),q=sp?pt(SPAT)(cn.split(' ')[0],kn):pt(BACKCHAT)(kn,x,y);tics++;bcN++;say(cn,q[0],{raw:1});hl(say(kn,q[1],{raw:1}),sp?12:9,"THE BOOTH");return}let pool=chance(AD?.15:.5)?DRY:KT(K);if(pool.every(f=>used.has(f)))pool=pool===DRY?KT(K):DRY;if(pool.every(f=>used.has(f)))return;tics++;hl(say(kn,pool===DRY?pt(DRY)(x,y):pt(pool)(x,y,ctx(i))),9,"THE BOOTH")}};
+  const tic=(x,y,i,p)=>{if(tics<(AD?9:6)&&chance(AD?Math.min(1,p*1.5):p)){if(bcN<2&&chance(.35)){const sp=chance(.6),q=sp?pt(SPAT.concat(learned()))(cn.split(' ')[0],kn):pt(BACKCHAT)(kn,x,y);tics++;bcN++;say(cn,q[0],{raw:1});hl(say(kn,q[1],{raw:1}),sp?12:9,"THE BOOTH");return}let pool=chance(AD?.15:.5)?DRY:KT(K);if(pool.every(f=>used.has(f)))pool=pool===DRY?KT(K):DRY;if(pool.every(f=>used.has(f)))return;tics++;hl(say(kn,pool===DRY?pt(DRY)(x,y):pt(pool)(x,y,ctx(i))),9,"THE BOOTH")}};
 
   if(label)say(label==="Winner stays"?"Winner Stays":"Tournament",label==="Winner stays"?wsIntro(a,b):label+(label==="Grand final"?". This is it. Winner takes the belt.":". Winner moves on, loser goes home."));
   const PRE=[],wq=new Map();
@@ -6756,7 +6762,10 @@ function record(w,l){
    function holds the API key. Anything slow or broken drops back to the local booth without stopping the fight. */
 /* the beta page talks to its own copy of the booth, so testing never touches the live one */
 const AI_URL="https://skxiumrqinvpauwkljwn.supabase.co/functions/v1/fight-booth"+(/\/beta(\.html)?$/.test(location.pathname)?"-beta":"");
-let AIB=false;try{AIB=localStorage.getItem("fn_ai")==="on"}catch(e){}
+/* off, one fight (switches itself off after), or stays on. Tapping the button goes round the three */
+let AIB=false,AIM="one";try{const v=localStorage.getItem("fn_ai");AIB=v==="on"||v==="one"||v==="always";AIM=v==="always"?"always":"one"}catch(e){}
+const aiSet=(on,m)=>{AIB=on;AIM=m||"one";try{localStorage.setItem("fn_ai",on?AIM:"off")}catch(e){}aiUI()};
+const aiUsed=S=>{if(S&&S.got&&AIB&&AIM==="one"){aiSet(false);aiNote("AI booth is off again to save your credit. Tap AI BOOTH for another one.")}};
 const aiPass=()=>{try{return localStorage.getItem("fn_aipass")||""}catch(e){return ""}};
 const inArt=()=>!!(window.claude&&typeof window.claude.use==="function");
 let aiSamp;const getSample=async()=>{if(aiSamp)return aiSamp;try{aiSamp=await Promise.race([window.claude.use("sample"),new Promise(r=>setTimeout(()=>r(null),9000))])}catch(e){aiSamp=null}return aiSamp};
@@ -6939,7 +6948,17 @@ ${aiMemTxt()}`;
   const res=`Result (fixed): ${W.n} beat${tag?"":"s"} ${L.n} by ${R.f.toLowerCase()}${R.when}.${R.cards?" Scorecards: "+R.cards.join(", ")+".":""}${R.upset?" It's an upset.":""}${p.lt?` Punches landed: ${sides[0]} ${p.lt[0][0]} of ${p.lt[0][1]}, ${sides[1]} ${p.lt[1][0]} of ${p.lt[1][1]}.`:""}${p.next?` Next up for the winner could be ${p.next}.`:""}`;
   return {A,tag,
     open:{stage:"open",system:AI_OPEN(AD,tag),user:`${facts}WALKOUTS TO CALL\n${pre.join("\n")}\n\nYou're live. Go.`},
-    main:said=>({stage:"main",system:AI_SYS(AD,tag,!said),user:`${facts}${res}\n\n${said?`ALREADY WENT TO AIR (the opening, carry straight on)\n${said}\n\n`:""}EVENTS, IN ORDER\n${(said?ev:pre.concat(ev)).join("\n")}\n\n${said?"There's the bell. Go.":"You're live. Go."}`})};
+    main:said=>({stage:"main",system:AI_SYS(AD,tag,!said),user:`${facts}${res}\n\n${said?`ALREADY WENT TO AIR (the opening, carry straight on)\n${said}\n\n`:""}EVENTS, IN ORDER\n${(said?ev:pre.concat(ev)).join("\n")}\n\nKEEP IT TIGHT: ${tag?"110 to 130":"80 to 100"} lines for the whole fight. Every line earns its spot.
+
+AFTER THE SHOW. None of this is read out. It goes right at the end, after any CARD lines, one item per line, exactly in this form:
+CLIPHOOK|the words on screen in the first second of a 25 second highlight video. 20 to 55 characters, makes somebody stop scrolling, never says who won.
+CLIP|speaker|line   4 to 6 of these: the single best exchange of the night, a set-up that builds to its payoff. Take lines you already wrote and trim them so each is under 100 characters. A stranger who saw nothing else has to get it, so name who or what it's about early. The payoff goes last. Don't give away who won.
+CLIPASK|a question that starts an argument in the comments, under 45 characters.
+CLIPCAP|one or two short lines for the caption, funny, about this exchange, never says who won, no hashtags.
+CLIPSONG|song title|artist|which bit to start on. Real, famous, suits this exact exchange or these characters.
+LEARN|play-by-play line|color commentator's comeback   3 of these: brand new two-line booth exchanges, as funny as tonight's best, that would work on ANY night with any fighters. Nothing about tonight: no fighter names, venue, ref or plot. Write {C} for the play-by-play's first name and {K} for the color commentator's.
+
+${said?"There's the bell. Go.":"You're live. Go."}`})};
 }
 const aiClean=t=>{t=String(t).replace(/\s*[\u2014\u2013]\s*/g,", ").replace(/\s+/g," ").trim();return !t||t.length>340?"":cap(t)};
 let aiLast=null;
@@ -6964,6 +6983,11 @@ function aiStart(R,P){aiLast=null;
   const feeder=(stage,heard)=>{let seen=0;return(full,fin)=>{if(/^Thinking/.test(full)&&!full.includes("|"))return;const L=full.split("\n"),n=fin?L.length:L.length-1;
     for(;seen<n;seen++){const s=tidy(L[seen].trim());if(!s)continue;let m;const got0=Q.length;
       if(m=s.match(/^#\s*R\s*([123])/i)){if(stage!=="open")Q.push({rd:+m[1]});continue}
+      if(m=s.match(/^(CLIPHOOK|CLIPASK|CLIPCAP|CLIPSONG|CLIP|LEARN)\s*[|:]\s*(.+)$/i)){const k=m[1].toUpperCase(),q=m[2].split("|").map(x=>aiClean(x)),C=S.clip=S.clip||{L:[]};
+        if(k==="CLIPHOOK")C.hook=q[0].slice(0,80);else if(k==="CLIPASK")C.ask=q[0].slice(0,60);else if(k==="CLIPCAP")C.cap=q.join(" ").slice(0,260);else if(k==="CLIPSONG"){if(q[0]&&q[1])C.song=[q[0].replace(/^["']|["']$/g,""),q[1],q[2]||""]}
+        else if(k==="LEARN"){if(q.length>1&&q[0].length>8&&q[1].length>8&&!P.some(f=>[f.n,f.sn].concat(f.n.split(/ and | & /)).some(n=>n&&n.length>2&&(q[0]+" "+q[1]).toLowerCase().includes(n.toLowerCase()))))(S.learn=S.learn||[]).push([q[0].slice(0,200),q[1].slice(0,200)])}
+        else{let r=m[2].match(/^([^|:]{2,60}?)\s*[|:]\s*(.+)$/),w=r&&talk(r[1]);if(w&&C.L.length<7){const t=aiClean(r[2]);if(t)C.L.push({w,as:duo(r[1],w),t:t.slice(0,170)})}}
+        continue}
       if(m=s.match(/^CARD\s*\|\s*([^|]+?)\s*\|\s*(.+)$/i)){const w=talk(m[1]),t=aiClean(m[2]);if(w&&t.length>24&&t.length<230)S.card[w]=t;continue}
       if(m=s.match(/^(BITS|CHAOS)\s*\|\s*(.+)$/i)){heard.push(s);const it=m[2].split(/\s*;\s*/).map(x=>aiClean(x).replace(/[.!]$/,"")).filter(x=>x&&x.length<120).slice(0,4);if(/^b/i.test(m[1]))S.bits=it;else S.chaos=it;continue}
       if(m=s.match(/^(VENUE|REF)\s*\|\s*([^|]{2,60}?)\s*\|\s*(.*)$/i)){heard.push(s);const nm=aiClean(m[2]).replace(/[.!]$/,"");if(nm){if(/^v/i.test(m[1]))S.ven={n:nm,d:aiClean(m[3])};else S.ref={n:nm,d:aiClean(m[3])}}continue}
@@ -6990,6 +7014,8 @@ function aiStart(R,P){aiLast=null;
     /* the opener starts talking in a second or two. The main booth is told what was said and writes the fight while the opening plays */
     const said=[];let ok=false;
     try{await ask(J.open,feeder("open",said),ac.signal);ok=S.got>=6}catch(e){if(ac.signal.aborted||e.code===401)throw e;ok=S.got>=6;console.log("AI opener:",e&&e.message)}
+    /* the fight itself is the expensive part, so it waits for the bell */
+    while(S.wait&&!ac.signal.aborted)await new Promise(r=>setTimeout(r,120));if(ac.signal.aborted)throw new DOMException("changed matchup","AbortError");
     const fd=feeder("main",[]);await ask(J.main(ok?said.join("\n"):""),(f,z)=>{if(!S.main&&f.includes("|"))S.main=true;fd(f,z)},ac.signal);
   }catch(e){S.fail=true;if(e&&e.name!=="AbortError"&&!ac.signal.aborted){console.log("AI booth fell back:",e&&e.message);aiNote(e.note||"AI booth dropped out ("+String(e&&e.message||e).slice(0,80)+"). Built-in booth finished the fight.")}}S.done=true})();
   /* wait for the next queued line: resolves true if one is ready, false on stall or end */
@@ -7036,18 +7062,21 @@ async function aiPlay(AI,R,P,show){
   const P0=R.post;if(P0&&AI.got){const s2=t=>sw.get(t)||t,aired=new Set([...done].map(i=>E[i].t));
     for(const pr of P0.rounds||[]){pr.lines=pr.lines.map(l=>Object.assign(l,{t:s2(l.t)})).filter(l=>aired.has(l.t)||sw.has(l.t));
       for(const f of free)if(f.r===pr.r&&f.e.who!==P0.cn&&f.e.t.length<190)pr.lines.push({t:f.e.t,s:(f.e.tag==="ROAST"?30:f.e.tag?9:6)+Math.random()*3,tag:f.e.tag||(f.e.who===P0.kn?"THE BOOTH":f.e.who==="Crowd"?"CROWD":P.some(z=>z.n===f.e.who)?"TRASH TALK":"MEANWHILE"),i:pr.lines.length,who:f.e.who,hp:f.hp})}
-    P0.fin=s2(P0.fin);P0.loseT=s2(P0.loseT);P0.story=s2(P0.story);P0.ai=1;P0.rc=AI.card}
+    P0.fin=s2(P0.fin);P0.loseT=s2(P0.loseT);P0.story=s2(P0.story);P0.ai=1;P0.rc=AI.card;if(AI.clip&&AI.clip.L.length>2)P0.clip=AI.clip}
 }
+/* at the face-off, Claude only starts once a matchup has sat still for 5 seconds (or the bell rings). Rerolls cost nothing */
+function aiSettle(key,start,stop){let k=key(),t=Date.now(),on=false;const iv=setInterval(()=>{const n=key();if(n!==k){k=n;t=Date.now();if(on){on=false;stop()}}else if(!on&&AIB&&Date.now()-t>5000){on=true;start()}},200);return()=>clearInterval(iv)}
 async function fight(pair,label){
   if(fighting){skip=true;return}
   if(busy)return;
   fighting=true;skip=false;$("go").textContent="SKIP";SFX.unlock();
   $("res").className="res";$("log").innerHTML="";$("mkrow").hidden=true;
   if(pair){h=pair[0];v=pair[1];show("H",h);show("V",v);resetBars()}else await roll();
-  let a=h,b=v,R=buildFight(a,b,label),AI=aiStart(R,[a,b]);
+  let a=h,b=v,R=buildFight(a,b,label),AI=hold?null:aiStart(R,[a,b]);
   if(TV.open())await TV.walk();
-  if(hold&&!skip)await faceOff();else await TV.stare();busy=true;
-  if(h!==a||v!==b){if(AI)AI.ac.abort();a=h;b=v;R=buildFight(a,b,label);AI=aiStart(R,[a,b])}
+  if(hold&&!skip){const off=aiSettle(()=>h.n+"|"+v.n,()=>{if(h!==a||v!==b){a=h;b=v;R=buildFight(a,b,label)}AI=aiStart(R,[a,b]);if(AI)AI.wait=true},()=>{if(AI)AI.ac.abort();AI=null});await faceOff();off()}else await TV.stare();busy=true;
+  if(h!==a||v!==b){if(AI)AI.ac.abort();AI=null;a=h;b=v;R=buildFight(a,b,label)}
+  if(AI)AI.wait=false;else AI=aiStart(R,[a,b]);
   let ph=[100,100];
   const rg=$("ring");rg.classList.add("on");if(!reduce&&innerWidth<900){const y=rg.getBoundingClientRect().top+scrollY-innerHeight*.45;if(y>scrollY+20)scrollTo({top:y,behavior:"smooth"})}$("rnd").textContent="The walkout";
   let pbig=false;
@@ -7076,7 +7105,7 @@ async function fight(pair,label){
   last=`FIGHT NIGHT: ${a.n} vs ${b.n} at ${R.ven.n}. ${w.n} wins by ${fmtF(f)}${when}.${cards?" Cards: "+cards.join(", ")+".":""}${upset?" Huge upset!":""}${pk?(pk.ok?" Called it.":" Got my pick wrong."):""}`;
   st[w.side==="V"?"v":"h"]++;if(upset)st.u++;record(w,l);
   st.hist.unshift({a:a.n,b:b.n,w:w.n,f}); st.hist=st.hist.slice(0,5);save();board();
-  lastFin={w,l,f,r:R.post?R.post.r:0};post=R.post;savePost(post);logFight([a,b],{w:w.n,f});$("mkrow").hidden=false;
+  lastFin={w,l,f,r:R.post?R.post.r:0};post=R.post;savePost(post);logFight([a,b],{w:w.n,f});aiUsed(AI);$("mkrow").hidden=false;
   fighting=false;busy=false;if(pair&&WS)wsAfter(w,l);else if(pair)tAfter(w);else $("go").textContent="FIGHT!";
 }
 
@@ -7363,7 +7392,7 @@ function buildTag(A,B){
   const shock=(x,y)=>{shk++;hl(say(chance(.6)?kn:cn,pt(SHOCK)(x,y),{raw:1}),19,"OFF THE RAILS")};
   const heckle=(x,y)=>{heck=1;const q=pt(HECK)(x,y);hl(say("Crowd",q[0],{raw:1}),7,"CROWD");hl(say(kn,q[1],{raw:1}),16,"ROAST")};
   let tics=0,bcN=0;const ctx=i=>({l:F[i].l,pct:Math.max(31,Math.min(78,Math.round(F[i].l/Math.max(1,F[i].t)*100)))});
-  const tic=(x,y,i,p)=>{if(tics<(AD?9:6)&&chance(AD?Math.min(1,p*1.5):p)){if(bcN<2&&chance(.35)){const sp=chance(.6),q=sp?pt(SPAT)(cn.split(' ')[0],kn):pt(BACKCHAT)(kn,x,y);tics++;bcN++;say(cn,q[0],{raw:1});hl(say(kn,q[1],{raw:1}),sp?12:9,"THE BOOTH");return}let pool=chance(AD?.15:.5)?DRY:KT(K);if(pool.every(f=>used.has(f)))pool=pool===DRY?KT(K):DRY;if(pool.every(f=>used.has(f)))return;tics++;hl(say(kn,pool===DRY?pt(DRY)(x,y):pt(pool)(x,y,ctx(i))),9,"THE BOOTH")}};
+  const tic=(x,y,i,p)=>{if(tics<(AD?9:6)&&chance(AD?Math.min(1,p*1.5):p)){if(bcN<2&&chance(.35)){const sp=chance(.6),q=sp?pt(SPAT.concat(learned()))(cn.split(' ')[0],kn):pt(BACKCHAT)(kn,x,y);tics++;bcN++;say(cn,q[0],{raw:1});hl(say(kn,q[1],{raw:1}),sp?12:9,"THE BOOTH");return}let pool=chance(AD?.15:.5)?DRY:KT(K);if(pool.every(f=>used.has(f)))pool=pool===DRY?KT(K):DRY;if(pool.every(f=>used.has(f)))return;tics++;hl(say(kn,pool===DRY?pt(DRY)(x,y):pt(pool)(x,y,ctx(i))),9,"THE BOOTH")}};
   const sum=T=>T.mem[0].p+T.mem[1].p,rsum=T=>T.mem.reduce((s,f)=>{const r=recOf(f.n);return[s[0]+r[0],s[1]+r[1]]},[0,0]);
   const ttale=()=>{const d=sum(TA)-sum(TB),f=d>0?TA:TB,o=f===TA?TB:TA;return Math.abs(d)<=10?`Dead even on paper. Pure coin flip.`:Math.abs(d)>=50?`${f.n} have a massive edge. Someone check on ${o.n}.`:`${f.n} have the edge on paper. Fights aren't won on paper.`};
 
@@ -7580,10 +7609,11 @@ async function tagRun(){
   fighting=true;skip=false;$("go").textContent="SKIP";SFX.unlock();
   $("res").className="res";$("log").innerHTML="";$("mkrow").hidden=true;
   await rollTag();
-  let A=tH,B=tV,R=buildTag(A,B),AI=aiStart(R,A.concat(B));
+  let A=tH,B=tV,R=buildTag(A,B),AI=hold?null:aiStart(R,A.concat(B));
   if(TV.open())await TV.walk();
-  if(hold&&!skip)await faceOff();else await TV.stare();busy=true;
-  if(tH!==A||tV!==B){if(AI)AI.ac.abort();A=tH;B=tV;R=buildTag(A,B);AI=aiStart(R,A.concat(B))}
+  if(hold&&!skip){const nm=T=>T.map(f=>f.n).join("|"),off=aiSettle(()=>nm(tH)+"/"+nm(tV),()=>{if(tH!==A||tV!==B){A=tH;B=tV;R=buildTag(A,B)}AI=aiStart(R,A.concat(B));if(AI)AI.wait=true},()=>{if(AI)AI.ac.abort();AI=null});await faceOff();off()}else await TV.stare();busy=true;
+  if(tH!==A||tV!==B){if(AI)AI.ac.abort();AI=null;A=tH;B=tV;R=buildTag(A,B)}
+  if(AI)AI.wait=false;else AI=aiStart(R,A.concat(B));
   const nA=A.map(f=>f.n),nB=B.map(f=>f.n);
   let ph=[100,100,100,100],pa=[0,2];
   const rg=$("ring");rg.classList.add("on");if(!reduce&&innerWidth<900){const y=rg.getBoundingClientRect().top+scrollY-innerHeight*.45;if(y>scrollY+20)scrollTo({top:y,behavior:"smooth"})}$("rnd").textContent="The walkout";
@@ -7616,7 +7646,7 @@ async function tagRun(){
   st[heroWins?"h":"v"]++;if(upset)st.u++;
   st.rec=st.rec||{};for(const w of W.mem)(st.rec[w.n]=st.rec[w.n]||[0,0])[0]++;for(const l of L.mem)(st.rec[l.n]=st.rec[l.n]||[0,0])[1]++;
   st.hist.unshift({a:A[0].n+" & "+A[1].n,b:B[0].n+" & "+B[1].n,w:W.mem[0].n+" & "+W.mem[1].n,f});st.hist=st.hist.slice(0,5);save();board();
-  lastFin=null;post=R.post;savePost(post);logFight([...tH,...tV],{w:R.W.n,f:R.f});$("mkrow").hidden=false;
+  lastFin=null;post=R.post;savePost(post);logFight([...tH,...tV],{w:R.W.n,f:R.f});aiUsed(AI);$("mkrow").hidden=false;
   fighting=false;busy=false;$("go").textContent="FIGHT!";
 }
 function setMode(t,quiet){
@@ -7651,10 +7681,10 @@ function board(){
 let hold=true,gate=null;try{hold=localStorage.getItem("fn_hold")!=="off"}catch(e){}
 const holdUI=()=>{const b=$("hold");b.setAttribute("aria-pressed",hold);b.textContent="FACE-OFF PAUSE: "+(hold?"ON":"OFF")};holdUI();
 const CHN=["NORMAL","WILD","DEATHMATCH"],chUI=()=>{const b=$("chaos");if(!b)return;b.setAttribute("aria-pressed",CH>0);b.textContent="CHAOS: "+CHN[CH]};chUI();if($("chaos"))$("chaos").addEventListener("click",()=>{CH=(CH+1)%3;try{localStorage.setItem("fn_chaos",String(CH))}catch(e){}chUI()});
-const aiUI=()=>{const b=$("aib");if(!b)return;b.setAttribute("aria-pressed",AIB);b.textContent="AI BOOTH: "+(AIB?"ON":"OFF");$("aipw").hidden=!(AIB&&!inArt()&&!aiPass());if(!AIB)aiNote("")};aiUI();
-if($("aib"))$("aib").addEventListener("click",async()=>{AIB=!AIB;try{localStorage.setItem("fn_ai",AIB?"on":"off")}catch(e){}aiUI();
-  if(AIB&&inArt()){aiNote("Connecting the booth...");const s=await getSample();aiNote(s?"AI booth live. Claude calls every fight.":"Claude isn't available here. Local booth it is.")}
-  else if(AIB)aiNote(aiPass()?"AI booth live. Claude calls every fight.":"Enter your booth passcode to switch it on.")});
+const aiUI=()=>{const b=$("aib");if(!b)return;b.setAttribute("aria-pressed",AIB);b.textContent="AI BOOTH: "+(!AIB?"OFF":AIM==="always"?"STAYS ON":"NEXT FIGHT");$("aipw").hidden=!(AIB&&!inArt()&&!aiPass());if(!AIB)aiNote("")};aiUI();
+if($("aib"))$("aib").addEventListener("click",async()=>{if(!AIB)aiSet(true,"one");else if(AIM==="one")aiSet(true,"always");else aiSet(false);
+  if(AIB&&inArt()){aiNote("Connecting the booth...");const s=await getSample();aiNote(s?(AIM==="always"?"AI booth stays on. Claude calls every fight.":"Claude calls the next fight, then the booth switches off."):"Claude isn't available here. Local booth it is.")}
+  else if(AIB)aiNote(aiPass()?(AIM==="always"?"AI booth stays on. Every fight costs about 20 cents.":"Claude calls the next fight, then the booth switches off."):"Enter your booth passcode to switch it on.")});
 if($("aipsave"))$("aipsave").addEventListener("click",()=>{const v=$("aipass").value.trim();if(!v)return;try{localStorage.setItem("fn_aipass",v)}catch(e){}$("aipass").value="";aiUI();aiNote("Passcode saved. AI booth live.")});
   const adUI=()=>{const b=$("ad");b.setAttribute("aria-pressed",AD);b.textContent="AFTER DARK: "+(AD?"ON":"OFF")};adUI();
 $("ad").addEventListener("click",()=>{AD=!AD;try{localStorage.setItem("fn_ad",AD?"on":"off")}catch(e){}adUI()});
@@ -7714,10 +7744,10 @@ function logFight(P,o){const S=aiLast;if(!S||S.got<12)return;const burns=[],seen
   for(const f of P)add(f.n,S.card[f.n]);
   const names=f=>[f.n,f.sn].concat(f.n.split(/ and | & /)).filter(x=>x&&x.length>2);
   for(const t of S.roasts||[]){const hit=P.filter(f=>names(f).some(n=>t.toLowerCase().includes(n.toLowerCase())));if(hit.length===1)add(hit[0].n,t)}
-  if(burns.length)lbKeep();
-  const p=post||{};logPut(logQ().concat({id:p.sid||Date.now().toString(36),fighters:P.map(f=>f.n),winner:o.w,how:o.f,round:p.r||0,label:p.label||"",play:p.cn||"",color:p.kn||"",dark:AD,chaos:CH,skipped:!!S.skipped,dropped:S.miss.length,transcript:transcript(),burns}));logSend()}
+  if(burns.length)lbKeep();for(const [x,y] of S.learn||[])lsAdd(x,y,AD);lsKeep();
+  const p=post||{};logPut(logQ().concat({id:p.sid||Date.now().toString(36),fighters:P.map(f=>f.n),winner:o.w,how:o.f,round:p.r||0,label:p.label||"",play:p.cn||"",color:p.kn||"",dark:AD,chaos:CH,skipped:!!S.skipped,dropped:S.miss.length,transcript:transcript(),burns,banter:S.learn||[],clip:S.clip||null}));logSend()}
 /* on load: send anything that didn't get through, and pick up burns learned on other devices */
-setTimeout(()=>{if(inArt()||!aiPass())return;logSend();logAsk({do:"burns"}).then(j=>{for(const [n,t,d] of (j.burns||[]).reverse())lbAdd(n,t,d);lbKeep()}).catch(()=>{})},2500);
+setTimeout(()=>{if(inArt()||!aiPass())return;logSend();logAsk({do:"burns"}).then(j=>{for(const [n,t,d] of (j.burns||[]).reverse())lbAdd(n,t,d);lbKeep();for(const [x,y,d] of (j.banter||[]).reverse())lsAdd(x,y,d);lsKeep()}).catch(()=>{})},2500);
 $("trs").addEventListener("click",async()=>{const b=$("trs"),t0=transcript(),t=t0&&`[SETTINGS] After Dark ${AD?"ON":"OFF"}, Chaos ${["Normal","Wild","Deathmatch"][CH]||"Normal"}, AI booth ${aiLast?"ON":"OFF"}${aiLast&&aiLast.skipped?", SKIPPED partway":""}\n\n${t0}`;
   try{await navigator.clipboard.writeText(t);b.textContent=t?"Copied":"No fight yet"}catch(e){b.textContent="Copy blocked"}
   setTimeout(()=>b.textContent="Copy transcript",1800)});
@@ -9633,7 +9663,47 @@ function bcRoast(c,p,i,r,lt,dur){const W=VW,f=[p.a,p.b][i],side=i?"V":"H",hit=1.
     F=fitT(c,r.b,s=>`400 ${s}px ${BF}`,W-140,Math.max(260,1690-y),84,38,1.12);c.font=`400 ${F.s}px ${BF}`;c.fillStyle=PC.gd;drawL(c,F,0,F.s*.07,1.12,"left");c.fillStyle=PC.gold;drawL(c,F,0,0,1.12,"left");c.restore();
     if(sl<.14){c.fillStyle=`rgba(255,246,230,${(.14-sl)/.14*.6})`;c.fillRect(-40,-40,W+80,VH+80)}}
   c.restore();bcFoot(c,lt/dur,i?"RED CORNER":"BLUE CORNER")}
-function bcPlan(p,full){const P=[p.a,p.b];let pl;
+/* HIGHLIGHT: one exchange, set-up to payoff, 15 to 30 seconds. Claude picks it when it calls the fight. Otherwise it's built from the best run of lines */
+const tame=t=>String(t||"").replace(/\b(mother)?(f)u(ck)/gi,"$1$2*$3").replace(/\b(s)h(it)/gi,"$1h*t").replace(/\b(c)u(nt)/gi,"$1*$2").replace(/sh\*tt/gi,"sh*tt");
+function clipOf(p){const C=p.clip;if(C&&C.L&&C.L.length>2)return{ai:1,hook:C.hook||"NOBODY WAS READY FOR THIS",ask:C.ask||"WHO GOT COOKED WORSE?",cap:C.cap||"",song:C.song||null,L:C.L};
+  const TALK=new Set(["ROAST","THE BOOTH","TRASH TALK","OFF THE RAILS","CALLED IT"]);let best=null;
+  for(const rd of p.rounds||[]){const L=rd.lines.filter(l=>l.t&&l.t.length<=170);L.forEach((l,i)=>{if(!TALK.has(l.tag)||i<1)return;const sc=(l.s||0)+(l.tag==="ROAST"?10:0);if(!best||sc>best.sc)best={sc,L:L.slice(Math.max(0,i-3),i+1)}})}
+  let L=best?best.L.map(l=>({w:l.who||"Ringside",as:l.as||"",t:l.t})):[];
+  if(L.length<3){const R=[roastOf(p.a,p.rc),roastOf(p.b,p.rc)].filter(Boolean).map(r=>({w:r.n,as:"ON "+r.n,t:r.t}));L=R.concat(L).slice(0,4)}
+  const H=["THIS GOT PERSONAL FAST","SOMEBODY STOP THE FIGHT","THEY WENT THERE","NOBODY WAS READY FOR THIS","THAT'S GOING TO LEAVE A MARK"];
+  return{ai:0,hook:H[kHash(p.a.n+p.b.n+(p.sid||""))%H.length],ask:"WHO GOT COOKED WORSE?",cap:"",song:null,L}}
+const CHOOK=1.9,CEND=2.8;
+function clipPlan(p){const C=clipOf(p),dur=t=>Math.max(1.9,Math.min(5.2,.75+t.length/19));let L=C.L.map(l=>Object.assign({},l,{t:tame(l.t)}));
+  const sum=()=>L.reduce((n,l)=>n+dur(l.t),0);while(L.length>3&&sum()>30-CHOOK-CEND)L.shift();
+  const f=Math.min(1,(30-CHOOK-CEND)/sum());let t=CHOOK;const it=L.map((l,i)=>{const d=dur(l.t)*f+(i===L.length-1?.5:0),o={kind:"line",who:l.w,as:l.as,t:l.t,t0:t,d,pay:i===L.length-1};t+=d;return o});
+  const end=Math.min(t,30-CEND);if(it.length)it[it.length-1].d=end-it[it.length-1].t0;
+  return{clip:C,it,IN:CHOOK,fe:end,FIN:0,WIN:0,END:CEND,total:end+CEND,P:[p.a,p.b],names:bcNames(p),pay:it.length?it[it.length-1].t0:CHOOK}}
+/* one frame of the highlight. Words stay clear of the top bar and the app's buttons at the bottom */
+function bcClip(c,p,pl,t){const W=VW,P=pl.P,C=pl.clip;c.fillStyle="#07020d";c.fillRect(0,0,W,VH);
+  const side=w=>(p.aN||[p.a.n]).includes(w)?0:(p.bN||[p.b.n]).includes(w)?1:-1;
+  const shade=(k)=>{const g=c.createLinearGradient(0,0,0,VH);g.addColorStop(0,"rgba(7,2,13,.55)");g.addColorStop(.16,"rgba(7,2,13,"+k*.25+")");g.addColorStop(.42,"rgba(7,2,13,"+k*.75+")");g.addColorStop(.62,"rgba(7,2,13,"+k+")");g.addColorStop(1,"#07020d");c.fillStyle=g;c.fillRect(-40,-40,W+80,VH+80)};
+  if(t<pl.IN){const z=1.1-.07*ease(t/pl.IN);bcSplit(c,P,{hh:VH,sp:[.72,.28],z});shade(.62);bcLive(c,"Live from "+p.ven);
+    const k=ease(Math.min(1,.55+t/.25)),s=1.25-.25*k;c.save();c.translate(W/2,VH*.5);c.rotate(-.04);c.scale(s,s);
+    const F=fitT(c,tame(C.hook).toUpperCase(),x=>`400 ${x}px ${BF}`,W-150,560,136,58,1.06,5),th=F.L.length*F.s*1.06;c.font=`400 ${F.s}px ${BF}`;c.shadowColor="rgba(0,0,0,.85)";c.shadowBlur=30;c.fillStyle=PC.gd;drawL(c,F,0,-th/2+F.s*.08,1.06);c.shadowBlur=0;c.fillStyle=PC.gold;drawL(c,F,0,-th/2,1.06);c.restore();
+    c.save();c.font=`800 40px ${RF}`;c.fillStyle="#fff";c.textAlign="center";c.textBaseline="middle";c.shadowColor="#000";c.shadowBlur=16;let v=(p.a.n+"  VS  "+p.b.n).toUpperCase();const G=fitT(c,v,x=>`800 ${x}px ${RF}`,W-160,60,42,24,1.1,1);c.font=`800 ${G.s}px ${RF}`;c.fillText(v,W/2,VH*.72);c.restore();
+    bcFoot(c,t/pl.total,"");return}
+  if(t<pl.fe){let k=0;while(k+1<pl.it.length&&pl.it[k+1].t0<=t)k++;const x=pl.it[k],lt=t-x.t0,sd=side(x.who),pay=x.pay;
+    let sx=0,sy=0;if(pay&&lt<.35){const m=(.35-lt)/.35*30;sx=(Math.random()-.5)*m;sy=(Math.random()-.5)*m}c.save();c.translate(sx,sy);
+    if(sd<0)bcSplit(c,P,{hh:VH,sp:[.72,.28],z:1.03+.05*(t/pl.total)});else bcPoster(c,P[sd],sd?"V":"H",0,0,W,VH,1.06+.05*ease(lt/x.d));shade(.93);bcLive(c,"Live from "+p.ven);
+    const col=sd===0?"#8fc4ff":sd===1?"#ff9aa6":PC.gold,bx=70,bw=W-140;
+    const block=(l,max,mh,pf)=>{const F=fitT(c,l.t,z=>(pf?`400 ${z}px ${BF}`:`700 ${z}px ${RF}`),bw,mh,max,34,pf?1.14:1.24);return{F,h:F.L.length*F.s*(pf?1.14:1.24)}};
+    /* the line before stays up, small and dim, so the comeback makes sense */
+    const pv=pl.it[k-1];if(pv){const B=block(pv,46,190),a=Math.max(.6,1-lt/.3);c.save();c.globalAlpha=a*.95;c.font=`900 28px ${RF}`;c.textAlign="left";c.textBaseline="top";const ps=side(pv.who);c.fillStyle=ps===0?"#8fc4ff":ps===1?"#ff9aa6":PC.gold;c.fillText((pv.as||pv.who).toUpperCase().slice(0,34),bx,650);c.font=`700 ${B.F.s}px ${RF}`;c.fillStyle="#fff";drawL(c,B.F,bx,694,1.24,"left");c.restore()}
+    const e=ease(Math.min(1,lt/.22)),a=Math.min(1,lt/.16+.15),y0=940;c.save();c.globalAlpha=a;c.translate(0,(1-e)*(pay?0:46));
+    const nm=(x.as||x.who).toUpperCase().slice(0,30);c.font=`900 38px ${RF}`;const nw=c.measureText(nm).width+52;c.fillStyle=col;rr(c,bx,y0,nw,66,14);c.fill();c.fillStyle="#1a0a02";c.textAlign="left";c.textBaseline="middle";c.fillText(nm,bx+26,y0+35);
+    const B=block(x,pay?116:92,600,pay);c.font=pay?`400 ${B.F.s}px ${BF}`:`700 ${B.F.s}px ${RF}`;c.shadowColor="rgba(0,0,0,.8)";c.shadowBlur=18;
+    if(pay){const q=1.3-.3*e;c.translate(bx,y0+100);c.scale(q,q);c.fillStyle=PC.gd;drawL(c,B.F,0,B.F.s*.07,1.14,"left");c.shadowBlur=0;c.fillStyle=PC.gold;drawL(c,B.F,0,0,1.14,"left")}else{c.fillStyle="#fff";drawL(c,B.F,bx,y0+100,1.24,"left")}
+    c.restore();c.restore();if(pay&&lt<.16){c.fillStyle=`rgba(255,246,230,${(.16-lt)/.16*.7})`;c.fillRect(0,0,W,VH)}
+    bcFoot(c,t/pl.total,"");return}
+  const lt=t-pl.fe;bcSplit(c,P,{hh:VH,sp:[.72,.28],z:1.05});c.fillStyle="rgba(7,2,13,.74)";c.fillRect(0,0,W,VH);
+  const k=ease(lt/.3),s=1.3-.3*k;c.save();c.globalAlpha=Math.min(1,k*1.5);c.translate(W/2,560);c.scale(s,s);const F=fitT(c,tame(C.ask).toUpperCase(),x=>`400 ${x}px ${BF}`,W-150,420,118,54,1.08,4),th=F.L.length*F.s*1.08;c.font=`400 ${F.s}px ${BF}`;c.fillStyle=PC.gd;drawL(c,F,0,-th/2+F.s*.07,1.08);c.fillStyle=PC.gold;drawL(c,F,0,-th/2,1.08);c.restore();
+  c.globalAlpha=Math.min(1,Math.max(0,(lt-.2)/.25));pill(c,"COMMENT BELOW",W/2,900,54,PC.gold,"#3b1d00");c.fillStyle="#fff";const G=fitT(c,(p.a.n+"  VS  "+p.b.n).toUpperCase(),x=>`800 ${x}px ${RF}`,W-160,110,48,26,1.2,2);c.font=`800 ${G.s}px ${RF}`;drawL(c,G,W/2,1040,1.2);c.globalAlpha=1;bcFoot(c,1,"")}
+function bcPlan(p,full){if(full==="clip")return clipPlan(p);const P=[p.a,p.b];let pl;
   if(full){const fp=fullPlan(p);pl={it:fp.it,fe:fp.fe,IN:F_IN,FIN:F_FIN,WIN:F_WIN,END:F_END}}
   else{/* quick one, about half a minute: roast, roast, face-off, then the big hit and the booth's best comeback each round */
     const R=[roastOf(p.a,p.rc),roastOf(p.b,p.rc)],ok=R[0]&&R[1],IN=ok?RCARD*2+RFACE:3.6,it=[],gone=new Set(R.filter(Boolean).map(r=>r.t));let t=IN,prev=[100,100];
@@ -9643,7 +9713,7 @@ function bcPlan(p,full){const P=[p.a,p.b];let pl;
       two.forEach((l,i)=>{const hp=(i===two.length-1?rd.hp:l.hp||rd.hp).slice(),d=dur(l.t);it.push({kind:"line",who:l.who||"",t:l.t,tag:l.tag||"",r:rd.r,t0:t,d,prev,hp});prev=hp;t+=d})}
     pl={it,fe:t,IN,FIN:2.2,WIN:0,END:2.8,roast:ok?R:null}}
   pl.P=P;pl.full=!!full;pl.names=bcNames(p);pl.total=pl.fe+pl.FIN+pl.WIN+pl.END;return pl}
-function bcFrame(c,p,pl,t){const W=VW,P=pl.P,HS=1150;c.setTransform(1,0,0,1,0,0);
+function bcFrame(c,p,pl,t){const W=VW,P=pl.P,HS=1150;c.setTransform(1,0,0,1,0,0);if(pl.clip)return bcClip(c,p,pl,t);
   /* intro: walkouts then the face-off */
   if(t<pl.IN&&pl.roast){if(t<RCARD)return bcRoast(c,p,0,pl.roast[0],t,RCARD);if(t<RCARD*2)return bcRoast(c,p,1,pl.roast[1],t-RCARD,RCARD);return bcFace(c,p,t-RCARD*2,RFACE)}
   if(t<pl.IN){const wd=pl.IN*.37;if(t<wd)return bcWalk(c,p,0,t,wd);if(t<wd*2)return bcWalk(c,p,1,t-wd,wd);return bcFace(c,p,t-wd*2,pl.IN-wd*2)}
@@ -9741,7 +9811,7 @@ async function recordVideo(p,canvas,onProg,full){const cfg=await h264();let blob
   if(cfg){try{blob=await encodeVideo(p,canvas,onProg,full,cfg)}catch(e){blob=null}}
   if(!blob)blob=await liveVideo(p,canvas,onProg,full);
   const ext=blob.type.includes("mp4")?"mp4":"webm";
-  return{blob,url:URL.createObjectURL(blob),name:`fight-night-${slug(p.a.n)}-vs-${slug(p.b.n)}${full?"-full-fight":""}.${ext}`,ext}}
+  return{blob,url:URL.createObjectURL(blob),name:`fight-night-${slug(p.a.n)}-vs-${slug(p.b.n)}${full==="clip"?"-highlight":full?"-full-fight":""}.${ext}`,ext}}
 
 /* SAVING: share sheet on phones, download or zip everywhere else */
 const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -9792,7 +9862,17 @@ function pMusic(P,full,sv){const a=P.a,b=P.b,[A,B]=walkPair(a,b),w=P.wi===0?a:b,
   L.push(`One track only? Use "${F[0]}" on its own and start it so the drop lands at ${ts(T.fin)}.`);
   return L}
 let pMusSv=0;
-function pKitShow(){if(!post)return;$("pCap").textContent=pCaption(post,capT(pCapKey()));const mk=pKitFull?"f":"q",ai=post.mus&&post.mus[mk]&&post.musOn;
+/* highlight: short caption, its own song with timings, and when to post it */
+function clipCap(P,t){const C=clipOf(P),[x,y]=P.ws?[P.a,P.b]:bySide(P.a,P.b),q=C.ask.replace(/^./,c=>c.toUpperCase()),nice=q===q.toUpperCase()?q.charAt(0)+q.slice(1).toLowerCase():q;
+  const hk=C.hook===C.hook.toUpperCase()?C.hook.charAt(0)+C.hook.slice(1).toLowerCase():C.hook,cap=tame(C.cap||hk+".");
+  return [capTitle(x,y,t),cap,"👇 "+nice,["🎬 Full fight coming next.","🎬 The full fight is on the page.","🎬 The rest of this one gets worse."][t%3]].join("\n\n")+"\n\n"+kTags(["#FightNight",...(P.tag?capMs(x).concat(capMs(y)).slice(0,2).map(f=>camTag(f.n)):[camTag(x.n),camTag(y.n)]),"#Roast","#WhoWins"])}
+function clipMusic(P,sv){const C=clipOf(P),pl=clipPlan(P),F=fightTrack(P.a,P.b,sv),G=fightTrack(P.a,P.b,sv+1,[F[0]]),own=C.song&&sv%2===pMusCl%2,S=own?C.song:[F[0],F[1],"start just before the biggest hit"],alt=own?F:G;
+  return ['0:00 to 0:02: Boxing bell ring over the hook. Search "boxing bell" in sounds.',
+   `0:00 to ${ts(pl.pay)}: "${S[0]}" (${S[1]}), turned down low so people read. ${S[2]?S[2].replace(/^./,c=>c.toUpperCase()).replace(/[.]?$/,"."):""}`.trim(),
+   `${ts(pl.pay)} to ${ts(pl.total)}: Punchline lands at ${ts(pl.pay)}. Put the drop there, or cut the music dead for it.`,
+   `Backup: "${alt[0]}" (${alt[1]}).`,"Posting: Put this up first as the teaser, then the full fight the next day. Pin your favourite comment."]}
+let pMusCl=0;const pMode=m=>{pKitFull=m;for(const [i,v] of [["pKc","clip"],["pKq",false],["pKf",true]])$(i).setAttribute("aria-pressed",m===v);try{pKitShow()}catch(e){console.log("kit:",e&&e.message)}};
+function pKitShow(){if(!post)return;$("pMusAI").hidden=pKitFull==="clip";if(pKitFull==="clip"){$("pCap").textContent=clipCap(post,capT(pCapKey()));const own=clipOf(post).song&&pMusSv%2===pMusCl%2;$("pPlanH").textContent=`Music plan${own?", Claude's pick":""} (highlight, ${ts(clipPlan(post).total)})`;kPlanList("pPlan",clipMusic(post,pMusSv));$("pCopy").textContent="Copy caption";return}$("pCap").textContent=pCaption(post,capT(pCapKey()));const mk=pKitFull?"f":"q",ai=post.mus&&post.mus[mk]&&post.musOn;
   $("pPlanH").textContent=`Music plan${ai?", Claude's pick":""} (${pKitFull?"full fight":"quick one"}, ${ts((pTimes(post,pKitFull)||{total:0}).total)})`;kPlanList("pPlan",ai?post.mus[mk]:pMusic(post,pKitFull,pMusSv));$("pCopy").textContent="Copy caption"}
 const MUS_SYS=`You are the music supervisor for Fight Night, an arcade fight show where fictional good guys and bad guys from movies, TV, cartoons and games fight. You pick the music for a silent short-form fight video that will be posted as an Instagram Reel or TikTok, with the music added inside the app.
 
@@ -9823,9 +9903,9 @@ Current pick to beat: ${pMusic(post,pKitFull,pMusSv).slice(1,4).join(" ")}`;
     post.mus=post.mus||{};post.mus[mk]=L;post.musOn=1;savePost(post);pKitShow();pmsg("Claude picked the music for this matchup. Tap Another music pick to go back to the built-in picks.")}
   catch(e){pmsg("Couldn't get Claude's music pick: "+(e&&e.message||"try again")+".")}
   b.disabled=false;b.textContent="Claude's music pick"}
-async function openPosts(){if(!post)return;pCapSv=Math.floor(Math.random()*12);pMusSv=pCapSv;pKitFull=true;const pn=$("posts");pn.hidden=false;let framed=false;try{framed=window.top!==window}catch(e){framed=true}$("pFrame").hidden=!framed||!!CDL;document.body.style.overflow="hidden";
+async function openPosts(){if(!post)return;pCapSv=Math.floor(Math.random()*12);pMusSv=pMusCl=pCapSv;pKitFull="clip";for(const [i,v] of [["pKc",1],["pKq",0],["pKf",0]])$(i).setAttribute("aria-pressed",!!v);const pn=$("posts");pn.hidden=false;let framed=false;try{framed=window.top!==window}catch(e){framed=true}$("pFrame").hidden=!framed||!!CDL;document.body.style.overflow="hidden";
   $("pTitle").textContent=post.a.n+" vs "+post.b.n;try{pKitShow()}catch(e){}$("pGrid").innerHTML="";pmsg("Drawing the slides...");
-  vid=null;$("pVid").hidden=true;$("pVidBox").hidden=true;for(const [id,tx] of [["pRec","Record the quick one"],["pFull","Record the full fight"]]){$(id).disabled=false;$(id).textContent=tx}$("pSaveV").hidden=true;
+  vid=null;$("pVid").hidden=true;$("pVidBox").hidden=true;for(const [id,tx] of [["pClip","Record the highlight"],["pRec","Record the quick one"],["pFull","Record the full fight"]]){$(id).disabled=false;$(id).textContent=tx}$("pSaveV").hidden=true;
   for(const s of slides)URL.revokeObjectURL(s.url);slides=await makeSlides(post);
   slides.forEach((s,i)=>{const b=document.createElement("button");b.type="button";b.className="thumb";b.setAttribute("aria-label","Slide "+(i+1));
     const im=document.createElement("img");im.src=s.url;im.alt="Slide "+(i+1);b.append(im);const n=document.createElement("span");n.textContent=i+1;b.append(n);
@@ -9881,15 +9961,15 @@ $("pAll").addEventListener("click",async()=>{if(!slides.length)return;
   if(r==="shared"){pmsg("Sent to your share sheet. Pick Save Images to put them in Photos.");return}if(r==="cancel")return;
   dl(await zipFiles(slides),"fight-night-slides.zip");pmsg("Downloaded a zip with all "+slides.length+" slides.")});
 $("pZip").addEventListener("click",async()=>{if(!slides.length)return;const z=await zipFiles(slides);const c=await cSave(z,"fight-night-slides.zip");if(c==="saved"){pmsg("Saved a zip with all "+slides.length+" slides.");return}if(c==="cancel")return;dl(z,"fight-night-slides.zip");pmsg("Downloaded a zip with all "+slides.length+" slides.")});
-async function recVid(full){SFX.unlock();const b=$(full?"pFull":"pRec"),o=$(full?"pRec":"pFull");if(b.disabled||o.disabled)return;b.disabled=o.disabled=true;
+async function recVid(full){SFX.unlock();const b=$(full==="clip"?"pClip":full?"pFull":"pRec"),AB=["pClip","pRec","pFull"].map($);if(AB.some(x=>x.disabled))return;AB.forEach(x=>x.disabled=true);
   if(vid){URL.revokeObjectURL(vid.url);vid=null}$("pVid").hidden=true;$("pSaveV").hidden=true;$("pVidBox").hidden=false;
-  const label=full?"Record the full fight":"Record the quick one";
+  const what=full==="clip"?"highlight":full?"full fight":"quick one",label="Record the "+what;
   try{vid=await recordVideo(post,$("pCan"),k=>{b.textContent="Building... "+Math.round(k*100)+"%";$("pBar").style.width=(k*100)+"%"},full);
-    $("pVidBox").hidden=true;const v=$("pVid");v.src=vid.url;v.hidden=false;$("pSaveV").hidden=false;b.textContent=full?"Record the full fight again":"Record the quick one again";pKitFull=!!full;try{pKitShow()}catch(e){}
-    pmsg((full?"Full fight":"Quick")+" video done ("+vid.ext.toUpperCase()+", no sound, music plan is under Post kit). Tap Save the video, then Copy caption.")}
+    $("pVidBox").hidden=true;const v=$("pVid");v.src=vid.url;v.hidden=false;$("pSaveV").hidden=false;b.textContent=label+" again";pMode(full);
+    pmsg(what.replace(/^./,c=>c.toUpperCase())+" video done ("+vid.ext.toUpperCase()+", no sound, music plan is under Post kit). Tap Save the video, then Copy caption.")}
   catch(e){$("pVidBox").hidden=true;b.textContent=label;pmsg("This browser can't record video. Try Safari on your iPhone, or Chrome on a computer.")}
-  b.disabled=o.disabled=false}
-$("pRec").addEventListener("click",()=>recVid(false));
+  AB.forEach(x=>x.disabled=false)}
+$("pRec").addEventListener("click",()=>recVid(false));$("pClip").addEventListener("click",()=>recVid("clip"));$("pKc").addEventListener("click",()=>pMode("clip"));$("pKq").addEventListener("click",()=>pMode(false));$("pKf").addEventListener("click",()=>pMode(true));
 $("pCopy").addEventListener("click",()=>tCopyCap("pCap","pCopy"));
 $("pCapNew").addEventListener("click",()=>{if(!post)return;capT(pCapKey(),1);pKitShow()});
 $("pMusNew").addEventListener("click",()=>{if(post)post.musOn=0;pMusSv++;pKitShow()});
