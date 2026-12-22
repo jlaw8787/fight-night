@@ -3641,7 +3641,7 @@ Sonny Koufax|Sonny drops the toll arm on @ and asks for exact change.|Sonny thro
 Joe Dirt|Joe drops a box of fireworks down @'s pants and reads the names off the box.|Joe swings a mop like it's a guitar, and the solo goes on for a while.|Joe hits @ with a bowling ball he won't let anybody call a bowling ball.|Joe backs a car with no engine into @ by pushing it. That's dedication.|@ swings and gets a fist full of mullet. It's glued. It isn't coming.|@ charges. Joe says keep on keepin' on, and @ does, straight past him.
 Stanley Hudson|Stanley leans back in the office chair, and it runs over @'s fingers.|Stanley swats @ with the crossword. Nine letters. Unconscious.|Stanley laughs once, for the first time in a year, and @ is so shocked they walk into the elbow.|Stanley rolls downstairs on the stair-lift straight through @'s shins. He never looks up.|@ swings. Stanley's not there. It's 5:01.|@ charges. Stanley says "no", and it works, and nobody knows why.
 Dee Reynolds|Dee slaps @ with both hands at once, like she's putting out a fire.|Dee hits @ with a bar stool and blames Charlie before anybody asks.|Dee kicks @ so high up that people sitting down felt it.|Dee tries out an accent on @, and it's so bad that @ covers their ears, and there's the fist.|@ swings. Dee flaps out of the way. She'd hate that word.|@ charges. Dee shoves Dennis in front, and he's not even in this fight.
-Dewey Cox|Dewey smashes up the ring, and @ just happens to be in it.|Dewey karates @. That's all he's calling it. He karates them.|Dewey tears out a second sink. Where's he getting the sinks?|Dewey hits @ with a duet, and it's all in the wording.|@ swings. Dewey's gone smell-blind and wanders the other way.|@ charges. Dewey swings the machete behind him without looking. That's how it always happens.
+Dewey Cox|Dewey smashes up the ring, and @ just happens to be in it.|Dewey karates @. That's all he's calling it. He karates them.|Dewey tears a sink out of somewhere and swings it at @. There wasn't a sink there before.|Dewey hits @ with a duet, and it's all in the wording.|@ swings. Dewey's gone smell-blind and wanders the other way.|@ charges. Dewey swings the machete behind him without looking. That's how it always happens.
 Chazz Michael Michaels|Chazz goes for the Iron Lotus. It's taken a head off before. @ gets off light with a nose.|Chazz whips @ with a scarf he's been wearing instead of a shirt.|Chazz skates backwards at @ holding eye contact, and that's worse than the kick.|Chazz sets his hands on fire, forgets why and claps @ on both ears.|@ swings. Chazz arches under it like there's music on.|@ charges and hits the ice. Where'd the ice come from? Chazz brings his own.
 Dewey Finn|Dewey stage dives, and this time there's somebody under it, and it's @.|Dewey draws the whole history of rock on a chalkboard and hits @ with the chalkboard.|Dewey swings the guitar by the neck. It was his roommate's.|Dewey does a high kick, and the pants go, and @ gets the pants.|@ swings. Dewey says that's detention.|@ charges. Dewey's asleep on the floor again, and @ goes right over the top.
 Gob Bluth|Gob runs @ over at nine miles an hour and says "come on!" like @ did it.|Gob pulls a scarf out of his sleeve, then another scarf, then a wrench.|Gob shows off the suit. He tells @ what the suit cost. Then he hits @ in it.|Gob does the chicken dance at @, and no chicken's ever done that, and there's the foot.|@ swings. Gob throws down smoke, and we can all see him walking away.|@ charges. Gob's got a puppet out. Nobody wants the puppet out.
@@ -4412,14 +4412,6 @@ const VENUES=[
  {n:"a very quiet public library",fx:(x,y)=>`The librarian shushes ${y.n}. ${y.n} apologizes. ${x.n} doesn't wait for the apology to finish.`},
  {n:"a car wash, mid-cycle",fx:(x,y)=>`The giant spinning brushes catch ${y.n} and give them a full wash and wax.`},
  {n:"the Thunderdome",fx:(x,y)=>`${y.n} gets yanked up on a bungee rope and swung straight back into ${x.m}.`}];
-const STIPS=[
- {pre:`Loser has to wear a T-shirt that says "I LOST" for a whole week.`,post:(w,l)=>`${l.n} gets handed the "I LOST" T-shirt. It's a size too small.`},
- {pre:`Winner takes home the Golden Glove.`,post:(w,l)=>`${w.n} lifts the Golden Glove. Up close it's an ordinary glove, spray-painted gold.`},
- {pre:`Loser does the washing up for the whole arena.`,post:(w,l)=>`${l.n} has been handed a tea towel. There are four thousand cups.`},
- {pre:`Falls count anywhere, including the parking lot.`,post:(w,l)=>`For the record, it never left the ring. Very disappointing for the people waiting in the parking lot.`},
- {pre:`The Intergalactic Belt is on the line.`,post:(w,l)=>`${w.n} straps on the Intergalactic Belt. It's heavier than it looks.`},
- {pre:`Loser has to say something nice about the winner on live TV.`,post:(w,l)=>`${l.n}, through gritted teeth: "${w.n} is... fine. Good, even." Painful to watch.`},
- {pre:`Winner gets their face on the arena's coffee mugs.`,post:(w,l)=>`The coffee mugs are going to print tonight with ${ps(w)} face on every single one.`}];
 
 /* PRE-FIGHT */
 const same=f=>{const a=f.n.toLowerCase().replace(/^the /,""),b=String(f.s||"").toLowerCase().replace(/^the /,"");return !b||b!=="marvel"&&b!=="dc"&&(a.includes(b)||b.includes(a))};
@@ -4848,6 +4840,19 @@ const FIN={
   (w,l)=>`${l.n} just hit the ref with a chair! DISQUALIFIED!`,
   (w,l)=>`${l.n} bites ${w.n}! The ref has no choice! DISQUALIFIED!`,
   (w,l)=>`${l.n} drags in a bag of illegal gadgets and gets caught red-handed. DISQUALIFIED!`]};
+/* one fight, one finish: when the finisher has already landed, the result line is what it left behind, not another knockout */
+const FINLAND=[
+ (w,l)=>`${l.n} is OUT! Flat on the canvas, and nobody's asking for a count!`,
+ (w,l)=>`${l.n} isn't moving! The ref doesn't bother counting. That's a KNOCKOUT!`,
+ (w,l)=>`One arm twitches. That's all ${l.n} has left. It's OVER!`,
+ (w,l)=>`${l.n} is out cold! ${w.n} is already walking away!`,
+ (w,l)=>`The ref looks at ${l.n}, looks at the doctor, and calls it. KNOCKOUT!`,
+ (w,l)=>`Nobody home! ${l.n} is staring at the lights, and ${w.n} has the win!`,
+ (w,l)=>`${l.n} landed in a shape people don't make. Wave it off, it's DONE!`,
+ (w,l)=>`Count to ten, count to a thousand. ${l.n} is not getting up!`,
+ (w,l)=>`The whole building goes quiet, then it goes nuts. ${l.n} is OUT!`,
+ (w,l)=>`${l.n} is asleep, and ${w.n} didn't even wait to check. KNOCKOUT!`];
+const finPool=(f,E)=>!E.some(e=>e.tag==="FINISHER")?FIN[f]:f==="KNOCKOUT"?FINLAND:f==="TKO"?FIN.TKO.filter(x=>!/unloads/.test(String(x))):FIN[f];
 const UPSET=[
  (w,l)=>`UPSET OF THE YEAR! Power ${w.p} beats power ${l.p}! The bookies are crying into their calculators!`,
  (w,l)=>`NOBODY saw that coming! ${w.n} was the underdog by ${l.p-w.p} power and it did not matter one bit!`,
@@ -7105,7 +7110,7 @@ const BIBLE={
  "Nigel Thorne":"Talks: smug, British, polished cruelty, pretends to be kind then twists the knife, very proper. Tics: 'I'm not laughing at them, I'm laughing near them', 'oh dear', 'no it isn't', legal disclaimers on his own insults. Obsessions: being right, class, other people's failures, his own reputation. Grudges: Americans, Australians, the color commentator next to him, whoever it is. Backstory: flew in from London to be smug at you in person, was dropped from a panel show for 'tone'. Laughs at: humiliation, politely. Loses it: when someone is ruder than him and better at it.",
  "Jamie Whitcomb":"Talks: polite, gentle, earnest, apologetic, then shockingly dark when overwhelmed, writes thank you notes to punches. Tics: 'oh my goodness', apologizing on behalf of fighters, handwritten notes. Obsessions: manners, fairness, his sheltered childhood. Grudges: the boy who pushed him at recess, and he'll tell you about it. Backstory: was a very polite child and is now a very polite adult at a cage fight, came on a work dare and never left. Laughs at: violence, guiltily, he's never felt so alive. Loses it: rudeness to the ref.",
  "Neecy Washington":"Talks: loud, warm, big opinions, talks to the fighters directly like they can hear her, swings between hyping and scolding. Tics: 'OOOH', 'BABY', 'you owe me money?', 'I'm not supposed to stand up but'. Obsessions: who looks good, who's lying, her girls group chat. Grudges: anybody who wastes her time, the security guard who told her to sit. Backstory: brought something for everybody and a lot of opinions, runs the group chat for the whole section. Laughs at: drama, someone getting told. Loses it: the emotional moments. Up, down, up.",
- "Lou Pinkerton":"Talks: soft, gentle country man, worried for everybody, wholesome advice that accidentally becomes dark. Tics: 'oh dear', 'that's okay', lakes, peace and quiet, practical first aid tips. Obsessions: everyone being okay, quiet places, his town. Grudges: none, except a loud neighbor. Backstory: a very gentle man from a very quiet town, here by mistake, came for a fishing expo in the wrong building. Laughs at: almost nothing, he flinches. Loses it: when someone is hurt badly. He gets weirdly fierce about safety.",
+ "Lou Pinkerton":"Talks: soft, gentle country man, worried for everybody, wholesome advice that accidentally becomes dark. Tics: 'oh dear', 'that's okay', lakes, peace and quiet, practical first aid tips. Obsessions: everyone being okay, quiet places, his town. Grudges: none he'll admit to, which is worrying. Backstory: a very gentle man from a very quiet town, here by mistake, came for a fishing expo in the wrong building. Laughs at: almost nothing, he flinches. Loses it: when someone is hurt badly. He gets weirdly fierce about safety.",
  "Wendell Booker":"Talks: confident, sharp, social commentary, sorts everything into two kinds, every observation lands as a rule of life. Tics: 'there's two kinds of people', 'ask anybody with a mortgage', 'that's the list'. Obsessions: how people really are, money, excuses, what separates winners from losers. Grudges: dreamers with no plan, people who say 'it is what it is'. Backstory: sees two kinds of everything, started as a bus driver and learned everything about people from the back seat. Laughs at: someone exposed by their own excuse. Loses it: when someone says 'I'm just being real'."
 };
 const CLASH={
@@ -7117,10 +7122,10 @@ const CLASH={
 };
 const pickK=C=>{const l=CLASH[C.n];if(l&&chance(.75)){const c=COLOUR.filter(k=>l.includes(k.n));if(c.length)return rnd(c)}return rnd(COLOUR)};
 const aiBooth=p=>{const c=BIBLE[p.cn],k=BIBLE[p.kn];if(!c&&!k)return "";
-  return `\nVOICE SHEETS FOR TONIGHT'S BOOTH (every line should sound so much like its speaker you'd know who said it with the name covered)\n${c?"- "+p.cn+" (play-by-play): "+c+"\n":""}${k?"- "+p.kn+" (colour): "+k+"\n":""}These two clash. Find the friction between their sheets and work it all night: a running argument, needling, a grudge that surfaces, and at least one moment where one of them properly loses it.`};
+  return `\nVOICE SHEETS FOR TONIGHT'S BOOTH (every line should sound so much like its speaker you'd know who said it with the name covered)\n${c?"- "+p.cn+" (play-by-play): "+c+"\n":""}${k?"- "+p.kn+" (colour): "+k+"\n":""}These two clash. Find the friction between their sheets and work it all night: a running argument, needling, a grudge that surfaces, and at least one moment where one of them properly loses it. The sheets are who they are, not a list of jokes: a backstory detail comes up once a night at most, from a new angle, and a dark hint about somebody's past never gets the same set-up twice from show to show. Lou has already done his loud neighbor and what's in his tackle box, so both are retired.`};
 function buildFight(a,b,label){
   used.clear();FID++;
-  const E=[],C=rnd(CALLERS),K=pickK(C),ven=rnd(VENUES),ref=rnd(REFS),stip=chance(.4)?rnd(STIPS):null;
+  const E=[],C=rnd(CALLERS),K=pickK(C),ven=rnd(VENUES),ref=rnd(REFS);
   const g={ref,ven},RA="Ring announcer",cn=C.n,kn=K.n,P=[a,b];
   const said=new Set();let curHP=[100,100],short=false;const canShort=(a.sn||a.n)!==(b.sn||b.n);
   const shorten=t=>{if(!short||!canShort)return t;for(const f of P)if(f.sn&&f.sn!==f.n){if(/s$/i.test(f.n))t=t.split(f.n+"'").join(ps({n:f.sn}));t=t.split(f.n).join(f.sn)}return t};
@@ -7148,7 +7153,6 @@ function buildFight(a,b,label){
   const BL={
     intro:()=>{const t=say(RA,pt(INTRO)(a,b,g));if(t)PRE.push({who:RA,t})},
     booth:()=>{say(cn,pt(BOOTH)(C,K));if(chance(.4))say(kn,pt(VENB)(ven),{raw:1})},
-    stip:()=>{if(stip)say(RA,"Tonight's special rule: "+stip.pre)},
     tape:()=>say("Tale of the tape",(ra[0]+ra[1]+rb[0]+rb[1]?`${a.n} is ${ra[0]}-${ra[1]} this season, ${b.n} ${rb[0]}-${rb[1]}. `:"")+tale(a,b)),
     story:()=>{if(T&&T.notes){for(const f of P)if(T.notes[f.n])say(cn,`${f.n} is here after ${T.notes[f.n]} in the last round. ${chance(.5)?"Confidence is sky high.":"They'll need to be even better tonight."}`)}
       if(prev)say(cn,pt(REMATCH)(prev,prev===a.n?b.n:a.n));
@@ -7163,11 +7167,11 @@ function buildFight(a,b,label){
     stare:()=>say("Ref",pt(STARE)(a,b,g)),
     form:()=>{if(CH===2)say(RA,pt(DMRULES));for(const i of [0,1]){const v=S.form[i];if(Math.abs(v)>=Math.max(9,(CHL[CH]||CHL[0]).f*.6)&&chance(.8))say(kn,pt(v>0?FORMHOT:FORMFLAT)(P[i]))}}};
   const RUN=ORDER([
-    [30,[["intro"],["booth"],["stip"],["tape"],["story"],["match"],["walk"],["pick"],["flag"],["quotes"],["trash",.35],["stare"]]],
-    [17,[["walk"],["intro"],["booth"],["stip"],["story"],["tape",.5],["pick"],["flag"],["quotes"],["stare"]]],
-    [18,[["booth"],["intro"],["stip"],["story"],["tape"],["match",1],["pick"],["counter"],["flag"],["walk"],["quotes"],["trash",.35],["stare"]]],
-    [17,[["intro"],["quotes"],["trash",.6],["booth"],["stip"],["story"],["walk"],["match",1,.5],["pick"],["flag"],["stare"]]],
-    [18,[["intro"],["booth"],["stip"],["story"],["walk"],["pick"],["flag",.4],["stare"]]]]);
+    [30,[["intro"],["booth"],["tape"],["story"],["match"],["walk"],["pick"],["flag"],["quotes"],["trash",.35],["stare"]]],
+    [17,[["walk"],["intro"],["booth"],["story"],["tape",.5],["pick"],["flag"],["quotes"],["stare"]]],
+    [18,[["booth"],["intro"],["story"],["tape"],["match",1],["pick"],["counter"],["flag"],["walk"],["quotes"],["trash",.35],["stare"]]],
+    [17,[["intro"],["quotes"],["trash",.6],["booth"],["story"],["walk"],["match",1,.5],["pick"],["flag"],["stare"]]],
+    [18,[["intro"],["booth"],["story"],["walk"],["pick"],["flag",.4],["stare"]]]]);
   for(const [k,x,p] of RUN){if(k==="tape"&&x!=null&&!chance(x))continue;if(k==="match"&&p!=null&&!chance(p))continue;if(k==="stare")BL.form();BL[k](x)}
 
   let venUsed=0,flagHit=0,kdN=ri(0,3),quirk=0,streak=0,sk0=-1,asked=0;const kdc=[0,0];const rec0=new Set(st.recent||[]),ownOrd=P.map(f=>{const L=OWN[f.n]||[];return shuffle(L.map((_,i)=>i)).sort((i,j)=>rec0.has(hk(L[i]))-rec0.has(hk(L[j])))}),hurtOwn=new Set();const reacted=new Set();const end=S.end;let chanted=0;const midq=new Set();
@@ -7261,7 +7265,7 @@ function buildFight(a,b,label){
     if(F[1-end.w].hp>F[end.w].hp+12)fin=say(cn,pt(ROBBED)(w,l));
     else fin=say(cn,pt(f==="SPLIT DECISION"?VSPLIT:f==="MAJORITY DECISION"?VMAJ:VUNAN)(w,l));
   }else{
-    fin=say("Result",pt(FIN[f])(w,l),{hp:end.w===0?[F[0].hp,0]:[0,F[1].hp]});
+    fin=say("Result",pt(finPool(f,E))(w,l),{hp:end.w===0?[F[0].hp,0]:[0,F[1].hp]});
     if(f==="KNOCKOUT")say("Ref",pt(WAVE)(ref));
     const rt=end.r===3?"in the third and final round":"in round "+end.r;
     say(RA,f==="FORFEIT"?(chance(.5)?`Ladies and gentlemen, ${l.n} has thrown in the towel ${rt}. Your winner by forfeit... ${w.n}!`:`The towel is in ${rt}! ${ps(l)} corner has seen enough. Your winner by forfeit... ${w.n}!`):pt(STOPA)(ref.n,rt,fmtF(f),w.n,"winner"));
@@ -7277,19 +7281,18 @@ function buildFight(a,b,label){
     stats:p=>{if(chance(p))say("Stats",pt(STATS)(w,l,[F[end.w].l,F[end.w].t],[F[1-end.w].l,F[1-end.w].t]))},
     verdict:()=>{say(kn,kpick===w?K.right(kpick):K.wrong(kpick));if(!roast(l))roast(w);if(chance(.8))say(kn,pt(S.cards?WINB:EUL)(w,l),{raw:1});if(flag&&!flagHit&&flag===l&&chance(.6))say(kn,pt(NEVER)(flag))},
     fl:()=>{if(FL[w.n])say(cn,fill(FL[w.n][3],l),{raw:NEWF.has(w.n)?1:0})},
-    stip:()=>{if(stip)say(RA,stip.post(w,l))},
     win:()=>say("Interview",w.act?pt(MICACT)(w):`${w.n}, ${qv===`"${w.q}"`?`still catching ${his(w)} breath: `:""}${qv}`),
     lose:p=>{if(chance(p==null?1:p))loseT=say("Interview",l.act?pt(LEAVEACT)(l):pt(LOSEQ)(l))},
     season:()=>{if(sgN)saga(sg.length-1);const rw=recOf(w.n);say(cn,`${pt(SEASON)(w,`${rw[0]+1}-${rw[1]}`)} ${pt(BYE)()}`)}};
   const POST=ORDER([
-    [35,[["cb"],["up"],["story"],["stats",1],["verdict"],["fl"],["stip"],["win"],["lose"],["season"]]],
-    [25,[["up"],["win"],["lose"],["story"],["cb"],["verdict"],["stats",.4],["fl"],["stip"],["season"]]],
-    [20,[["up"],["story"],["fl"],["verdict"],["stip"],["win"],["lose",.5],["season"]]],
-    [20,[["verdict"],["up"],["story"],["cb"],["stats",.6],["fl"],["stip"],["lose"],["win"],["season"]]]]);
+    [35,[["cb"],["up"],["story"],["stats",1],["verdict"],["fl"],["win"],["lose"],["season"]]],
+    [25,[["up"],["win"],["lose"],["story"],["cb"],["verdict"],["stats",.4],["fl"],["season"]]],
+    [20,[["up"],["story"],["fl"],["verdict"],["win"],["lose",.5],["season"]]],
+    [20,[["verdict"],["up"],["story"],["cb"],["stats",.6],["fl"],["lose"],["win"],["season"]]]]);
   for(const [k,x] of POST)PO[k](x);
   const when=!S.cards&&f!=="FORFEIT"&&f!=="DISQUALIFICATION"||f==="FORFEIT"||f==="DISQUALIFICATION"?` in round ${end.r}`:"";
   const post={a,b,wi:end.w,how:f,r:end.r,dec:!!S.cards,cards:S.cards?S.cards.map(c=>c.slice()):null,rounds:PR,fin,ko:(f==="KNOCKOUT"||f==="TKO")?koT:"",
-    quote:w.act?"...":cap(qv.replace(/^"|"$/g,"")),loseT,story:storyT,upset,next:g.next?g.next.n:"",ven:ven.n,ref:ref.n,cn,kn,stip:stip?stip.pre:"",odds:[odds(pa),odds(1-pa)],rec:[ra.slice(),rb.slice()],
+    quote:w.act?"...":cap(qv.replace(/^"|"$/g,"")),loseT,story:storyT,upset,next:g.next?g.next.n:"",ven:ven.n,ref:ref.n,cn,kn,odds:[odds(pa),odds(1-pa)],rec:[ra.slice(),rb.slice()],
     grudge:isRival(a,b),rematch:!!prev,label:label||"",hpEnd:[F[0].hp,F[1].hp],pre:PRE,kp:kpick.n,kpc,flg:flag?flag.n:"",lt:[[F[0].l,F[0].t],[F[1].l,F[1].t]]};
   if(label==="Winner stays"&&WS){const k=WS.k&&(WS.k===a||WS.k===b)?WS.k:null;post.ws={k:k?k.n:"",ch:k?(k===a?b:a).n:"",n:k?WS.n:0,c:k?WS.n+1:0};post.label=k?"Winner stays: challenger "+(WS.n+1):"Winner stays: opening bout"}
   cx=null;direct(E,PR,cn,kn,clean,NT.id);post.night=NT.id;
@@ -7455,14 +7458,14 @@ const CALLV={"Rex Holloway":"old-school big-fight voice, booming, loves a dramat
 const AIMEM_K="fn_aimem";
 const aiMemGet=()=>{try{const m=JSON.parse(localStorage.getItem(AIMEM_K)||"[]");return Array.isArray(m)?m:[]}catch(e){return []}};
 function aiMemSave(S,P){if(!S||!S.got)return;const top=S.top||[],col=S.col||[];
-  const it={m:P.map(f=>f.n).join(" / "),v:S.ven&&S.ven.n||"",r:S.ref&&S.ref.n||"",bits:(S.bits||[]).slice(0,4),chaos:(S.chaos||[]).slice(0,4),lines:top.slice(0,8).concat(col.slice(0,6)).slice(0,12),t:Date.now()};
+  const it={m:P.map(f=>f.n).join(" / "),v:S.ven&&S.ven.n||"",r:S.ref&&S.ref.n||"",bits:(S.bits||[]).slice(0,4),chaos:(S.chaos||[]).slice(0,4),nm:[...(S.nm||[])].slice(0,6),lines:top.slice(0,8).concat(col.slice(0,6)).slice(0,12),t:Date.now()};
   if(!it.v&&!it.bits.length&&!it.lines.length)return;
   try{localStorage.setItem(AIMEM_K,JSON.stringify([it].concat(aiMemGet()).slice(0,10)))}catch(e){}}
 function aiMemTxt(){const M=aiMemGet();if(!M.length)return "";const u=(k,n)=>[...new Set(M.flatMap(x=>[].concat(x[k]||[])).filter(Boolean))].slice(0,n);
   const L=[...new Set(M.flatMap(x=>(x.lines||[]).slice(0,8)))].map(t=>"- "+String(t).slice(0,150));let lines=[],len=0;for(const l of L){if(len+l.length>5000)break;lines.push(l);len+=l.length}
   const part=(h,a)=>a.length?h+": "+a.join("; ")+"\n":"";
   return `ALREADY USED IN RECENT FIGHTS (the last ${M.length} broadcasts on this show). Never reuse, echo or rework any of it: not the venues, not the refs, not the kind of running bit, not the kind of unscripted moment, not the lines, their jokes or their joke shapes. Tonight has to sound like a different show.
-${part("Venues",u("v",10))}${part("Refs",u("r",10))}${part("Running bits",u("bits",30))}${part("Unscripted moments",u("chaos",30))}${lines.length?"Lines and jokes already done:\n"+lines.join("\n")+"\n":""}
+${part("Venues",u("v",10))}${part("Refs",u("r",10))}${part("Names of made-up people (pick new ones, first names too)",u("nm",30))}${part("Running bits",u("bits",30))}${part("Unscripted moments",u("chaos",30))}${lines.length?"Lines and jokes already done:\n"+lines.join("\n")+"\n":""}
 `}
 /* Claude can't count a whole show, but it can keep a round short. So the line budget is split up and written beside each
    round and the ending, sized by how much happens there. Changes the notes in place, returns the total */
@@ -7498,7 +7501,7 @@ function aiScript(R,P){
     if(h&&(fought||e.who==="Result")){const id="X"+(++X);A.set(id,i);const d=hp.map((v,k)=>v-(h[k]==null?v:h[k])),dm=Math.max(...d),tgt=dm>0?P[d.indexOf(dm)]:null;hp=h.slice();
       const by=e.bt?(e.c||[])[0]:tgt?(e.c&&e.c.includes(tgt)?e.c.find(z=>z!==tgt):P.find(z=>sd(z)!==sd(tgt))):null;
       const notes=[];for(let j=i+1;j<R.E.length&&notes.length<3;j++){const n=R.E[j];if(n.hp||n.cls||n.who==="Walkout")break;if(!n.rp&&(n.who==="Ref"||/KNOCKDOWN|STOPPED|THE REF|BACK UP|ELIMINATED|2 ON 1/.test(n.tag||"")))notes.push(n.t)}
-      ev.push(`${id} | ${e.who==="Result"?"RESULT, speaker Result":e.bt?"FRIENDLY FIRE, hits own partner":(e.tag||"EXCHANGE")} | ${tgt&&by?`${by.n} on ${tgt.n}, ${dm} damage`:"no damage"} | HP ${P.map((f,k)=>`${f.sn||f.n} ${h[k]}`).join(", ")} | what happens: ${e.t}${notes.length?" | then: "+notes.join(" / "):""}`);return}
+      ev.push(`${id} | ${e.who==="Result"?"RESULT, speaker Result":e.bt?"FRIENDLY FIRE, hits own partner":(e.tag||"EXCHANGE")} | ${tgt&&by?`${by.n} on ${tgt.n}, ${dm} damage`:"no damage"} | HP ${P.map((f,k)=>`${f.sn||f.n} ${h[k]}`).join(", ")} | what happens: ${e.t}${notes.length?" | then: "+notes.join(" / "):""}${e.who==="Result"&&/KNOCKOUT|TKO/.test(R.f)&&R.E.slice(0,i).some(z=>z.tag==="FINISHER")?" | ONE FINISH: this carries straight on from the event before it. Show what that blow left behind. No new attack, no second knockout, and nobody yells that it's over until this line":""}`);return}
     if(e.who==="Tournament"||e.who==="Winner Stays"||(fought&&e.who==="Ring announcer"))ev.push(`LOCKED | ${e.who} reads: ${e.t}`)});
   const lim=aiBudget(ev,tag),feud=aiFeud(P);
   const tape=(R.E.find(e=>e.who==="Tale of the tape")||{}).t||"",kp=p.kp?`${p.kn} picks ${p.kp} (${p.kpc>=70?"a heavy favorite":p.kpc>=55?"a slight favorite":p.kpc>=45?"a coin flip":"a long shot"}).`:"",W=R.w||R.W,L=R.l||R.L,sides=tag?[p.a.n,p.b.n]:[P[0].n,P[1].n];
@@ -7508,11 +7511,13 @@ function aiScript(R,P){
 THE FIGHT${tag?` (tag team: ${sides[0]} against ${sides[1]}. One per side in the ring, tag to swap, lose both and it's over)`:""}
 ${P.map(fi).join("\n")}
 Booth: ${p.cn} on play-by-play${CALLV[p.cn]?" ("+CALLV[p.cn]+")":""}. ${p.kn} on color${K.intro?" ("+K.intro+")":""}. Off the clock they call each other ${p.cn.split(" ")[0]} and ${nk(p.kn)}. ${kp}${aiBooth(p)}
-Engine's venue: ${p.ven}. Engine's referee: ${p.ref}. (Yours replace both.)${p.stip?" Special rule: "+p.stip:""}
+Engine's venue: ${p.ven}. Engine's referee: ${p.ref}. (Yours replace both.)
 Season records: ${sides[0]} ${p.rec[0].join("-")}, ${sides[1]} ${p.rec[1].join("-")}.${tape?" Tale of the tape: "+tape:""}
 Chaos setting, for you only, never explain it on air: ${["Normal","Wild (weird stuff happens)","Deathmatch (anything goes, finishers can be fatal in cartoon fashion)"][CH]||"Normal"}.
 ${p.label&&p.label!=="Tag team"?"Event: "+p.label+".\n":""}${aiGrudge(P)}${p.rematch?"This is a rematch.\n":""}${burns.length?`House burns already used on this show. Beat them, take a different angle, never repeat them:\n${burns.map(b=>"- "+b).join("\n")}\n`:""}
-NAMES: anyone you invent (crowd, crew, family, friends) gets a fresh, unusual name. Never a famous character's name, never Linda, Walt, Dennis or Matilda. If a stranger is going to jump in later, show them to us early, so it pays off instead of coming from nowhere.
+NAMES: anyone you invent (crowd, crew, family, friends) gets a fresh, unusual name. Never a famous character's name, never Linda, Walt, Dennis, Matilda, Thessaly or Brenda. If a stranger is going to jump in later, show them to us early, so it pays off instead of coming from nowhere.
+BIG FACTS: everyone knows one huge thing about each fighter (an age, a body count, a dead relative, a famous scene). Say it out loud once, twice at the very most across the whole show, opening included, and don't sneak it back in with a new number or wording. After that, go after something else from their story.
+FIRST TIMES: never say second, another or again about something viewers haven't seen tonight. If an engine note says it, call it as the first.
 ${aiMemTxt()}`;
   const res=`Result (fixed): ${W.n} beat${tag?"":"s"} ${L.n} by ${R.f.toLowerCase()}${R.when}.${R.cards?" Scorecards: "+R.cards.join(", ")+".":""}${R.upset?" It's an upset.":""}${p.lt?` Punches landed: ${sides[0]} ${p.lt[0][0]} of ${p.lt[0][1]}, ${sides[1]} ${p.lt[1][0]} of ${p.lt[1][1]}.`:""}${p.next?` Next up for the winner could be ${p.next}.`:""}`;
   return {A,tag,
@@ -7536,7 +7541,7 @@ function aiStart(R,P){aiLast=null;
   if(!art&&!aiPass()){aiNote("AI booth needs your passcode. Local booth tonight.");return null}
   const J=aiScript(R,P),A=J.A,p=R.post,ac=new AbortController(),Q=[];
   const who0=new Set([p.cn,p.kn,"Ring announcer","Ref","Crowd","Interview","Between rounds","Tale of the tape","Stats"].concat(P.map(f=>f.n))),sil=new Set(P.filter(f=>f.act).map(f=>f.n)),alias=new Map([[p.cn.split(" ")[0],p.cn],[p.kn.split(" ")[0],p.kn],[nk(p.kn),p.kn]].concat(P.map(f=>[f.sn||f.n,f.n])));
-  const S={Q,done:false,fail:false,main:false,saving:false,ac,anc:new Set(A.values()),got:0,top:[],col:[],card:{},miss:[]};aiLast=S;
+  const S={Q,done:false,fail:false,main:false,saving:false,ac,anc:new Set(A.values()),got:0,top:[],col:[],card:{},miss:[],nm:new Set()};aiLast=S;
   /* Claude sometimes writes "Name: line" instead of "Name|line". Read both, so no line is ever thrown away over punctuation */
   const nk0=w=>String(w).toLowerCase().replace(/[^a-z0-9]/g,""),names=new Map([...alias].concat([...who0,"Walkout","Result"].map(n=>[n,n]),[["Referee","Ref"]]).map(([k,n])=>[nk0(k),n]));
   const bits=w=>String(w).toLowerCase().split(/[^a-z0-9]+/).filter(x=>x.length>2&&x!=="the");
@@ -7567,7 +7572,7 @@ function aiStart(R,P){aiLast=null;
         if(e.who==="Walkout"){const f=P.find(f=>e.t.startsWith(f.n));if(f&&t&&!t.startsWith(f.n))t=t.toLowerCase().startsWith(f.n.toLowerCase())?f.n+t.slice(f.n.length):f.n+"! "+t}
         const cw=e.who==="Result"||e.who==="Walkout"?"":talk(m[2]);Q.push({i,t,w:cw===p.cn||cw===p.kn?cw:""});S.got++;heard.push(m[2]+"|"+t);if(stage==="open"&&S.w1==null)S.w1=heard.length-1;if(e.who==="Result")S.over=true;if(t&&(e.who==="Result"||e.bt||/KNOCKDOWN|FINISHER/.test(e.tag||"")))S.top.push(t);continue}
       if(m=s.match(/^([^|^]+?)(?:\^([A-Z ]+))?\s*\|\s*(.+)$/)){let w=m[1].trim();const t=aiClean(m[3]);if(!t)continue;
-        const w0=w;w=talk(w);const g=w?"":guest(w0);if(g)w="Crowd";if(!w||sil.has(w)){S.miss.push(s);continue}
+        const w0=w;w=talk(w);const g=w?"":guest(w0);if(g){w="Crowd";S.nm.add(g)}if(!w||sil.has(w)){S.miss.push(s);continue}
         const tg=m[2]&&AI_TAGS.includes(m[2].trim())?m[2].trim():"";const as=g||duo(w0,w);Q.push({e:as?{who:w,as,t,tag:tg}:{who:w,t,tag:tg}});S.got++;heard.push((g||w)+(tg?"^"+tg:"")+"|"+t);if(tg==="ROAST"&&w===p.kn)(S.roasts=S.roasts||[]).push(t);if(tg)S.top.push(t);else if(w===p.kn&&t.length>45)S.col.push(t)}
       if(Q.length===got0)S.miss.push(s)}}};
   /* SAVED ENDINGS: the server keeps writing and saving the fight if this phone loses its connection. rest() waits for the finished
@@ -7963,7 +7968,7 @@ function simTag(A,B){
 
 function buildTag(A,B){
   used.clear();FID++;
-  const E=[],C=rnd(CALLERS),K=pickK(C),ven=rnd(VENUES),ref=rnd(REFS),stip=chance(.3)?rnd(STIPS):null;
+  const E=[],C=rnd(CALLERS),K=pickK(C),ven=rnd(VENUES),ref=rnd(REFS);
   const g={ref,ven},RA="Ring announcer",cn=C.n,kn=K.n,P=[A[0],A[1],B[0],B[1]],TA=team(A,"H"),TB=team(B,"V"),TT=[TA,TB];
   const said=new Set();let curHP=[100,100],short=false;const canShort=new Set(P.map(f=>f.sn||f.n)).size===4;
   const shorten=t=>{if(!short||!canShort)return t;for(const f of P)if(f.sn&&f.sn!==f.n){if(/s$/i.test(f.n))t=t.split(f.n+"'").join(ps({n:f.sn}));t=t.split(f.n).join(f.sn)}return t};
@@ -7991,7 +7996,6 @@ function buildTag(A,B){
   const TB_={
     intro:()=>{const t=say(RA,pt(TINTRO)(TA,TB,g));if(t)PRE.push({who:RA,t})},
     booth:()=>{say(cn,pt(BOOTH)(C,K));if(chance(.4))say(kn,pt(VENB)(ven),{raw:1})},
-    stip:()=>{if(stip)say(RA,"Tonight's special rule: "+stip.pre)},
     tape:()=>say("Tale of the tape",`${TA.n}: combined power ${sum(TA)}. ${TB.n}: combined power ${sum(TB)}. `+ttale()),
     partner:()=>{const T0=chance(.5)?A:B;say(kn,pt(PARTNER)(T0[0],T0[1]))},
     grudge:()=>{let gr=0;for(const a of A)for(const b of B)if(!gr&&isRival(a,b)){gr=1;say(cn,pt(TGRUDGE)(a,b));const y=rivWhy(a,b);if(y)say(kn,y,{raw:2})}},
@@ -8003,11 +8007,11 @@ function buildTag(A,B){
     rules:()=>say("Ref",pt(TRULES)(g))};
   const fm=S.F.find(z=>Math.abs(z.fm)>=CHL[CH].f*.7);
   const TRUN=ORDER([
-    [30,[["intro"],["booth"],["stip"],["tape"],["partner"],["grudge"],["walk"],["pick"],["flag"],["quotes"],["rules"]]],
-    [18,[["walk"],["intro"],["booth"],["stip"],["grudge"],["partner"],["pick"],["flag"],["quotes"],["rules"]]],
-    [18,[["booth"],["intro"],["stip"],["grudge"],["tape"],["pick"],["counter"],["partner"],["walk"],["quotes"],["rules"]]],
-    [17,[["intro"],["quotes"],["booth"],["stip"],["grudge"],["walk"],["partner"],["pick"],["flag"],["rules"]]],
-    [17,[["intro"],["booth"],["stip"],["grudge"],["walk"],["pick"],["flag",.4],["rules"]]]]);
+    [30,[["intro"],["booth"],["tape"],["partner"],["grudge"],["walk"],["pick"],["flag"],["quotes"],["rules"]]],
+    [18,[["walk"],["intro"],["booth"],["grudge"],["partner"],["pick"],["flag"],["quotes"],["rules"]]],
+    [18,[["booth"],["intro"],["grudge"],["tape"],["pick"],["counter"],["partner"],["walk"],["quotes"],["rules"]]],
+    [17,[["intro"],["quotes"],["booth"],["grudge"],["walk"],["partner"],["pick"],["flag"],["rules"]]],
+    [17,[["intro"],["booth"],["grudge"],["walk"],["pick"],["flag",.4],["rules"]]]]);
   for(const [k,x] of TRUN)TB_[k](x);
   if(CH===2)say(RA,pt(DMRULES.map(t=>()=>t))());else if(fm&&chance(.5))say(cn,pt(fm.fm>0?FORMHOT:FORMFLAT)(fm.f));
   say(cn,`${A[0].n} and ${B[0].n} start us off. ${A[1].n} and ${B[1].n} take their spots on the apron.`,{h4:[100,100,100,100],act:[0,2]});
@@ -8119,7 +8123,7 @@ function buildTag(A,B){
     else fin=say(cn,f==="SPLIT DECISION"?pt([`Split decision. Could've gone either way, and one judge clearly thought it did.`,`Split decision! Two judges for ${W.n}. The third one wants a word with them.`,`Two to one for ${W.n}. ${L.n} will be filing a complaint.`]):f==="MAJORITY DECISION"?pt([`Majority decision. One judge had it even. The other two saw ${W.n}.`,`Majority decision to ${W.n}. One card level, two going their way.`]):pt([`No complaints there. ${W.n} were the better team on the night.`,`Unanimous. ${W.n} worked together better and it showed.`,`All three judges agree. ${W.n}, no arguments.`,`Clean sweep on the cards for ${W.n}. That's teamwork.`]));
   }else{
     const by=P[end.by],lo=P[end.who];
-    fin=say("Result",pt(FIN[f])(by,lo),{h4:fh,act:[-1,-1]});
+    fin=say("Result",pt(finPool(f,E))(by,lo),{h4:fh,act:[-1,-1]});
     if(f==="KNOCKOUT")say("Ref",pt(WAVE)(ref));
     say(RA,`Ladies and gentlemen, with both members of ${L.n} out of action, referee ${ref.n} stops it ${end.r===3?"in the third and final round":"in round "+end.r}. Your winners by ${fmtF(f)}... ${W.n}!`);
   }
@@ -8137,21 +8141,20 @@ function buildTag(A,B){
     stats:p=>{if(chance(p))say("Stats",chance(.5)?`${W.n} landed ${sw[0]} of ${sw[1]} shots between them. ${L.n} landed ${sl[0]} of ${sl[1]}.`:pt(STATS)(W,L,sw,sl))},
     verdict:()=>{say(kn,kpick===W?K.right(kpick):K.wrong(kpick));if(!roast(lo))roast(star);if(chance(.8))say(kn,pt(S.cards?WINB:EUL)(star,lo),{raw:1});if(flag&&!flagHit&&L.mem.includes(flag)&&chance(.6))say(kn,pt(NEVER)(flag))},
     fl:()=>{if(FL[star.n])say(cn,fill(FL[star.n][3],lo),{raw:NEWF.has(star.n)?1:0})},
-    stip:()=>{if(stip)say(RA,stip.post(star,lo))},
     win:()=>{say("Interview",star.act?`${star.n} gets handed the mic. Stares at it. Hands it to ${mate.n}. That's the interview.`:`${star.n}: ${qv}`);
       if(mate.act)say("Interview",`${mate.n} ${mate.act}. Big night for the team.`);else say("Interview",pt(F[P.indexOf(mate)].out?TWINQOUT:TWINQ)(mate,star))},
     lose:p=>{if(chance(p==null?1:p))loseT=say("Interview",lo.act?pt(LEAVEACT)(lo):pt(LOSEQ)(lo))},
     bye:()=>{if(sgN)saga(sg.length-1);say(cn,`${pt([`A tag team win for ${W.n}.`,`${W.n} get it done together.`,`Teamwork wins it for ${W.n}.`,`Two names, one result: ${W.n}.`])} ${pt(BYE)()}`)}};
   const TPOST=ORDER([
-    [35,[["cb"],["up"],["story"],["stats",.7],["verdict"],["fl"],["stip"],["win"],["lose"],["bye"]]],
-    [25,[["up"],["win"],["lose"],["story"],["cb"],["verdict"],["stats",.4],["fl"],["stip"],["bye"]]],
-    [20,[["up"],["story"],["fl"],["verdict"],["stip"],["win"],["lose",.5],["bye"]]],
-    [20,[["verdict"],["up"],["story"],["cb"],["stats",.6],["fl"],["stip"],["lose"],["win"],["bye"]]]]);
+    [35,[["cb"],["up"],["story"],["stats",.7],["verdict"],["fl"],["win"],["lose"],["bye"]]],
+    [25,[["up"],["win"],["lose"],["story"],["cb"],["verdict"],["stats",.4],["fl"],["bye"]]],
+    [20,[["up"],["story"],["fl"],["verdict"],["win"],["lose",.5],["bye"]]],
+    [20,[["verdict"],["up"],["story"],["cb"],["stats",.6],["fl"],["lose"],["win"],["bye"]]]]);
   for(const [k,x] of TPOST)TP[k](x);
   const when=!S.cards?` in round ${end.r}`:"";
   const comp=T=>({n:T.mem[0].n+" & "+T.mem[1].n,s:T.s,side:T.side,p:T.p,t:"X",mem:T.mem});
   const post={a:comp(TA),b:comp(TB),tag:1,aN:A.map(f=>f.n),bN:B.map(f=>f.n),wi:end.w,how:f,r:end.r,dec:!!S.cards,cards:S.cards?S.cards.map(c=>c.slice()):null,rounds:PR,fin,ko:(f==="KNOCKOUT"||f==="TKO")?koT:"",
-    quote:star.act?"...":cap(qv.replace(/^"|"$/g,"")),qwho:star.n,loseT,story:storyT,upset,next:g.next.n,ven:ven.n,ref:ref.n,cn,kn,stip:stip?stip.pre:"",odds:[odds(pa),odds(1-pa)],kp:kpick.n,kpc:kpc,flg:flag?flag.n:"",lt:[lt(TA),lt(TB)],rec:[rsum(TA),rsum(TB)],
+    quote:star.act?"...":cap(qv.replace(/^"|"$/g,"")),qwho:star.n,loseT,story:storyT,upset,next:g.next.n,ven:ven.n,ref:ref.n,cn,kn,odds:[odds(pa),odds(1-pa)],kp:kpick.n,kpc:kpc,flg:flag?flag.n:"",lt:[lt(TA),lt(TB)],rec:[rsum(TA),rsum(TB)],
     grudge:A.some(a=>B.some(b=>isRival(a,b))),rematch:false,label:"Tag team",hpEnd:avg(fh),pre:PRE};
   cx=null;direct(E,PR,cn,kn,clean,NT.id);post.night=NT.id;
   return {E,W,L,f,when,upset,cards:S.cards?S.cards.map(c=>end.w===0?c[0]+"-"+c[1]:c[1]+"-"+c[0]):null,ref,ven,post,fh};
@@ -9980,7 +9983,7 @@ function drawSlideClassic(c,p,kind,n,N){const W=SW,H=SH,P=[p.a,p.b],w=P[p.wi],l=
       const fa=lab==="POWER"?+va>=+vb:lab==="ODDS"?parseFloat(String(va).slice(1))<=parseFloat(String(vb).slice(1)):false,fb=lab==="POWER"?+vb>=+va:lab==="ODDS"?!fa:false;
       gold(c,String(va),130,y+52,52,{align:"left",col:fa?PC.gold:PC.ink,sh:"rgba(0,0,0,.5)"});gold(c,String(vb),W-130,y+52,52,{align:"right",col:fb?PC.gold:PC.ink,sh:"rgba(0,0,0,.5)"});
       c.font=`800 26px ${RF}`;c.fillStyle=PC.dim;c.textAlign="center";c.textBaseline="middle";c.fillText(lab,W/2,y+52);y+=120}
-    const info=[["VENUE",p.ven[0].toUpperCase()+p.ven.slice(1)],["REFEREE",p.ref],["ON THE CALL",p.cn+" and "+p.kn]];if(p.stip)info.push(["SPECIAL RULE",p.stip]);
+    const info=[["VENUE",p.ven[0].toUpperCase()+p.ven.slice(1)],["REFEREE",p.ref],["ON THE CALL",p.cn+" and "+p.kn]];
     const room=SH-150-y,each=room/info.length;
     for(const [lab,t] of info){c.font=`800 24px ${RF}`;c.fillStyle=PC.gold;c.textAlign="left";c.textBaseline="top";c.fillText(lab,110,y+8);
       c.fillStyle=PC.ink;const F=fitT(c,t,s=>`600 ${s}px ${RF}`,W-220,each-56,40,24,1.2,3);drawL(c,F,110,y+44,1.2,"left");y+=each}
@@ -10079,7 +10082,7 @@ function drawSlide(c,p,kind,n,N){const W=SW,H=SH,P=[p.a,p.b],w=P[p.wi],names=bcN
       gold(c,String(va),60,y+44,60,{align:"left",col:fa?PC.gold:"#b9d8ff",sh:"rgba(0,0,0,.5)"});gold(c,String(vb),W-60,y+44,60,{align:"right",col:fb?PC.gold:"#ffb3bc",sh:"rgba(0,0,0,.5)"});
       c.font=`800 24px ${RF}`;c.fillStyle=PC.dim;c.textAlign="center";c.textBaseline="middle";c.fillText(lab,W/2,y+44);
       c.fillStyle="rgba(255,210,63,.16)";c.fillRect(60,y+92,W-120,2);y+=96}
-    const info=[["VENUE",p.ven[0].toUpperCase()+p.ven.slice(1)],["REFEREE",p.ref],["ON THE CALL",p.cn+" and "+p.kn]];if(p.stip)info.push(["SPECIAL RULE",p.stip]);
+    const info=[["VENUE",p.ven[0].toUpperCase()+p.ven.slice(1)],["REFEREE",p.ref],["ON THE CALL",p.cn+" and "+p.kn]];
     y+=16;const each=(H-150-y)/info.length;
     for(const [lab,t] of info){c.font=`900 22px ${RF}`;c.fillStyle=PC.gold;c.textAlign="left";c.textBaseline="top";c.fillText(lab,60,y+8);
       c.fillStyle=PC.ink;const F=fitT(c,t,s=>`600 ${s}px ${RF}`,W-360,each-10,32,20,1.2,2);c.font=`600 ${F.s}px ${RF}`;drawL(c,F,300,y+4,1.2,"left");y+=each}
