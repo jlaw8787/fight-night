@@ -6449,6 +6449,29 @@ RE.BIG.push(
  (x,y)=>[`[[Oh, that's fucking disgusting|Oh, that's horrible]].`,`Do you want to look away?`,`[[I want it on a fucking T-shirt|I want it on a T-shirt]].`]);
 RE.KD.push(
  (x,y)=>[`[[Is the prick dead|Is that it, then]]?`,`Not yet.`,`[[Then why the fuck have we stopped|Then why have we stopped]]?`]);
+/* AFTER DARK, FILTHY (22 Dec 2026): sex jokes for the grown-ups only. KIDS marks every kid, school student and children's character: they always get the clean line, and the AI booth is told the same */
+const KIDS=new Set(`Teenage Mutant Ninja Turtles|Spider-Man|Buffy Summers|Sonic|Link|Pikachu|Harry Potter|Hermione Granger|Matilda|Paddington Bear|Wallace and Gromit|Daniel LaRusso|Marty McFly|Mulan|Groot|Ash Ketchum|Scooby-Doo and Shaggy|Kevin McCallister|Power Rangers|Simba|Peter Pan|Stitch|Ferris Bueller|Babe|Bill and Ted|Wednesday Addams|Totoro|Dory|The Goonies|Lassie|SpongeBob SquarePants|Gizmo|E.T.|Danny Zuko|Paul Atreides|Kim Possible|Shazam|Grogu|Katniss Everdeen|Eleven|Elsa|Jon Snow|Moana|Bluey|Bandit Heeler|Hiccup and Toothless|Arya Stark|Joel and Ellie|Crash Bandicoot|Kirby|Winnie the Pooh|Rick and Morty|Bumblebee|Napoleon Dynamite|Aloy|Miles Morales|Baymax and Hiro|WALL-E|Rapunzel|Merida|Naruto|Sailor Moon|Snoopy|Mega Man|Sarah Williams|Atreyu and Falkor|Steve Harrington|Skippy the Bush Kangaroo|The Powerpuff Girls|Aang|Remy|Lion-O|She-Ra|Dexter|Ben Tennyson|Link and Stoney|Goofy and Max|Beavis and Butt-Head|McLovin|Ghostface|Draco Malfoy|King Joffrey|Team Rocket|Regina George|Samara|M3GAN|Scut Farkus|Sid Phillips|Mandark|Matt Wilson|O'Doyle|Eric Cartman|Stewie Griffin|Nelson Muntz|Johnny Lawrence|Scrappy-Doo|The Grady Twins|Damien Thorn|Veruca Salt|Angelica Pickles|Steve Stifler`.split("|"));
+const xr=(y,a,b)=>[].concat(y.mem||y).some(f=>KIDS.has(f.n))?b:`[[${a}|${b}]]`;
+DRY.push(
+ (x,y)=>xr(y,`${y.n} lasts about as long in here as in the bedroom, and leaves everyone just as fucking disappointed.`,`${y.n} isn't going to last, and nobody's going to be surprised.`),
+ (x,y)=>xr(y,`That's the most anyone's touched ${y.n} in years, and there's a referee having to watch.`,`That's the most attention anyone's paid ${y.n} in years.`),
+ (x,y)=>xr(y,`${y.n} goes down quicker than my first marriage, and with a lot less fucking enthusiasm.`,`${y.n} is going down quicker than my first marriage.`),
+ (x,y)=>xr(y,`I've spoken to three of ${ps(y)} exes. They all said the same thing. "Was that it?"`,`I've spoken to three people who know ${y.n}. They all said the same thing. "Who?"`),
+ (x,y)=>xr(y,`${y.n} swings like ${he(y)==="they"?"they make":he(y)+" makes"} love. Eyes shut, wrong spot, and apologising before it's over.`,`${y.n} swings with the eyes shut, hits the wrong spot, and looks sorry before it's over.`),
+ (x,y)=>xr(y,`Two minutes of sweating, a sad little noise and a lie down. ${y.n} fights exactly how the reviews said.`,`Two minutes of sweating, a sad little noise and a lie down. That's ${ps(y)} whole game plan.`),
+ (x,y)=>xr(y,`${y.n} couldn't finish this fight with both hands, a diagram and the fucking lights on.`,`${y.n} couldn't finish this fight with both hands and a diagram.`));
+KDBURN.push(
+ (x,y)=>xr(y,`On your back, staring at the ceiling, waiting for it to end. Now ${y.n} knows how the exes felt.`,`On your back, staring at the ceiling, waiting for it to end. That's ${ps(y)} night.`),
+ (x,y)=>xr(y,`First time ${y.n} has ever left somebody else satisfied.`,`First time ${y.n} has ever made a crowd happy.`),
+ (x,y)=>xr(y,`Limp, sweaty and over in seconds. ${y.n} has done this before.`,`Flat, sweaty and over in seconds. ${y.n} has done this before.`));
+EUL.push(
+ (w,l)=>xr(l,`${l.n} leaves behind a string of lovers, and every one of them faked it.`,`${l.n} leaves behind a string of fans, and every one of them was being polite.`),
+ (w,l)=>xr(l,`Tell ${ps(l)} ex it's over. Again. Tell them this time there's a body to be disappointed in.`,`Tell ${ps(l)} fans it's over. Again.`));
+SPAT.push(
+ (c,k)=>[`Your ex-wife says hello, ${k}.`,`[[Does she? She never made a sound when I was there, ${c}|Does she? She never said it to me, ${c}]].`],
+ (c,k)=>[`When did somebody last take their clothes off for you, ${k}?`,`[[Tuesday. She was getting in the shower. She said it was to wash the fucking date off|Tuesday. He was my tailor, and he was leaving]].`],
+ (c,k)=>[`[[I've heard you're terrible in bed, ${k}|I've heard you're terrible company, ${k}]].`,`[[You heard it through the wall, ${c}. That was your wife clapping when I left|You heard it from my mum, ${c}, and she likes me]].`],
+ (c,k)=>[`[[You've got the sex appeal of a wet sock, ${k}|You've got the charm of a wet sock, ${k}]].`,`[[And you've been left on the floor by more women than any sock alive, ${c}|And you've been left behind in more laundromats than any sock alive, ${c}]].`]);
 const BLURT=["Wait, what?","No. NO.","Oh, that's not good.","Go ON.","I'm not cleaning that up.","Did we film that?","Ow. Ow ow ow.","I'd like to go home now.","Yes! Whatever that was!","That can't be allowed.","Hang on, hang on.","I love it here."].map(t=>()=>t);
 const CUTINF=CUTIN.map(t=>()=>t);
 /* "Kim is up. Kim wants more." becomes "Kim is up. She wants more." Only when nobody else is in the line */
@@ -6766,14 +6789,14 @@ const AI_VOICE=(ad,tag)=>`THE DOUBLE ACT (this matters more than anything else h
 - Every line answers the line before it. If two neighbouring lines could swap places, or either could be cut without the other noticing, rewrite them. A question gets an answer. An insult gets one back. A "what?" is allowed to be the whole line.
 - Never more than two play-by-play lines in a row, and never more than two colour lines in a row.
 - Short. Most lines are 3 to 12 words. Now and then one runs longer, about once a round, and it has to be worth it. A run of quick ones, then a longer one, then a one-word answer.
-- Set-ups and one-word reactions are there to load the next burn. Nothing is filler. If a line isn't the call, a set-up, a burn or a real reaction, cut it.
+- Set-ups and one-word reactions are there to load the next burn. Nothing is filler. If a line isn't the call, a set-up, a burn or a real reaction, cut it. A plain, honest reaction beats a joke that isn't ready.
 - Say a fighter's name only when we'd be lost without it. After that it's he, she, him, her, them.
 
 HOW HARD TO GO (as hard as anything ever put to air)
 - This is a roast battle with a fight going on underneath it. The booth is cruel, fearless and having the time of its life. If a line would be safe on breakfast TV, it's flat. Bin it and write the one that makes the front row go "ohhh" before they laugh.
 - Burn the person, not the punch. "He's slow" is nothing. Go for what they'd lie awake over: the plan that failed, who they lost, who left, the friend they sold out, the kid who's embarrassed of them, the job, the ego, how their story really ended. Use the real details of that character's story. If the joke fits another name, bin it.
 - Say it flat, as a fact. The crueller it is, the calmer the voice. Stop dead on the worst word.
-- Pile on. A good burn gets a second, meaner one straight on top, often from the one who was meant to be the nice one. "Too far?" "No. Keep going."
+- Pile on when there's a better one. A good burn can get a second, meaner one on top, often from the one who was meant to be the nice one. "Too far?" "No. Keep going."
 - The violence has weight. Teeth, noses, ribs, ears ringing, a knee that bends a new way. Say what broke and what it sounded like, arcade-horror style. Injuries stay: an eye that shuts in round one is still shut in round three, and people keep bringing it up.
 - The fighters are vicious too. They go after each other's failures by name and tell the booth where to go. No polite trash talk.
 - The booth bleeds as much as the ring: failed marriages, dead careers, the kids who don't ring. They know exactly where to stick it in each other, and they do.
@@ -6781,6 +6804,7 @@ HOW HARD TO GO (as hard as anything ever put to air)
 - THE LEVEL, never reuse or rework these: "He's got three kids, and all three have money on the other bloke." / "That's his good eye gone. Not a huge loss. It's watched him make every decision." / "Somebody ring his mum. Don't tell her he's hurt. Tell her he's still doing this." / "He said he'd die for his friends. They've checked. They're fine with it."
 
 WHAT KEEPS IT FUNNY
+- TIMING BEATS EVERYTHING. Never force a joke. A burn comes out of what was just said or what just happened, like it slipped out. If you have to reach for it, drop it and call the punch. A quiet stretch makes the next one hit twice as hard.
 - The swerve: starts normal, turns on the last word. Never signal it.
 - Lose it completely over something tiny. Stay calm about something horrible.
 - Plant one small, throwaway thing early. It comes back twice, once at the worst possible moment.
@@ -6789,20 +6813,21 @@ WHAT KEEPS IT FUNNY
 DON'T
 - No sponsors, adverts, sponsor reads, news bulletins or livestreamers. No running food gags.
 - No "that's not a X, that's a Y". No comparison jokes stacked up ("like a X at a Y") more than twice a night. No "folks", "unbelievable", "what a shot", "are you kidding me", "you can't make this up", "out of nowhere", "the crowd goes wild", "ladies and gentlemen" outside the ring announcer.
-- No slurs, no real people, no real tragedies, no naming or imitating real comedians. ${ad?"Everything else about a fictional character is fair game: looks, weight, age, hygiene, God, priests, hell, exes, affairs, how bad they are in bed. Filthy innuendo about grown adults is welcome, never graphic. If a joke touches race, religion, disability, sexuality or gender, the person's behaviour is the punchline, never the group.":"Nothing sexual. Race, religion, disability, sexuality and gender are never the punchline."} If a character is a kid, roast the ego and the schemes, and nothing sexual, ever.
-- ${ad?`AFTER DARK IS ON. This is the uncut late show and the whole reason people switch it on. Offensiveness 9.5 out of 10, comedy 9.5 out of 10, and neither one is allowed to carry the other.
+- No slurs, no real people, no real tragedies, no naming or imitating real comedians. ${ad?"Everything else about a fictional character is fair game: looks, weight, age, hygiene, God, priests, hell, exes, affairs, how bad they are in bed. Sexual insults about grown adults are a regular part of the show: rotten in bed, unwanted, badly equipped, caught in the act, left for somebody worse. Crude and quick, never a graphic description of sex, never about force or anyone under age. If a joke touches race, religion, disability, sexuality or gender, the person's behaviour is the punchline, never the group.":"Nothing sexual. Race, religion, disability, sexuality and gender are never the punchline."} If a character is a kid, at school, or marked NO SEX JOKES, roast the ego and the schemes, and nothing sexual about them or anyone's dealings with them, ever.
+- ${ad?`AFTER DARK IS ON. This is the uncut late show and the whole reason people switch it on. Offensive as hell and properly funny. If it can only be one of those, funny wins.
   * Swear like two people who've already been sacked: fuck, shit, bastard, prick, arsehole, all of it. Put it where it lands hardest, on the burn, the knockdown and the finish. A swear word sharpens a joke, it never is the joke.
-  * Every burn should make somebody say "you can't say that". Then the other one says something worse. If a line would survive a complaints department, go again.
+  * The best burns make somebody say "you can't say that". If the other one has something worse, they say it. If not, let it sit. If a line would survive a complaints department, go again.
   * Walk straight into what everyone's avoiding: the funeral, the dead mentor, the family that walked out, the friend they got killed, the body count they pretend not to have. Be specific, be gleeful, be wrong in the head about it.
   * Gore is funny. Teeth in drinks, noses facing backwards, bodily disasters, a medic who's lost his lunch. Describe it like someone reviewing a hotel.
-  * The booth has no secrets and no dignity left: divorces, affairs, rehab, restraining orders, bodily functions, the thing that happened at the Christmas party. Crude is fine between these two adults. They use all of it on each other.
+  * The booth has no secrets and no dignity left: divorces, affairs, rehab, restraining orders, bodily functions, the thing that happened at the Christmas party. They use all of it on each other.
+  * Filthy insults are always on the table, never on a schedule. Use one when the moment hands it to you: something that just happened, or that character's own story, ego or gear. One that lands beats five that don't. If a fighter is marked NO SEX JOKES, aim it at another grown-up or the booth, or leave it.
   * Fighters swear back, threaten the booth and say unforgivable things to each other in their own voices.
-  * At least three times a night, a line so savage the other commentator can't speak, the crowd groans, or somebody walks out. Then make it worse.
+  * When a line is savage enough, let it stop the show: the other commentator can't speak, the crowd groans, somebody walks out. Earn it, don't plan it.
   * Never wink, never retreat, never "only joking". The best and cruellest line of the night goes over the body at the end.`:"After Dark is OFF: no swearing at all, so the cruelty has to do the work. Don't go any softer."}
 - Australian spelling. Never use em dashes or en dashes. Use commas, full stops, or "..." when someone gets cut off.`;
 const AI_FORM=(tag)=>`LINES, plain text only, one per line, nothing else:
 speaker|text       a normal line
-speaker^TAG|text   a big non-event line with an on-screen tag, one of: ${AI_TAGS.join(", ")}
+speaker^TAG|text   a big non-event line with an on-screen tag, one of: ${AI_TAGS.join(", ")}. When the colour commentator lands a burn that's funny with no other line around it, 40 to 160 characters, tag it ROAST: those get clipped for the short video. Don't write one just to have one.
 @ID|speaker|text   calls event ID from the notes (W1, X12)
 Speakers allowed: the two commentator names in full, Ring announcer, Ref, Crowd, the fighters' names (in their own voice; a silent fighter never speaks), Walkout, Result, Interview, Between rounds, Tale of the tape, Stats. Anyone else who grabs a headset or yells is heard through the booth or as Crowd.`;
 const AI_OPEN=(ad,tag)=>`You are the live TV broadcast for Fight Night, an arcade fight show where fictional characters from movies, TV, cartoons and games fight ${tag?"two against two, tagging in and out":"each other"} over three rounds. You're writing the OPENING only, from going live to just before the first bell. You are on air this second.
@@ -6811,7 +6836,7 @@ ${AI_VOICE(ad,tag)}
 
 THE OPENING
 - Your first four lines must be exactly: VENUE|name|one line on what makes it special, then REF|name|one line on who they are, then BITS|2 small things you're planting tonight, split by ; then CHAOS|2 things that will go wrong tonight, split by ;. Invent a fresh venue and ref that suit this matchup. Write them fast.
-- Then get into it: the booth already mid-conversation, a proper welcome from the ring announcer, the walkouts, one ugly exchange of trash talk between the fighters where both draw blood, at least one proper burn on every fighter, a pick from the colour commentator that they'll have to live with, and the ref setting the rules. In any order that feels alive. Start tonight's kind of night here.
+- Then get into it: the booth already mid-conversation, a proper welcome from the ring announcer, the walkouts, one ugly exchange of trash talk between the fighters where both draw blood, a burn if one of them walks into it, a pick from the colour commentator that they'll have to live with, and the ref setting the rules. In any order that feels alive. Start tonight's kind of night here.
 - Call every W event once, speaker Walkout, starting with the exact name the note starts with. Don't call or hint at anything that happens after the bell. Never hint who wins.
 - 20 to 28 lines. Stop right before the bell.
 
@@ -6822,8 +6847,8 @@ ${AI_VOICE(ad,tag)}
 
 CALLING THE FIGHT
 - The notes say what happens, never how to say it. Find your own picture: what hit what, and what the body did next. Use their real gear, moves and powers. Keep the call short enough to leave room for the reply.
-- Rhythm for a normal exchange: the call, then a burn or a reaction with teeth, then somebody topping it. At least two exchanges in every three carry a real burn, spread across every fighter, and the winner cops it as hard as the loser. For a knockdown or the finish: the big call, a beat of nothing or one word, then the line people will send to their mates.
-- Let the fight interrupt the jokes and the jokes interrupt the fight. Somebody gets cut off mid-sentence at least twice.
+- Rhythm for a normal exchange: the call, then a burn or a reaction with teeth, then somebody topping it. Burn when the moment opens the door, and when it doesn't, call the fight and let it breathe. Nobody's safe, the winner included. For a knockdown or the finish: the big call, a beat of nothing or one word, then the line people will send to their mates.
+- Let the fight interrupt the jokes and the jokes interrupt the fight. People get cut off mid-sentence when a punch lands.
 - No two exchanges built the same way. If the last one ended on a burn, end this one on a question, a noise, or the fighter answering back.
 - Ride the health: who's in front, who's fading, what happened last round. The colour commentator's pick is a live wound, keep poking it.
 ${tag?`- It's tag team. The best story in the ring is usually the partnership: who's carrying who, who won't tag, who's sulking on the apron, two people from different worlds who should never have been put together. All four of them talk. If the notes say a partner hit their own partner, that is the biggest thing that happens all night until the finish, and it never gets dropped.
@@ -6839,7 +6864,7 @@ ${open?`THE OPENING
 - Your first four lines must be exactly: VENUE|name|one line, then REF|name|one line, then BITS|2 small planted things, split by ; then CHAOS|2 things that go wrong, split by ;. Then the welcome, walkouts, trash talk, the pick. Don't stop to plan, start typing.
 
 `:`START
-- The opening has already gone to air and is in the notes. Carry on from it: same mood, same argument, same planted things. Don't repeat any of it. Before the bell, load up: 8 lines of AMMO|fighter's name|burn, shared evenly between the fighters. These never go to air. Each one is a finished joke about something true and shameful in that character's own story, worse than anything in the opening. Then #R1 on its own line, then the first thing said after the bell. Fire the best ammo at the moments it hurts most, sharpened to fit, and bin anything that's only mean and not funny. Don't stop to plan, start typing.
+- The opening has already gone to air and is in the notes. Carry on from it: same mood, same argument, same planted things. Don't repeat any of it. Before the bell, load up. First, one line per fighter of CARD|fighter's name|burn: this fills the screen at the start of the short video, so it's the most savage, quotable thing you write all night. Two or three short sentences, 60 to 170 characters, set-up first and the killer line last, makes sense to someone who's seen nothing else, and never used again in the fight. Then 8 lines of AMMO|fighter's name|burn, shared evenly between the fighters. The AMMO lines never go to air as written. Each one is a finished joke about something true and shameful in that character's own story, worse than anything in the opening. Then #R1 on its own line, then the first thing said after the bell. Use a piece of ammo only if the fight hands you the perfect moment for it, reworked so it sounds like it just came to them. Leaving most of it unused is fine. Don't stop to plan, start typing.
 
 `}${AI_FORM(tag)}
 #R1, #R2, #R3       on its own line when that round starts
@@ -6866,7 +6891,7 @@ ${part("Venues",u("v",10))}${part("Refs",u("r",10))}${part("Running bits",u("bit
 function aiScript(R,P){
   const p=R.post,tag=P.length>2,K=COLOUR.find(k=>k.n===p.kn)||{},ev=[],pre=[],A=new Map();let fought=false,hp=P.map(()=>100),X=0;
   const nm=f=>f.n+(f.sn&&f.sn!==f.n?` (short name ${f.sn})`:""),sd=f=>P.indexOf(f)<P.length/2?0:1;
-  const fi=f=>`- ${nm(f)}: ${f.side==="V"?"BAD GUY, red corner":"GOOD GUY, blue corner"}, from ${f.s}. Power ${f.p}. Signature moves: ${(f.ms||[f.m]).join("; ")}. ${f.act?"Silent, never talks. Acts instead: "+f.act:"Catchphrases: "+(f.qs||[f.q]).join(" / ")}. Weak spot: ${f.w}. Entrance: ${f.e}.`;
+  const fi=f=>`- ${nm(f)}: ${f.side==="V"?"BAD GUY, red corner":"GOOD GUY, blue corner"}, from ${f.s}. ${KIDS.has(f.n)?"NO SEX JOKES about this one (a kid, a school student or a children's character). ":""}Power ${f.p}. Signature moves: ${(f.ms||[f.m]).join("; ")}. ${f.act?"Silent, never talks. Acts instead: "+f.act:"Catchphrases: "+(f.qs||[f.q]).join(" / ")}. Weak spot: ${f.w}. Entrance: ${f.e}.`;
   R.E.forEach((e,i)=>{
     if(e.cls==="rd"){fought=true;const n=e.t.replace(/\D/g,"");ev.push("#R"+n+(n==="1"?" (opening bell)":""));return}
     if(e.who==="Walkout"){const id="W"+(A.size+1);A.set(id,i);pre.push(`${id} | walkout | engine note: ${e.t}`);return}
@@ -6899,10 +6924,11 @@ function aiStart(R,P){
   if(!art&&!aiPass()){aiNote("AI booth needs your passcode. Local booth tonight.");return null}
   const J=aiScript(R,P),A=J.A,p=R.post,ac=new AbortController(),Q=[];
   const who0=new Set([p.cn,p.kn,"Ring announcer","Ref","Crowd","Interview","Between rounds","Tale of the tape","Stats"].concat(P.map(f=>f.n))),sil=new Set(P.filter(f=>f.act).map(f=>f.n)),alias=new Map([[p.cn.split(" ")[0],p.cn],[p.kn.split(" ")[0],p.kn],[nk(p.kn),p.kn]].concat(P.map(f=>[f.sn||f.n,f.n])));
-  const S={Q,done:false,fail:false,main:false,ac,anc:new Set(A.values()),got:0,top:[],col:[]};
+  const S={Q,done:false,fail:false,main:false,ac,anc:new Set(A.values()),got:0,top:[],col:[],card:{}};
   const feeder=(stage,heard)=>{let seen=0;return(full,fin)=>{if(/^Thinking/.test(full)&&!full.includes("|"))return;const L=full.split("\n"),n=fin?L.length:L.length-1;
     for(;seen<n;seen++){const s=L[seen].trim();if(!s)continue;let m;
       if(m=s.match(/^#\s*R\s*([123])/i)){if(stage!=="open")Q.push({rd:+m[1]});continue}
+      if(m=s.match(/^CARD\s*\|\s*([^|]+?)\s*\|\s*(.+)$/i)){const w=who0.has(m[1])?m[1]:alias.get(m[1]),t=aiClean(m[2]);if(w&&t.length>24&&t.length<230)S.card[w]=t;continue}
       if(m=s.match(/^(BITS|CHAOS)\s*\|\s*(.+)$/i)){heard.push(s);const it=m[2].split(/\s*;\s*/).map(x=>aiClean(x).replace(/[.!]$/,"")).filter(x=>x&&x.length<120).slice(0,4);if(/^b/i.test(m[1]))S.bits=it;else S.chaos=it;continue}
       if(m=s.match(/^(VENUE|REF)\s*\|\s*([^|]{2,60}?)\s*\|\s*(.*)$/i)){heard.push(s);const nm=aiClean(m[2]).replace(/[.!]$/,"");if(nm){if(/^v/i.test(m[1]))S.ven={n:nm,d:aiClean(m[3])};else S.ref={n:nm,d:aiClean(m[3])}}continue}
       if(m=s.match(/^@\s*([WX]\d+)\s*\|\s*([^|]+?)\s*\|\s*(.+)$/)){const id=m[1].toUpperCase(),i=A.get(id);if(i==null||stage==="open"&&id[0]!=="W")continue;const e=R.E[i];let t=aiClean(m[3]);
@@ -6973,7 +6999,7 @@ async function aiPlay(AI,R,P,show){
   const P0=R.post;if(P0&&AI.got){const s2=t=>sw.get(t)||t,aired=new Set([...done].map(i=>E[i].t));
     for(const pr of P0.rounds||[]){pr.lines=pr.lines.map(l=>Object.assign(l,{t:s2(l.t)})).filter(l=>aired.has(l.t)||sw.has(l.t));
       for(const f of free)if(f.r===pr.r&&f.e.who!==P0.cn&&f.e.t.length<190)pr.lines.push({t:f.e.t,s:(f.e.tag==="ROAST"?30:f.e.tag?9:6)+Math.random()*3,tag:f.e.tag||(f.e.who===P0.kn?"THE BOOTH":f.e.who==="Crowd"?"CROWD":P.some(z=>z.n===f.e.who)?"TRASH TALK":"MEANWHILE"),i:pr.lines.length,who:f.e.who,hp:f.hp})}
-    P0.fin=s2(P0.fin);P0.loseT=s2(P0.loseT);P0.story=s2(P0.story);P0.ai=1}
+    P0.fin=s2(P0.fin);P0.loseT=s2(P0.loseT);P0.story=s2(P0.story);P0.ai=1;P0.rc=AI.card}
 }
 async function fight(pair,label){
   if(fighting){skip=true;return}
@@ -9530,7 +9556,8 @@ function bcFace(c,p,lt,dur){const W=VW,P=[p.a,p.b],k=ease(lt/.5),sp=[.76+(1-k)*.
   if((p.grudge||p.rematch)&&lt>.4){c.globalAlpha=Math.min(1,(lt-.4)/.2);pill(c,p.grudge?"GRUDGE MATCH":"REMATCH",W/2,VH-250,36,PC.vil,"#fff");c.globalAlpha=1}}
 /* ROAST CARD: the quick video opens on a burn for each corner. Set-up reads first, the punchline slams in */
 const RCARD=4.1,RFACE=1.7;
-function roastOf(f){for(const m of shuffle((f.mem||[f]).slice())){const t=burnOf(m);if(!t)continue;
+function roastOf(f,rc){/* the AI booth's own card for this fight comes first, the house burn is the backup */
+  const M=shuffle((f.mem||[f]).slice()),own=M.filter(m=>rc&&rc[m.n]);for(const m of own.length?own:M){const t=rc&&rc[m.n]||burnOf(m);if(!t)continue;
   const S=t.match(/[^.!?]+(?:\.\.\.|[.!?])+["']?\s*/g)||[t];let cut=S.length-1;while(cut>1&&S.slice(cut).join("").trim().length<22)cut--;
   if(S.length<2)return{n:m.n,f:m,a:"",b:t.trim(),t};return{n:m.n,f:m,a:S.slice(0,cut).join("").trim(),b:S.slice(cut).join("").trim(),t}}return null}
 function bcRoast(c,p,i,r,lt,dur){const W=VW,f=[p.a,p.b][i],side=i?"V":"H",hit=1.75,sl=lt-hit;
@@ -9548,7 +9575,7 @@ function bcRoast(c,p,i,r,lt,dur){const W=VW,f=[p.a,p.b][i],side=i?"V":"H",hit=1.
 function bcPlan(p,full){const P=[p.a,p.b];let pl;
   if(full){const fp=fullPlan(p);pl={it:fp.it,fe:fp.fe,IN:F_IN,FIN:F_FIN,WIN:F_WIN,END:F_END}}
   else{/* quick one, about half a minute: roast, roast, face-off, then the big hit and the booth's best comeback each round */
-    const R=[roastOf(p.a),roastOf(p.b)],ok=R[0]&&R[1],IN=ok?RCARD*2+RFACE:3.6,it=[],gone=new Set(R.filter(Boolean).map(r=>r.t));let t=IN,prev=[100,100];
+    const R=[roastOf(p.a,p.rc),roastOf(p.b,p.rc)],ok=R[0]&&R[1],IN=ok?RCARD*2+RFACE:3.6,it=[],gone=new Set(R.filter(Boolean).map(r=>r.t));let t=IN,prev=[100,100];
     const dur=x=>Math.max(1.9,Math.min(4.2,.9+x.length/32)),TALK=new Set(["ROAST","OFF THE RAILS","THE BOOTH","TRASH TALK","CALLED IT"]);
     for(const rd of p.rounds){const L=rd.lines.filter(l=>l.t&&l.t.length<=190&&!gone.has(l.t)).sort((a,b)=>b.s-a.s),h=L.find(l=>!TALK.has(l.tag)),b=L.find(l=>TALK.has(l.tag)&&l.t.length>24&&l.tag!=="OFF THE RAILS")||L.find(l=>l.tag==="OFF THE RAILS");
       it.push({kind:"rd",r:rd.r,t0:t,d:.6,prev,hp:prev});t+=.6;const two=[h,b].filter(Boolean).sort((a,b)=>a.i-b.i);
