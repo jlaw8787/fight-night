@@ -6322,7 +6322,10 @@ const lbKeep=()=>{try{localStorage.setItem("fn_lburn",JSON.stringify(LB))}catch(
 let LS=[];try{LS=JSON.parse(localStorage.getItem("fn_lspat")||"[]");if(!Array.isArray(LS))LS=[]}catch(e){}
 const lsF=new Map(),lsAdd=(a,b,d)=>{if(!a||!b||LS.some(x=>x[0]===a))return;LS.unshift([a,b,d?1:0]);LS=LS.slice(0,150)},lsKeep=()=>{try{localStorage.setItem("fn_lspat",JSON.stringify(LS))}catch(e){}};
 /* learned booth exchanges, in the same shape as SPAT. toString gives each its own fingerprint, so the no-repeat memory works */
-const learned=()=>LS.filter(x=>AD||!x[2]).map(x=>{let f=lsF.get(x[0]);if(!f){f=(c,k)=>x.slice(0,2).map(t=>t.replace(/\{C\}/g,c).replace(/\{K\}/g,nk(k)));f.toString=()=>x[0]+x[1];lsF.set(x[0],f)}return f});
+/* learned banter can't pile up on one subject: two of each at most, newest first */
+const LSTH=[/therap|shrink\b/i,/\bex\b|\bex-|divorc|marriage|wedding|\bwife|\bhusband/i,/prepare/i,/who died|staring at/i,/best years/i];
+const lsCap=L=>{const n={};return L.filter(x=>LSTH.every((r,i)=>!r.test(x[0]+" "+x[1])||(n[i]=(n[i]||0)+1)<=2))};
+const learned=()=>lsCap(LS.filter(x=>AD||!x[2])).map(x=>{let f=lsF.get(x[0]);if(!f){f=(c,k)=>x.slice(0,2).map(t=>t.replace(/\{C\}/g,c).replace(/\{K\}/g,nk(k)));f.toString=()=>x[0]+x[1];lsF.set(x[0],f)}return f});
 const lbUsed={};
 const burnOf=f=>{if(!f)return "";const own=BURNS[f.n]||"",L=(LB[f.n]||[]).filter(x=>AD||!x[1]).map(x=>x[0]).concat(own||[]);if(L.length<2)return L[0]||"";
   /* deal through them all before any repeat */
@@ -7002,6 +7005,38 @@ SPAT.push(
  (c,k)=>[`When did somebody last take their clothes off for you, ${k}?`,`[[Tuesday. She was getting in the shower. She said it was to wash the fucking date off|Tuesday. He was my tailor, and he was leaving]].`],
  (c,k)=>[`[[I've heard you're terrible in bed, ${k}|I've heard you're terrible company, ${k}]].`,`[[You heard it through the wall, ${c}. That was your wife clapping when I left|You heard it from my mom, ${c}, and she likes me]].`],
  (c,k)=>[`[[You've got the sex appeal of a wet sock, ${k}|You've got the charm of a wet sock, ${k}]].`,`[[And you've been left on the floor by more women than any sock alive, ${c}|And you've been left behind in more laundromats than any sock alive, ${c}]].`]);
+/* NEW BOOTH BANTER (23 Dec 2026): written off ten AI fights. No exes, no therapists, no "did you prepare" */
+SPAT.push(
+ (c,k)=>[`What's in the bag, ${nk(k)}?`,`Another bag, ${c}. In case tonight goes well.`],
+ (c,k)=>[`${nk(k)}, you're wearing two different shoes.`,`I'm wearing two different people's shoes, ${c}. Don't look under the ring.`],
+ (c,k)=>[`You clapped when the plane landed, ${nk(k)}.`,`I clapped when you threw up, ${c}. The landing was average.`],
+ (c,k)=>[`Somebody left a casket catalog on my chair.`,`That's mine, ${c}. I folded the corner down on yours. It says oak. It's not oak.`],
+ (c,k)=>[`You told the whole crew I was adopted, ${nk(k)}.`,`I told them you were returned.`],
+ (c,k)=>[`I ran a marathon last spring, ${nk(k)}.`,`I saw the photo, ${c}. There's a guy dressed as a refrigerator, and he's stopped to check on you.`],
+ (c,k)=>[`You still owe me forty bucks, ${nk(k)}.`,`I owe your whole family forty bucks, ${c}. It's the only reason they wave.`],
+ (c,k)=>[`Did you just eat that off the floor?`,`It landed on your side, ${c}. I gave it a minute, out of respect.`],
+ (c,k)=>[`The interns do an impression of you, ${nk(k)}.`,`I know. I thought it was great until it asked me for money.`],
+ (c,k)=>[`They put a star up for me in the parking lot, ${nk(k)}.`,`[[That's piss, ${c}. I was there when you made it|That's an oil stain, ${c}. I was there when you leaked it]].`],
+ (c,k)=>[`My smoke alarm went off this morning. Nothing was burning.`,`It's lived with you for nine years, ${c}. It was screaming.`],
+ (c,k)=>[`People say I've got a face for radio, ${nk(k)}.`,`Radio asked them to stop, ${c}.`],
+ (c,k)=>[`My dog ran away, ${nk(k)}.`,`He's at my place, ${c}. He's lost ten pounds and he's reading again.`],
+ (c,k)=>[`You fell asleep during the last fight, ${nk(k)}.`,`I didn't fall, ${c}. I lowered myself.`],
+ (c,k)=>[`Are you recording me, ${nk(k)}?`,`Only the part after you stop talking. I play it to get to sleep.`],
+ (c,k)=>[`Somebody scratched "sorry" into my car, ${nk(k)}.`,`I ran out of door, ${c}. It was going to say "sorry it isn't on fire."`],
+ (c,k)=>[`My old school wants me back for a ceremony, ${nk(k)}.`,`They're demolishing it, ${c}. They want you inside.`],
+ (c,k)=>[`Do you believe in ghosts, ${nk(k)}?`,`I share a dressing room with your career, ${c}. It moans.`],
+ (c,k)=>[`I gave blood this morning, ${nk(k)}.`,`They called me, ${c}. They're giving it back.`],
+ (c,k)=>[`Is that lipstick on your collar, ${nk(k)}?`,`It's blood, ${c}. But I love that for one second you believed in me.`],
+ (c,k)=>[`I'm learning a second language, ${nk(k)}.`,`Good. Finish the first one, ${c}, and then we'll all celebrate.`],
+ (c,k)=>[`Why's there a cop standing behind your chair, ${nk(k)}?`,`He's off duty, ${c}. He just likes to be there when things end.`],
+ (c,k)=>[`My nephew drew a picture of us, ${nk(k)}.`,`I saw it, ${c}. I've got no arms and you've got no friends. The kid's a journalist.`],
+ (c,k)=>[`Somebody handed in your wallet, ${nk(k)}.`,`[[Is the condom still in there, ${c}? It's older than the intern|Is the library card still in there, ${c}? They've got a warrant out on that book]].`],
+ (c,k)=>[`You ever been in love, ${nk(k)}?`,`[[Once. She charged by the hour, ${c}, and she still left early|Once. Tall, quiet, never judged me. The store wanted it back out of the window, ${c}]].`],
+ (c,k)=>[`[[My doctor had a finger up my ass this morning, ${nk(k)}, and he sighed|My doctor looked at my X-ray this morning, ${nk(k)}, and he sighed]].`,`[[He sighs at mine too, ${c}. With you he also washed his face|He texted it to me, ${c}. It's on my fridge]].`],
+ (c,k)=>[`[[I've always been told size doesn't matter, ${nk(k)}|I've always been told I've got a big heart, ${nk(k)}]].`,`[[By how many people, ${c}? Because that's not a rumor. That's a support group|By a doctor, ${c}? Because that's not a compliment. That's a condition]].`],
+ (c,k)=>[`[[You smell like the floor of a strip club, ${nk(k)}|You smell like the floor of a bus, ${nk(k)}]].`,`It's your coat, ${c}. They asked me to bring it back to you. They knew your name.`],
+ (c,k)=>[`I'm thinking about getting a tattoo, ${nk(k)}.`,`Get your address, ${c}. Bartenders are tired of guessing.`],
+ (c,k)=>[`Was that you on the news last night, ${nk(k)}?`,`That was a drawing, ${c}. And I'd thank you not to point at it.`]);
 const BLURT=["Wait, what?","No. NO.","Oh, that's not good.","Go ON.","I'm not cleaning that up.","Did we film that?","Ow. Ow ow ow.","I'd like to go home now.","Yes! Whatever that was!","That can't be allowed.","Hang on, hang on.","I love it here."].map(t=>()=>t);
 const CUTINF=CUTIN.map(t=>()=>t);
 /* "Kim is up. Kim wants more." becomes "Kim is up. She wants more." Only when nobody else is in the line */
@@ -7476,6 +7511,7 @@ Engine's venue: ${p.ven}. Engine's referee: ${p.ref}. (Yours replace both.)${p.s
 Season records: ${sides[0]} ${p.rec[0].join("-")}, ${sides[1]} ${p.rec[1].join("-")}.${tape?" Tale of the tape: "+tape:""}
 Chaos setting, for you only, never explain it on air: ${["Normal","Wild (weird stuff happens)","Deathmatch (anything goes, finishers can be fatal in cartoon fashion)"][CH]||"Normal"}.
 ${p.label&&p.label!=="Tag team"?"Event: "+p.label+".\n":""}${aiGrudge(P)}${p.rematch?"This is a rematch.\n":""}${burns.length?`House burns already used on this show. Beat them, take a different angle, never repeat them:\n${burns.map(b=>"- "+b).join("\n")}\n`:""}
+NAMES: anyone you invent (crowd, crew, family, friends) gets a fresh, unusual name. Never a famous character's name, never Linda, Walt, Dennis or Matilda. If a stranger is going to jump in later, show them to us early, so it pays off instead of coming from nowhere.
 ${aiMemTxt()}`;
   const res=`Result (fixed): ${W.n} beat${tag?"":"s"} ${L.n} by ${R.f.toLowerCase()}${R.when}.${R.cards?" Scorecards: "+R.cards.join(", ")+".":""}${R.upset?" It's an upset.":""}${p.lt?` Punches landed: ${sides[0]} ${p.lt[0][0]} of ${p.lt[0][1]}, ${sides[1]} ${p.lt[1][0]} of ${p.lt[1][1]}.`:""}${p.next?` Next up for the winner could be ${p.next}.`:""}`;
   return {A,tag,
@@ -7488,7 +7524,7 @@ CLIP|speaker|line   4 to 6 of these: the single best exchange of the night, a se
 CLIPASK|a question that starts an argument in the comments, under 45 characters.
 CLIPCAP|one or two short lines for the caption, funny, about this exchange, never says who won, no hashtags.
 CLIPSONG|song title|artist|which bit to start on. Real, famous, suits this exact exchange or these characters.
-LEARN|play-by-play line|color commentator's comeback   3 of these: brand new two-line booth exchanges, as funny as tonight's best, that would work on ANY night with any fighters. Nothing about tonight: no fighter names, venue, ref or plot. Write {C} for the play-by-play's first name and {K} for the color commentator's.
+LEARN|play-by-play line|color commentator's comeback   3 of these: brand new two-line booth exchanges, as funny as tonight's best, that would work on ANY night with any fighters. Nothing about tonight: no fighter names, venue, ref or plot. Write {C} for the play-by-play's first name and {K} for the color commentator's. Three completely different subjects. We've got too many already about exes, marriage, therapists, doctors, preparing for tonight, staring at a phone and the best years of my life, so stay off all of those.
 
 ${said?"There's the bell. Go.":"You're live. Go."}`})};
 }
