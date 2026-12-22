@@ -6316,7 +6316,7 @@ Littlefinger|Littlefinger started a war that killed half a continent because a g
 const BURNS={};for(const l of BURN_RAW.split("\n")){const k=l.indexOf("|");if(k>0)BURNS[l.slice(0,k)]=l.slice(k+1)}
 /* LEARNED BURNS: the best lines from AI fights go back into the standard booth. Kept on this device, and in the fight log
    when the booth passcode is on it. Lines from After Dark fights only play with After Dark on */
-let LB={};try{LB=JSON.parse(localStorage.getItem("fn_lburn")||"{}")||{}}catch(e){}
+let LB={};try{LB=JSON.parse(localStorage.getItem("fn_lburn")||"{}")||{};for(const n in LB)LB[n]=LB[n].filter(x=>!/^(and|so|but|then|because|or|which|plus)\b/i.test(x[0]))}catch(e){}
 const lbAdd=(n,t,d)=>{const L=LB[n]=LB[n]||[];if(L.some(x=>x[0]===t))return;L.unshift([t,d?1:0]);LB[n]=L.slice(0,8)};
 const lbKeep=()=>{try{localStorage.setItem("fn_lburn",JSON.stringify(LB))}catch(e){}};
 let LS=[];try{LS=JSON.parse(localStorage.getItem("fn_lspat")||"[]");if(!Array.isArray(LS))LS=[]}catch(e){}
@@ -7517,7 +7517,7 @@ ${aiMemTxt()}`;
   const res=`Result (fixed): ${W.n} beat${tag?"":"s"} ${L.n} by ${R.f.toLowerCase()}${R.when}.${R.cards?" Scorecards: "+R.cards.join(", ")+".":""}${R.upset?" It's an upset.":""}${p.lt?` Punches landed: ${sides[0]} ${p.lt[0][0]} of ${p.lt[0][1]}, ${sides[1]} ${p.lt[1][0]} of ${p.lt[1][1]}.`:""}${p.next?` Next up for the winner could be ${p.next}.`:""}`;
   return {A,tag,
     open:{stage:"open",system:AI_OPEN(AD,tag),user:`${facts}WALKOUTS TO CALL\n${pre.join("\n")}\n\nYou're live. Go.`},
-    main:said=>({stage:"main",system:AI_SYS(AD,tag,!said),user:`${facts}${res}\n\n${said?`ALREADY WENT TO AIR (the opening, carry straight on)\n${said}\n\n`:""}EVENTS, IN ORDER\n${(said?ev:pre.concat(ev)).join("\n")}\n\n${feud?feud.rule:""}KEEP IT TIGHT: ${lim} lines at the very most from the first bell to the last word${said?"":", plus up to 24 for the opening"}. Stick to each round's own number above. Every line earns its spot.
+    main:said=>({stage:"main",system:AI_SYS(AD,tag,!said),user:`${facts}${res}\n\n${said?`ALREADY WENT TO AIR (the opening, carry straight on. The BITS and CHAOS lines are only your private plan: viewers never saw them, so anything in them that isn't also in a spoken line below hasn't been mentioned yet. Show it in one short line before you joke about it)\n${said}\n\n`:""}EVENTS, IN ORDER\n${(said?ev:pre.concat(ev)).join("\n")}\n\n${feud?feud.rule:""}KEEP IT TIGHT: ${lim} lines at the very most from the first bell to the last word${said?"":", plus up to 24 for the opening"}. Stick to each round's own number above. Every line earns its spot.
 
 AFTER THE SHOW. None of this is read out. It goes right at the end, after any CARD lines, one item per line, exactly in this form:
 CLIPHOOK|the words on screen in the first second of a 25 second highlight video. 20 to 55 characters, makes somebody stop scrolling, never says who won.
@@ -8373,7 +8373,8 @@ function logFight(P,o){const S=aiLast;if(!S||S.got<12)return;const burns=[],seen
   /* CARD burns are written about one fighter. A ROAST only counts if it opens on exactly one fighter, so it still makes sense on another night */
   for(const f of P)add(f.n,S.card[f.n]);
   const names=f=>[f.n,f.sn].concat(f.n.split(/ and | & /)).filter(x=>x&&x.length>2);
-  for(const t of S.roasts||[]){const hit=P.filter(f=>names(f).some(n=>{const k=t.toLowerCase().indexOf(n.toLowerCase());return k>-1&&k<45}));if(hit.length===1)add(hit[0].n,t)}
+  /* a burn that starts with "And" or "So" is the second half of a joke. On its own it makes no sense, so the free booth doesn't learn it */
+  for(const t of S.roasts||[]){if(/^(and|so|but|then|because|or|which|plus)\b/i.test(t))continue;const hit=P.filter(f=>names(f).some(n=>{const k=t.toLowerCase().indexOf(n.toLowerCase());return k>-1&&k<45}));if(hit.length===1)add(hit[0].n,t)}
   if(burns.length)lbKeep();for(const [x,y] of S.learn||[])lsAdd(x,y,AD);lsKeep();
   const p=post||{};logPut(logQ().concat({id:p.sid||Date.now().toString(36),fighters:P.map(f=>f.n),winner:o.w,how:o.f,round:p.r||0,label:p.label||"",play:p.cn||"",color:p.kn||"",dark:AD,chaos:CH,skipped:!!S.skipped,dropped:S.miss.length,transcript:transcript(),burns,banter:S.learn||[],clip:S.clip||null}));logSend()}
 /* on load: send anything that didn't get through, and pick up burns learned on other devices */
