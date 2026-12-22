@@ -4412,14 +4412,6 @@ const VENUES=[
  {n:"a very quiet public library",fx:(x,y)=>`The librarian shushes ${y.n}. ${y.n} apologizes. ${x.n} doesn't wait for the apology to finish.`},
  {n:"a car wash, mid-cycle",fx:(x,y)=>`The giant spinning brushes catch ${y.n} and give them a full wash and wax.`},
  {n:"the Thunderdome",fx:(x,y)=>`${y.n} gets yanked up on a bungee rope and swung straight back into ${x.m}.`}];
-const STIPS=[
- {pre:`Loser has to wear a T-shirt that says "I LOST" for a whole week.`,post:(w,l)=>`${l.n} gets handed the "I LOST" T-shirt. It's a size too small.`},
- {pre:`Winner takes home the Golden Glove.`,post:(w,l)=>`${w.n} lifts the Golden Glove. Up close it's an ordinary glove, spray-painted gold.`},
- {pre:`Loser does the washing up for the whole arena.`,post:(w,l)=>`${l.n} has been handed a tea towel. There are four thousand cups.`},
- {pre:`Falls count anywhere, including the parking lot.`,post:(w,l)=>`For the record, it never left the ring. Very disappointing for the people waiting in the parking lot.`},
- {pre:`The Intergalactic Belt is on the line.`,post:(w,l)=>`${w.n} straps on the Intergalactic Belt. It's heavier than it looks.`},
- {pre:`Loser has to say something nice about the winner on live TV.`,post:(w,l)=>`${l.n}, through gritted teeth: "${w.n} is... fine. Good, even." Painful to watch.`},
- {pre:`Winner gets their face on the arena's coffee mugs.`,post:(w,l)=>`The coffee mugs are going to print tonight with ${ps(w)} face on every single one.`}];
 
 /* PRE-FIGHT */
 const same=f=>{const a=f.n.toLowerCase().replace(/^the /,""),b=String(f.s||"").toLowerCase().replace(/^the /,"");return !b||b!=="marvel"&&b!=="dc"&&(a.includes(b)||b.includes(a))};
@@ -7120,7 +7112,7 @@ const aiBooth=p=>{const c=BIBLE[p.cn],k=BIBLE[p.kn];if(!c&&!k)return "";
   return `\nVOICE SHEETS FOR TONIGHT'S BOOTH (every line should sound so much like its speaker you'd know who said it with the name covered)\n${c?"- "+p.cn+" (play-by-play): "+c+"\n":""}${k?"- "+p.kn+" (colour): "+k+"\n":""}These two clash. Find the friction between their sheets and work it all night: a running argument, needling, a grudge that surfaces, and at least one moment where one of them properly loses it.`};
 function buildFight(a,b,label){
   used.clear();FID++;
-  const E=[],C=rnd(CALLERS),K=pickK(C),ven=rnd(VENUES),ref=rnd(REFS),stip=chance(.4)?rnd(STIPS):null;
+  const E=[],C=rnd(CALLERS),K=pickK(C),ven=rnd(VENUES),ref=rnd(REFS);
   const g={ref,ven},RA="Ring announcer",cn=C.n,kn=K.n,P=[a,b];
   const said=new Set();let curHP=[100,100],short=false;const canShort=(a.sn||a.n)!==(b.sn||b.n);
   const shorten=t=>{if(!short||!canShort)return t;for(const f of P)if(f.sn&&f.sn!==f.n){if(/s$/i.test(f.n))t=t.split(f.n+"'").join(ps({n:f.sn}));t=t.split(f.n).join(f.sn)}return t};
@@ -7148,7 +7140,6 @@ function buildFight(a,b,label){
   const BL={
     intro:()=>{const t=say(RA,pt(INTRO)(a,b,g));if(t)PRE.push({who:RA,t})},
     booth:()=>{say(cn,pt(BOOTH)(C,K));if(chance(.4))say(kn,pt(VENB)(ven),{raw:1})},
-    stip:()=>{if(stip)say(RA,"Tonight's special rule: "+stip.pre)},
     tape:()=>say("Tale of the tape",(ra[0]+ra[1]+rb[0]+rb[1]?`${a.n} is ${ra[0]}-${ra[1]} this season, ${b.n} ${rb[0]}-${rb[1]}. `:"")+tale(a,b)),
     story:()=>{if(T&&T.notes){for(const f of P)if(T.notes[f.n])say(cn,`${f.n} is here after ${T.notes[f.n]} in the last round. ${chance(.5)?"Confidence is sky high.":"They'll need to be even better tonight."}`)}
       if(prev)say(cn,pt(REMATCH)(prev,prev===a.n?b.n:a.n));
@@ -7163,11 +7154,11 @@ function buildFight(a,b,label){
     stare:()=>say("Ref",pt(STARE)(a,b,g)),
     form:()=>{if(CH===2)say(RA,pt(DMRULES));for(const i of [0,1]){const v=S.form[i];if(Math.abs(v)>=Math.max(9,(CHL[CH]||CHL[0]).f*.6)&&chance(.8))say(kn,pt(v>0?FORMHOT:FORMFLAT)(P[i]))}}};
   const RUN=ORDER([
-    [30,[["intro"],["booth"],["stip"],["tape"],["story"],["match"],["walk"],["pick"],["flag"],["quotes"],["trash",.35],["stare"]]],
-    [17,[["walk"],["intro"],["booth"],["stip"],["story"],["tape",.5],["pick"],["flag"],["quotes"],["stare"]]],
-    [18,[["booth"],["intro"],["stip"],["story"],["tape"],["match",1],["pick"],["counter"],["flag"],["walk"],["quotes"],["trash",.35],["stare"]]],
-    [17,[["intro"],["quotes"],["trash",.6],["booth"],["stip"],["story"],["walk"],["match",1,.5],["pick"],["flag"],["stare"]]],
-    [18,[["intro"],["booth"],["stip"],["story"],["walk"],["pick"],["flag",.4],["stare"]]]]);
+    [30,[["intro"],["booth"],["tape"],["story"],["match"],["walk"],["pick"],["flag"],["quotes"],["trash",.35],["stare"]]],
+    [17,[["walk"],["intro"],["booth"],["story"],["tape",.5],["pick"],["flag"],["quotes"],["stare"]]],
+    [18,[["booth"],["intro"],["story"],["tape"],["match",1],["pick"],["counter"],["flag"],["walk"],["quotes"],["trash",.35],["stare"]]],
+    [17,[["intro"],["quotes"],["trash",.6],["booth"],["story"],["walk"],["match",1,.5],["pick"],["flag"],["stare"]]],
+    [18,[["intro"],["booth"],["story"],["walk"],["pick"],["flag",.4],["stare"]]]]);
   for(const [k,x,p] of RUN){if(k==="tape"&&x!=null&&!chance(x))continue;if(k==="match"&&p!=null&&!chance(p))continue;if(k==="stare")BL.form();BL[k](x)}
 
   let venUsed=0,flagHit=0,kdN=ri(0,3),quirk=0,streak=0,sk0=-1,asked=0;const kdc=[0,0];const rec0=new Set(st.recent||[]),ownOrd=P.map(f=>{const L=OWN[f.n]||[];return shuffle(L.map((_,i)=>i)).sort((i,j)=>rec0.has(hk(L[i]))-rec0.has(hk(L[j])))}),hurtOwn=new Set();const reacted=new Set();const end=S.end;let chanted=0;const midq=new Set();
@@ -7277,19 +7268,18 @@ function buildFight(a,b,label){
     stats:p=>{if(chance(p))say("Stats",pt(STATS)(w,l,[F[end.w].l,F[end.w].t],[F[1-end.w].l,F[1-end.w].t]))},
     verdict:()=>{say(kn,kpick===w?K.right(kpick):K.wrong(kpick));if(!roast(l))roast(w);if(chance(.8))say(kn,pt(S.cards?WINB:EUL)(w,l),{raw:1});if(flag&&!flagHit&&flag===l&&chance(.6))say(kn,pt(NEVER)(flag))},
     fl:()=>{if(FL[w.n])say(cn,fill(FL[w.n][3],l),{raw:NEWF.has(w.n)?1:0})},
-    stip:()=>{if(stip)say(RA,stip.post(w,l))},
     win:()=>say("Interview",w.act?pt(MICACT)(w):`${w.n}, ${qv===`"${w.q}"`?`still catching ${his(w)} breath: `:""}${qv}`),
     lose:p=>{if(chance(p==null?1:p))loseT=say("Interview",l.act?pt(LEAVEACT)(l):pt(LOSEQ)(l))},
     season:()=>{if(sgN)saga(sg.length-1);const rw=recOf(w.n);say(cn,`${pt(SEASON)(w,`${rw[0]+1}-${rw[1]}`)} ${pt(BYE)()}`)}};
   const POST=ORDER([
-    [35,[["cb"],["up"],["story"],["stats",1],["verdict"],["fl"],["stip"],["win"],["lose"],["season"]]],
-    [25,[["up"],["win"],["lose"],["story"],["cb"],["verdict"],["stats",.4],["fl"],["stip"],["season"]]],
-    [20,[["up"],["story"],["fl"],["verdict"],["stip"],["win"],["lose",.5],["season"]]],
-    [20,[["verdict"],["up"],["story"],["cb"],["stats",.6],["fl"],["stip"],["lose"],["win"],["season"]]]]);
+    [35,[["cb"],["up"],["story"],["stats",1],["verdict"],["fl"],["win"],["lose"],["season"]]],
+    [25,[["up"],["win"],["lose"],["story"],["cb"],["verdict"],["stats",.4],["fl"],["season"]]],
+    [20,[["up"],["story"],["fl"],["verdict"],["win"],["lose",.5],["season"]]],
+    [20,[["verdict"],["up"],["story"],["cb"],["stats",.6],["fl"],["lose"],["win"],["season"]]]]);
   for(const [k,x] of POST)PO[k](x);
   const when=!S.cards&&f!=="FORFEIT"&&f!=="DISQUALIFICATION"||f==="FORFEIT"||f==="DISQUALIFICATION"?` in round ${end.r}`:"";
   const post={a,b,wi:end.w,how:f,r:end.r,dec:!!S.cards,cards:S.cards?S.cards.map(c=>c.slice()):null,rounds:PR,fin,ko:(f==="KNOCKOUT"||f==="TKO")?koT:"",
-    quote:w.act?"...":cap(qv.replace(/^"|"$/g,"")),loseT,story:storyT,upset,next:g.next?g.next.n:"",ven:ven.n,ref:ref.n,cn,kn,stip:stip?stip.pre:"",odds:[odds(pa),odds(1-pa)],rec:[ra.slice(),rb.slice()],
+    quote:w.act?"...":cap(qv.replace(/^"|"$/g,"")),loseT,story:storyT,upset,next:g.next?g.next.n:"",ven:ven.n,ref:ref.n,cn,kn,odds:[odds(pa),odds(1-pa)],rec:[ra.slice(),rb.slice()],
     grudge:isRival(a,b),rematch:!!prev,label:label||"",hpEnd:[F[0].hp,F[1].hp],pre:PRE,kp:kpick.n,kpc,flg:flag?flag.n:"",lt:[[F[0].l,F[0].t],[F[1].l,F[1].t]]};
   if(label==="Winner stays"&&WS){const k=WS.k&&(WS.k===a||WS.k===b)?WS.k:null;post.ws={k:k?k.n:"",ch:k?(k===a?b:a).n:"",n:k?WS.n:0,c:k?WS.n+1:0};post.label=k?"Winner stays: challenger "+(WS.n+1):"Winner stays: opening bout"}
   cx=null;direct(E,PR,cn,kn,clean,NT.id);post.night=NT.id;
@@ -7508,7 +7498,7 @@ function aiScript(R,P){
 THE FIGHT${tag?` (tag team: ${sides[0]} against ${sides[1]}. One per side in the ring, tag to swap, lose both and it's over)`:""}
 ${P.map(fi).join("\n")}
 Booth: ${p.cn} on play-by-play${CALLV[p.cn]?" ("+CALLV[p.cn]+")":""}. ${p.kn} on color${K.intro?" ("+K.intro+")":""}. Off the clock they call each other ${p.cn.split(" ")[0]} and ${nk(p.kn)}. ${kp}${aiBooth(p)}
-Engine's venue: ${p.ven}. Engine's referee: ${p.ref}. (Yours replace both.)${p.stip?" Special rule: "+p.stip:""}
+Engine's venue: ${p.ven}. Engine's referee: ${p.ref}. (Yours replace both.)
 Season records: ${sides[0]} ${p.rec[0].join("-")}, ${sides[1]} ${p.rec[1].join("-")}.${tape?" Tale of the tape: "+tape:""}
 Chaos setting, for you only, never explain it on air: ${["Normal","Wild (weird stuff happens)","Deathmatch (anything goes, finishers can be fatal in cartoon fashion)"][CH]||"Normal"}.
 ${p.label&&p.label!=="Tag team"?"Event: "+p.label+".\n":""}${aiGrudge(P)}${p.rematch?"This is a rematch.\n":""}${burns.length?`House burns already used on this show. Beat them, take a different angle, never repeat them:\n${burns.map(b=>"- "+b).join("\n")}\n`:""}
@@ -7963,7 +7953,7 @@ function simTag(A,B){
 
 function buildTag(A,B){
   used.clear();FID++;
-  const E=[],C=rnd(CALLERS),K=pickK(C),ven=rnd(VENUES),ref=rnd(REFS),stip=chance(.3)?rnd(STIPS):null;
+  const E=[],C=rnd(CALLERS),K=pickK(C),ven=rnd(VENUES),ref=rnd(REFS);
   const g={ref,ven},RA="Ring announcer",cn=C.n,kn=K.n,P=[A[0],A[1],B[0],B[1]],TA=team(A,"H"),TB=team(B,"V"),TT=[TA,TB];
   const said=new Set();let curHP=[100,100],short=false;const canShort=new Set(P.map(f=>f.sn||f.n)).size===4;
   const shorten=t=>{if(!short||!canShort)return t;for(const f of P)if(f.sn&&f.sn!==f.n){if(/s$/i.test(f.n))t=t.split(f.n+"'").join(ps({n:f.sn}));t=t.split(f.n).join(f.sn)}return t};
@@ -7991,7 +7981,6 @@ function buildTag(A,B){
   const TB_={
     intro:()=>{const t=say(RA,pt(TINTRO)(TA,TB,g));if(t)PRE.push({who:RA,t})},
     booth:()=>{say(cn,pt(BOOTH)(C,K));if(chance(.4))say(kn,pt(VENB)(ven),{raw:1})},
-    stip:()=>{if(stip)say(RA,"Tonight's special rule: "+stip.pre)},
     tape:()=>say("Tale of the tape",`${TA.n}: combined power ${sum(TA)}. ${TB.n}: combined power ${sum(TB)}. `+ttale()),
     partner:()=>{const T0=chance(.5)?A:B;say(kn,pt(PARTNER)(T0[0],T0[1]))},
     grudge:()=>{let gr=0;for(const a of A)for(const b of B)if(!gr&&isRival(a,b)){gr=1;say(cn,pt(TGRUDGE)(a,b));const y=rivWhy(a,b);if(y)say(kn,y,{raw:2})}},
@@ -8003,11 +7992,11 @@ function buildTag(A,B){
     rules:()=>say("Ref",pt(TRULES)(g))};
   const fm=S.F.find(z=>Math.abs(z.fm)>=CHL[CH].f*.7);
   const TRUN=ORDER([
-    [30,[["intro"],["booth"],["stip"],["tape"],["partner"],["grudge"],["walk"],["pick"],["flag"],["quotes"],["rules"]]],
-    [18,[["walk"],["intro"],["booth"],["stip"],["grudge"],["partner"],["pick"],["flag"],["quotes"],["rules"]]],
-    [18,[["booth"],["intro"],["stip"],["grudge"],["tape"],["pick"],["counter"],["partner"],["walk"],["quotes"],["rules"]]],
-    [17,[["intro"],["quotes"],["booth"],["stip"],["grudge"],["walk"],["partner"],["pick"],["flag"],["rules"]]],
-    [17,[["intro"],["booth"],["stip"],["grudge"],["walk"],["pick"],["flag",.4],["rules"]]]]);
+    [30,[["intro"],["booth"],["tape"],["partner"],["grudge"],["walk"],["pick"],["flag"],["quotes"],["rules"]]],
+    [18,[["walk"],["intro"],["booth"],["grudge"],["partner"],["pick"],["flag"],["quotes"],["rules"]]],
+    [18,[["booth"],["intro"],["grudge"],["tape"],["pick"],["counter"],["partner"],["walk"],["quotes"],["rules"]]],
+    [17,[["intro"],["quotes"],["booth"],["grudge"],["walk"],["partner"],["pick"],["flag"],["rules"]]],
+    [17,[["intro"],["booth"],["grudge"],["walk"],["pick"],["flag",.4],["rules"]]]]);
   for(const [k,x] of TRUN)TB_[k](x);
   if(CH===2)say(RA,pt(DMRULES.map(t=>()=>t))());else if(fm&&chance(.5))say(cn,pt(fm.fm>0?FORMHOT:FORMFLAT)(fm.f));
   say(cn,`${A[0].n} and ${B[0].n} start us off. ${A[1].n} and ${B[1].n} take their spots on the apron.`,{h4:[100,100,100,100],act:[0,2]});
@@ -8137,21 +8126,20 @@ function buildTag(A,B){
     stats:p=>{if(chance(p))say("Stats",chance(.5)?`${W.n} landed ${sw[0]} of ${sw[1]} shots between them. ${L.n} landed ${sl[0]} of ${sl[1]}.`:pt(STATS)(W,L,sw,sl))},
     verdict:()=>{say(kn,kpick===W?K.right(kpick):K.wrong(kpick));if(!roast(lo))roast(star);if(chance(.8))say(kn,pt(S.cards?WINB:EUL)(star,lo),{raw:1});if(flag&&!flagHit&&L.mem.includes(flag)&&chance(.6))say(kn,pt(NEVER)(flag))},
     fl:()=>{if(FL[star.n])say(cn,fill(FL[star.n][3],lo),{raw:NEWF.has(star.n)?1:0})},
-    stip:()=>{if(stip)say(RA,stip.post(star,lo))},
     win:()=>{say("Interview",star.act?`${star.n} gets handed the mic. Stares at it. Hands it to ${mate.n}. That's the interview.`:`${star.n}: ${qv}`);
       if(mate.act)say("Interview",`${mate.n} ${mate.act}. Big night for the team.`);else say("Interview",pt(F[P.indexOf(mate)].out?TWINQOUT:TWINQ)(mate,star))},
     lose:p=>{if(chance(p==null?1:p))loseT=say("Interview",lo.act?pt(LEAVEACT)(lo):pt(LOSEQ)(lo))},
     bye:()=>{if(sgN)saga(sg.length-1);say(cn,`${pt([`A tag team win for ${W.n}.`,`${W.n} get it done together.`,`Teamwork wins it for ${W.n}.`,`Two names, one result: ${W.n}.`])} ${pt(BYE)()}`)}};
   const TPOST=ORDER([
-    [35,[["cb"],["up"],["story"],["stats",.7],["verdict"],["fl"],["stip"],["win"],["lose"],["bye"]]],
-    [25,[["up"],["win"],["lose"],["story"],["cb"],["verdict"],["stats",.4],["fl"],["stip"],["bye"]]],
-    [20,[["up"],["story"],["fl"],["verdict"],["stip"],["win"],["lose",.5],["bye"]]],
-    [20,[["verdict"],["up"],["story"],["cb"],["stats",.6],["fl"],["stip"],["lose"],["win"],["bye"]]]]);
+    [35,[["cb"],["up"],["story"],["stats",.7],["verdict"],["fl"],["win"],["lose"],["bye"]]],
+    [25,[["up"],["win"],["lose"],["story"],["cb"],["verdict"],["stats",.4],["fl"],["bye"]]],
+    [20,[["up"],["story"],["fl"],["verdict"],["win"],["lose",.5],["bye"]]],
+    [20,[["verdict"],["up"],["story"],["cb"],["stats",.6],["fl"],["lose"],["win"],["bye"]]]]);
   for(const [k,x] of TPOST)TP[k](x);
   const when=!S.cards?` in round ${end.r}`:"";
   const comp=T=>({n:T.mem[0].n+" & "+T.mem[1].n,s:T.s,side:T.side,p:T.p,t:"X",mem:T.mem});
   const post={a:comp(TA),b:comp(TB),tag:1,aN:A.map(f=>f.n),bN:B.map(f=>f.n),wi:end.w,how:f,r:end.r,dec:!!S.cards,cards:S.cards?S.cards.map(c=>c.slice()):null,rounds:PR,fin,ko:(f==="KNOCKOUT"||f==="TKO")?koT:"",
-    quote:star.act?"...":cap(qv.replace(/^"|"$/g,"")),qwho:star.n,loseT,story:storyT,upset,next:g.next.n,ven:ven.n,ref:ref.n,cn,kn,stip:stip?stip.pre:"",odds:[odds(pa),odds(1-pa)],kp:kpick.n,kpc:kpc,flg:flag?flag.n:"",lt:[lt(TA),lt(TB)],rec:[rsum(TA),rsum(TB)],
+    quote:star.act?"...":cap(qv.replace(/^"|"$/g,"")),qwho:star.n,loseT,story:storyT,upset,next:g.next.n,ven:ven.n,ref:ref.n,cn,kn,odds:[odds(pa),odds(1-pa)],kp:kpick.n,kpc:kpc,flg:flag?flag.n:"",lt:[lt(TA),lt(TB)],rec:[rsum(TA),rsum(TB)],
     grudge:A.some(a=>B.some(b=>isRival(a,b))),rematch:false,label:"Tag team",hpEnd:avg(fh),pre:PRE};
   cx=null;direct(E,PR,cn,kn,clean,NT.id);post.night=NT.id;
   return {E,W,L,f,when,upset,cards:S.cards?S.cards.map(c=>end.w===0?c[0]+"-"+c[1]:c[1]+"-"+c[0]):null,ref,ven,post,fh};
@@ -9980,7 +9968,7 @@ function drawSlideClassic(c,p,kind,n,N){const W=SW,H=SH,P=[p.a,p.b],w=P[p.wi],l=
       const fa=lab==="POWER"?+va>=+vb:lab==="ODDS"?parseFloat(String(va).slice(1))<=parseFloat(String(vb).slice(1)):false,fb=lab==="POWER"?+vb>=+va:lab==="ODDS"?!fa:false;
       gold(c,String(va),130,y+52,52,{align:"left",col:fa?PC.gold:PC.ink,sh:"rgba(0,0,0,.5)"});gold(c,String(vb),W-130,y+52,52,{align:"right",col:fb?PC.gold:PC.ink,sh:"rgba(0,0,0,.5)"});
       c.font=`800 26px ${RF}`;c.fillStyle=PC.dim;c.textAlign="center";c.textBaseline="middle";c.fillText(lab,W/2,y+52);y+=120}
-    const info=[["VENUE",p.ven[0].toUpperCase()+p.ven.slice(1)],["REFEREE",p.ref],["ON THE CALL",p.cn+" and "+p.kn]];if(p.stip)info.push(["SPECIAL RULE",p.stip]);
+    const info=[["VENUE",p.ven[0].toUpperCase()+p.ven.slice(1)],["REFEREE",p.ref],["ON THE CALL",p.cn+" and "+p.kn]];
     const room=SH-150-y,each=room/info.length;
     for(const [lab,t] of info){c.font=`800 24px ${RF}`;c.fillStyle=PC.gold;c.textAlign="left";c.textBaseline="top";c.fillText(lab,110,y+8);
       c.fillStyle=PC.ink;const F=fitT(c,t,s=>`600 ${s}px ${RF}`,W-220,each-56,40,24,1.2,3);drawL(c,F,110,y+44,1.2,"left");y+=each}
@@ -10079,7 +10067,7 @@ function drawSlide(c,p,kind,n,N){const W=SW,H=SH,P=[p.a,p.b],w=P[p.wi],names=bcN
       gold(c,String(va),60,y+44,60,{align:"left",col:fa?PC.gold:"#b9d8ff",sh:"rgba(0,0,0,.5)"});gold(c,String(vb),W-60,y+44,60,{align:"right",col:fb?PC.gold:"#ffb3bc",sh:"rgba(0,0,0,.5)"});
       c.font=`800 24px ${RF}`;c.fillStyle=PC.dim;c.textAlign="center";c.textBaseline="middle";c.fillText(lab,W/2,y+44);
       c.fillStyle="rgba(255,210,63,.16)";c.fillRect(60,y+92,W-120,2);y+=96}
-    const info=[["VENUE",p.ven[0].toUpperCase()+p.ven.slice(1)],["REFEREE",p.ref],["ON THE CALL",p.cn+" and "+p.kn]];if(p.stip)info.push(["SPECIAL RULE",p.stip]);
+    const info=[["VENUE",p.ven[0].toUpperCase()+p.ven.slice(1)],["REFEREE",p.ref],["ON THE CALL",p.cn+" and "+p.kn]];
     y+=16;const each=(H-150-y)/info.length;
     for(const [lab,t] of info){c.font=`900 22px ${RF}`;c.fillStyle=PC.gold;c.textAlign="left";c.textBaseline="top";c.fillText(lab,60,y+8);
       c.fillStyle=PC.ink;const F=fitT(c,t,s=>`600 ${s}px ${RF}`,W-360,each-10,32,20,1.2,2);c.font=`600 ${F.s}px ${RF}`;drawL(c,F,300,y+4,1.2,"left");y+=each}
