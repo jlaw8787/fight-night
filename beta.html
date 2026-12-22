@@ -7220,7 +7220,7 @@ ${open?`THE OPENING
 
 `}${AI_FORM(tag)}
 #R1, #R2, #R3       on its own line when that round starts
-Aim for ${tag?"110 to 140":open?"95 to 125":"80 to 110"} lines. Don't rush the ending.`;
+LENGTH IS A HARD LIMIT. The notes give each round and the ending its own number of lines. That's a ceiling. Shows run over because gags get one reply too many: get out on the laugh, move to the next event. Near the number, call what's left and end the round.`;
 const CALLV={"Rex Holloway":"old-school big-fight voice, booming, loves a dramatic pause, calls everyone by their full name, secretly hates the color commentator's picks",
  "Joanne Pike":"clipped, razor sharp, dry as dust, short brutal sentences, rolls her eyes on air, the funniest person in the booth and knows it",
  "Mick Santos":"excitable motormouth who gets carried away, goes up an octave on every big shot, calls the fight like it's the last one on earth",
@@ -7240,6 +7240,17 @@ function aiMemTxt(){const M=aiMemGet();if(!M.length)return "";const u=(k,n)=>[..
   return `ALREADY USED IN RECENT FIGHTS (the last ${M.length} broadcasts on this show). Never reuse, echo or rework any of it: not the venues, not the refs, not the kind of running bit, not the kind of unscripted moment, not the lines, their jokes or their joke shapes. Tonight has to sound like a different show.
 ${part("Venues",u("v",10))}${part("Refs",u("r",10))}${part("Running bits",u("bits",30))}${part("Unscripted moments",u("chaos",30))}${lines.length?"Lines and jokes already done:\n"+lines.join("\n")+"\n":""}
 `}
+/* Claude can't count a whole show, but it can keep a round short. So the line budget is split up and written beside each
+   round and the ending, sized by how much happens there. Changes the notes in place, returns the total */
+function aiBudget(ev,tag){
+  const rs=[],end=tag?20:16;let n=0;
+  ev.forEach((l,i)=>{if(l.startsWith("#R"))rs.push({i,x:0});else if(/^X\d+ \|/.test(l)&&!/\| RESULT,/.test(l)&&rs.length){rs[rs.length-1].x++;n++}});
+  if(!rs.length)return tag?115:90;
+  const pool=(tag?[62,84,95]:[54,66,74])[Math.min(rs.length,3)-1];let sum=end;
+  rs.forEach(r=>{const k=Math.max(6,r.x*3,Math.round(pool*(r.x+.7)/(n+.7*rs.length)));sum+=k;ev[r.i]+=` [${r.x} event${r.x===1?"":"s"}, ${k} lines at most]`});
+  ev.push(`[after the result: ${end} lines at most, then stop]`);
+  return sum;
+}
 function aiScript(R,P){
   const p=R.post,tag=P.length>2,K=COLOUR.find(k=>k.n===p.kn)||{},ev=[],pre=[],A=new Map();let fought=false,hp=P.map(()=>100),X=0;
   const nm=f=>f.n+(f.sn&&f.sn!==f.n?` (short name ${f.sn})`:""),sd=f=>P.indexOf(f)<P.length/2?0:1;
@@ -7253,6 +7264,7 @@ function aiScript(R,P){
       const notes=[];for(let j=i+1;j<R.E.length&&notes.length<3;j++){const n=R.E[j];if(n.hp||n.cls||n.who==="Walkout")break;if(!n.rp&&(n.who==="Ref"||/KNOCKDOWN|STOPPED|THE REF|BACK UP|ELIMINATED|2 ON 1/.test(n.tag||"")))notes.push(n.t)}
       ev.push(`${id} | ${e.who==="Result"?"RESULT, speaker Result":e.bt?"FRIENDLY FIRE, hits own partner":(e.tag||"EXCHANGE")} | ${tgt&&by?`${by.n} on ${tgt.n}, ${dm} damage`:"no damage"} | HP ${P.map((f,k)=>`${f.sn||f.n} ${h[k]}`).join(", ")} | what happens: ${e.t}${notes.length?" | then: "+notes.join(" / "):""}`);return}
     if(e.who==="Tournament"||e.who==="Winner Stays"||(fought&&e.who==="Ring announcer"))ev.push(`LOCKED | ${e.who} reads: ${e.t}`)});
+  const lim=aiBudget(ev,tag);
   const tape=(R.E.find(e=>e.who==="Tale of the tape")||{}).t||"",kp=p.kp?`${p.kn} picks ${p.kp} (${p.kpc>=70?"a heavy favorite":p.kpc>=55?"a slight favorite":p.kpc>=45?"a coin flip":"a long shot"}).`:"",W=R.w||R.W,L=R.l||R.L,sides=tag?[p.a.n,p.b.n]:[P[0].n,P[1].n];
   const burns=P.map(burnOf).filter(Boolean),night=aiNight();
   const facts=`TONIGHT'S KIND OF NIGHT (make it yours, let it grow, never name it out loud): ${night}
@@ -7268,7 +7280,7 @@ ${aiMemTxt()}`;
   const res=`Result (fixed): ${W.n} beat${tag?"":"s"} ${L.n} by ${R.f.toLowerCase()}${R.when}.${R.cards?" Scorecards: "+R.cards.join(", ")+".":""}${R.upset?" It's an upset.":""}${p.lt?` Punches landed: ${sides[0]} ${p.lt[0][0]} of ${p.lt[0][1]}, ${sides[1]} ${p.lt[1][0]} of ${p.lt[1][1]}.`:""}${p.next?` Next up for the winner could be ${p.next}.`:""}`;
   return {A,tag,
     open:{stage:"open",system:AI_OPEN(AD,tag),user:`${facts}WALKOUTS TO CALL\n${pre.join("\n")}\n\nYou're live. Go.`},
-    main:said=>({stage:"main",system:AI_SYS(AD,tag,!said),user:`${facts}${res}\n\n${said?`ALREADY WENT TO AIR (the opening, carry straight on)\n${said}\n\n`:""}EVENTS, IN ORDER\n${(said?ev:pre.concat(ev)).join("\n")}\n\nKEEP IT TIGHT: ${tag?"110 to 130":"80 to 100"} lines for the whole fight. Every line earns its spot.
+    main:said=>({stage:"main",system:AI_SYS(AD,tag,!said),user:`${facts}${res}\n\n${said?`ALREADY WENT TO AIR (the opening, carry straight on)\n${said}\n\n`:""}EVENTS, IN ORDER\n${(said?ev:pre.concat(ev)).join("\n")}\n\nKEEP IT TIGHT: ${lim} lines at the very most from the first bell to the last word${said?"":", plus up to 24 for the opening"}. Stick to each round's own number above. Every line earns its spot.
 
 AFTER THE SHOW. None of this is read out. It goes right at the end, after any CARD lines, one item per line, exactly in this form:
 CLIPHOOK|the words on screen in the first second of a 25 second highlight video. 20 to 55 characters, makes somebody stop scrolling, never says who won.
@@ -7299,7 +7311,7 @@ function aiStart(R,P){aiLast=null;
     const hit=P.filter(f=>{const T=f.n.toLowerCase().split(/[^a-z0-9-]+/);return W.some(x=>T.includes(x))});return hit.length===1?hit[0].n:""};
   const talk=w=>{const n=spk(w)||part(w);return n==="Walkout"||n==="Result"?"":n};
   const duo=(w,n)=>/ and | & /.test(n)&&nk0(w)!==nk0(n)&&!(n===w)?String(w).trim().replace(/^./,c=>c.toUpperCase()):"";
-  const tidy=s=>{s=s.replace(/\*\*/g,"").replace(/^[-\u2022]\s+/,"");let m;
+  const tidy=s=>{s=s.replace(/\*\*/g,"").replace(/^[-\u2022]\s+/,"");let m;if(/^\[after the result/i.test(s))return "";
     if(m=s.match(/^@?\s*\[?([WX]\d+)\]?(?=[\s|:])[\s|:]*(.+)$/)){const r=m[2].match(/^([^|:]{2,60}?)(?:\s*\[[^\]]*\]|\^[A-Z ]+)?\s*[|:]\s*(.+)$/),ok=r&&(spk(r[1].trim())||/^[^:]*\|/.test(m[2]));return "@"+m[1]+"|"+(ok?r[1].trim():p.cn)+"|"+(ok?r[2]:m[2])}
     if((m=s.match(/^([^|:^\[]{2,60}?)\s*(?:(?:\^|\[)\s*([A-Z ]+?)\s*\]?)?\s*[|:]\s*(.+)$/))&&talk(m[1].trim()))return m[1].trim()+(m[2]?"^"+m[2]:"")+"|"+m[3];
     return s};
