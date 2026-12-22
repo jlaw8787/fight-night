@@ -3493,7 +3493,7 @@ const fwait=ms=>new Promise(r=>{if(reduce||skip)return r();let done=0,last=perfo
   const step=()=>{if(skip)return r();if(nudge){nudge=false;return r()}const now=performance.now();if(!paused&&!holdP&&!tapHold())done+=(now-last)*spd;last=now;if(done>=ms)r();else setTimeout(step,40)};setTimeout(step,40)});
 
 /* AFTER DARK: [[uncensored|cheeky]] in any line. Off by default so it's safe to share */
-let AD=false;try{AD=localStorage.getItem("fn_ad")==="on"}catch(e){}
+let AD=true;try{AD=localStorage.getItem("fn_ad")!=="off"}catch(e){}
 let CH=0;try{CH=Math.max(0,Math.min(2,+localStorage.getItem("fn_chaos")||0))}catch(e){}
 const KT=K=>AD&&K.ad&&chance(.7)?K.ad:K.tic;
 const spice=t=>String(t).replace(/\[\[([^|\]]*)\|([^\]]*)\]\]/g,(m,a,b)=>AD?a:b);
@@ -6328,6 +6328,127 @@ function direct(E,PR,cn,kn,clean,night){
   if(calm)for(const e of out)if((e.who===cn||e.who===kn)&&e.t){const o=e.t;const nm=e.c?e.c.map(f=>f.n+" "+f.s).join(" "):"";e.t=e.t.replace(/\b[A-Z]{2,}(?:'[A-Z]+)?\b/g,w=>nm.includes(w)||/^(II|III|IV|HAL|TV|OK|ED|ET|DJ|RSL|MCP|KARR|TKO|ROUND)$/.test(w)?w:w.toLowerCase()).replace(/!+/g,".").replace(/(^|[.?] )([a-z])/g,(m,p,c)=>p+c.toUpperCase());
     PR.forEach(p=>p.lines.forEach(l=>{if(l.t===o)l.t=e.t}))}
   E.length=0;for(const e of out)E.push(e)}
+/* SAVAGE PACK (22 Dec 2026): meaner built-in booth. Generic lines only, character burns live in BURNS and the AI booth */
+RPRE.push(
+ (a,b)=>`${a.n} wrote a will this afternoon. ${b.n} read it and laughed.`,
+ (a,b)=>`I asked both camps for a kind word about their fighter. One hung up. The other one's still thinking.`,
+ (a,b)=>`One of these two is about to find out who their real friends are. I've seen the guest list. It's nobody.`,
+ (a,b)=>`We offered ${b.n} a pre-fight counsellor. The counsellor came out crying and backed ${a.n}.`,
+ (a,b)=>`If you love ${a.n}, look away now. If you love ${b.n}, get some help.`,
+ (a,b)=>`Two names on the poster tonight, and between them not one person who'd identify the body for free.`);
+DRY.push(
+ (x,y)=>`${ps(y)} family are here tonight. They've asked to be moved. To ${ps(x)} side.`,
+ (x,y)=>`Somebody believed in ${y.n} once. We tracked them down. They'd like it kept private.`,
+ (x,y)=>`I'd say ${y.n} is a shadow of ${his(y)} former self, but I looked up the former self. There's not much in it.`,
+ (x,y)=>`Every bad decision ${y.n} ever made is in that ring tonight, wearing ${ps(x)} gloves.`,
+ (x,y)=>`${y.n} is going to need a closed casket and an open bar.`,
+ (x,y)=>`That was ${ps(y)} good side. We're all going to have to get used to the other one.`,
+ (x,y)=>`Whoever told ${y.n} "just be yourself" should be charged.`,
+ (x,y)=>`${x.n} hit ${y.n} so hard there that an apology fell out. It was years late, too.`,
+ (x,y)=>`You can hear ${ps(y)} nose from here. It's making a sound like someone walking on gravel.`,
+ (x,y)=>`That tooth's in row three. A lady's put it in her purse. She says it's the best thing ${y.n} ever gave anyone.`,
+ (x,y)=>`${ps(y)} left eye has shut. It's seen enough. It's been trying to leave since the walkout.`,
+ (x,y)=>`I'd feel sorry for ${y.n}, but then I remember what ${y.n} is like.`,
+ (x,y)=>`They'll name something after ${y.n}. A fracture, probably.`,
+ (x,y)=>`${y.n} has never quit at anything. Been sacked, dumped, banned and buried, but never quit.`,
+ (x,y)=>`${ps(y)} life just flashed past. Took about four seconds, and it skipped a bit in the middle out of shame.`,
+ (x,y)=>`I've read ${ps(y)} obituary. It's already written. It's two lines, and one of them's the address.`,
+ (x,y)=>`${ps(y)} ribs have gone from a cage to a suggestion.`,
+ (x,y)=>`${y.n} has had a lot of people say "I told you so", and every one of them bought a ticket.`,
+ (x,y)=>`There's a support group for people who used to back ${y.n}. They've had to hire a bigger hall.`,
+ (x,y)=>`${x.n} is [[beating the living shit out of|taking apart]] ${y.n}, and the saddest part is how many people are filming it with the sound up.`,
+ (x,y)=>`[[Fuck me|Dear me]], ${y.n}. At some point it stops being brave and starts being a cry for help.`,
+ (x,y)=>`${y.n} is [[a complete fucking waste|a complete waste]] of a good mouthguard.`);
+HURT.push(
+ y=>`${y.n} is bleeding from places I'd have to look up.`,
+ y=>`${ps(y)} jaw is pointing at the exit. The rest of ${y.n} should listen to it.`,
+ y=>`${y.n} is still standing because nobody's told ${him(y)} what happened.`,
+ y=>`One of ${ps(y)} knees has retired. It didn't even give notice.`,
+ y=>`Whatever ${y.n} was planning to do with the rest of the week, cancel it. Cancel the week.`,
+ y=>`${y.n} is whispering to someone who isn't there. They've told ${him(y)} to stay down.`);
+KDBURN.push(
+ (x,y)=>`Leave ${y.n} down there. It's the first time anyone's looked down on ${him(y)} and been polite about it.`,
+ (x,y)=>`Did you hear the head hit? That was hollow. We all heard that. That explains a LOT.`,
+ (x,y)=>`Go through the phone and find somebody who cares. Take your time. Bring a charger.`,
+ (x,y)=>`${ps(y)} whole career's been heading for that bit of floor. Lovely to see somebody finally arrive.`,
+ (x,y)=>`Nobody's running in to help. Look at that. Not one. That's the saddest thing I've ever enjoyed.`,
+ (x,y)=>`The medic's having a look. The medic's having a laugh. The medic's called another medic over.`,
+ (x,y)=>`Start the count from fifty. Give ${y.n} a real chance to think about ${his(y)} life.`,
+ (x,y)=>`That's a tooth, that's a tooth, that's... that's not ${ps(y)}. How long's that been there?`,
+ (x,y)=>`[[Holy shit|Good grief]], ${y.n} is twitching in time with the music.`,
+ (x,y)=>`Tell ${ps(y)} mum gently. Or don't. She had ${x.n} by knockout.`);
+SHOCK.push(
+ (x,y)=>`The undertaker's just measured ${y.n} from the front row. He got the height by eye. He says he's seen the type.`,
+ (x,y)=>`We've had a call from ${ps(y)} emergency contact. They'd like to be taken off the form.`,
+ (x,y)=>`Somebody's lit a candle for ${y.n}. Somebody else is using it to read the odds.`,
+ (x,y)=>`${ps(y)} corner have packed up. Not between rounds. Just now. One of them took the stool.`,
+ (x,y)=>`There's a man in the crowd selling ${ps(y)} belongings. He's not a thief. He's from the family.`);
+SPAT.push(
+ (c,k)=>[`Your kids watch this, ${k}?`,`They watch the other channel, ${c}. So do yours. Yours rang me about it.`],
+ (c,k)=>[`I spoke at your retirement dinner, ${k}.`,`I hadn't retired, ${c}. You told them I'd died.`],
+ (c,k)=>[`What do you want on your headstone, ${k}?`,`Your name, ${c}.`],
+ (c,k)=>[`You've lost everything you ever loved, ${k}, and you still can't be on time.`,`I sat in the car, ${c}. I heard your voice through the wall, and I sat in the car.`],
+ (c,k)=>[`Nobody's ever asked for your autograph, ${k}.`,`A judge did, ${c}. Twice. Once was about you.`],
+ (c,k)=>[`I said something nice about you once, ${k}.`,`I know. They played it to me in the ambulance to keep me awake. I was furious.`]);
+EUL.push(
+ (w,l)=>`${l.n} asked for no flowers. It's been respected. Nobody's sent a [[fuckin' thing|thing]].`,
+ (w,l)=>`${l.n} died doing what ${l.n} loved. Being wrong, in public, at length.`,
+ (w,l)=>`In lieu of flowers, the family of ${l.n} have asked for distance.`,
+ (w,l)=>`They say you die twice. Once when you stop breathing, once when they say your name for the last time. ${l.n} got both done tonight.`,
+ (w,l)=>`Scatter ${l.n} somewhere meaningful. The car park's meaningful. It's where everybody who came for ${him(l)} is already sitting.`,
+ (w,l)=>`Let's have a moment's silence for ${l.n}. That'll do.`);
+RE.HIT.push(
+ (x,y)=>[`Say what you like about ${y.n}.`,`Can I?`,`We've got four minutes.`,`I'll need the four minutes.`],
+ (x,y)=>[`That's going to scar.`,`Good. It'll give the face something to do.`],
+ (x,y)=>[`Too far?`,`I didn't say anything.`,`I was about to. Look at ${him(y)}.`],
+ (x,y)=>[`Somebody loves ${y.n}.`,`Who?`,`I'm speaking generally. As a hope.`],
+ (x,y)=>[`Did you hear that crack?`,`Rib?`,`Spirit.`]);
+RE.BIG.push(
+ (x,y)=>[`What was that that flew out?`,`Tooth.`,`And that?`,`Another tooth.`,`And THAT?`,`Hope, I think.`],
+ (x,y)=>[`That's the noise my car made.`,`What happened to the car?`,`We had a service. It was nicer than ${ps(y)} will be.`],
+ (x,y)=>[`${y.n} just aged nine years.`,`Were they good years?`,`They were ${ps(y)}. No.`]);
+RE.KD.push(
+ (x,y)=>[`Should somebody check on ${y.n}?`,`Nobody ever has.`,`Fair enough.`],
+ (x,y)=>[`Is there a next of kin?`,`They've been told.`,`And?`,`They clapped.`],
+ (x,y)=>[`I think ${y.n} is trying to say something.`,`What is it?`,`"Leave me." So that's a yes from me.`]);
+RE.HURT.push(
+ (x,y)=>[`${y.n} wants ${his(y)} mum.`,`Is she here?`,`She's in the blue seats, holding up a sign. It's for ${x.n}.`],
+ (x,y)=>[`Would you put ${him(y)} down?`,`Like, on the scorecard?`,`Like a horse.`]);
+/* AFTER DARK, UNCUT (22 Dec 2026): [[uncut|clean]] pairs, so the switch really changes the show */
+DRY.push(
+ (x,y)=>`[[${y.n} is getting absolutely fucking dismantled. I've seen roadkill with a better exit strategy|${y.n} is being dismantled. I've seen roadkill with a better exit strategy]].`,
+ (x,y)=>`[[I hope ${y.n} has a hobby, because this shit isn't working out|I hope ${y.n} has a hobby, because this isn't working out]].`,
+ (x,y)=>`[[${y.n} just pissed blood standing up. That's not even the worst thing that's happened in those shorts|${y.n} just made a noise I'd normally ring a plumber about]].`,
+ (x,y)=>`[[Somebody carried ${y.n} for nine months for THIS? I'd want the fucking time back|Somebody raised ${y.n} for THIS? I'd want the time back]].`,
+ (x,y)=>`[[Everyone who's ever left ${y.n} is watching this tonight, and they're having a fucking barbecue|Everyone who's ever left ${y.n} is watching this tonight, and they've made a night of it]].`,
+ (x,y)=>`[[That's bone. That's fucking BONE. Hello, bone. You're not supposed to be out here, mate|That's bone. Hello, bone. You're not supposed to be out here]].`,
+ (x,y)=>`[[${y.n} fights like a prick, talks like a prick, and in about ten seconds is going to be buried like one|${y.n} fights badly, talks badly, and in about ten seconds is going to land badly]].`,
+ (x,y)=>`[[I'd call ${y.n} a piece of shit, but shit at least knows when to hit the floor|I'd call ${y.n} a sack of spuds, but a sack knows when to hit the floor]].`,
+ (x,y)=>`[[Somebody ring God and ask what the fuck he was going for with ${y.n}|Somebody ring God and ask what he was going for with ${y.n}]].`,
+ (x,y)=>`[[${y.n} just shat a tooth. I don't know how. I don't want to know how. Play it again|${y.n} just lost a tooth from somewhere teeth aren't kept. Play it again]].`);
+HURT.push(
+ y=>`[[${y.n} is fucked. I had a longer version, but there's no time|${y.n} is finished. I had a longer version, but there's no time]].`,
+ y=>`[[That eye's gone. It's just fucking gone. It's looking for a new family|That eye's closed. It's looking for a new family]].`);
+KDBURN.push(
+ (x,y)=>`[[Good. Fuck ${y.n}. Fuck whoever drove ${y.n} here. Fuck the car|Good. Leave it there. ${y.n} looks better as a rug]].`,
+ (x,y)=>`[[Kick ${him(y)}! Nobody's looking! There's nine thousand people here and not one of them's a fucking snitch|Count faster! Nobody's going to say anything! Nine thousand people here and not one witness]].`,
+ (x,y)=>`[[${y.n} has shit the canvas. I'm not being poetic. Get a mop|${y.n} has left a stain on that canvas. I'm not being poetic. Get a mop]].`,
+ (x,y)=>`[[If ${y.n} dies down there, can we still do the raffle? I'm asking because I've got a fucking ticket|If ${y.n} doesn't get up, can we still do the raffle? I've got a ticket]].`,
+ (x,y)=>`[[That's the sound of a skull going "fuck this, I quit"|That's the sound of a skull handing in its notice]].`);
+SPAT.push(
+ (c,k)=>[`[[You're a sad, drunk bastard, ${k}|You're a sad old man, ${k}]].`,`[[I'm sad because I'm sober, ${c}. I got a proper fucking look at you|I'm sad because my glasses came back, ${c}. I got a proper look at you]].`],
+ (c,k)=>[`Your wife rang the booth, ${k}.`,`[[Which one of us was she after, ${c}? Don't fucking answer that. Your ears have gone red|What did she want, ${c}? And why did she ring YOUR line]]?`],
+ (c,k)=>[`Do you have any shame at all, ${k}?`,`[[I had some. I shat it out at your wedding, ${c}, right after the vows. Best bit of the day|I had some. I left it at your wedding, ${c}. So did your wife]].`],
+ (c,k)=>[`I hope you die on air one day, ${k}.`,`[[I've been dying next to you for years, ${c}. You're just too fucking boring to notice|I've been dying next to you for years, ${c}. You never noticed]].`]);
+EUL.push(
+ (w,l)=>`[[Here lies ${l.n}. Shit at this. Shit at most things. Quite good at lying down|Here lies ${l.n}. Bad at this. Bad at most things. Quite good at lying down]].`,
+ (w,l)=>`[[We commit this useless bastard to the ground. The ground's asked if there's anyone else|We commit ${l.n} to the ground. The ground's asked if there's anyone else]].`,
+ (w,l)=>`[[Burn ${l.n}. Bury ${l.n}. I don't give a fuck. Just don't let anyone sing|Burn ${l.n}. Bury ${l.n}. I don't mind. Just don't let anyone sing]].`,
+ (w,l)=>`[[Rest in pieces, ${l.n}. I counted eleven, and one of them's still trying to fucking fight|Rest in pieces, ${l.n}. I counted eleven, and one of them's still throwing jabs]].`);
+RE.BIG.push(
+ (x,y)=>[`[[Oh, that's fucking disgusting|Oh, that's horrible]].`,`Do you want to look away?`,`[[I want it on a fucking T-shirt|I want it on a T-shirt]].`]);
+RE.KD.push(
+ (x,y)=>[`[[Is the prick dead|Is that it, then]]?`,`Not yet.`,`[[Then why the fuck have we stopped|Then why have we stopped]]?`]);
 const BLURT=["Wait, what?","No. NO.","Oh, that's not good.","Go ON.","I'm not cleaning that up.","Did we film that?","Ow. Ow ow ow.","I'd like to go home now.","Yes! Whatever that was!","That can't be allowed.","Hang on, hang on.","I love it here."].map(t=>()=>t);
 const CUTINF=CUTIN.map(t=>()=>t);
 /* "Kim is up. Kim wants more." becomes "Kim is up. She wants more." Only when nobody else is in the line */
@@ -6634,32 +6755,50 @@ const AI_NIGHTS=["MELTDOWN. The two commentators have a real falling out over so
 "ROLES REVERSED. The steady one starts losing it and the mad one has to be the professional. It does not suit either of them.",
 "THE COMPLAINT. Someone in the front row keeps complaining to the booth, and they're usually right.",
 "PROMOTION. Only one of them is getting renewed after tonight and they've both just found out.",
-"SLOW REALISATION. The colour commentator has misunderstood something basic about the show for years and it comes out live."];
+"SLOW REALISATION. The colour commentator has misunderstood something basic about the show for years and it comes out live.",
+"OPEN SEASON. The two of them have agreed to stop being nice. Every fighter, the ref and the venue get it, and they're keeping score of who's gone lowest.",
+"THE GRUDGE FILE. One commentator has brought a written list of everything the other has done to them, and reads from it between knockdowns.",
+"THE NICE ONE SNAPS. The kinder of the two has had enough, and by round two is saying things so vicious the other one is frightened.",
+"THE AUTOPSY. The booth treats one fighter as already dead from the first bell: past tense, belongings, who gets the car. The fighter can hear them."];
 function aiNight(){let r=[];try{r=JSON.parse(localStorage.getItem("fn_ainight")||"[]")}catch(e){}if(!Array.isArray(r))r=[];const c=AI_NIGHTS.map((_,i)=>i).filter(i=>!r.includes(i)),i=rnd(c);try{localStorage.setItem("fn_ainight",JSON.stringify([i].concat(r).slice(0,9)))}catch(e){}return AI_NIGHTS[i]}
 const AI_VOICE=(ad,tag)=>`THE DOUBLE ACT (this matters more than anything else here)
 - Two people who know each other too well, sitting side by side, talking TO each other while a fight happens in front of them. Play-by-play holds the fight together. Colour wrecks it. The straight one is funny because they're trying to do their job.
 - Every line answers the line before it. If two neighbouring lines could swap places, or either could be cut without the other noticing, rewrite them. A question gets an answer. An insult gets one back. A "what?" is allowed to be the whole line.
 - Never more than two play-by-play lines in a row, and never more than two colour lines in a row.
 - Short. Most lines are 3 to 12 words. Now and then one runs longer, about once a round, and it has to be worth it. A run of quick ones, then a longer one, then a one-word answer.
-- Not every line is a joke. Reactions, silence, confusion and half-sentences are what make the jokes hit. Somebody setting it up plainly is doing the most important job on the show.
+- Set-ups and one-word reactions are there to load the next burn. Nothing is filler. If a line isn't the call, a set-up, a burn or a real reaction, cut it.
 - Say a fighter's name only when we'd be lost without it. After that it's he, she, him, her, them.
 
-WHERE THE LAUGHS COME FROM
-- The burn: one line, nasty, exact, then straight back to the punch being thrown. Built on something true and embarrassing from that character's own story: the dumb plan, the ex, the job, the ego, the thing fans pretend not to notice. If another name fits the joke, bin it.
-- The swerve: a sentence that sounds like it's going somewhere normal until the last word. Never signal it. Stop on the word that turns it.
-- The pile-on: a good burn gets one smaller, meaner one stacked on top by the same person or the other one. Then leave it alone.
-- The gap between who somebody is and who they think they are. Villains with egos. Heroes who need a sit down. Commentators who think they're the talent.
-- The booth cops it as much as the ring. Colour is often the butt of their own story and doesn't notice. Bad impressions of the fighters are welcome.
-- Say horrible things calmly. Lose it completely over something small.
-- Plant one small, throwaway thing early on. Let it come back twice when nobody expects it, once at the worst possible moment.
-- Fighters talk in their own voices and bite back at the booth. Someone from their world might be in the front row or the corner.
-- Commit. Never explain a joke, soften it, apologise for it or tell us it was funny. Dark is good. Shocking is good. Cruel to a fictional character is the job.
+HOW HARD TO GO (as hard as anything ever put to air)
+- This is a roast battle with a fight going on underneath it. The booth is cruel, fearless and having the time of its life. If a line would be safe on breakfast TV, it's flat. Bin it and write the one that makes the front row go "ohhh" before they laugh.
+- Burn the person, not the punch. "He's slow" is nothing. Go for what they'd lie awake over: the plan that failed, who they lost, who left, the friend they sold out, the kid who's embarrassed of them, the job, the ego, how their story really ended. Use the real details of that character's story. If the joke fits another name, bin it.
+- Say it flat, as a fact. The crueller it is, the calmer the voice. Stop dead on the worst word.
+- Pile on. A good burn gets a second, meaner one straight on top, often from the one who was meant to be the nice one. "Too far?" "No. Keep going."
+- The violence has weight. Teeth, noses, ribs, ears ringing, a knee that bends a new way. Say what broke and what it sounded like, arcade-horror style. Injuries stay: an eye that shuts in round one is still shut in round three, and people keep bringing it up.
+- The fighters are vicious too. They go after each other's failures by name and tell the booth where to go. No polite trash talk.
+- The booth bleeds as much as the ring: failed marriages, dead careers, the kids who don't ring. They know exactly where to stick it in each other, and they do.
+- Death, grief, divorce, disgrace and cowardice are all on the table for fictional characters and the booth. No warm hug at the end to make up for it.
+- THE LEVEL, never reuse or rework these: "He's got three kids, and all three have money on the other bloke." / "That's his good eye gone. Not a huge loss. It's watched him make every decision." / "Somebody ring his mum. Don't tell her he's hurt. Tell her he's still doing this." / "He said he'd die for his friends. They've checked. They're fine with it."
+
+WHAT KEEPS IT FUNNY
+- The swerve: starts normal, turns on the last word. Never signal it.
+- Lose it completely over something tiny. Stay calm about something horrible.
+- Plant one small, throwaway thing early. It comes back twice, once at the worst possible moment.
+- Commit. Never explain, soften or apologise for a joke, or tell us it was funny. Never follow a burn with a compliment.
 
 DON'T
 - No sponsors, adverts, sponsor reads, news bulletins or livestreamers. No running food gags.
 - No "that's not a X, that's a Y". No comparison jokes stacked up ("like a X at a Y") more than twice a night. No "folks", "unbelievable", "what a shot", "are you kidding me", "you can't make this up", "out of nowhere", "the crowd goes wild", "ladies and gentlemen" outside the ring announcer.
-- No slurs, nothing sexual, no jokes about real people, real tragedies or real-world groups. No naming or imitating real comedians. Aim it at the fictional characters and the booth.
-- ${ad?"After Dark is ON: swear when it lands, the way two mates would. Don't carpet-bomb it.":"After Dark is OFF: no swearing at all. Everything else still goes."}
+- No slurs, nothing sexual, no jokes about real people, real tragedies or real-world groups. No naming or imitating real comedians. Aim it at the fictional characters and the booth. Never aim at race, religion, disability, sexuality or gender: it's lazy, and the character's own choices are worse. If a fighter is a kid, roast the ego and the schemes.
+- ${ad?`AFTER DARK IS ON. This is the uncut late show and the whole reason people switch it on. Offensiveness 9.5 out of 10, comedy 9.5 out of 10, and neither one is allowed to carry the other.
+  * Swear like two people who've already been sacked: fuck, shit, bastard, prick, arsehole, all of it. Put it where it lands hardest, on the burn, the knockdown and the finish. A swear word sharpens a joke, it never is the joke.
+  * Every burn should make somebody say "you can't say that". Then the other one says something worse. If a line would survive a complaints department, go again.
+  * Walk straight into what everyone's avoiding: the funeral, the dead mentor, the family that walked out, the friend they got killed, the body count they pretend not to have. Be specific, be gleeful, be wrong in the head about it.
+  * Gore is funny. Teeth in drinks, noses facing backwards, bodily disasters, a medic who's lost his lunch. Describe it like someone reviewing a hotel.
+  * The booth has no secrets and no dignity left: divorces, affairs, rehab, restraining orders, bodily functions, the thing that happened at the Christmas party. Crude is fine between these two adults. They use all of it on each other.
+  * Fighters swear back, threaten the booth and say unforgivable things to each other in their own voices.
+  * At least three times a night, a line so savage the other commentator can't speak, the crowd groans, or somebody walks out. Then make it worse.
+  * Never wink, never retreat, never "only joking". The best and cruellest line of the night goes over the body at the end.`:"After Dark is OFF: no swearing at all, so the cruelty has to do the work. Don't go any softer."}
 - Australian spelling. Never use em dashes or en dashes. Use commas, full stops, or "..." when someone gets cut off.`;
 const AI_FORM=(tag)=>`LINES, plain text only, one per line, nothing else:
 speaker|text       a normal line
@@ -6672,7 +6811,7 @@ ${AI_VOICE(ad,tag)}
 
 THE OPENING
 - Your first four lines must be exactly: VENUE|name|one line on what makes it special, then REF|name|one line on who they are, then BITS|2 small things you're planting tonight, split by ; then CHAOS|2 things that will go wrong tonight, split by ;. Invent a fresh venue and ref that suit this matchup. Write them fast.
-- Then get into it: the booth already mid-conversation, a proper welcome from the ring announcer, the walkouts, one exchange of trash talk between the fighters, a pick from the colour commentator that they'll have to live with, and the ref setting the rules. In any order that feels alive. Start tonight's kind of night here.
+- Then get into it: the booth already mid-conversation, a proper welcome from the ring announcer, the walkouts, one ugly exchange of trash talk between the fighters where both draw blood, at least one proper burn on every fighter, a pick from the colour commentator that they'll have to live with, and the ref setting the rules. In any order that feels alive. Start tonight's kind of night here.
 - Call every W event once, speaker Walkout, starting with the exact name the note starts with. Don't call or hint at anything that happens after the bell. Never hint who wins.
 - 20 to 28 lines. Stop right before the bell.
 
@@ -6683,12 +6822,12 @@ ${AI_VOICE(ad,tag)}
 
 CALLING THE FIGHT
 - The notes say what happens, never how to say it. Find your own picture: what hit what, and what the body did next. Use their real gear, moves and powers. Keep the call short enough to leave room for the reply.
-- Rhythm for a normal exchange: the call, a reaction, maybe a comeback. For a knockdown or the finish: the big call, a beat of nothing or one word, then the line people will send to their mates.
+- Rhythm for a normal exchange: the call, then a burn or a reaction with teeth, then somebody topping it. At least two exchanges in every three carry a real burn, spread across every fighter, and the winner cops it as hard as the loser. For a knockdown or the finish: the big call, a beat of nothing or one word, then the line people will send to their mates.
 - Let the fight interrupt the jokes and the jokes interrupt the fight. Somebody gets cut off mid-sentence at least twice.
 - No two exchanges built the same way. If the last one ended on a burn, end this one on a question, a noise, or the fighter answering back.
 - Ride the health: who's in front, who's fading, what happened last round. The colour commentator's pick is a live wound, keep poking it.
 ${tag?`- It's tag team. The best story in the ring is usually the partnership: who's carrying who, who won't tag, who's sulking on the apron, two people from different worlds who should never have been put together. All four of them talk. If the notes say a partner hit their own partner, that is the biggest thing that happens all night until the finish, and it never gets dropped.
-`:""}- Post-fight: the winner's interview, the loser's excuse, whoever was wrong about the pick pays for it, and the planted thing comes home on the last line or two.
+`:""}- Post-fight: no respect for the dead. The winner's interview gets hijacked by an insult, the loser's excuse gets torn apart, the booth reads the loser a short, awful eulogy, whoever was wrong about the pick pays for it, and the planted thing comes home on the last line or two.
 
 HARD RULES
 - Every X event is called exactly once, in order, by a commentator (or "Result" if the note says RESULT).${open?" Call every W event once too, speaker Walkout, starting with the exact name the note starts with.":""}
@@ -6700,7 +6839,7 @@ ${open?`THE OPENING
 - Your first four lines must be exactly: VENUE|name|one line, then REF|name|one line, then BITS|2 small planted things, split by ; then CHAOS|2 things that go wrong, split by ;. Then the welcome, walkouts, trash talk, the pick. Don't stop to plan, start typing.
 
 `:`START
-- The opening has already gone to air and is in the notes. Carry on from it: same mood, same argument, same planted things. Don't repeat any of it. Your first line must be exactly #R1 and the second is the first thing said after the bell. Don't stop to plan, start typing.
+- The opening has already gone to air and is in the notes. Carry on from it: same mood, same argument, same planted things. Don't repeat any of it. Before the bell, load up: 8 lines of AMMO|fighter's name|burn, shared evenly between the fighters. These never go to air. Each one is a finished joke about something true and shameful in that character's own story, worse than anything in the opening. Then #R1 on its own line, then the first thing said after the bell. Fire the best ammo at the moments it hurts most, sharpened to fit, and bin anything that's only mean and not funny. Don't stop to plan, start typing.
 
 `}${AI_FORM(tag)}
 #R1, #R2, #R3       on its own line when that round starts

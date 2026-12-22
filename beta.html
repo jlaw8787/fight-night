@@ -6414,6 +6414,41 @@ RE.KD.push(
 RE.HURT.push(
  (x,y)=>[`${y.n} wants ${his(y)} mum.`,`Is she here?`,`She's in the blue seats, holding up a sign. It's for ${x.n}.`],
  (x,y)=>[`Would you put ${him(y)} down?`,`Like, on the scorecard?`,`Like a horse.`]);
+/* AFTER DARK, UNCUT (22 Dec 2026): [[uncut|clean]] pairs, so the switch really changes the show */
+DRY.push(
+ (x,y)=>`[[${y.n} is getting absolutely fucking dismantled. I've seen roadkill with a better exit strategy|${y.n} is being dismantled. I've seen roadkill with a better exit strategy]].`,
+ (x,y)=>`[[I hope ${y.n} has a hobby, because this shit isn't working out|I hope ${y.n} has a hobby, because this isn't working out]].`,
+ (x,y)=>`[[${y.n} just pissed blood standing up. That's not even the worst thing that's happened in those shorts|${y.n} just made a noise I'd normally ring a plumber about]].`,
+ (x,y)=>`[[Somebody carried ${y.n} for nine months for THIS? I'd want the fucking time back|Somebody raised ${y.n} for THIS? I'd want the time back]].`,
+ (x,y)=>`[[Everyone who's ever left ${y.n} is watching this tonight, and they're having a fucking barbecue|Everyone who's ever left ${y.n} is watching this tonight, and they've made a night of it]].`,
+ (x,y)=>`[[That's bone. That's fucking BONE. Hello, bone. You're not supposed to be out here, mate|That's bone. Hello, bone. You're not supposed to be out here]].`,
+ (x,y)=>`[[${y.n} fights like a prick, talks like a prick, and in about ten seconds is going to be buried like one|${y.n} fights badly, talks badly, and in about ten seconds is going to land badly]].`,
+ (x,y)=>`[[I'd call ${y.n} a piece of shit, but shit at least knows when to hit the floor|I'd call ${y.n} a sack of spuds, but a sack knows when to hit the floor]].`,
+ (x,y)=>`[[Somebody ring God and ask what the fuck he was going for with ${y.n}|Somebody ring God and ask what he was going for with ${y.n}]].`,
+ (x,y)=>`[[${y.n} just shat a tooth. I don't know how. I don't want to know how. Play it again|${y.n} just lost a tooth from somewhere teeth aren't kept. Play it again]].`);
+HURT.push(
+ y=>`[[${y.n} is fucked. I had a longer version, but there's no time|${y.n} is finished. I had a longer version, but there's no time]].`,
+ y=>`[[That eye's gone. It's just fucking gone. It's looking for a new family|That eye's closed. It's looking for a new family]].`);
+KDBURN.push(
+ (x,y)=>`[[Good. Fuck ${y.n}. Fuck whoever drove ${y.n} here. Fuck the car|Good. Leave it there. ${y.n} looks better as a rug]].`,
+ (x,y)=>`[[Kick ${him(y)}! Nobody's looking! There's nine thousand people here and not one of them's a fucking snitch|Count faster! Nobody's going to say anything! Nine thousand people here and not one witness]].`,
+ (x,y)=>`[[${y.n} has shit the canvas. I'm not being poetic. Get a mop|${y.n} has left a stain on that canvas. I'm not being poetic. Get a mop]].`,
+ (x,y)=>`[[If ${y.n} dies down there, can we still do the raffle? I'm asking because I've got a fucking ticket|If ${y.n} doesn't get up, can we still do the raffle? I've got a ticket]].`,
+ (x,y)=>`[[That's the sound of a skull going "fuck this, I quit"|That's the sound of a skull handing in its notice]].`);
+SPAT.push(
+ (c,k)=>[`[[You're a sad, drunk bastard, ${k}|You're a sad old man, ${k}]].`,`[[I'm sad because I'm sober, ${c}. I got a proper fucking look at you|I'm sad because my glasses came back, ${c}. I got a proper look at you]].`],
+ (c,k)=>[`Your wife rang the booth, ${k}.`,`[[Which one of us was she after, ${c}? Don't fucking answer that. Your ears have gone red|What did she want, ${c}? And why did she ring YOUR line]]?`],
+ (c,k)=>[`Do you have any shame at all, ${k}?`,`[[I had some. I shat it out at your wedding, ${c}, right after the vows. Best bit of the day|I had some. I left it at your wedding, ${c}. So did your wife]].`],
+ (c,k)=>[`I hope you die on air one day, ${k}.`,`[[I've been dying next to you for years, ${c}. You're just too fucking boring to notice|I've been dying next to you for years, ${c}. You never noticed]].`]);
+EUL.push(
+ (w,l)=>`[[Here lies ${l.n}. Shit at this. Shit at most things. Quite good at lying down|Here lies ${l.n}. Bad at this. Bad at most things. Quite good at lying down]].`,
+ (w,l)=>`[[We commit this useless bastard to the ground. The ground's asked if there's anyone else|We commit ${l.n} to the ground. The ground's asked if there's anyone else]].`,
+ (w,l)=>`[[Burn ${l.n}. Bury ${l.n}. I don't give a fuck. Just don't let anyone sing|Burn ${l.n}. Bury ${l.n}. I don't mind. Just don't let anyone sing]].`,
+ (w,l)=>`[[Rest in pieces, ${l.n}. I counted eleven, and one of them's still trying to fucking fight|Rest in pieces, ${l.n}. I counted eleven, and one of them's still throwing jabs]].`);
+RE.BIG.push(
+ (x,y)=>[`[[Oh, that's fucking disgusting|Oh, that's horrible]].`,`Do you want to look away?`,`[[I want it on a fucking T-shirt|I want it on a T-shirt]].`]);
+RE.KD.push(
+ (x,y)=>[`[[Is the prick dead|Is that it, then]]?`,`Not yet.`,`[[Then why the fuck have we stopped|Then why have we stopped]]?`]);
 const BLURT=["Wait, what?","No. NO.","Oh, that's not good.","Go ON.","I'm not cleaning that up.","Did we film that?","Ow. Ow ow ow.","I'd like to go home now.","Yes! Whatever that was!","That can't be allowed.","Hang on, hang on.","I love it here."].map(t=>()=>t);
 const CUTINF=CUTIN.map(t=>()=>t);
 /* "Kim is up. Kim wants more." becomes "Kim is up. She wants more." Only when nobody else is in the line */
@@ -6755,7 +6790,15 @@ DON'T
 - No sponsors, adverts, sponsor reads, news bulletins or livestreamers. No running food gags.
 - No "that's not a X, that's a Y". No comparison jokes stacked up ("like a X at a Y") more than twice a night. No "folks", "unbelievable", "what a shot", "are you kidding me", "you can't make this up", "out of nowhere", "the crowd goes wild", "ladies and gentlemen" outside the ring announcer.
 - No slurs, nothing sexual, no jokes about real people, real tragedies or real-world groups. No naming or imitating real comedians. Aim it at the fictional characters and the booth. Never aim at race, religion, disability, sexuality or gender: it's lazy, and the character's own choices are worse. If a fighter is a kid, roast the ego and the schemes.
-- ${ad?"After Dark is ON: swear like two mates who forgot the mics were on, hardest on the knockdowns, the burns and the finish. A swear word never replaces the joke.":"After Dark is OFF: no swearing at all, so the cruelty has to do the work. Don't go any softer."}
+- ${ad?`AFTER DARK IS ON. This is the uncut late show and the whole reason people switch it on. Offensiveness 9.5 out of 10, comedy 9.5 out of 10, and neither one is allowed to carry the other.
+  * Swear like two people who've already been sacked: fuck, shit, bastard, prick, arsehole, all of it. Put it where it lands hardest, on the burn, the knockdown and the finish. A swear word sharpens a joke, it never is the joke.
+  * Every burn should make somebody say "you can't say that". Then the other one says something worse. If a line would survive a complaints department, go again.
+  * Walk straight into what everyone's avoiding: the funeral, the dead mentor, the family that walked out, the friend they got killed, the body count they pretend not to have. Be specific, be gleeful, be wrong in the head about it.
+  * Gore is funny. Teeth in drinks, noses facing backwards, bodily disasters, a medic who's lost his lunch. Describe it like someone reviewing a hotel.
+  * The booth has no secrets and no dignity left: divorces, affairs, rehab, restraining orders, bodily functions, the thing that happened at the Christmas party. Crude is fine between these two adults. They use all of it on each other.
+  * Fighters swear back, threaten the booth and say unforgivable things to each other in their own voices.
+  * At least three times a night, a line so savage the other commentator can't speak, the crowd groans, or somebody walks out. Then make it worse.
+  * Never wink, never retreat, never "only joking". The best and cruellest line of the night goes over the body at the end.`:"After Dark is OFF: no swearing at all, so the cruelty has to do the work. Don't go any softer."}
 - Australian spelling. Never use em dashes or en dashes. Use commas, full stops, or "..." when someone gets cut off.`;
 const AI_FORM=(tag)=>`LINES, plain text only, one per line, nothing else:
 speaker|text       a normal line
