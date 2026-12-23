@@ -4449,10 +4449,47 @@ const STAKES=[
  {pre:"If the underdog wins, the favorite has to carry the bags. All of them. Up the stairs.",ok:(a,b)=>Math.abs(a.p-b.p)>=18,post:(w,l)=>w.p<l.p?`Nineteen bags, six floors, no elevator. Start walking, ${l.n}. ${w.n} packed rocks.`:`No upset, so ${l.n} doesn't have to carry any bags. Couldn't lift one anyway.`},
  {pre:"With these two in there, loser pays for the building.",ok:(a,b)=>a.p>=80&&b.p>=80,post:(w,l)=>`The bill for the building goes to ${l.n}. It took two people to unroll it.`},
  {pre:"Loser is officially the worst fighter alive. There's a certificate.",ok:(a,b)=>a.p<48&&b.p<48,post:(w,l)=>`They've laminated the certificate. ${l.n} asked if anybody had a frame. Nobody did.`},
- {pre:"Loser has to admit, out loud, who was right all along.",ok:(a,b)=>!a.act&&!b.act&&isRival(a,b),post:(w,l)=>`${l.n} finally said it: "${w.n} was right." The doctor had to hold the jaw.`}];
+ {pre:"Loser has to admit, out loud, who was right all along.",ok:(a,b)=>!a.act&&!b.act&&isRival(a,b),post:(w,l)=>`${l.n} finally said it: "${w.n} was right." The doctor had to hold the jaw.`},
+ {pre:"There's a belt on the line. It's real leather. We don't know whose.",post:(w,l)=>`${w.n} puts on the belt. It's still warm. Nobody's asking.`},
+ {pre:"The Interim Regional Championship Belt is up for grabs!",post:(w,l)=>`${w.n} is your Interim Regional Champion! A man in row four just asked which region. He's been removed.`},
+ {pre:"Winner gets the belt. Loser gets the receipt.",post:(w,l)=>`${w.n} gets the belt. ${l.n} gets the receipt. It says eleven dollars, and that's with the coupon.`},
+ {pre:"There's a belt tonight, and we should be honest, it's a child's medium.",post:(w,l)=>`${w.n} got the belt as far as one thigh. Looks great. That leg's going purple.`},
+ {pre:"Winner gets a six-foot trophy. The door here is five foot nine.",post:(w,l)=>`${w.n} and the trophy are stuck in the door. ${l.n} is going out the window anyway, so that worked out.`},
+ {pre:"Winner gets a sword. An actual sword. Nobody ran this past anybody.",post:(w,l)=>`They've handed ${w.n} the sword. The front row just became the back row.`},
+ {pre:"Winner gets the key to the city. They won't tell us which city.",post:(w,l)=>`${w.n} tried the key to the city. It opens a storage unit. There's already a bed in there for ${l.n}.`},
+ {pre:"Winner gets a parade. Tonight. It's two cars.",post:(w,l)=>`The parade's ready for ${w.n}. One of the two cars is an ambulance, and ${l.n} already called shotgun.`},
+ {pre:"Winner gets a star on the sidewalk. Loser gets the chalk outline.",post:(w,l)=>`${w.n} gets the star. ${l.n} held perfectly still for the outline. Didn't even have to be asked.`},
+ {pre:"Winner gets a horse. Please don't ask about the horse.",post:(w,l)=>`${w.n} has met the horse. The horse walked straight over and bit ${l.n}. That's a good horse.`}];
+/* ON-THE-SPOT AWARDS: nobody announced these, somebody just thought of it because of how the fight went. c = how, round, upset, winner's health */
+const SPOT=[
+ {when:c=>c.f==="KNOCKOUT"&&c.r===1,post:(w,l)=>`There's a belt for ${w.n}, but nobody expected to need it this early. It's still at the engraver's.`},
+ {when:c=>/KNOCKOUT|TKO/.test(c.f)&&c.r===1,post:(w,l)=>`By popular demand, ${l.n} gets the award for Shortest Shift. It's a stopwatch. It's still running.`},
+ {when:c=>c.f==="KNOCKOUT",post:(w,l)=>`We're giving ${l.n} the Best Sleeper award. Please hold your applause. No, really. Let ${l.n} sleep.`},
+ {when:c=>/KNOCKOUT|TKO/.test(c.f)&&c.r===3,post:(w,l)=>`${l.n} gets a medal for making it to round three. We'll pin it on whichever part's still upright.`},
+ {when:c=>c.f==="TKO",post:(w,l)=>`${w.n} gets the belt. ${l.n} gets a neck brace. Same buckle, if you think about it.`},
+ {when:c=>c.f==="SUBMISSION",post:(w,l)=>`Somebody's untied the belt from around ${ps(l)} ankles. ${w.n}, this is yours.`},
+ {when:c=>c.f==="SUBMISSION",post:(w,l)=>`A special award to ${l.n} for Fastest Hand in the building. Tapped so quick the bell apologized.`},
+ {when:c=>c.f==="FORFEIT",post:(w,l)=>`${w.n} gets the belt, and ${l.n} gets the arena record for the hundred-yard dash. Shoes and all.`},
+ {when:c=>c.f==="FORFEIT",post:(w,l)=>`We had a bravery award ready for tonight. We've put it back in the drawer, ${l.n}.`},
+ {when:c=>c.f==="DISQUALIFICATION",post:(w,l)=>`The Sportsmanship Cup was going to ${l.n} tonight. It's now being used to hold the evidence.`},
+ {when:c=>c.f==="SPLIT DECISION",post:(w,l)=>`With a split decision, the belt gets cut in half. ${w.n} gets the half with the buckle. ${l.n} gets a leash.`},
+ {when:c=>/DECISION/.test(c.f)&&c.hp<45,post:(w,l)=>`${w.n} won the belt and can't lift it. ${l.n} just offered to help. That's the saddest thing I've ever announced.`},
+ {when:c=>/DECISION/.test(c.f),post:(w,l)=>`Three rounds, nobody finished it. ${w.n} gets the belt. ${l.n} gets the little sign that says "belt."`},
+ {when:c=>/DECISION/.test(c.f),post:(w,l)=>`The judges have asked if they can keep the belt. They feel like they suffered the most. ${w.n} is thinking about it.`},
+ {when:c=>/DECISION/.test(c.f),post:(w,l)=>`${w.n} wins on points, and the points can be swapped for prizes at the front desk. It's a comb.`},
+ {when:c=>/DECISION/.test(c.f)&&!c.up,post:(w,l)=>`${l.n} gets the award for Still Standing. It's a chair. Sit down, ${l.n}. Please.`},
+ {when:c=>/DECISION/.test(c.f),post:(w,l)=>`They're both holding the belt and neither one's letting go. ${w.n} won it. ${l.n} has got the better grip.`},
+ {when:c=>/DECISION/.test(c.f)&&c.hp>=55,post:(w,l)=>`${w.n} gets a belt, a bonus, and ${ps(l)} good chair from the corner. ${l.n} is just finding out about the chair.`},
+ {when:c=>c.up,post:(w,l)=>`The belt already had ${ps(l)} name on it. We've got a marker. Give us a second, ${w.n}.`},
+ {when:c=>c.up,post:(w,l)=>`${l.n} already booked the victory party. ${w.n} would like to know if there's a bouncy castle. There is.`},
+ {when:c=>c.hp<=20,post:(w,l)=>`${w.n} wins tonight's Barely award. It's a belt, a blanket, and a phone number for somebody who does teeth.`},
+ {when:c=>c.hp>=75,post:(w,l)=>`${w.n} barely got a scratch. We're giving the belt to ${ps(l)} face, for taking all of it.`}];
 const STAKE_K="fn_stakes";
-function pickStake(X,Y){let u=[];try{u=JSON.parse(localStorage.getItem(STAKE_K)||"[]");if(!Array.isArray(u))u=[]}catch(e){}
-  const fit=STAKES.filter(s=>!s.ok||X.every(a=>Y.every(b=>s.ok(a,b))));let c=fit.filter(s=>!u.includes(hk(s.post)));
+const pickStake=(X,Y)=>pickFresh(STAKES.filter(s=>!s.ok||X.every(a=>Y.every(b=>s.ok(a,b)))));
+/* an award that aired in the last 30 prizes sits out. Better no award than the same one again */
+const pickSpot=c=>{let u=[];try{u=JSON.parse(localStorage.getItem(STAKE_K)||"[]").slice(-30)}catch(e){}return pickFresh(SPOT.filter(s=>s.when(c)&&!u.includes(hk(s.post))))};
+function pickFresh(fit){if(!fit.length)return null;let u=[];try{u=JSON.parse(localStorage.getItem(STAKE_K)||"[]");if(!Array.isArray(u))u=[]}catch(e){}
+  let c=fit.filter(s=>!u.includes(hk(s.post)));
   /* all used: the one that's been waiting longest goes next */
   const s=c.length?rnd(c):fit.slice().sort((a,b)=>u.lastIndexOf(hk(a.post))-u.lastIndexOf(hk(b.post)))[0],k=hk(s.post);
   try{localStorage.setItem(STAKE_K,JSON.stringify(u.filter(x=>x!==k).concat(k).slice(-80)))}catch(e){}return s}
@@ -7325,7 +7362,7 @@ function buildFight(a,b,label){
     story:()=>{if(story)storyT=say(cn,pt(STORY[story])(w,l))},
     stats:p=>{if(chance(p))say("Stats",pt(STATS)(w,l,[F[end.w].l,F[end.w].t],[F[1-end.w].l,F[1-end.w].t]))},
     verdict:()=>{say(kn,kpick===w?K.right(kpick):K.wrong(kpick));if(!roast(l))roast(w);if(chance(.8))say(kn,pt(S.cards?WINB:EUL)(w,l),{raw:1});if(flag&&!flagHit&&flag===l&&chance(.6))say(kn,pt(NEVER)(flag))},
-    stake:()=>{if(stk&&say(RA,stk.post(w,l),{raw:1}))E[E.length-1].stk=2},
+    stake:()=>{if(stk&&say(RA,stk.post(w,l),{raw:1}))E[E.length-1].stk=2;else if(!stk&&chance(.15)){const z=pickSpot({f,r:end.r,up:upset,hp:F[end.w].hp});if(z&&say(RA,z.post(w,l),{raw:1}))E[E.length-1].stk=3}},
     fl:()=>{if(FL[w.n])say(cn,fill(FL[w.n][3],l),{raw:NEWF.has(w.n)?1:0})},
     win:()=>say("Interview",w.act?pt(MICACT)(w):`${w.n}, ${qv===`"${w.q}"`?`still catching ${his(w)} breath: `:""}${qv}`),
     lose:p=>{if(chance(p==null?1:p))loseT=say("Interview",l.act?pt(LEAVEACT)(l):pt(LOSEQ)(l))},
@@ -7567,10 +7604,10 @@ FIRST TIMES: never say second, another or again about something viewers haven't 
 ${aiMemTxt()}`;
   const res=`Result (fixed): ${W.n} beat${tag?"":"s"} ${L.n} by ${R.f.toLowerCase()}${R.when}.${R.cards?" Scorecards: "+R.cards.join(", ")+".":""}${R.upset?" It's an upset.":""}${p.lt?` Punches landed: ${sides[0]} ${p.lt[0][0]} of ${p.lt[0][1]}, ${sides[1]} ${p.lt[1][0]} of ${p.lt[1][1]}.`:""}${p.next?` Next up for the winner could be ${p.next}.`:""}`;
   return {A,tag,
-    open:{stage:"open",system:AI_OPEN(AD,tag),user:`${facts}${stake?`STAKES: tonight the winner gets something, or the loser has to do something. Make up one that could only exist for these fighters, out of their own story, gear or ego, and make it the funny kind that gets worse the longer you think about it. The ring announcer says it once, somebody reacts, move on. Never a belt, trophy, T-shirt, mug, chore, or anything in the already used list. Right after your first four lines, add a fifth private one: STAKE|the prize or forfeit in a few words.
-`:"STAKES: none tonight. No prize, no forfeit, no special rule.\n"}
+    open:{stage:"open",system:AI_OPEN(AD,tag),user:`${facts}${stake?`STAKES: something's riding on tonight. A belt with a ridiculous name, a prize, a dare, a bet between the booth, a forfeit, something nobody should be allowed to win: whatever is funniest for these two. Build it out of their own story, gear or ego, so it could only exist tonight, and make it get worse the longer you think about it. Whoever would naturally bring it up says it once, somebody reacts, move on. Nothing from the already used list, no reworded version of it, and no face on a mug or T-shirt. Right after your first four lines, add a fifth private one: STAKE|the prize or forfeit in a few words.
+`:"STAKES: nothing planned tonight, so don't announce a prize or forfeit in the opening.\n"}
 WALKOUTS TO CALL\n${pre.join("\n")}\n\nYou're live. Go.`},
-    main:said=>({stage:"main",system:AI_SYS(AD,tag,!said),user:`${facts}${res}\n\n${said?`ALREADY WENT TO AIR (the opening, carry straight on. The BITS, CHAOS and STAKE lines are only your private plan: viewers never saw them, so anything in them that isn't also in a spoken line below hasn't been mentioned yet. Show it in one short line before you joke about it)\n${said}\n\n`:""}EVENTS, IN ORDER\n${(said?ev:pre.concat(ev)).join("\n")}\n\n${feud?feud.rule:""}STAKES: if somebody said a prize or forfeit out loud in the opening, bring it up once in the fight at most, then pay it off once after the result with a twist nobody saw coming. If nobody did, don't add one.
+    main:said=>({stage:"main",system:AI_SYS(AD,tag,!said),user:`${facts}${res}\n\n${said?`ALREADY WENT TO AIR (the opening, carry straight on. The BITS, CHAOS and STAKE lines are only your private plan: viewers never saw them, so anything in them that isn't also in a spoken line below hasn't been mentioned yet. Show it in one short line before you joke about it)\n${said}\n\n`:""}EVENTS, IN ORDER\n${(said?ev:pre.concat(ev)).join("\n")}\n\n${feud?feud.rule:""}STAKES: these follow the fight. If a prize, belt, bet or forfeit was said out loud in the opening, let what happens in the ring change it, ruin it or raise it, then pay it off after the result with a twist nobody saw coming. If nothing was set, somebody can still come up with one on the spot when a moment hands it to them (something breaks, falls out, gets dropped or gets said), then pay it off later. One at most all night, only if it's funny right then, and most nights nobody does. Never one from the already used list. If you do make one up or change one, add a private line right after it: STAKE|what it is in a few words.
 
 KEEP IT TIGHT: ${lim} lines at the very most from the first bell to the last word${said?"":", plus up to 24 for the opening"}. Stick to each round's own number above. Every line earns its spot.
 
@@ -7616,7 +7653,7 @@ function aiStart(R,P){aiLast=null;
         else{let r=m[2].match(/^([^|:]{2,60}?)\s*[|:]\s*(.+)$/),w=r&&talk(r[1]),g=r&&!w?guest(r[1]):"";if(g)w="Crowd";if(w&&C.L.length<7){const t=aiClean(r[2]);if(t)C.L.push({w,as:g||duo(r[1],w),t:t.slice(0,170)})}}
         continue}
       if(m=s.match(/^CARD\s*\|\s*([^|]+?)\s*\|\s*(.+)$/i)){const w=talk(m[1]),t=aiClean(m[2]);if(w&&t.length>24&&t.length<230)S.card[w]=t;continue}
-      if(m=s.match(/^STAKE\s*\|\s*(.+)$/i)){heard.push(s);S.stake=aiClean(m[1]).slice(0,140);continue}
+      if(m=s.match(/^STAKE\s*\|\s*(.+)$/i)){heard.push(s);S.stake=[S.stake,aiClean(m[1]).slice(0,110)].filter(Boolean).slice(-2).join(", then ");continue}
       if(m=s.match(/^(BITS|CHAOS)\s*\|\s*(.+)$/i)){heard.push(s);const it=m[2].split(/\s*;\s*/).map(x=>aiClean(x).replace(/[.!]$/,"")).filter(x=>x&&x.length<120).slice(0,4);if(/^b/i.test(m[1]))S.bits=it;else S.chaos=it;continue}
       if(m=s.match(/^(VENUE|REF)\s*\|\s*([^|]{2,60}?)\s*\|\s*(.*)$/i)){heard.push(s);const nm=aiClean(m[2]).replace(/[.!]$/,"");if(nm){if(/^v/i.test(m[1]))S.ven={n:nm,d:aiClean(m[3])};else S.ref={n:nm,d:aiClean(m[3])}}continue}
       if(m=s.match(/^@\s*([WX]\d+)\s*\|\s*([^|]+?)\s*\|\s*(.+)$/)){const id=m[1].toUpperCase(),i=A.get(id);if(i==null||stage==="open"&&id[0]!=="W")continue;const e=R.E[i];let t=aiClean(m[3]);
@@ -8193,7 +8230,7 @@ function buildTag(A,B){
     story:()=>{storyT=story==="solo"?say(cn,pt(TSTORY.solo)(star)):story?say(cn,pt(TSTORY[story])(W,L)):""},
     stats:p=>{if(chance(p))say("Stats",chance(.5)?`${W.n} landed ${sw[0]} of ${sw[1]} shots between them. ${L.n} landed ${sl[0]} of ${sl[1]}.`:pt(STATS)(W,L,sw,sl))},
     verdict:()=>{say(kn,kpick===W?K.right(kpick):K.wrong(kpick));if(!roast(lo))roast(star);if(chance(.8))say(kn,pt(S.cards?WINB:EUL)(star,lo),{raw:1});if(flag&&!flagHit&&L.mem.includes(flag)&&chance(.6))say(kn,pt(NEVER)(flag))},
-    stake:()=>{if(stk&&say(RA,stk.post(star,lo),{raw:1}))E[E.length-1].stk=2},
+    stake:()=>{if(stk&&say(RA,stk.post(star,lo),{raw:1}))E[E.length-1].stk=2;else if(!stk&&chance(.12)){const z=pickSpot({f,r:end.r,up:upset,hp:fh[P.indexOf(star)]});if(z&&say(RA,z.post(star,lo),{raw:1}))E[E.length-1].stk=3}},
     fl:()=>{if(FL[star.n])say(cn,fill(FL[star.n][3],lo),{raw:NEWF.has(star.n)?1:0})},
     win:()=>{say("Interview",star.act?`${star.n} gets handed the mic. Stares at it. Hands it to ${mate.n}. That's the interview.`:`${star.n}: ${qv}`);
       if(mate.act)say("Interview",`${mate.n} ${mate.act}. Big night for the team.`);else say("Interview",pt(F[P.indexOf(mate)].out?TWINQOUT:TWINQ)(mate,star))},
