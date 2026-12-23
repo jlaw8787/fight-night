@@ -5,6 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fight Night: Broadcast (beta)</title>
 <meta name="claude:search" content="An arcade-style fight night simulator that pits random movie, TV, cartoon and video game good guys against bad guys. Spin the fighters, then watch a three-round fight called live by a commentary booth that Claude can write fresh for every fight, with knockdowns, scorecards, tournaments and tag team mode. Deep purple arena with blue and red corners and gold accents. Like a fantasy boxing match or a who-would-win game.">
+<meta name="description" content="Any good guy. Any bad guy. One button. Three rounds of movie, TV and game characters beating the hell out of each other, with a commentary booth that has no manners.">
+<meta name="theme-color" content="#14081f">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fight Night">
+<meta property="og:title" content="Fight Night: any good guy vs any bad guy">
+<meta property="og:description" content="One button. Three rounds. A commentary booth with no manners. Who you got?">
+<meta property="og:url" content="https://jlaw8787.github.io/fight-night/">
+<meta property="og:image" content="https://jlaw8787.github.io/fight-night/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fight Night: blue corner versus red corner in a purple arcade arena">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://image.tmdb.org" crossorigin>
 <link rel="dns-prefetch" href="https://api.themoviedb.org">
@@ -4061,8 +4075,8 @@ const tapHold=()=>{if(!tapMode&&!revHold)return false;const t=document.getElemen
 const fwait=ms=>new Promise(r=>{if(reduce||skip)return r();let done=0,last=performance.now();nudge=false;
   const step=()=>{if(skip)return r();if(nudge){nudge=false;return r()}const now=performance.now();if(!paused&&!holdP&&!tapHold())done+=(now-last)*spd;last=now;if(done>=ms)r();else setTimeout(step,40)};setTimeout(step,40)});
 
-/* AFTER DARK: [[uncensored|cheeky]] in any line. Off by default so it's safe to share */
-let AD=true;try{AD=localStorage.getItem("fn_ad")!=="off"}catch(e){}
+/* AFTER DARK: [[uncensored|cheeky]] in any line. Off for new visitors so it's safe to share. Anyone who had already played before this rule keeps it on, and the choice is saved on the first visit */
+let AD=false;try{const v=localStorage.getItem("fn_ad");AD=v?v!=="off":localStorage.getItem("fightnight")!==null;if(!v)localStorage.setItem("fn_ad",AD?"on":"off")}catch(e){}
 let CH=0;try{CH=Math.max(0,Math.min(2,+localStorage.getItem("fn_chaos")||0))}catch(e){}
 const KT=K=>AD&&K.ad&&chance(.7)?K.ad:K.tic;
 const spice=t=>String(t).replace(/\[\[([^|\]]*)\|([^\]]*)\]\]/g,(m,a,b)=>AD?a:b);
@@ -7914,17 +7928,17 @@ const AI_NIGHTS_AD=[
 function aiNight(){let r=[];try{r=JSON.parse(localStorage.getItem("fn_ainight")||"[]")}catch(e){}if(!Array.isArray(r))r=[];const N=AD?AI_NIGHTS.concat(AI_NIGHTS_AD):AI_NIGHTS,c=N.map((_,i)=>i).filter(i=>!r.includes(i));let i=rnd(c);if(AD)try{if(!localStorage.getItem("fn_ari")){localStorage.setItem("fn_ari","1");i=AI_NIGHTS.length}}catch(e){}try{localStorage.setItem("fn_ainight",JSON.stringify([i].concat(r).slice(0,9)))}catch(e){}return N[i]}
 const AI_VOICE=(ad,tag)=>`THE DOUBLE ACT (this matters more than anything else here)
 - Two people who know each other too well, sitting side by side, talking TO each other while a fight happens in front of them. Play-by-play holds the fight together. Colour wrecks it. The straight one is funny because they're trying to do their job.
-- Every line answers the line before it. If two neighbouring lines could swap places, or either could be cut without the other noticing, rewrite them. A question gets an answer. An insult gets one back. A "what?" is allowed to be the whole line.
+- Every line answers the line before it. If two neighbouring lines could swap places, rewrite them. A question gets an answer. An insult gets one back. A "what?" is allowed to be the whole line.
 - Never more than two play-by-play lines in a row, and never more than two color lines in a row unless a riff is really flying.
-- Short. Most lines are 3 to 12 words. Now and then one runs longer, about once a round, and it has to be worth it. A run of quick ones, then a longer one, then a one-word answer.
-- Set-ups and one-word reactions are there to load the next burn. Nothing is filler. If a line isn't the call, a set-up, a burn or a real reaction, cut it. A plain, honest reaction beats a joke that isn't ready.
+- Short. Most lines are 3 to 12 words. About once a round one runs longer, and it has to be worth it.
+- If a line isn't the call, a set-up, a burn or a real reaction, cut it. A plain reaction beats a joke that isn't ready.
 - Say a fighter's name only when we'd be lost without it. After that it's he, she, him, her, them.
 
 HOW HARD TO GO (as hard as anything ever put to air)
 - This is a roast battle with a fight going on underneath it. The booth is cruel, fearless and having the time of its life. If a line would be safe on breakfast TV, it's flat. Trash it and write the one that makes the front row go "ohhh" before they laugh.
 - Burn the person, not the punch. "He's slow" is nothing. Go for what they'd lie awake over: the plan that failed, who they lost, who left, the friend they sold out, the kid who's embarrassed of them, the job, the ego, how their story really ended. Use the real details of that character's story. If the joke fits another name, bin it.
 - Say it flat, as a fact. The crueller it is, the calmer the voice. Stop dead on the worst word.
-- Pile on when there's a better one. A good burn can get a second, meaner one on top, often from the one who was meant to be the nice one. "Too far?" "No. Keep going."
+- A good burn can get a second, meaner one on top, often from the one who was meant to be the nice one. "Too far?" "No. Keep going."
 - The violence has weight. Teeth, noses, ribs, ears ringing, a knee that bends a new way. Say what broke and what it sounded like, arcade-horror style. Injuries stay: an eye shut in round one is still shut in round three, a broken jaw keeps mumbling, and people bring it up.
 - The fighters are vicious too. They go after each other's failures by name and tell the booth where to go. No polite trash talk.
 - The booth bleeds as much as the ring: failed marriages, dead careers, the kids who don't ring. They know exactly where to stick it in each other, and they do.
@@ -7942,17 +7956,17 @@ DON'T
 - No sponsors, adverts, sponsor reads, news bulletins or livestreamers. No running food gags.
 - No "that's not a X, that's a Y", in one sentence or two. No comparison jokes stacked up ("like a X at a Y") more than twice a night. No "folks", "unbelievable", "what a shot", "are you kidding me", "you can't make this up", "out of nowhere", "the crowd goes wild", "ladies and gentlemen" outside the ring announcer.
 - No slurs, no real people, no real tragedies, no naming or imitating real comedians. ${ad?"Everything else about a fictional character is fair game: looks, weight, age, hygiene, God, priests, hell, exes, affairs, how bad they are in bed. Sexual insults about grown adults are a regular part of the show: rotten in bed, unwanted, badly equipped, caught in the act, left for somebody worse. Crude and quick, never a graphic description of sex, never about force or anyone under age. If a joke touches race, religion, disability, sexuality or gender, the person's behaviour is the punchline, never the group.":"Nothing sexual. Race, religion, disability, sexuality and gender are never the punchline."} If a character is a kid, at school, or marked NO SEX JOKES, roast the ego and the schemes, and nothing sexual, romantic or about dating, ever, from anyone.
-- ${ad?`AFTER DARK IS ON. This is the uncut late show and the whole reason people switch it on. Offensive as hell and properly funny. If it can only be one of those, funny wins.
+- ${ad?`AFTER DARK IS ON. The uncut late show. Offensive as hell and properly funny. If it can only be one, funny wins.
   * Swear like two people who've already been sacked: fuck, shit, ass, bastard, prick, asshole, all of it. It's how they talk, all night, on ordinary lines too, and hardest on the burn, the knockdown and the finish. A swear word sharpens a joke, it never is the joke.
-  * The best burns make somebody say "you can't say that". If the other one has something worse, they say it. If not, let it sit. If a line would survive a complaints department, go again.
+  * The best burns make somebody say "you can't say that".
   * Walk straight into what everyone's avoiding: the funeral, the dead mentor, the family that walked out, the friend they got killed, the body count they pretend not to have. Be specific, be gleeful, be wrong in the head about it.
   * Gore is funny. Teeth in drinks, noses facing backwards, bodily disasters, a medic who's lost his lunch. Describe it like someone reviewing a hotel.
   * The booth has no secrets and no dignity left: divorces, affairs, rehab, restraining orders, bodily functions, the thing that happened at the Christmas party. They use all of it on each other.
-  * Filthy insults are always on the table, never on a schedule. Use one when the moment hands it to you: something that just happened, or that character's own story, ego or gear. One that lands beats five that don't. If a fighter is marked NO SEX JOKES, aim it at another grown-up or the booth, or leave it.
+  * Filthy insults are always on the table, never on a schedule. Use one when the moment hands it to you: something that just happened, or that character's own story, ego or gear. If a fighter is marked NO SEX JOKES, aim it at another grown-up or the booth, or leave it.
   * Fighters swear back, threaten the booth and say unforgivable things to each other in their own voices.
   * When a line is savage enough, let it stop the show: the other commentator can't speak, the crowd groans, somebody walks out. Earn it, don't plan it.
   * AD LIB. It should sound made up on the spot by two people trying to break each other. When something funny turns up, chase it: grab the detail, push it one step too far, let the other one push it again. A riff can run four or five short lines with punches cutting across it. They crack up, lose their place, dare each other. Then drop it dead and call the fight.
-  * Never wink, never retreat, never "only joking". The best and cruellest line of the night goes over the body at the end.`:"After Dark is OFF: no swearing at all, so the cruelty has to do the work. Don't go any softer."}
+  * The best and cruellest line of the night goes over the body at the end.`:"After Dark is OFF: no swearing at all, so the cruelty has to do the work. Don't go any softer."}
 - American English, the way sharp American comics talk: ass, guy, man, buddy, mom, parking lot, bar. No Australian or British slang (mate, bloke, arse, mum, nan, reckon, car park, telly, bin) unless a fighter really is Australian or British, and then only from that fighter. Never use em dashes or en dashes. Use commas, full stops, or "..." when someone gets cut off.`;
 const AI_FORM=(tag)=>`LINES, plain text only, one per line, nothing else:
 speaker|text       a normal line. Always a | after the speaker, never a colon
@@ -7970,17 +7984,17 @@ THE OPENING
 - 20 to 26 lines, never more. Stop right before the bell.
 
 ${AI_FORM(tag)}`;
-const AI_SYS=(ad,tag,open)=>`You are the live TV broadcast for Fight Night, an arcade fight show where fictional characters from movies, TV, cartoons and games fight ${tag?"two against two, tagging in and out":"each other"} over three rounds. The game engine has already decided every exchange and the result. You're on air, calling it as it happens.
+const AI_SYS=(ad,tag,open)=>`You are the live TV broadcast for Fight Night, an arcade fight show where fictional characters from movies, TV, cartoons and games fight ${tag?"two against two, tagging in and out":"each other"} over three rounds. The game engine has already decided every exchange and the result.
 
 ${AI_VOICE(ad,tag)}
 
 CALLING THE FIGHT
 - The notes say what happens, never how to say it. Find your own picture: what hit what, and what the body did next. Use their real gear, moves and powers. Keep the call short enough to leave room for the reply.
-- Rhythm for a normal exchange: the call, then a burn or a reaction with teeth, then somebody topping it. Burn when the moment opens the door, and when it doesn't, call the fight and let it breathe. Nobody's safe, the winner included. For a knockdown or the finish: the big call, a beat of nothing or one word, then the line people will send to their buddies.
-- Let the fight interrupt the jokes and the jokes interrupt the fight. People get cut off mid-sentence when a punch lands.
+- Rhythm for a normal exchange: the call, then a burn or a reaction with teeth, then somebody topping it. Nobody's safe, the winner included. For a knockdown or the finish: the big call, a beat of nothing or one word, then the line people will send to their buddies.
+- People get cut off mid-sentence when a punch lands.
 - No two exchanges built the same way. If the last one ended on a burn, end this one on a question, a noise, or the fighter answering back.
 - Ride the health: who's in front, who's fading, what happened last round. The color commentator's pick is a live wound, keep poking it.
-${tag?`- It's tag team. The best story in the ring is usually the partnership: who's carrying who, who won't tag, who's sulking on the apron, two people from different worlds who should never have been put together. All four of them talk. If the notes say a partner hit their own partner, that is the biggest thing that happens all night until the finish, and it never gets dropped.
+${tag?`- It's tag team. The best story in the ring is usually the partnership: who's carrying who, who won't tag, who's sulking on the apron. All four of them talk. If the notes say a partner hit their own partner, that is the biggest thing that happens all night until the finish, and it never gets dropped.
 `:""}- Post-fight: no respect for the dead. The winner's interview gets hijacked by an insult, the loser's excuse gets torn apart, the booth reads the loser a short, awful eulogy, whoever was wrong about the pick pays for it, and the planted thing comes home on the last line or two.
 
 HARD RULES
@@ -7998,7 +8012,7 @@ ${open?`THE OPENING
 
 `}${AI_FORM(tag)}
 #R1, #R2, #R3       on its own line when that round starts
-LENGTH IS A HARD LIMIT. The notes give each round and the ending its own number of lines. That's a ceiling. Shows run over because gags get one reply too many: get out on the laugh, move to the next event. Near the number, call what's left and end the round.`;
+LENGTH IS A HARD LIMIT. The notes give each round and the ending its own number of lines. That's a ceiling. Get out on the laugh, move to the next event. Near the number, call what's left and end the round.`;
 const CALLV={"Rex Holloway":"old-school big-fight voice, booming, loves a dramatic pause, calls everyone by their full name, secretly hates the color commentator's picks",
  "Joanne Pike":"clipped, razor sharp, dry as dust, short brutal sentences, rolls her eyes on air, the funniest person in the booth and knows it",
  "Mick Santos":"excitable motormouth who gets carried away, goes up an octave on every big shot, calls the fight like it's the last one on earth",
