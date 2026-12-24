@@ -37,7 +37,7 @@ function fit(name: string, v: unknown, max: number) {
   return s.slice(0, max);
 }
 
-// SAVED ENDINGS: the fight itself is also kept on the server for about a day (table fight_endings).
+// SAVED ENDINGS: the fight itself is also kept on the server for two weeks (table fight_endings).
 // If a phone loses its connection partway, Claude carries on here and the page fetches the rest with {do:"rest", id}.
 const DB = `${Deno.env.get("SUPABASE_URL")}/rest/v1/fight_endings`;
 const dbKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
@@ -72,23 +72,29 @@ async function keep(id: string, stream: ReadableStream<Uint8Array>, started: Pro
   await started;
   await store(id, ok ? "done" : "failed", text);
   console.log(`ending ${ok ? "saved" : "incomplete"}: ${text.length} characters`);
-  const old = new Date(Date.now() - 864e5).toISOString();
+  const old = new Date(Date.now() - 14 * 864e5).toISOString();
   await db(`?created_at=lt.${encodeURIComponent(old)}`, { method: "DELETE" }).catch(() => {});
 }
 
 // Passes the stream straight through and logs one line: how fast Claude started and finished.
 function timed(stage: string, model: string, t0: number, signal: AbortSignal) {
   const dec = new TextDecoder();
-  let first = 0, tokens = "", thinking = false, logged = false, tail = "";
+  let first = 0, tokens = "", thinking = false, logged = false, tail = "", gap = true, beat = 0;
   const log = (end: string) => {
+    clearInterval(beat);
     if (logged) return;
     logged = true;
     console.log(`booth timing (${stage}, ${model}): first text ${first}ms, total ${Date.now() - t0}ms, output tokens ${tokens}, thinking ${thinking}, ${end}`);
   };
   signal.addEventListener("abort", () => log("closed early by the page"));
   return new TransformStream<Uint8Array, Uint8Array>({
+    // While Claude thinks nothing is sent, and phones hang up on a silent line. A tiny blank event keeps it open.
+    start(ctl) {
+      beat = setInterval(() => { if (gap && !first) try { ctl.enqueue(new TextEncoder().encode(": still here\n\n")); } catch { clearInterval(beat); } }, 4000);
+    },
     transform(chunk, ctl) {
       ctl.enqueue(chunk);
+      gap = chunk.length > 1 && chunk[chunk.length - 1] === 10 && chunk[chunk.length - 2] === 10; // only between whole events
       const s = tail + dec.decode(chunk, { stream: true }); // tail catches a marker split across two chunks
       if (!first && s.includes("text_delta")) first = Date.now() - t0;
       if (s.includes('"type":"thinking"')) thinking = true;
