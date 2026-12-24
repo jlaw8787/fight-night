@@ -361,15 +361,15 @@ header{position:relative}
   </section>
   <section class="psec">
    <h3>Video</h3>
-   <p>9:16 for Reels, TikTok or Stories. Highlight is the lines people will quote: a catchphrase, the biggest hit, then the best exchange, under 30 seconds. Quick one is a roast for each fighter, then the best hits and comebacks. Full fight is the whole thing, every line from the walkouts to the last word, so it runs a few minutes and takes longer to make. Keep this screen open until it finishes.</p>
-   <div class="pbtns"><button class="main" id="pClip">Record the highlight</button><button class="sm" id="pFull">Record the full fight</button><button class="sm" id="pRec">Record the quick one</button><button class="sm" id="pSaveV" hidden>Save the video</button></div>
+   <p>9:16 for Reels, TikTok or Stories. Highlight is the lines people will quote: a catchphrase, the biggest hit, then the best exchange, under 30 seconds. The funnies is every joke that fits in 59 seconds, with the line that sets it up. Full fight is the whole thing, every line from the walkouts to the last word, so it runs a few minutes and takes longer to make. Keep this screen open until it finishes.</p>
+   <div class="pbtns"><button class="main" id="pClip">Record the highlight</button><button class="sm" id="pFull">Record the full fight</button><button class="sm" id="pRec">Record the funnies</button><button class="sm" id="pSaveV" hidden>Save the video</button></div>
    <div class="precbox" id="pVidBox" hidden><canvas id="pCan" width="1080" height="1920"></canvas><div class="pbar"><i id="pBar"></i></div></div>
    <video class="pvid" id="pVid" hidden controls playsinline loop muted></video>
   </section>
   <section class="psec">
    <h3>Post kit</h3>
    <p>Each video gets its own caption and music plan. Nothing gives away the winner.</p>
-   <div class="pbtns" role="group" aria-label="Which video is this kit for" style="margin:0 0 12px"><button class="sm" id="pKc" aria-pressed="true">Highlight</button><button class="sm" id="pKq" aria-pressed="false">Quick one</button><button class="sm" id="pKf" aria-pressed="false">Full fight</button></div>
+   <div class="pbtns" role="group" aria-label="Which video is this kit for" style="margin:0 0 12px"><button class="sm" id="pKc" aria-pressed="true">Highlight</button><button class="sm" id="pKq" aria-pressed="false">The funnies</button><button class="sm" id="pKf" aria-pressed="false">Full fight</button></div>
    <pre class="tcap" id="pCap"></pre>
    <div class="pbtns"><button class="main" id="pCopy">Copy caption</button><button class="sm" id="pCapNew">Another caption</button></div>
    <div class="tmus"><b id="pPlanH">Music plan</b><ol class="tplan" id="pPlan"></ol></div>
@@ -11196,9 +11196,26 @@ function bcClip(c,p,pl,t){const W=VW,P=pl.P,C=pl.clip;c.fillStyle="#07020d";c.fi
   const lt=t-pl.fe;bcSplit(c,P,{hh:VH,sp:[.72,.28],z:1.05});c.fillStyle="rgba(7,2,13,.74)";c.fillRect(0,0,W,VH);
   const k=ease(lt/.3),s=1.3-.3*k;c.save();c.globalAlpha=Math.min(1,k*1.5);c.translate(W/2,560);c.scale(s,s);const F=fitT(c,tame(C.ask).toUpperCase(),x=>`400 ${x}px ${BF}`,W-150,420,118,54,1.08,4),th=F.L.length*F.s*1.08;c.font=`400 ${F.s}px ${BF}`;c.fillStyle=PC.gd;drawL(c,F,0,-th/2+F.s*.07,1.08);c.fillStyle=PC.gold;drawL(c,F,0,-th/2,1.08);c.restore();
   c.globalAlpha=Math.min(1,Math.max(0,(lt-.2)/.25));pill(c,"COMMENT BELOW",W/2,900,54,PC.gold,"#3b1d00");c.fillStyle="#fff";const G=fitT(c,(p.a.n+"  VS  "+p.b.n).toUpperCase(),x=>`800 ${x}px ${RF}`,W-160,110,48,26,1.2,2);c.font=`800 ${G.s}px ${RF}`;drawL(c,G,W/2,1040,1.2);c.globalAlpha=1;bcFoot(c,1,"")}
+/* THE FUNNIES, 59 seconds: the jokes, each with the line that sets it up, in the order they happened. Hits only get in when a joke needs them */
+function funnyPlan(p){const S=[[0,p.open||[]],...p.rounds.map(r=>[r.r,r.lines]),[99,p.last||[]]],ROOM=59-CHOOK-2.2-2.8,dur=t=>Math.max(1.3,.55+t.length/26),cut=(l,L)=>{const n=L[L.indexOf(l)+1];return n&&n.best||l.best?l.t:vCall(p,l)};
+  const need=(l,L)=>{const v=L[L.indexOf(l)-1];if(!v||!v.t||l.tag==="ROAST")return null;return needV(L,l)||l.t.length<46||/^["'(]?(he|she|it|that|that's|they|this|his|her|hers|him|them|the whole|phrasal|lovely|well)\b/i.test(l.t)?v:null};
+  const J=[];for(const [r,L] of S)L.forEach(l=>{if(!l.best&&!l.quo&&l.tag!=="ROAST"&&l.tag!=="CALLBACK")return;const g=[l];let x=l;for(let n=0;n<3;n++){const v=need(x,L);if(!v)break;g.unshift(v);x=v}J.push({r,g,v:(l.best?100:l.tag==="ROAST"?60:l.tag==="CALLBACK"?50:40)+Math.min(9,(l.s||0)/12)-g.reduce((a,z)=>a+dur(cut(z,L)),0)})});
+  if(J.filter(j=>j.v>70).length<4)return null;
+  const on=new Map(),put=(r,L,l)=>on.set(l,[r,L]),LL=l=>S.find(z=>z[1].includes(l)),cost=G=>G.filter(l=>!on.has(l)).reduce((a,l)=>a+dur(cut(l,LL(l)[1])),0);
+  const fin=p.fin?vCall(p,{t:p.fin,tag:"THE FINISH"}):"";let use=fin?dur(fin):0,rds=new Set();
+  const take=(r,G)=>{const c=cost(G)+(r&&r<99&&!rds.has(r)?.6:0);if(!c&&G.length)return;if(use+c>ROOM)return;use+=c;if(r&&r<99)rds.add(r);G.forEach(l=>put(r,LL(l)[1],l))};
+  J.sort((a,b)=>b.v-a.v).forEach(j=>take(j.r,j.g));
+  /* room left? the replies to jokes already in, then the next funniest talk */
+  for(const [r,L] of S)L.forEach((l,i)=>{const v=L[i-1];if(!on.has(l)&&v&&on.has(v)&&v.best&&v.who!==l.who&&l.t.length<32&&(!l.tag||TALKT.has(l.tag)))take(r,[l])});
+  for(const [r,l,L] of S.flatMap(([r,L])=>L.map(l=>[r,l,L])).filter(z=>TALKT.has(z[1].tag)&&z[1].t.length>24&&z[1].t.length<150).sort((a,b)=>b[1].s-a[1].s)){const v=need(l,L);take(r,v?[v,l]:[l])}
+  const it=[];let t=CHOOK,prev=[100,100];const push=(who,tx,tag,r,hp)=>{const d=dur(tx);it.push({kind:"line",who,t:tx,tag,r,t0:t,d,prev,hp:hp.slice()});prev=hp;t+=d};
+  for(const [r,L] of S){if(r===99){if(fin){const hp=p.hpEnd.slice();if(!p.dec)hp[1-p.wi]=0;push(p.dec?p.cn:"Result",fin,"THE FINISH",p.r,hp)}}else if(r&&L.some(l=>on.has(l))){it.push({kind:"rd",r,t0:t,d:.6,prev,hp:prev});t+=.6}
+    for(const l of L)if(on.has(l))push(l.as||l.who||"",cut(l,L),l.tag==="THE BOOTH"?"":l.tag||"",r===99?p.r:r,r===99?prev:r?l.hp||prev:[100,100])}
+  return{it,fe:t,IN:CHOOK,FIN:2.2,WIN:0,END:2.8,roast:null,fun:1}}
 function bcPlan(p,full){if(full==="clip")return clipPlan(p);const P=[p.a,p.b];let pl;
   if(full){const fp=fullPlan(p);pl={it:fp.it,fe:fp.fe,IN:F_IN,FIN:F_FIN,WIN:F_WIN,END:F_END}}
-  else{/* quick one, about half a minute: roast, roast, face-off, then the big hit and the booth's best comeback each round */
+  else if(p.ai&&(pl=funnyPlan(p)));
+  else{/* built-in fights, about half a minute: roast, roast, face-off, then the big hit and the booth's best comeback each round */
     const R=[roastOf(p.a,p.rc),roastOf(p.b,p.rc)],ok=R[0]&&R[1],IN=ok?CHOOK+RCARD*2:F_IN,it=[],gone=new Set(R.filter(Boolean).map(r=>r.t));let t=IN,prev=[100,100];
     const dur=x=>Math.max(1.9,Math.min(4.2,.9+x.length/32)),TALK=new Set(["ROAST","OFF THE RAILS","THE BOOTH","TRASH TALK","CALLED IT"]);
     const picks=new Map(),ndy=(l,L)=>needV(L,l);
@@ -11349,7 +11366,7 @@ function vidCap(P,mode,t){if(!P.clip||P.ws)return "";const C=clipOf(P),[x,y]=byS
   const more=(P.open||[]).concat(...(P.rounds||[]).map(r=>r.lines)).filter(l=>l.best||l.quo||l.tag==="TRASH TALK").sort((a,b)=>(b.s||0)-(a.s||0));
   const q=f=>{const N=capMs(f).map(m=>m.n).concat(f.n),ok=l=>N.includes(l.who)&&l.t.length>7&&l.t.length<120&&!/^(\.\.\.|\u2026)|(\.\.\.|\u2026)["']?$/.test(l.t),long=L=>L.filter(l=>l.t.length>24),A=long(it.filter(ok)),M=more.filter(ok),B=A.length?A:long(M).length?long(M).slice(0,3):M.slice(0,3);return B.length?B[t%B.length]:null},a=q(x),b=q(y);if(!a||!b)return "";
   const sent=h=>{h=tame(h).trim();if(h===h.toUpperCase())h=h.charAt(0)+h.slice(1).toLowerCase();return /[.!?]$/.test(h)?h:h+"."},ask=C.ask.replace(/^./,c=>c.toUpperCase()),say=(l,f)=>`${f.mem?l.who:f.n}: "${tame(l.t).replace(/^"|"$/g,"")}"`;
-  return [capTitle(x,y,t),sent(C.hook)+(C.cap?"\n"+tame(C.cap):""),"\ud83d\udd35 "+say(a,x)+"\n\ud83d\udd34 "+say(b,y),"Only one walks out of this arena.",(mode==="clip"?"\ud83d\udc47 "+(ask===ask.toUpperCase()?ask.charAt(0)+ask.slice(1).toLowerCase():ask):"\ud83d\udc47 Who you got? Comment before you hit play.")+"\n"+(mode===true?"\ud83c\udfac Full fight in the Reel":mode==="clip"?"\ud83c\udfac The best bits are in the Reel":"\ud83c\udfac The burns are in the Reel")].join("\n\n")+"\n\n"+kTags(["#FightNight",...(P.tag?capMs(x).concat(capMs(y)).slice(0,2).map(f=>camTag(f.n)):[camTag(x.n),camTag(y.n)]),capShow(x),capShow(y),"#WhoWins"])}
+  return [capTitle(x,y,t),sent(C.hook)+(C.cap?"\n"+tame(C.cap):""),"\ud83d\udd35 "+say(a,x)+"\n\ud83d\udd34 "+say(b,y),"Only one walks out of this arena.",(mode==="clip"?"\ud83d\udc47 "+(ask===ask.toUpperCase()?ask.charAt(0)+ask.slice(1).toLowerCase():ask):"\ud83d\udc47 Who you got? Comment before you hit play.")+"\n"+(mode===true?"\ud83c\udfac Full fight in the Reel":mode==="clip"?"\ud83c\udfac The best bits are in the Reel":"\ud83c\udfac The funny bits are in the Reel")].join("\n\n")+"\n\n"+kTags(["#FightNight",...(P.tag?capMs(x).concat(capMs(y)).slice(0,2).map(f=>camTag(f.n)):[camTag(x.n),camTag(y.n)]),capShow(x),capShow(y),"#WhoWins"])}
 function pCaption(P,t){const own=vidCap(P,pKitFull===true,t);if(own)return own;const a=P.a,b=P.b,[x,y]=P.ws?[a,b]:bySide(a,b),B=capBody(x,y,t),ttl=capTitle(x,y,t),out=[(B.hook?B.hook+"\n":"")+ttl+(P.ws?"\n"+wsCapLine(P.ws,t):"")];
   out.push(...B.bl,...capClose(B,t,capPick(CAP_REEL,t)));
   const X=capPick(CAP_TAGS,t),tags=P.tag?["#FightNight","#TagTeam",...capMs(x).concat(capMs(y)).map((f,i,z)=>camTag(z[(i+t)%z.length].n)),X]:P.ws?["#FightNight","#WinnerStays",camTag(a.n),camTag(b.n),X]:["#FightNight",camTag(a.n),camTag(b.n),capShow(t%2?a:b),X,"#WhoWins"];
@@ -11378,7 +11395,7 @@ function clipMusic(P,sv){const C=clipOf(P),pl=clipPlan(P),F=fightTrack(P.a,P.b,s
    `Backup: "${alt[0]}" (${alt[1]}).`,"Posting: Put this up first as the teaser, then the full fight the next day. Pin your favourite comment."]}
 let pMusCl=0;const pMode=m=>{pKitFull=m;for(const [i,v] of [["pKc","clip"],["pKq",false],["pKf",true]])$(i).setAttribute("aria-pressed",m===v);try{pKitShow()}catch(e){console.log("kit:",e&&e.message)}};
 function pKitShow(){if(!post)return;$("pMusAI").hidden=pKitFull==="clip";if(pKitFull==="clip"){$("pCap").textContent=clipCap(post,capT(pCapKey()));const own=clipOf(post).song&&pMusSv%2===pMusCl%2;$("pPlanH").textContent=`Music plan${own?", Claude's pick":""} (highlight, ${ts(clipPlan(post).total)})`;kPlanList("pPlan",clipMusic(post,pMusSv));$("pCopy").textContent="Copy caption";return}$("pCap").textContent=pCaption(post,capT(pCapKey()));const mk=pKitFull?"f":"q",ai=post.mus&&post.mus[mk]&&post.musOn;
-  $("pPlanH").textContent=`Music plan${ai?", Claude's pick":""} (${pKitFull?"full fight":"quick one"}, ${ts((pTimes(post,pKitFull)||{total:0}).total)})`;kPlanList("pPlan",ai?post.mus[mk]:pMusic(post,pKitFull,pMusSv));$("pCopy").textContent="Copy caption"}
+  $("pPlanH").textContent=`Music plan${ai?", Claude's pick":""} (${pKitFull?"full fight":"funnies"}, ${ts((pTimes(post,pKitFull)||{total:0}).total)})`;kPlanList("pPlan",ai?post.mus[mk]:pMusic(post,pKitFull,pMusSv));$("pCopy").textContent="Copy caption"}
 const MUS_SYS=`You are the music supervisor for Fight Night, an arcade fight show where fictional good guys and bad guys from movies, TV, cartoons and games fight. You pick the music for a silent short-form fight video that will be posted as an Instagram Reel or TikTok, with the music added inside the app.
 
 PICK THE BEST MUSIC FOR THIS EXACT MATCHUP
@@ -11400,7 +11417,7 @@ async function pMusicAI(){if(!post)return;const b=$("pMusAI"),mk=pKitFull?"f":"q
   const fs=f=>f.mem?f.mem.map(fs).join("; "):`${f.n} (${f.side==="V"?"bad guy":"good guy"}, from ${f.s})`,w=post.wi===0?post.a:post.b;
   const user=`MATCHUP: ${fs(post.a)} versus ${fs(post.b)}.${post.tag?" Tag team fight, 2 on 2.":""}
 Result: ${w.n} ${post.tag?"win":"wins"} by ${String(post.how).toLowerCase()}${post.dec?"":" in round "+post.r}.${post.upset?" It's an upset.":""}${post.label?" Event: "+post.label+".":""}
-Video timings (${pKitFull?"full fight":"quick one"}): the bell rings over a hook card 0:00 to ${ts(CHOOK)}, ${pKitFull||T.IN<9?"no walkouts in this cut so leave the walkout line out":`roast cards ${ts(CHOOK)} to ${ts(T.IN)} (use the walkout songs here), switch to the bad guy's song at ${ts(CHOOK+RCARD)}`}, fight ${ts(T.IN)} to ${ts(T.fe)}${T.rds.length?", "+T.rds.map(r=>"round "+r[0]+" starts at "+ts(r[1])).join(", "):""}, the finish lands at ${ts(T.fin)}, win and end card ${ts(T.fe)} to ${ts(T.total)}.
+Video timings (${pKitFull?"full fight":"funnies"}): the bell rings over a hook card 0:00 to ${ts(CHOOK)}, ${pKitFull||T.IN<9?"no walkouts in this cut so leave the walkout line out":`roast cards ${ts(CHOOK)} to ${ts(T.IN)} (use the walkout songs here), switch to the bad guy's song at ${ts(CHOOK+RCARD)}`}, fight ${ts(T.IN)} to ${ts(T.fe)}${T.rds.length?", "+T.rds.map(r=>"round "+r[0]+" starts at "+ts(r[1])).join(", "):""}, the finish lands at ${ts(T.fin)}, win and end card ${ts(T.fe)} to ${ts(T.total)}.
 Current pick to beat: ${pMusic(post,pKitFull,pMusSv).slice(1,4).join(" ")}`;
   try{const t=await aiAsk(MUS_SYS,user,90000);
     const L=t.split("\n").map(x=>x.replace(/\s*[\u2014\u2013]\s*/g,", ").trim()).filter(x=>/^(\d+:\d\d|One track|Why it fits)/.test(x)).slice(0,7);
@@ -11410,7 +11427,7 @@ Current pick to beat: ${pMusic(post,pKitFull,pMusSv).slice(1,4).join(" ")}`;
   b.disabled=false;b.textContent="Claude's music pick"}
 async function openPosts(){if(!post)return;pCapSv=Math.floor(Math.random()*12);pMusSv=pMusCl=pCapSv;pKitFull="clip";for(const [i,v] of [["pKc",1],["pKq",0],["pKf",0]])$(i).setAttribute("aria-pressed",!!v);const pn=$("posts");pn.hidden=false;let framed=false;try{framed=window.top!==window}catch(e){framed=true}$("pFrame").hidden=!framed||!!CDL;document.body.style.overflow="hidden";
   $("pTitle").textContent=post.a.n+" vs "+post.b.n;try{picWho();pKitShow()}catch(e){}$("pGrid").innerHTML="";pmsg("Drawing the slides...");
-  vid=null;$("pVid").hidden=true;$("pVidBox").hidden=true;for(const [id,tx] of [["pClip","Record the highlight"],["pRec","Record the quick one"],["pFull","Record the full fight"]]){$(id).disabled=false;$(id).textContent=tx}$("pSaveV").hidden=true;
+  vid=null;$("pVid").hidden=true;$("pVidBox").hidden=true;for(const [id,tx] of [["pClip","Record the highlight"],["pRec","Record the funnies"],["pFull","Record the full fight"]]){$(id).disabled=false;$(id).textContent=tx}$("pSaveV").hidden=true;
   for(const s of slides)URL.revokeObjectURL(s.url);slides=await makeSlides(post);
   slides.forEach((s,i)=>{const b=document.createElement("button");b.type="button";b.className="thumb";b.setAttribute("aria-label","Slide "+(i+1));
     const im=document.createElement("img");im.src=s.url;im.alt="Slide "+(i+1);b.append(im);const n=document.createElement("span");n.textContent=i+1;b.append(n);
@@ -11491,7 +11508,7 @@ async function recVid(full){SFX.unlock();const b=$(full==="clip"?"pClip":full?"p
   return recVid2(full)}
 async function recVid2(full){const b=$(full==="clip"?"pClip":full?"pFull":"pRec"),AB=["pClip","pRec","pFull"].map($);if(AB.some(x=>x.disabled))return;AB.forEach(x=>x.disabled=true);
   if(vid){URL.revokeObjectURL(vid.url);vid=null}$("pVid").hidden=true;$("pSaveV").hidden=true;$("pVidBox").hidden=false;
-  const what=full==="clip"?"highlight":full?"full fight":"quick one",label="Record the "+what;
+  const what=full==="clip"?"highlight":full?"full fight":"funnies",label="Record the "+what;
   try{vid=await recordVideo(post,$("pCan"),k=>{b.textContent="Building... "+Math.round(k*100)+"%";$("pBar").style.width=(k*100)+"%"},full);
     $("pVidBox").hidden=true;const v=$("pVid");v.src=vid.url;v.hidden=false;$("pSaveV").hidden=false;b.textContent=label+" again";pMode(full);
     pmsg(what.replace(/^./,c=>c.toUpperCase())+" video done ("+vid.ext.toUpperCase()+", no sound, music plan is under Post kit). Tap Save the video, then Copy caption.")}
