@@ -8102,16 +8102,14 @@ CLIPSONG|song title|artist|which bit to start on. Real, famous, suits these char
 BEST|speaker|line   8 to 10 of these: the most quotable lines of the whole show, copied word for word as they aired, for the longer videos. Spread them out: the opening, every round, the finish, and at least one from after the result. Every catchphrase that landed goes in. If a line only works as an answer, put the line it answers just before it.
 LEARN|play-by-play line|color commentator's comeback   3 of these: brand new two-line booth exchanges, as funny as tonight's best, that would work on ANY night with any fighters. Nothing about tonight: no fighter names, venue, ref or plot. Write {C} for the play-by-play's first name and {K} for the color commentator's. Three completely different subjects. We've got too many already about exes, marriage, therapists, doctors, preparing for tonight, staring at a phone and the best years of my life, so stay off all of those.
 
+START TALKING NOW. This is live and dead air is the one thing that can't happen. Don't plan, draft, count or check anything first: go straight to your first line and find the show as you call it. The lines after the show come from memory, no second look.
+
 ${said?"There's the bell. Go.":"You're live. Go."}`})};
 }
 const aiClean=t=>{t=String(t).replace(/\s*[\u2014\u2013]\s*/g,", ").replace(/\s+/g," ").trim();return !t||t.length>340?"":cap(t)};
-let aiLast=null;
-function aiStart(R,P){aiLast=null;
-  if(!AIB)return null;aiNote("");const art=inArt();
-  if(!art&&!aiPass()){aiNote("AI booth needs your passcode. Local booth tonight.");return null}
-  const J=aiScript(R,P),A=J.A,p=R.post,ac=new AbortController(),Q=[];
+/* reads Claude's text into a list of lines to play. Used live, and again when a fight is picked up later */
+function aiFeed(R,P,A,S){const p=R.post,Q=S.Q;
   const who0=new Set([p.cn,p.kn,"Ring announcer","Ref","Crowd","Interview","Between rounds","Tale of the tape","Stats"].concat(P.map(f=>f.n))),sil=new Set(P.filter(f=>f.act).map(f=>f.n)),alias=new Map([[p.cn.split(" ")[0],p.cn],[p.kn.split(" ")[0],p.kn],[nk(p.kn),p.kn]].concat(P.map(f=>[f.sn||f.n,f.n])));
-  const S={Q,done:false,fail:false,main:false,saving:false,ac,anc:new Set(A.values()),got:0,top:[],col:[],card:{},miss:[],nm:new Set()};aiLast=S;
   /* Claude sometimes writes "Name: line" instead of "Name|line". Read both, so no line is ever thrown away over punctuation */
   const nk0=w=>String(w).toLowerCase().replace(/[^a-z0-9]/g,""),names=new Map([...alias].concat([...who0,"Walkout","Result"].map(n=>[n,n]),[["Referee","Ref"]]).map(([k,n])=>[nk0(k),n]));
   const bits=w=>String(w).toLowerCase().split(/[^a-z0-9]+/).filter(x=>x.length>2&&x!=="the");
@@ -8148,9 +8146,18 @@ function aiStart(R,P){aiLast=null;
         const w0=w;w=talk(w);const g=w?"":guest(w0);if(g){w="Crowd";S.nm.add(g)}if(!w||sil.has(w)){S.miss.push(s);continue}
         const tg=m[2]&&AI_TAGS.includes(m[2].trim())?m[2].trim():"";const as=g||duo(w0,w);Q.push({e:as?{who:w,as,t,tag:tg}:{who:w,t,tag:tg}});S.got++;heard.push((g||w)+(tg?"^"+tg:"")+"|"+t);if(tg==="ROAST"&&w===p.kn)(S.roasts=S.roasts||[]).push(t);if(tg)S.top.push(t);else if(w===p.kn&&t.length>45)S.col.push(t)}
       if(Q.length===got0)S.miss.push(s)}}};
+  return feeder}
+let aiLast=null;
+function aiStart(R,P){aiLast=null;
+  if(!AIB)return null;aiNote("");const art=inArt();
+  if(!art&&!aiPass()){aiNote("AI booth needs your passcode. Local booth tonight.");return null}
+  const J=aiScript(R,P),A=J.A,p=R.post,ac=new AbortController(),Q=[];
+  const S={Q,done:false,fail:false,main:false,saving:false,ac,anc:new Set(A.values()),got:0,top:[],col:[],card:{},miss:[],nm:new Set()};aiLast=S;
+  const feeder=aiFeed(R,P,A,S);
   /* SAVED ENDINGS: the server keeps writing and saving the fight if this phone loses its connection. rest() waits for the finished
      text and feeds it in. The feeder already knows which lines it has had, so it picks up exactly where it stopped */
-  const rid=art?"":Date.now().toString(36)+Math.random().toString(36).slice(2,12),mc=new AbortController();ac.signal.addEventListener("abort",()=>mc.abort());
+  S.E0=R.E.map(e=>({who:e.who,t:e.t,tag:e.tag,hp:e.hp,cls:e.cls}));S.A=[...A];S.P0=JSON.stringify({rounds:p.rounds,fin:p.fin,loseT:p.loseT,story:p.story});
+  const rid=S.rid=art?"":Date.now().toString(36)+Math.random().toString(36).slice(2,12),mc=new AbortController();ac.signal.addEventListener("abort",()=>mc.abort());
   const dropNote="Connection dropped. Getting the rest of the fight from the server.";
   const rest=async feed=>{S.saving=true;aiNote(dropNote);let none=0;
     for(let i=0;i<150;i++){if(ac.signal.aborted)throw new DOMException("stopped","AbortError");let j=null;const c=new AbortController(),tm=setTimeout(()=>c.abort(),8000);
@@ -8181,14 +8188,14 @@ function aiStart(R,P){aiLast=null;
     try{await ask(J.open,feeder("open",said),ac.signal);ok=S.got>=6}catch(e){if(ac.signal.aborted||e.code===401)throw e;ok=S.got>=6;console.log("AI opener:",e&&e.message)}
     /* the fight itself is the expensive part, so it waits for the bell */
     while(S.wait&&!ac.signal.aborted)await new Promise(r=>setTimeout(r,120));if(ac.signal.aborted)throw new DOMException("changed matchup","AbortError");
-    const fd=feeder("main",[]),job=Object.assign(J.main(ok?onAir().join("\n"):""),rid?{id:rid}:{}),fm=(f,z)=>{if(!S.main&&f.includes("|"))S.main=true;fd(f,z)};
+    const fd=feeder("main",[]),job=Object.assign(J.main(ok?onAir().join("\n"):""),rid?{id:rid}:{}),fm=(f,z)=>{if(!S.main&&f.includes("|")){S.main=true;if(!S.saving)try{localStorage.setItem("fn_aims",Math.round(((+localStorage.getItem("fn_aims")||60)+(Date.now()-S.mt0)/1000)/2))}catch(e){}}fd(f,z)};S.asked=true;S.mt0=Date.now();
     try{await ask(job,fm,mc.signal)}catch(e){if(!rid||ac.signal.aborted||e.code>99||e.message==="api")throw e;/* a hang-up has code 20, a refused request has its http status */console.log("AI booth lost the connection, fetching the saved ending:",e.message);
       if(!await rest(fd)){S.saving=false;aiNote("");await ask(job,fm,ac.signal)}}
   }catch(e){S.fail=true;if(e&&e.name!=="AbortError"&&!ac.signal.aborted){console.log("AI booth fell back:",e&&e.message);aiNote(S.over?"The connection dropped right at the end, so the app picked the highlight itself. Keep the app open while a fight plays.":e.note||"AI booth dropped out ("+String(e&&e.message||e).slice(0,80)+"). Built-in booth finished the fight.")}}S.done=true})();
   /* wait for the next queued line: resolves true if one is ready, false on stall or end */
   S.next=ms=>new Promise(res=>{if(Q.length)return res(true);if(S.done)return res(false);let el=0;const iv=setInterval(()=>{el+=60;/* counts ticks, not clock time, so a phone that was locked doesn't look like a stall */
     if(!Q.length&&!S.done&&!skip&&el>ms&&!S.saving&&S.kick())el=0;
-    if(Q.length||S.done||skip||el>(S.saving?70000:ms)){clearInterval(iv);res(Q.length>0)}},60)});
+    if(Q.length||S.done||skip||el>(S.saving?130000:ms)){clearInterval(iv);res(Q.length>0)}},60)});
   return S;
 }
 /* ICONIC LINES: puts everything that aired back in the order it aired, then marks the lines people will quote (Claude's own picks,
@@ -8214,6 +8221,48 @@ function aiReel(P0,seq,C,P){const names=new Set(P.map(f=>f.n)),best=C&&C.best||[
   const say=k=>last.filter(l=>((k?P0.bN:P0.aN)||[(k?P0.b:P0.a).n]).includes(l.who)).sort((a,b)=>b.s-a.s)[0],w=say(P0.wi),z=say(1-P0.wi);
   if(w){P0.quote=w.t.replace(/^"|"$/g,"");P0.qwho=w.who}if(last.length)P0.loseT=z?z.who+": "+z.t:"";
 }
+/* how long until Claude's first line of the fight, going by the last few fights on this phone */
+function aiLeft(S){if(!S.asked||S.main)return "Booth warming up";let e=60;try{e=+localStorage.getItem("fn_aims")||60}catch(x){}const n=Math.round(e-(Date.now()-S.mt0)/1000);return n>4?`Claude's writing: ${n}s`:"Claude's nearly ready"}
+/* SKIP while Claude is still writing would throw a paid fight away, so the first tap only warns. True means wait */
+let skA=0;function skipAsk(){const S=aiLast;if(skip||!S||S.done||S.fail||Date.now()-skA<7000)return false;skA=Date.now();const g=$("go");g.textContent="SKIP ANYWAY?";
+  aiNote((S.asked&&!S.main?aiLeft(S).replace(/(\d+)s$/,"about $1 seconds to go"):"Claude is still calling this fight")+". Tap again to skip."+(S.asked?" The videos will still get Claude's version once it's finished.":""));
+  setTimeout(()=>{if(g.textContent==="SKIP ANYWAY?")g.textContent="SKIP"},7000);return true}
+/* RESCUE: if a fight ends before Claude's version reaches this phone (dropped connection, skip, screen locked), the server still finishes it.
+   This keeps a note of the fight, picks the finished version up later, and puts it in the saved post, the videos and the fight log */
+const PDK="fn_pend",pendQ=()=>{try{const L=JSON.parse(localStorage.getItem(PDK)||"[]");return Array.isArray(L)?L:[]}catch(e){return []}},pendPut=L=>{try{localStorage.setItem(PDK,JSON.stringify(L.slice(-4)))}catch(e){}},pendCut=id=>pendPut(pendQ().filter(x=>x.rid!==id));
+function aiPend(S,P0){if(!S||!S.rid||!S.asked||!P0||!P0.sid||S.done&&!S.fail&&S.over)return;
+  pendPut(pendQ().filter(x=>x.rid!==S.rid).concat({rid:S.rid,sid:P0.sid,t:Date.now(),A:S.A,E:S.E0,P0:S.P0,ad:AD,ch:CH,open:(S.seq||[]).filter(x=>!x.r&&x.e.who!=="Result").map(x=>({who:x.e.who,as:x.e.as,t:x.e.t,tag:x.e.tag}))}));
+  aiNote("Claude is still finishing this one. Its version goes into the videos by itself in a minute or two.");setTimeout(aiRescue,4000)}
+let resc=false;
+async function aiRescue(){if(resc||inArt()||!aiPass()||!pendQ().length)return;resc=true;const none={};
+  try{for(let n=0;n<70;n++){const L=pendQ();if(!L.length)break;let live=0;
+    for(const x of L){if(Date.now()-x.t>12096e5){pendCut(x.rid);continue}let j=null;const c=new AbortController(),tm=setTimeout(()=>c.abort(),9000);
+      try{const r=await fetch(AI_URL,{method:"POST",headers:{"content-type":"application/json","x-fn-pass":aiPass()},body:JSON.stringify({do:"rest",id:x.rid}),signal:c.signal});if(r.ok)j=await r.json()}catch(e){}clearTimeout(tm);
+      if(!j){live++;continue}
+      if(j.status==="done"){while(fighting||busy)await new Promise(r=>setTimeout(r,1500));try{aiApply(x,String(j.text||""))}catch(e){console.log("Rescue:",e&&e.message)}pendCut(x.rid)}
+      else if(j.status==="failed"||j.status==="none"&&(none[x.rid]=(none[x.rid]||0)+1)>4||j.status==="writing"&&Date.now()-x.t>36e5)pendCut(x.rid);
+      else live++}
+    if(!live)break;await new Promise(r=>setTimeout(r,4000))}}finally{resc=false}}
+function aiApply(x,text){const z=spAll().find(q=>q.id===x.sid);if(!z)return false;const cur=post&&post.sid===x.sid?post:null,P0=cur||Object.assign({},z.p,{a:spFind(z.p.a),b:spFind(z.p.b)}),P=postFighters(P0);
+  let E=x.E,A=x.A;const open=x.open||(P0.open||[]).map(l=>({who:l.who,as:l.as,t:l.t,tag:l.tag}));
+  if(!E){E=(P0.rounds||[]).flatMap(r=>r.lines.filter(l=>l.tag&&!TALKT.has(l.tag)).map(l=>({who:l.who,t:l.t,tag:l.tag,hp:l.hp})));E.push({who:"Result",t:P0.fin});A=E.map((e,i)=>["X"+(i+1),i])}
+  const S={Q:[],top:[],col:[],card:{},miss:[],nm:new Set(),got:0},R={E:E.map(e=>Object.assign({},e)),post:P0},map=new Map(A);aiFeed(R,P,map,S)("main",[])(text,true);
+  if(S.got<10)return false;if(x.P0)Object.assign(P0,JSON.parse(x.P0));
+  const sw=new Map(),sww=new Map(),aired=new Set(),seq=open.map(e=>({r:0,e,hp:[100,100]}));let rnd=0,hp=[100,100];
+  for(const q of S.Q){if(q.rd){rnd=q.rd;seq.push({r:rnd,e:{cls:"rd",t:"ROUND "+rnd},hp,eng:1});continue}
+    if(q.i!=null){const e=Object.assign({},R.E[q.i]);if(!e.t)continue;if(q.w)e.who=q.w;if(q.t){sw.set(e.t,q.t);if(q.w)sww.set(q.t,q.w);e.t=q.t}if(e.hp)hp=e.hp.slice();aired.add(e.t);seq.push({r:rnd,e,hp:hp.slice(),eng:1})}
+    else seq.push({r:rnd,e:q.e,hp:hp.slice()})}
+  /* a decision has no knockout line, so mark where the talk after the scorecards starts */
+  if(!seq.some(q=>q.e.who==="Result")){const l=seq.findLastIndex(q=>q.eng),k=seq.findIndex((q,i)=>i>l&&/decision|judges|scorecard|winner/i.test(q.e.t));if(l>-1)seq.splice(k<0?l+1:k,0,{r:P0.r,e:{who:"Ring announcer",t:P0.fin},hp,eng:1})}
+  aiFinish(P0,seq,sw,sww,aired,S,P);savePost(P0);aiMemSave(S,P);
+  const tr=seq.map(q=>q.e.cls==="rd"?"\n"+q.e.t:(q.e.as||q.e.who)+(q.e.tag?" ["+q.e.tag+"]":"")+": "+q.e.t).join("\n").trim();
+  logPut(logQ().filter(q=>q.id!==P0.sid));logFight(P,{w:(P0.wi?P0.b:P0.a).n,f:P0.how},S,P0,tr,x);
+  if(cur){const lg=$("log");lg.textContent="";for(const q of seq)addLog(q.e.as||q.e.who,q.e.t,q.e.cls,q.e.tag,(P0.aN||[P0.a.n]).includes(q.e.who)?"h":(P0.bN||[P0.b.n]).includes(q.e.who)?"v":"");if(!$("posts").hidden&&!$("pClip").disabled)openPosts()}
+  aiNote(`Claude's version of ${P0.a.n} vs ${P0.b.n} has landed. The saved post and videos now use it.`);return true}
+/* swap Claude's calls into the post, drop booth lines that never aired, keep the best extras */
+function aiFinish(P0,seq,sw,sww,aired,AI,P){const s2=t=>sw.get(t)||t;
+  for(const pr of P0.rounds||[])pr.lines=pr.lines.map(l=>{const t=s2(l.t);return Object.assign(l,{t,who:sww.get(t)||l.who})}).filter(l=>aired.has(l.t)||sw.has(l.t));
+  P0.fin=s2(P0.fin);P0.loseT=s2(P0.loseT);P0.story=s2(P0.story);P0.ai=1;P0.rc=AI.card;if(AI.clip&&AI.clip.L.length>2)P0.clip=AI.clip;aiReel(P0,seq,AI.clip,P)}
 /* plays the AI broadcast. Engine lines (rounds, locked announcements, missed events) slot in where they belong */
 async function aiPlay(AI,R,P,show){
   const E=R.E,done=new Set(),sw=new Map(),sww=new Map(),seq=[];let pos=0,rnd=0,hp=[100,100];
@@ -8237,8 +8286,8 @@ async function aiPlay(AI,R,P,show){
   if(filled)while(AI.Q.length&&AI.Q[0].e)AI.Q.shift();
   let warm=true,dropPre=filled>0;
   for(;;){if(skip){AI.skipped=true;if(!AI.Q.length)break}
-    if(!AI.Q.length&&!AI.done){let o1,o2;const rn=$("rnd"),tv=document.getElementById("tvVen");if(warm){o1=rn.textContent;o2=tv&&tv.textContent;rn.textContent="Booth warming up";if(tv)tv.textContent="Booth warming up"}
-      const ok=await AI.next(warm||!AI.main?30000:14000);if(!ok&&!AI.done&&!skip)aiNote(warm?"AI booth didn't start in time. Built-in booth ran this one.":"AI booth went quiet for 12 seconds. Built-in booth finished the fight.");if(warm){rn.textContent=o1;if(tv&&tv.textContent==="Booth warming up")tv.textContent=o2}warm=false;if(!ok)break}
+    if(!AI.Q.length&&!AI.done){const rn=$("rnd"),tv=document.getElementById("tvVen"),o1=rn.textContent,o2=tv&&tv.textContent,wt=warm||!AI.main;let said="";const tick=()=>{said=aiLeft(AI);rn.textContent=said;if(tv)tv.textContent=said},ti=wt?(tick(),setInterval(tick,500)):0;
+      const ok=await AI.next(wt?(AI.asked?130000:45000):14000);if(wt){clearInterval(ti);if(rn.textContent===said)rn.textContent=o1;if(tv&&tv.textContent===said)tv.textContent=o2}if(!ok&&!AI.done&&!skip)aiNote(warm?"AI booth didn't start in time. Built-in booth ran this one.":"AI booth went quiet for 12 seconds. Built-in booth finished the fight.");warm=false;if(!ok)break}
     if(!AI.Q.length)break;warm=false;const q=AI.Q.shift();
     if(q.rd){const k=E.findIndex((e,x)=>x>=pos&&e.cls==="rd"&&+(e.t.match(/\d/)||[0])[0]===q.rd);if(k>-1){await upTo(k);await playLocal(k);pos=k+1}continue}
     if(q.i!=null){if(done.has(q.i)||q.i<pos)continue;await upTo(q.i);const e=E[q.i];if(q.w)e.who=q.w;if(q.t&&q.t!==e.t){sw.set(e.t,q.t);if(q.w)sww.set(q.t,q.w);e.t=q.t}await playLocal(q.i);pos=q.i+1;await after(q.i);continue}
@@ -8251,9 +8300,7 @@ async function aiPlay(AI,R,P,show){
   swapVR();
   if(!skip)aiMemSave(AI,P);
   /* posts and videos: swap in Claude's calls, drop booth lines that never aired, add Claude's best extras */
-  const P0=R.post;if(P0&&AI.got){const s2=t=>sw.get(t)||t,aired=new Set([...done].map(i=>E[i].t));
-    for(const pr of P0.rounds||[])pr.lines=pr.lines.map(l=>{const t=s2(l.t);return Object.assign(l,{t,who:sww.get(t)||l.who})}).filter(l=>aired.has(l.t)||sw.has(l.t));
-    P0.fin=s2(P0.fin);P0.loseT=s2(P0.loseT);P0.story=s2(P0.story);P0.ai=1;P0.rc=AI.card;if(AI.clip&&AI.clip.L.length>2)P0.clip=AI.clip;aiReel(P0,seq,AI.clip,P)}
+  AI.seq=seq;const P0=R.post;if(P0&&AI.got)aiFinish(P0,seq,sw,sww,new Set([...done].map(i=>E[i].t)),AI,P);
 }
 /* at the face-off, Claude only starts once a matchup has sat still for 5 seconds (or the bell rings). Rerolls cost nothing */
 function aiSettle(key,start,stop){let k=key(),t=Date.now(),on=false;const iv=setInterval(()=>{const n=key();if(n!==k){k=n;t=Date.now();if(on){on=false;stop()}}else if(!on&&AIB&&Date.now()-t>5000){on=true;start()}},200);return()=>clearInterval(iv)}
@@ -8296,7 +8343,7 @@ async function fight(pair,label){
   last=`FIGHT NIGHT: ${a.n} vs ${b.n} at ${R.ven.n}. ${w.n} wins by ${fmtF(f)}${when}.${cards?" Cards: "+cards.join(", ")+".":""}${upset?" Huge upset!":""}${pk?(pk.ok?" Called it.":" Got my pick wrong."):""}`;
   st[w.side==="V"?"v":"h"]++;if(upset)st.u++;record(w,l);
   st.hist.unshift({a:a.n,b:b.n,w:w.n,f}); st.hist=st.hist.slice(0,5);save();board();
-  lastFin={w,l,f,r:R.post?R.post.r:0};post=R.post;savePost(post);logFight([a,b],{w:w.n,f});aiUsed(AI);$("mkrow").hidden=false;
+  lastFin={w,l,f,r:R.post?R.post.r:0};post=R.post;savePost(post);logFight([a,b],{w:w.n,f});aiUsed(AI);aiPend(AI,post);$("mkrow").hidden=false;
   fighting=false;busy=false;if(pair&&WS)wsAfter(w,l);else if(pair)tAfter(w);else $("go").textContent="FIGHT!";
 }
 
@@ -8838,7 +8885,7 @@ async function tagRun(){
   st[heroWins?"h":"v"]++;if(upset)st.u++;
   st.rec=st.rec||{};for(const w of W.mem)(st.rec[w.n]=st.rec[w.n]||[0,0])[0]++;for(const l of L.mem)(st.rec[l.n]=st.rec[l.n]||[0,0])[1]++;
   st.hist.unshift({a:A[0].n+" & "+A[1].n,b:B[0].n+" & "+B[1].n,w:W.mem[0].n+" & "+W.mem[1].n,f});st.hist=st.hist.slice(0,5);save();board();
-  lastFin=null;post=R.post;savePost(post);logFight([...tH,...tV],{w:R.W.n,f:R.f});aiUsed(AI);$("mkrow").hidden=false;
+  lastFin=null;post=R.post;savePost(post);logFight([...tH,...tV],{w:R.W.n,f:R.f});aiUsed(AI);aiPend(AI,post);$("mkrow").hidden=false;
   fighting=false;busy=false;$("go").textContent="FIGHT!";
 }
 function setMode(t,quiet){
@@ -8917,7 +8964,9 @@ function toggle(side){
 for(const s of ["H","V"]){const c=$("c"+s);
   c.addEventListener("click",()=>{if(T||WS)return;if(TAG?(s==="H"?tH:tV):(s==="H"?h:v))toggle(s)});
   c.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();c.click()}})}
-$("go").addEventListener("click",()=>{if(fighting){if(gate){gate();return}skip=true;return}if(WS)wsGo();else if(T&&!tDone())tNext();else if(TAG)tagRun();else fight()});
+/* the Sonic vs Mr Han fight from 24 Dec that never reached the phone */
+setTimeout(()=>{try{const z=spAll().find(x=>x.id==="my0ynu5z2rxb");if(z&&!z.p.clip&&!pendQ().length)pendPut([{rid:"my0ymzovzdwvte2inb",sid:z.id,t:Date.now(),ad:true,ch:2}])}catch(e){}aiRescue()},2500);document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(aiRescue,800)});addEventListener("online",()=>setTimeout(aiRescue,800));
+$("go").addEventListener("click",()=>{if(fighting){if(gate){gate();return}if(skipAsk())return;skip=true;return}if(WS)wsGo();else if(T&&!tDone())tNext();else if(TAG)tagRun();else fight()});
 $("rH").addEventListener("click",()=>{if(lockH)toggle("H");TAG?rollTag("H"):roll("H")});
 $("rV").addEventListener("click",()=>{if(lockV)toggle("V");TAG?rollTag("V"):roll("V")});
 /* PICK A FIGHTER (23 Dec 2026): search the roster, drop them in and lock them. Pick their rival sets up a grudge match in one tap */
@@ -8970,14 +9019,14 @@ const logAsk=b=>fetch(LOG_URL,{method:"POST",headers:{"content-type":"applicatio
 const logQ=()=>{try{const q=JSON.parse(localStorage.getItem("fn_logq")||"[]");return Array.isArray(q)?q:[]}catch(e){return []}},logPut=q=>{try{localStorage.setItem("fn_logq",JSON.stringify(q.slice(-6)))}catch(e){}};
 let logBusy=false;
 async function logSend(){if(logBusy||inArt()||!aiPass())return;logBusy=true;try{for(let q=logQ();q.length;q=logQ()){await logAsk({do:"save",fight:q[0]}).catch(e=>{if(e.message!=="400")throw e});logPut(logQ().filter(x=>x.id!==q[0].id))}}catch(e){console.log("Fight log will retry:",e&&e.message)}logBusy=false}
-function logFight(P,o){const S=aiLast;if(!S||S.got<12)return;const burns=[],seen=new Set(),add=(n,t)=>{if(n&&t&&t.length>40&&t.length<230&&!seen.has(t)){seen.add(t);burns.push([n,t]);lbAdd(n,t,AD)}};
+function logFight(P,o,S=aiLast,p=post||{},tr="",x=null){if(!S||S.got<12)return;const burns=[],seen=new Set(),add=(n,t)=>{if(n&&t&&t.length>40&&t.length<230&&!seen.has(t)){seen.add(t);burns.push([n,t]);lbAdd(n,t,AD)}};
   /* CARD burns are written about one fighter. A ROAST only counts if it opens on exactly one fighter, so it still makes sense on another night */
   for(const f of P)add(f.n,S.card[f.n]);
   const names=f=>[f.n,f.sn].concat(f.n.split(/ and | & /)).filter(x=>x&&x.length>2);
   /* a burn that starts with "And" or "So" is the second half of a joke. On its own it makes no sense, so the free booth doesn't learn it */
   for(const t of S.roasts||[]){if(/^(and|so|but|then|because|or|which|plus)\b/i.test(t))continue;const hit=P.filter(f=>names(f).some(n=>{const k=t.toLowerCase().indexOf(n.toLowerCase());return k>-1&&k<45}));if(hit.length===1)add(hit[0].n,t)}
   if(burns.length)lbKeep();for(const [x,y] of S.learn||[])lsAdd(x,y,AD);lsKeep();
-  const p=post||{};logPut(logQ().concat({id:p.sid||Date.now().toString(36),fighters:P.map(f=>f.n),winner:o.w,how:o.f,round:p.r||0,label:p.label||"",play:p.cn||"",color:p.kn||"",dark:AD,chaos:CH,skipped:!!S.skipped,dropped:S.miss.length,transcript:transcript(),burns,banter:S.learn||[],clip:S.clip||null}));logSend()}
+  logPut(logQ().concat({id:p.sid||Date.now().toString(36),fighters:P.map(f=>f.n),winner:o.w,how:o.f,round:p.r||0,label:p.label||"",play:p.cn||"",color:p.kn||"",dark:x&&x.ad!=null?x.ad:AD,chaos:x&&x.ch!=null?x.ch:CH,skipped:!!S.skipped,dropped:S.miss.length,transcript:tr||transcript(),burns,banter:S.learn||[],clip:S.clip||null}));logSend()}
 /* on load: send anything that didn't get through, and pick up burns learned on other devices */
 setTimeout(()=>{if(inArt()||!aiPass())return;logSend();logAsk({do:"burns"}).then(j=>{for(const [n,t,d] of (j.burns||[]).reverse())lbAdd(n,t,d);lbKeep();for(const [x,y,d] of (j.banter||[]).reverse())lsAdd(x,y,d);lsKeep()}).catch(()=>{})},2500);
 $("trs").addEventListener("click",async()=>{const b=$("trs"),t0=transcript(),t=t0&&`[SETTINGS] After Dark ${AD?"ON":"OFF"}, Chaos ${["Normal","Wild","Deathmatch"][CH]||"Normal"}, AI booth ${aiLast?"ON":"OFF"}${aiLast&&aiLast.skipped?", SKIPPED partway":""}\n\n${t0}`;
