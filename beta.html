@@ -11023,7 +11023,7 @@ function needV(L,l){const v=L[L.indexOf(l)-1];if(!v||!v.t||(v.as||v.who)===(l.as
 /* SETUPS: every line a joke needs so a stranger gets it. A line that picks up a word goes back to where that word came from,
    a fighter groaning after a big hit brings the hit along, and a quick comeback brings what it answers. Burns and hits stand alone */
 const SKIPW=new Set("this that that's with have from they them their there what when where your you're about just like been will were would could should don't doesn't didn't can't it's i'm he's she's who's over down into right back look mick murray gonna going know here then than some more even still only very really want never always every round ring fight yeah okay well".split(" "));
-const keyW=t=>new Set((String(t).toLowerCase().replace(/\u2019/g,"'").match(/[a-z']{3,}/g)||[]).filter(w=>!SKIPW.has(w)&&(w.length>3||/^(ear|bat|hat|leg|arm|toe|eye|jaw|hip|lip|rib|gun|car|dog|cat|mum|mom|dad|pig|hen|egg|pie|bus|tax|wig)$/.test(w))).map(w=>w.replace(/'s?$/,"").replace(/(ing|ed|es|s)$/,"")));
+const keyW=t=>new Set((String(t).toLowerCase().replace(/\u2019/g,"'").match(/[a-z']{3,}/g)||[]).filter(w=>!SKIPW.has(w)&&(w.length>3||/^(ear|bat|hat|leg|arm|toe|eye|jaw|hip|lip|rib|gun|car|dog|cat|mum|mom|dad|pig|hen|egg|pie|bus|tax|wig)$/.test(w))).map(w=>w.replace(/'s?$/,"").replace(/(ing|ed|es|s)$/,"").replace(/([bdgmnprt])\1$/,"$1")));
 const sharesW=(a,b)=>{const B=keyW(b);return [...keyW(a)].filter(w=>B.has(w))};
 const isHit=l=>!!l.tag&&!TALKT.has(l.tag);
 function setups(L,l,fighters,keep){const g=[l];let x=l;
@@ -11036,6 +11036,18 @@ function setups(L,l,fighters,keep){const g=[l];let x=l;
     if(j<0)break;const y=L[j];if(!y||!y.t)break;/* a fighter answering a hit: the part of the call that names them is the part they are answering */
     if(isHit(y)&&keep)keep.set(y,(keep.get(y)||[]).concat(sharesW(x.t,y.t),fighters.has(x.who)?[...keyW(x.who)]:[]));g.unshift(y);x=y}
   return g}
+/* CALLBACKS: a line that brings back something from earlier in the fight ("I KNEW that fish was looking at me") needs the moment it's calling back to.
+   Returns that earlier line, or null. A catchphrase said twice is not a callback */
+const RAWW=t=>new Set(lnW(t).split(" ").filter(w=>w.length>1));
+function echoOf(S,l,g,fighters){if(l.tag==="ROAST"||isHit(l))return null;const nm=new Set([...fighters].flatMap(n=>[...keyW(n)])),all=S.flatMap(x=>x[1]).filter(x=>x&&x.t&&x.who!=="Crowd"),at=all.indexOf(l);if(at<4)return null;
+  const old=all.slice(0,at),knew=/\b(i (still )?(knew|told|said|called)|i('m| am) still|still (looking|waiting|counting|here|owe)|again|remember)\b/i.test(l.t),cnt=w=>(String(l.t).toLowerCase().match(/[a-z']{3,}/g)||[]).filter(z=>keyW(z).has(w)).length;
+  const W=[...keyW(l.t)].filter(w=>!nm.has(w)&&!/^(thing|people|time|year|night|guy|man|men|good|good|love|god|jesus|christ|fuck|fuckin'?|shit|ass|sir|lad|ladie|gentlemen|hand|face|head|house|first|last|little|cannot|drink|call|tell|said|made|make|take|took|came|come|goe|went|give|gave|find|thought|think|nobody|somebody|everybody|anybody|something|nothing|anything)$/.test(w)&&old.filter(o=>keyW(o.t).has(w)).length<=5);
+  /* a number or a code called back ("B-7!") is the surest sign of all */
+  const code=t=>(String(t).toLowerCase().match(/\b[a-z]-\d+\b/g)||[]);for(const w of code(l.t)){const o=old.filter(o=>code(o.t).includes(w)&&!g.includes(o)).pop();if(o)return{v:99,o,w}}
+  let best=null;for(const w of W){const strong=knew||cnt(w)>1;if(!strong)continue;if(!knew&&g.some(x=>x!==l&&keyW(x.t).has(w)))continue;
+    for(const o of old){if(g.includes(o)||at-all.indexOf(o)<4||!keyW(o.t).has(w))continue;const A=RAWW(l.t),n=[...RAWW(o.t)].filter(z=>A.has(z)).length;if((o.as||o.who)===(l.as||l.who)&&fighters.has(l.who)&&n>4)continue;
+      const v=n*10+(isHit(o)?9:0)+(o.best?6:0)-o.t.length/30;if(!best||v>best.v)best={v,o,w}}}
+  return best}
 /* a hit that sets up a joke: trimmed as usual, but the shout the joke is about always stays in */
 function hitCut(p,l,keep){if(!keep)return vCall(p,l);const S=(l.t.match(/[^.!?]+[.!?]+["']?\s*/g)||[l.t]).map(x=>x.trim()),has=x=>sharesW(x,keep.join(" ")).length>0,N=keep.n||130;
   if(l.t.length<=N)return l.t;
@@ -11230,6 +11242,9 @@ function clipOf(p){const C=p.clip;if(C&&C.L&&C.L.length>2)return{ai:1,hook:C.hoo
   return{ai:0,hook:H[kHash(p.a.n+p.b.n+(p.sid||""))%H.length],ask:"WHO GOT COOKED WORSE?",cap:"",song:null,L}}
 const CHOOK=1.9,CEND=2.8;
 function clipPlan(p){const C=clipOf(p),dur=t=>Math.max(1.6,Math.min(5.2,.75+t.length/19));let L=C.L.map(l=>Object.assign({},l,{t:tame(l.t)}));
+  /* a question in the reel keeps its short answer ("Since when?" "Nine years!"), if there's time for it */
+  {const all=(p.open||[]).concat(...(p.rounds||[]).map(r=>r.lines),p.last||[]).filter(l=>l&&l.t);for(let i=L.length-2;i>=0;i--){if(!/\?["']?$/.test(L[i].t)||L[i+1].cut)continue;const k=all.findIndex(x=>lnLike(tame(x.t),L[i].t)),y=k<0?null:all[k+1];
+    if(!y||y.t.length>24||(y.as||y.who)===(L[i].as||L[i].w)||y.who==="Crowd"||L.some(x=>lnLike(x.t,tame(y.t)))||L.reduce((n,l)=>n+dur(l.t),dur(y.t))>30-CHOOK-CEND)continue;L.splice(i+1,0,{w:y.who,as:y.as||"",t:tame(y.t),add:1})}}
   const sum=()=>L.reduce((n,l)=>n+dur(l.t),0);const room=30-CHOOK-CEND;/* read a touch faster first, then lose the extras, then the oldest lines */while(L.length>3&&sum()*.86>room){const k=L.findIndex(l=>l.add);L.splice(k<0?0:k,1)}
   const f=Math.min(1,(30-CHOOK-CEND)/sum());let t=CHOOK;const it=L.map((l,i)=>{const d=dur(l.t)*f+(i===L.length-1?.5:0),o={kind:"line",who:l.w,as:l.as,t:l.t,t0:t,d,pay:i===L.length-1,cut:!!l.cut&&i>0};t+=d;return o});
   const end=Math.min(t,30-CEND);if(it.length)it[it.length-1].d=end-it[it.length-1].t0;
@@ -11303,8 +11318,9 @@ function bitShow(c,m,a,b,t,per){const u=t-m.t0-per*BITQ;if(!m.Jd||u<0||u>=m.Jd)r
 function funnyPlan(p){const S=[[0,p.open||[]],...p.rounds.map(r=>[r.r,r.lines]),[99,p.last||[]]],ROOM=59-CHOOK-2.2-2.8,dur=t=>Math.max(1.3,.55+t.length/26);
   const who=new Set(postFighters(p).map(f=>f.n)),keep=new Map(),cut=l=>keep.has(l)?hitCut(p,l,keep.get(l)):l.best?l.t:vCall(p,l);
   /* one joke: the line and everything it needs, kept or dropped together */
-  const J=[];for(const [r,L] of S)L.forEach(l=>{if(!l.best&&!l.quo&&l.tag!=="ROAST"&&l.tag!=="CALLBACK")return;const g=setups(L,l,who,keep);
-    J.push({r,g,v:(l.best?100:l.tag==="ROAST"?60:l.tag==="CALLBACK"?50:40)+Math.min(9,(l.s||0)/12)})});
+  const J=[];for(const [r,L] of S)L.forEach(l=>{if(!l.best&&!l.quo&&l.tag!=="ROAST"&&l.tag!=="CALLBACK")return;const g=setups(L,l,who,keep),e=echoOf(S,l,g,who);
+    if(e){if(isHit(e.o))keep.set(e.o,(keep.get(e.o)||[]).concat(e.w));/* with the real setup in, the long official announcement in front of the joke isn't needed */const k=g.findIndex(x=>x.who==="Ring announcer");if(k>-1&&g[k]!==l)g.splice(k,1);g.unshift(e.o)}
+    J.push({r,g,v:(e?14:0)+(l.best?100:l.tag==="ROAST"?60:l.tag==="CALLBACK"?50:40)+Math.min(9,(l.s||0)/12)})});
   if(J.filter(j=>j.v>90).length<4)return null;
   /* a line that only sets up a later punchline never goes in without it: the shorter joke folds into the longer one */
   for(let i=J.length-1;i>=0;i--){const j=J[i],l=j.g[j.g.length-1],k=J.find(k=>k!==j&&k.r===j.r&&k.g[k.g.length-2]===l&&k.g.every(x=>j.g.includes(x)||x===k.g[k.g.length-1])&&!isHit(l)&&l.tag!=="ROAST"&&k.v>=j.v-60);if(k){k.g=[...new Set(j.g.concat(k.g))];k.v+=Math.min(30,j.v*.3);J.splice(i,1)}}
@@ -11312,7 +11328,10 @@ function funnyPlan(p){const S=[[0,p.open||[]],...p.rounds.map(r=>[r.r,r.lines]),
   const full=(r,G)=>cost(G)+(r&&r<99&&!rds.has(r)?.6:0),take=(r,G)=>{const c=full(r,G);if(use+c>ROOM)return false;use+=c;if(r&&r<99)rds.add(r);G.forEach(l=>on.set(l,r));return true};
   const worth=j=>j.v-full(j.r,j.g)*6,next=F=>J.filter(j=>!j.no&&(!F||F(j))).sort((a,b)=>worth(b)-worth(a))[0];
   /* the hook on the first card makes a promise, so the line that answers it always gets in, with its setup */
-  const pay=p.clip&&p.clip.pay;if(pay)for(const [r,L] of S){const l=L.find(x=>x.t&&lnLike(pay,x.t));if(!l)continue;if(isHit(l)&&!keep.has(l))keep.set(l,Object.assign(sharesW(p.clip.hook||"",l.t),{n:90}));take(r,setups(L,l,who,keep));break}
+  const pay=p.clip&&p.clip.pay;if(pay)for(const [r,L] of S){const l=L.find(x=>x.t&&lnLike(pay,x.t));if(!l)continue;if(isHit(l)&&!keep.has(l))keep.set(l,Object.assign(sharesW(p.clip.hook||"",l.t),{n:90}));const g=setups(L,l,who,keep);
+    /* the answer often comes at the end of a quick back and forth. Those short lines are what makes it land */
+    if(g.length===1&&!isHit(l))for(let i=L.indexOf(l)-1,n=0;i>=0&&n<3;i--,n++){const y=L[i];if(!y.t||y.t.length>60||isHit(y)||y.who==="Crowd"||y.who==="Ref")break;g.unshift(y)}
+    if(!take(r,g))take(r,[l]);break}
   /* every round gets its best joke first, and so does the last word. Then the best of what's left until the time runs out */
   for(const [r,L] of S.slice(1)){let got=false;for(let j;!got&&(j=next(x=>x.r===r));){j.no=1;got=full(r,j.g)<=ROOM/(S.length-1)+3&&take(r,j.g);if(!got)j.no=2}
     /* nothing marked as a joke in this round: its best bit of talk, or failing that its biggest hit */
