@@ -8061,6 +8061,9 @@ ${T.length?`- ${T.length>1?"The fighters go at each other in their own voices":T
 `:"- Nobody in this feud talks, so the booth tells it through what they do to each other.\n"}
 `,
     clip:` This was a grudge match, so the last exchange in the reel is about the feud: at least half the CLIP lines are about it${T.length?`, at least one is spoken by ${T.join(" or ")}`:""}, and a stranger can tell who hates who. Not the booth's private joke.`}}
+/* a judges' decision: the line with the scores, and the booth lines that mean the fight is over and the cards are next */
+const SCORES=/\d\d-\d\d.*\d\d-\d\d.*\d\d-\d\d/,BELLT=/\b(final bell|there's the bell|that's the bell|that's time|bell!|scorecards?|(to|for) the (cards|judges))/i;
+const bellCall=(p,e)=>!!e&&(e.who===p.cn||e.who===p.kn||e.who==="Ref")&&BELLT.test(String(e.t).replace(/\u2019/g,"'"));
 function aiScript(R,P){
   const p=R.post,tag=P.length>2,K=COLOUR.find(k=>k.n===p.kn)||{},ev=[],pre=[],A=new Map();let fought=false,hp=P.map(()=>100),X=0;
   const nm=f=>f.n+(f.sn&&f.sn!==f.n?` (short name ${f.sn})`:""),sd=f=>P.indexOf(f)<P.length/2?0:1;
@@ -8073,7 +8076,7 @@ function aiScript(R,P){
       const by=e.bt?(e.c||[])[0]:tgt?(e.c&&e.c.includes(tgt)?e.c.find(z=>z!==tgt):P.find(z=>sd(z)!==sd(tgt))):null;
       const notes=[];for(let j=i+1;j<R.E.length&&notes.length<3;j++){const n=R.E[j];if(n.hp||n.cls||n.who==="Walkout")break;if(!n.rp&&(n.who==="Ref"||/KNOCKDOWN|STOPPED|THE REF|BACK UP|ELIMINATED|2 ON 1/.test(n.tag||"")))notes.push(n.t)}
       ev.push(`${id} | ${e.who==="Result"?"RESULT, speaker Result":e.bt?"FRIENDLY FIRE, hits own partner":(e.tag||"EXCHANGE")} | ${tgt&&by?`${by.n} on ${tgt.n}, ${dm} damage`:"no damage"} | HP ${P.map((f,k)=>`${f.sn||f.n} ${h[k]}`).join(", ")} | what happens: ${e.t}${notes.length?" | then: "+notes.join(" / "):""}${e.who==="Result"&&/KNOCKOUT|TKO/.test(R.f)&&R.E.slice(0,i).some(z=>z.tag==="FINISHER")?" | ONE FINISH: this carries straight on from the event before it. Show what that blow left behind. No new attack, no second knockout, and nobody yells that it's over until this line":""}`);return}
-    if(e.who==="Tournament"||e.who==="Winner Stays"||(fought&&e.who==="Ring announcer"&&!e.stk))ev.push(`LOCKED | ${e.who} reads: ${e.t}`)});
+    if(e.who==="Tournament"||e.who==="Winner Stays"||(fought&&e.who==="Ring announcer"&&!e.stk))ev.push(R.cards&&SCORES.test(e.t)?`LOCKED | THE VERDICT. Finish the last event first (the count, getting up, the final bell), without saying who won. Then write the word LOCKED on a line by itself. That is the moment ${e.who} reads this, and only after it does anybody know the result: ${e.t}`:`LOCKED | ${e.who} reads: ${e.t}`)});
   const lim=aiBudget(ev,tag),feud=aiFeud(P),stake=chance(.35);
   const tape=(R.E.find(e=>e.who==="Tale of the tape")||{}).t||"",kp=p.kp?`${p.kn} picks ${p.kp} (${p.kpc>=70?"a heavy favorite":p.kpc>=55?"a slight favorite":p.kpc>=45?"a coin flip":"a long shot"}).`:"",W=R.w||R.W,L=R.l||R.L,sides=tag?[p.a.n,p.b.n]:[P[0].n,P[1].n];
   const burns=P.map(burnOf).filter(Boolean),night=aiNight();
@@ -8100,7 +8103,8 @@ WALKOUTS TO CALL\n${pre.join("\n")}\n\nYou're live. Go.`},
 KEEP IT TIGHT: ${lim} lines at the very most from the first bell to the last word${said?"":", plus up to 24 for the opening"}. Stick to each round's own number above. Every line earns its spot.
 
 AFTER THE SHOW. None of this is read out. It goes right at the end, after any CARD lines, one item per line, exactly in this form:
-CLIPHOOK|the words on screen in the first second of a 25 second highlight video. 20 to 55 characters, makes somebody stop scrolling, never says who won.
+CLIPHOOK|the words on screen in the first second of a 25 second highlight video. 20 to 55 characters, makes somebody stop scrolling, never says who won. If it asks or teases something, the answer has to be a line that aired.
+CLIPPAY|the one line that answers the hook, the moment it is about, copied word for word as it aired. Never the finish.
 CLIP|speaker|line   6 to 8 of these: the highlight reel, the bits people quote to their friends the next day. Three moments, with a line that says only CLIP|CUT between one moment and the next: (1) a fighter's catchphrase or nastiest line of the night, (2) the most brutal or ridiculous hit, in the commentator's words, (3) the best exchange of the show, with its set-up, building to the single funniest line, which goes last. Any part of the show counts, the opening too. Copy lines that aired and trim them: under 75 characters each, 400 in total. Keep the words that made them funny. A stranger who saw nothing else has to get each moment, so say who or what it's about. Don't show the finish or give away who won.${feud?feud.clip:""}
 CLIPASK|a question that starts an argument in the comments, under 45 characters.
 CLIPCAP|one or two short lines for the caption, funny, about the reel's biggest moment, never says who won, no hashtags.
@@ -8133,9 +8137,10 @@ function aiFeed(R,P,A,S){const p=R.post;let cur="";const Q={get length(){return 
     return s};
   const feeder=(stage,heard)=>{let seen=0;return(full,fin)=>{cur=stage;if(/^Thinking/.test(full)&&!full.includes("|"))return;const L=full.split("\n"),n=fin?L.length:L.length-1;
     for(;seen<n;seen++){const s=tidy(L[seen].trim());if(!s)continue;let m;const got0=Q.length;
+      if(/^\W*locked\b/i.test(s)){if(stage!=="open")Q.push({lk:1});continue}
       if(m=s.match(/^#\s*R\s*([123])/i)){if(stage!=="open")Q.push({rd:+m[1]});continue}
-      if(m=s.match(/^(CLIPHOOK|CLIPASK|CLIPCAP|CLIPSONG|CLIP|BEST|LEARN)\s*[|:]\s*(.+)$/i)){const k=m[1].toUpperCase(),q=m[2].split("|").map(x=>aiClean(x)),C=S.clip=S.clip||{L:[]};
-        if(k==="CLIPHOOK")C.hook=q[0].slice(0,80);else if(k==="CLIPASK")C.ask=q[0].slice(0,60);else if(k==="CLIPCAP")C.cap=q.join(" ").slice(0,260);else if(k==="CLIPSONG"){if(q[0]&&q[1])C.song=[q[0].replace(/^["']|["']$/g,""),q[1],q[2]||""]}
+      if(m=s.match(/^(CLIPHOOK|CLIPPAY|CLIPASK|CLIPCAP|CLIPSONG|CLIP|BEST|LEARN)\s*[|:]\s*(.+)$/i)){const k=m[1].toUpperCase(),q=m[2].split("|").map(x=>aiClean(x)),C=S.clip=S.clip||{L:[]};
+        if(k==="CLIPHOOK")C.hook=q[0].slice(0,80);else if(k==="CLIPPAY")C.pay=q.slice(q.length>1?1:0).join(" ").slice(0,320);else if(k==="CLIPASK")C.ask=q[0].slice(0,60);else if(k==="CLIPCAP")C.cap=q.join(" ").slice(0,260);else if(k==="CLIPSONG"){if(q[0]&&q[1])C.song=[q[0].replace(/^["']|["']$/g,""),q[1],q[2]||""]}
         else if(k==="LEARN"){if(q.length>1&&q[0].length>8&&q[1].length>8&&!P.some(f=>[f.n,f.sn].concat(f.n.split(/ and | & /)).some(n=>n&&n.length>2&&(q[0]+" "+q[1]).toLowerCase().includes(n.toLowerCase()))))(S.learn=S.learn||[]).push([q[0].slice(0,200),q[1].slice(0,200)])}
         else if(k==="BEST"){const t=q.slice(q.length>1?1:0).join(" ");if(t.length>1&&(C.best=C.best||[]).length<12)C.best.push(t.slice(0,190))}
         else if(/^\W*cut\W*$/i.test(m[2])){if(C.L.length)C.cut=1}
@@ -8256,11 +8261,12 @@ function aiApply(x,text){const z=spAll().find(q=>q.id===x.sid);if(!z)return fals
   const S={Q:[],top:[],col:[],card:{},miss:[],nm:new Set(),got:0},R={E:E.map(e=>Object.assign({},e)),post:P0},map=new Map(A);aiFeed(R,P,map,S)("main",[])(text,true);
   if(S.got<10)return false;if(x.P0)Object.assign(P0,JSON.parse(x.P0));if(x.ven&&x.ven.n)P0.ven=x.ven.n;if(x.ref&&x.ref.n)P0.ref=x.ref.n;
   const sw=new Map(),sww=new Map(),aired=new Set(),seq=open.map(e=>({r:0,e,hp:[100,100]}));let rnd=0,hp=[100,100];
-  for(const q of S.Q){if(q.rd){rnd=q.rd;seq.push({r:rnd,e:{cls:"rd",t:"ROUND "+rnd},hp,eng:1});continue}
+  let vAt=-1;for(const q of S.Q){if(q.lk){vAt=seq.length;continue}if(q.rd){rnd=q.rd;seq.push({r:rnd,e:{cls:"rd",t:"ROUND "+rnd},hp,eng:1});continue}
     if(q.i!=null){const e=Object.assign({},R.E[q.i]);if(!e.t)continue;if(q.w)e.who=q.w;if(q.t){sw.set(e.t,q.t);if(q.w)sww.set(q.t,q.w);e.t=q.t}if(e.hp)hp=e.hp.slice();aired.add(e.t);seq.push({r:rnd,e,hp:hp.slice(),eng:1})}
     else seq.push({r:rnd,e:q.e,hp:hp.slice()})}
-  /* a decision has no knockout line, so mark where the talk after the scorecards starts */
-  if(!seq.some(q=>q.e.who==="Result")){const l=seq.findLastIndex(q=>q.eng),k=seq.findIndex((q,i)=>i>l&&/decision|judges|scorecard|winner/i.test(q.e.t));if(l>-1)seq.splice(k<0?l+1:k,0,{r:P0.r,e:{who:"Ring announcer",t:P0.fin},hp,eng:1})}
+  /* a decision: the ring announcer reads the scores where Claude marked it, else right after the final bell, else before the interviews */
+  if(!seq.some(q=>q.e.who==="Result")){const l=seq.findLastIndex(q=>q.eng),at=f=>seq.findIndex((q,i)=>i>l&&f(q.e)),bell=at(e=>bellCall(P0,e)),iv=at(e=>e.who==="Interview"),v=R.E.find(e=>e.who==="Ring announcer"&&SCORES.test(e.t));
+    if(l>-1)seq.splice(vAt>l?vAt:bell>-1?bell+1:iv>-1?iv:l+1,0,{r:P0.r,e:{who:"Ring announcer",t:v?v.t:decLine(P0)},hp,eng:1})}
   aiFinish(P0,seq,sw,sww,aired,S,P);savePost(P0);aiMemSave(S,P);
   const tr=seq.map(q=>q.e.cls==="rd"?"\n"+q.e.t:(q.e.as||q.e.who)+(q.e.tag?" ["+q.e.tag+"]":"")+": "+q.e.t).join("\n").trim();
   logPut(logQ().filter(q=>q.id!==P0.sid));logFight(P,{w:(P0.wi?P0.b:P0.a).n,f:P0.how},S,P0,tr,x);
@@ -8282,7 +8288,10 @@ async function aiPlay(AI,R,P,show){
   /* play every required engine line before index j (round bells, earlier events Claude skipped) */
   const upTo=async j=>{for(let k=pos;k<j;k++)if(req(k))await playLocal(k);pos=Math.max(pos,j)};
   /* after an event, play locked lines that sit straight after it (official announcement) */
-  const after=async i=>{for(let k=i+1;k<E.length&&!AI.anc.has(k)&&E[k].cls!=="rd";k++)if(req(k)){await playLocal(k);pos=k+1}};
+  /* the verdict waits for the final bell: Claude marks the spot, or it goes right after the bell call, or before the interviews */
+  const lastA=Math.max(...AI.anc),vI=R.cards?E.findIndex((e,k)=>k>lastA&&e.who==="Ring announcer"&&!e.stk&&SCORES.test(e.t)):-1;
+  const verdict=async()=>{if(vI<0||done.has(vI)||!done.has(lastA))return;await upTo(vI+1)};
+  const after=async i=>{for(let k=i+1;k<E.length&&k!==vI&&!AI.anc.has(k)&&E[k].cls!=="rd";k++)if(req(k)){await playLocal(k);pos=k+1}};
   for(let k=0;k<E.length&&!AI.anc.has(k);k++)if(E[k].who==="Tournament"||E[k].who==="Winner Stays")await playLocal(k);
   /* give Claude a few seconds to name tonight's venue and ref, so the show opens in the right place */
   if(!AI.Q.length&&!AI.done){const rn=$("rnd"),o1=rn.textContent,t0=Date.now();rn.textContent="Booth warming up";while(!AI.Q.length&&!AI.done&&!skip&&Date.now()-t0<12000)await new Promise(r=>setTimeout(r,120));rn.textContent=o1}
@@ -8295,11 +8304,11 @@ async function aiPlay(AI,R,P,show){
   for(;;){if(skip){AI.skipped=true;if(!AI.Q.length)break}
     if(!AI.Q.length&&!AI.done){const rn=$("rnd"),tv=document.getElementById("tvVen"),o1=rn.textContent,o2=tv&&tv.textContent,wt=warm||!AI.main;let said="";const tick=()=>{said=aiLeft(AI);rn.textContent=said;if(tv)tv.textContent=said},ti=wt?(tick(),setInterval(tick,500)):0;
       const ok=await AI.next(wt?(AI.asked?130000:45000):14000);if(wt){clearInterval(ti);if(rn.textContent===said)rn.textContent=o1;if(tv&&tv.textContent===said)tv.textContent=o2}if(!ok&&!AI.done&&!skip)aiNote(warm?"AI booth didn't start in time. Built-in booth ran this one.":"AI booth went quiet for 12 seconds. Built-in booth finished the fight.");warm=false;if(!ok)break}
-    if(!AI.Q.length)break;warm=false;const q=AI.Q.shift();
+    if(!AI.Q.length)break;warm=false;const q=AI.Q.shift();if(q.lk){await verdict();continue}
     if(q.rd){const k=E.findIndex((e,x)=>x>=pos&&e.cls==="rd"&&+(e.t.match(/\d/)||[0])[0]===q.rd);if(k>-1){await upTo(k);await playLocal(k);pos=k+1}continue}
     if(q.i!=null){if(done.has(q.i)||q.i<pos)continue;await upTo(q.i);const e=E[q.i];if(q.w)e.who=q.w;if(q.t&&q.t!==e.t){sw.set(e.t,q.t);if(q.w)sww.set(q.t,q.w);e.t=q.t}await playLocal(q.i);pos=q.i+1;await after(q.i);continue}
     if(dropPre&&q.e&&!done.has(firstA))continue;dropPre=false;
-    const e=q.e;e.hp=null;seq.push({r:rnd,e,hp:hp.slice()});await show(e)}
+    const e=q.e;e.hp=null;if(e.who==="Interview")await verdict();seq.push({r:rnd,e,hp:hp.slice()});await show(e);if(bellCall(R.post,e))await verdict()}
   /* anything still owed (stall, failure, skip): finish with the engine's own lines from where Claude got to */
   const clean=AI.over||AI.done&&!AI.fail,fellBack=!clean&&pos<E.length&&!skip;for(let k=pos;k<E.length;k++){if(done.has(k))continue;if((skip||clean)&&!req(k))continue;if(E[k].stk===2&&!E.some((z,x)=>z.stk===1&&done.has(x)))continue;await playLocal(k)}
   if(AI.Q.length&&!skip)for(const q of AI.Q.splice(0))if(q.e&&!fellBack){seq.push({r:rnd,e:q.e,hp:hp.slice()});await show(q.e)}
@@ -10990,13 +10999,16 @@ function setups(L,l,fighters,keep){const g=[l];let x=l;
     if(j<0&&fighters.has(x.who))for(let k=i-1;k>=0&&k>=i-5;k--)if(isHit(L[k])){j=k;break}
     if(j<0&&say(v)!==me&&(needV(L,x)||x.t.length<(n?40:60)||/^["'(]?(he|she|it|that|that's|they|this|we|his|her|hers|him|them|the whole|phrasal|lovely|well)\b/i.test(x.t)))j=v.who==="Crowd"||v.who==="Ref"?i-2:i-1;
     if(j<0)for(let k=i-1;k>=0&&k>=i-3;k--)if(sharesW(x.t,L[k].t).length){j=k;break}
-    if(j<0)break;const y=L[j];if(!y||!y.t)break;if(isHit(y)&&keep)keep.set(y,(keep.get(y)||[]).concat(sharesW(x.t,y.t)));g.unshift(y);x=y}
+    if(j<0)break;const y=L[j];if(!y||!y.t)break;/* a fighter answering a hit: the part of the call that names them is the part they are answering */
+    if(isHit(y)&&keep)keep.set(y,(keep.get(y)||[]).concat(sharesW(x.t,y.t),fighters.has(x.who)?[...keyW(x.who)]:[]));g.unshift(y);x=y}
   return g}
 /* a hit that sets up a joke: trimmed as usual, but the shout the joke is about always stays in */
-function hitCut(p,l,keep){if(!keep)return vCall(p,l);const S=(l.t.match(/[^.!?]+[.!?]+["']?\s*/g)||[l.t]).map(x=>x.trim()),has=x=>sharesW(x,keep.join(" ")).length>0,N=130;
-  if(l.t.length<=N||!keep.length)return l.t.length<=N?l.t:shortHit(l.t,N);
+function hitCut(p,l,keep){if(!keep)return vCall(p,l);const S=(l.t.match(/[^.!?]+[.!?]+["']?\s*/g)||[l.t]).map(x=>x.trim()),has=x=>sharesW(x,keep.join(" ")).length>0,N=keep.n||130;
+  if(l.t.length<=N)return l.t;
+  /* a reply that shares no words with the call is answering how the call ended, so keep the end in one piece */
+  if(!keep.length){if(keep.n)return shortHit(l.t,N);let o="";for(let i=S.length-1;i>=0&&o.length+S[i].length+1<=N;i--)o=S[i]+(o?" "+o:"");return o.length>40?o:shortHit(l.t,N)}
   const on=new Set();let n=0;const add=i=>{if(i<0||i>=S.length||on.has(i)||n+S[i].length+1>N)return;on.add(i);n+=S[i].length+1};
-  const k=S.findIndex(has);add(k);add(0);add(k-1);add(k+1);for(let i=S.length-1;i>0;i--)add(i);
+  const k=S.findIndex(has);add(k);add(0);add(1);add(k-1);add(k+1);for(let i=S.length-1;i>0;i--)add(i);
   return on.size?[...on].sort((a,b)=>a-b).map(i=>S[i]).join(" "):vCall(p,l)}
 function fullPlan(p){const base=vidPlan(p),it=[],add=(l,r,hp,s)=>it.push({kind:"line",who:l.as||l.who||"",t:l.t,tag:l.tag==="THE BOOTH"?"":l.tag||"",hp:hp.slice(),r,s});
   /* everything that was said, in order: the walkouts, every round, the finish and the aftermath */
@@ -11217,6 +11229,8 @@ function bcClip(c,p,pl,t){const W=VW,P=pl.P,C=pl.clip;c.fillStyle="#07020d";c.fi
   const lt=t-pl.fe;bcSplit(c,P,{hh:VH,sp:[.72,.28],z:1.05});c.fillStyle="rgba(7,2,13,.74)";c.fillRect(0,0,W,VH);
   const k=ease(lt/.3),s=1.3-.3*k;c.save();c.globalAlpha=Math.min(1,k*1.5);c.translate(W/2,560);c.scale(s,s);const F=fitT(c,tame(C.ask).toUpperCase(),x=>`400 ${x}px ${BF}`,W-150,420,118,54,1.08,4),th=F.L.length*F.s*1.08;c.font=`400 ${F.s}px ${BF}`;c.fillStyle=PC.gd;drawL(c,F,0,-th/2+F.s*.07,1.08);c.fillStyle=PC.gold;drawL(c,F,0,-th/2,1.08);c.restore();
   c.globalAlpha=Math.min(1,Math.max(0,(lt-.2)/.25));pill(c,"COMMENT BELOW",W/2,900,54,PC.gold,"#3b1d00");c.fillStyle="#fff";const G=fitT(c,(p.a.n+"  VS  "+p.b.n).toUpperCase(),x=>`800 ${x}px ${RF}`,W-160,110,48,26,1.2,2);c.font=`800 ${G.s}px ${RF}`;drawL(c,G,W/2,1040,1.2);c.globalAlpha=1;bcFoot(c,1,"")}
+/* the scores and the winner in one short line */
+const decLine=p=>{const c=(p.cards||[]).map(x=>Array.isArray(x)?[x[p.wi],x[1-p.wi]].join("-"):x),w=(p.wi?p.b:p.a).n;return `${c.length?"The judges have it "+c.join(", ")+". ":""}${w} win${/ and | & /.test(w)?"":"s"}!`};
 /* THE FUNNIES, 59 seconds: the jokes, each with the line that sets it up, in the order they happened. Hits only get in when a joke needs them */
 function funnyPlan(p){const S=[[0,p.open||[]],...p.rounds.map(r=>[r.r,r.lines]),[99,p.last||[]]],ROOM=59-CHOOK-2.2-2.8,dur=t=>Math.max(1.3,.55+t.length/26);
   const who=new Set(postFighters(p).map(f=>f.n)),keep=new Map(),cut=l=>keep.has(l)?hitCut(p,l,keep.get(l)):l.best?l.t:vCall(p,l);
@@ -11224,19 +11238,25 @@ function funnyPlan(p){const S=[[0,p.open||[]],...p.rounds.map(r=>[r.r,r.lines]),
   const J=[];for(const [r,L] of S)L.forEach(l=>{if(!l.best&&!l.quo&&l.tag!=="ROAST"&&l.tag!=="CALLBACK")return;const g=setups(L,l,who,keep);
     J.push({r,g,v:(l.best?100:l.tag==="ROAST"?60:l.tag==="CALLBACK"?50:40)+Math.min(9,(l.s||0)/12)})});
   if(J.filter(j=>j.v>90).length<4)return null;
-  const on=new Map(),cost=G=>G.filter(l=>!on.has(l)).reduce((a,l)=>a+dur(cut(l)),0),fin=p.fin?vCall(p,{t:p.fin,tag:"THE FINISH"}):"";let use=fin?dur(fin):0;const rds=new Set();
+  /* a line that only sets up a later punchline never goes in without it: the shorter joke folds into the longer one */
+  for(let i=J.length-1;i>=0;i--){const j=J[i],l=j.g[j.g.length-1],k=J.find(k=>k!==j&&k.r===j.r&&k.g[k.g.length-2]===l&&k.g.every(x=>j.g.includes(x)||x===k.g[k.g.length-1])&&!isHit(l)&&l.tag!=="ROAST"&&k.v>=j.v-60);if(k){k.g=[...new Set(j.g.concat(k.g))];k.v+=Math.min(30,j.v*.3);J.splice(i,1)}}
+  const on=new Map(),cost=G=>G.filter(l=>!on.has(l)).reduce((a,l)=>a+dur(cut(l)),0),fin=p.dec?decLine(p):p.fin?vCall(p,{t:p.fin,tag:"THE FINISH"}):"";let use=fin?dur(fin):0;const rds=new Set();
   const full=(r,G)=>cost(G)+(r&&r<99&&!rds.has(r)?.6:0),take=(r,G)=>{const c=full(r,G);if(use+c>ROOM)return false;use+=c;if(r&&r<99)rds.add(r);G.forEach(l=>on.set(l,r));return true};
   const worth=j=>j.v-full(j.r,j.g)*6,next=F=>J.filter(j=>!j.no&&(!F||F(j))).sort((a,b)=>worth(b)-worth(a))[0];
+  /* the hook on the first card makes a promise, so the line that answers it always gets in, with its setup */
+  const pay=p.clip&&p.clip.pay;if(pay)for(const [r,L] of S){const l=L.find(x=>x.t&&lnLike(pay,x.t));if(!l)continue;if(isHit(l)&&!keep.has(l))keep.set(l,Object.assign(sharesW(p.clip.hook||"",l.t),{n:90}));take(r,setups(L,l,who,keep));break}
   /* every round gets its best joke first, and so does the last word. Then the best of what's left until the time runs out */
   for(const [r,L] of S.slice(1)){let got=false;for(let j;!got&&(j=next(x=>x.r===r));){j.no=1;got=full(r,j.g)<=ROOM/(S.length-1)+3&&take(r,j.g);if(!got)j.no=2}
     /* nothing marked as a joke in this round: its best bit of talk, or failing that its biggest hit */
     if(!got&&r<99)for(const l of L.filter(l=>l.t&&l.t.length>24&&l.t.length<190&&l.who!=="Crowd"&&l.who!=="Ref").sort((a,b)=>isHit(a)-isHit(b)||b.s-a.s)){const k2=new Map(),g=setups(L,l,who,k2);g.forEach(x=>{if(k2.has(x)&&!on.has(x))keep.set(x,k2.get(x))});if(full(r,g)<=12&&take(r,g))break}}
+  /* a round with only one joke in gets a second before the busy rounds get a third */
+  for(const [r] of S.slice(1,-1)){const n=J.filter(j=>j.r===r&&j.g.every(l=>on.has(l))).length;if(n>1)continue;for(let j;(j=next(x=>x.r===r&&!x.g.every(l=>on.has(l))));){j.no=1;if(full(r,j.g)<=ROOM*.2&&take(r,j.g))break;j.no=2}}
   J.forEach(j=>{if(j.no===2)j.no=0});for(let j;(j=next());){j.no=1;take(j.r,j.g)}
   /* room left? the replies to jokes already in, then the next funniest talk with its setup */
   for(const [r,L] of S)L.forEach((l,i)=>{const v=L[i-1];if(!on.has(l)&&v&&on.has(v)&&v.best&&v.who!==l.who&&l.t.length<32&&(!l.tag||TALKT.has(l.tag)))take(r,[l])});
   for(const [r,l,L] of S.flatMap(([r,L])=>L.map(l=>[r,l,L])).filter(z=>TALKT.has(z[1].tag)&&z[1].t.length>24&&z[1].t.length<150).sort((a,b)=>b[1].s-a[1].s)){if(on.has(l))continue;const k2=new Map(),g=setups(L,l,who,k2);if(g.every(x=>on.has(x)||!k2.has(x)))take(r,g)}
   const it=[];let t=CHOOK,prev=[100,100];const push=(who,tx,tag,r,hp)=>{const d=dur(tx);it.push({kind:"line",who,t:tx,tag,r,t0:t,d,prev,hp:hp.slice()});prev=hp;t+=d};
-  for(const [r,L] of S){if(r===99){if(fin){const hp=p.hpEnd.slice();if(!p.dec)hp[1-p.wi]=0;push(p.dec?p.cn:"Result",fin,"THE FINISH",p.r,hp)}}else if(r&&L.some(l=>on.has(l))){it.push({kind:"rd",r,t0:t,d:.6,prev,hp:prev});t+=.6}
+  for(const [r,L] of S){if(r===99){if(fin){const hp=p.hpEnd.slice();if(!p.dec)hp[1-p.wi]=0;push(p.dec?"Ring announcer":"Result",fin,"THE FINISH",p.r,hp)}}else if(r&&L.some(l=>on.has(l))){it.push({kind:"rd",r,t0:t,d:.6,prev,hp:prev});t+=.6}
     for(const l of L)if(on.has(l))push(l.as||l.who||"",cut(l),l.tag==="THE BOOTH"?"":l.tag||"",r===99?p.r:r,r===99?prev:r?l.hp||prev:[100,100])}
   return{it,fe:t,IN:CHOOK,FIN:2.2,WIN:0,END:2.8,roast:null,fun:1}}
 function bcPlan(p,full){if(full==="clip")return clipPlan(p);const P=[p.a,p.b];let pl;
