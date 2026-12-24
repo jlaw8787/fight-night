@@ -56,8 +56,7 @@ header{position:relative}
 <header>
   <button class="snd" id="snd" aria-pressed="true">SOUND ON</button>
   <h1>Fight Night</h1>
-  <p>Any good guy. Any bad guy. One button. No rematches.</p>
-</header>
+  </header>
 
 <style>
 .arena{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(8px,2vw,20px);align-items:stretch}
@@ -109,7 +108,7 @@ header{position:relative}
 .arena.tag .corner{min-height:0}
 @media(max-width:640px){.arena.tag{grid-template-columns:minmax(0,1fr)}.arena.tag .vs{justify-self:center;margin:-4px 0}}
 </style>
-<div class="mode" role="group" aria-label="Fight mode"><button type="button" id="m1" class="on" aria-pressed="true">1 v 1</button><button type="button" id="m2" aria-pressed="false">Tag team 2 v 2</button><button type="button" id="m3" aria-pressed="false">Winner stays</button></div>
+<div class="mode" role="group" aria-label="Fight mode"><button type="button" id="m1" class="on" aria-pressed="true">1 v 1</button><button type="button" id="m2" aria-pressed="false">Tag team</button><button type="button" id="mT" aria-pressed="false">Tournament</button><button type="button" id="m3" aria-pressed="false">Winner stays</button></div>
 <section class="arena" id="arena" aria-label="Fighters">
   <div class="corner h" id="cH" role="button" tabindex="0" aria-label="Good guy, tap to lock">
     <span class="lock">LOCKED</span>
@@ -130,7 +129,7 @@ header{position:relative}
     <div class="solo"><div class="hp"><i id="hpV"></i></div><div class="pw" id="pV">&nbsp;</div></div>
   </div>
 </section>
-<p class="hint" id="hint">Tap a corner to lock that fighter and only reroll the other side.</p>
+
 
 <style>
 .ctrl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:20px 0}
@@ -143,13 +142,10 @@ header{position:relative}
 </style>
 <div class="ctrl">
   <button class="go" id="go">FIGHT!</button>
-  <button class="sm" id="pkH">Pick good guy</button>
-  <button class="sm" id="pkV">Pick bad guy</button>
-  <button class="sm" id="pkR">Pick their rival</button>
-  <button class="sm" id="rH">New good guy</button>
-  <button class="sm" id="rV">New bad guy</button>
-  <button class="sm" id="cp">Copy result</button>
+  <div class="q3"><button type="button" id="pkOpen">Pick fighters</button><button type="button" id="setOpen">Settings</button><button type="button" id="spOpen">Saved posts</button></div>
 </div>
+<p class="setsum" id="setsum" hidden></p>
+<p class="hint" id="hint">Tap a corner to lock that fighter and only reroll the other side.</p>
 <style>
 .holdrow{display:flex;justify-content:center;margin:-8px 0 18px}
 .hold{min-height:40px;padding:0 16px;border-radius:99px;background:rgba(0,0,0,.35);color:var(--gold);font:800 13px/1 Rubik,sans-serif;letter-spacing:.04em;box-shadow:0 0 0 2px rgba(255,210,63,.45) inset}
@@ -170,7 +166,7 @@ header{position:relative}
 .live.fo-on{display:inline-flex}
 .live.fo-on::before{background:var(--gold);animation:none}
 </style>
-<div class="bcrow"><div class="holdrow"><button class="hold" id="hold" aria-pressed="true">FACE-OFF PAUSE: ON</button></div><button class="hold" id="bc" aria-pressed="true">BROADCAST VIEW: ON</button><button class="hold" id="ad" aria-pressed="false">AFTER DARK: OFF</button><button class="hold" id="chaos" aria-pressed="false">CHAOS: NORMAL</button><button class="hold" id="aib" aria-pressed="false">AI BOOTH: OFF</button><button class="hold" id="spOpen">SAVED POSTS</button></div><div class="aipw" id="aipw" hidden><input id="aipass" type="password" placeholder="Booth passcode" autocomplete="off" aria-label="AI booth passcode"><button class="hold" id="aipsave">SAVE</button></div><p class="ainote" id="ainote" hidden></p>
+
 
 <style>
 .ring{background:var(--bg2);border-radius:20px;padding:clamp(16px,3vw,24px);box-shadow:0 0 0 2px #3a1f55 inset;min-height:150px}
@@ -215,7 +211,7 @@ header{position:relative}
   <div class="fo" id="fo" hidden></div>
   <ol id="log"><li class="empty">The crowd is waiting. Hit FIGHT to start the first bout.</li></ol>
   <div class="res" id="res"></div>
-  <div class="mkrow" id="mkrow" hidden><button class="mk sv" id="sv">Save fight video</button><button class="mk" id="mk">Make posts</button><button class="mk" id="trs">Copy transcript</button></div>
+  <div class="mkrow" id="mkrow" hidden><button class="mk sv" id="sv">Save fight video</button><button class="mk" id="mk">Make posts</button><button class="mk" id="trs">Copy transcript</button><button class="mk" id="cp">Copy result</button></div>
 </section>
 <div style="height:20px"></div>
 
@@ -242,25 +238,7 @@ header{position:relative}
 .chip button{min-height:32px;width:32px;border-radius:99px;background:rgba(0,0,0,.35);color:var(--ink);font-weight:800}
 @media(max-width:600px){.add form{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section class="add">
-  <h2>Build your own fighter</h2>
-  <p>Add anyone you like. They join the random pool and jump straight into the ring for the next fight.</p>
-  <form id="addF" autocomplete="off">
-    <div class="full seg" role="group" aria-label="Side">
-      <button type="button" class="h on" id="sideH">Good guy</button>
-      <button type="button" class="v" id="sideV">Bad guy</button>
-    </div>
-    <label>Name<input id="fN" maxlength="40" placeholder="e.g. Steve from accounts" required></label>
-    <label>From (optional)<input id="fS" maxlength="40" placeholder="e.g. The office kitchen"></label>
-    <label>Signature move (optional)<input id="fM" maxlength="60" placeholder="e.g. a passive-aggressive email"></label>
-    <label>Catchphrase (optional)<input id="fQ" maxlength="60" placeholder="e.g. Per my last email"></label>
-    <label>Weakness (optional)<input id="fW" maxlength="50" placeholder="e.g. a broken coffee machine"></label>
-    <label class="full">Power<div class="pwr"><input type="range" id="fP" min="10" max="99" value="70"><output id="fPo">70</output></div></label>
-    <p class="err full" id="fErr"></p>
-    <button class="addbtn full" type="submit">Add to the roster</button>
-  </form>
-  <div class="chips" id="chips"></div>
-</section>
+
 
 
 <style>
@@ -334,6 +312,47 @@ header{position:relative}
 .fpl li.riv button{box-shadow:0 0 0 2px var(--gold) inset}
 #fp.h h2,#fp.h .fpl b{color:#8fc4ff}#fp.v h2,#fp.v .fpl b{color:#ff9aa6}
 </style>
+<div class="posts" id="pkp" hidden role="dialog" aria-modal="true" aria-labelledby="pkpT">
+ <div class="pin">
+  <div class="phead"><h2 id="pkpT">Pick fighters</h2><button class="x" id="pkX" aria-label="Close">X</button></div>
+  <div id="pkBody">
+   <div class="pkc h"><small>Blue corner</small><b id="pkNH">Nobody yet</b><div><button type="button" id="pkH">Pick good guy</button><button type="button" id="rH">Random good guy</button></div></div>
+   <div class="pkc v"><small>Red corner</small><b id="pkNV">Nobody yet</b><div><button type="button" id="pkV">Pick bad guy</button><button type="button" id="rV">Random bad guy</button></div></div>
+   <button type="button" class="pkr" id="pkR">Pick their rival</button>
+   <p class="pkmsg" id="pkMsg" aria-live="polite"></p>
+   <button type="button" class="pkdone" id="pkDone">Done</button>
+  </div>
+  <details class="fold add" id="addBox"><summary>Build your own fighter</summary>
+   <p>Add anyone you like. They join the random pool for good.</p>
+   <form id="addF" autocomplete="off">
+    <div class="full seg" role="group" aria-label="Side">
+      <button type="button" class="h on" id="sideH">Good guy</button>
+      <button type="button" class="v" id="sideV">Bad guy</button>
+    </div>
+    <label>Name<input id="fN" maxlength="40" placeholder="e.g. Steve from accounts" required></label>
+    <label>From (optional)<input id="fS" maxlength="40" placeholder="e.g. The office kitchen"></label>
+    <label>Signature move (optional)<input id="fM" maxlength="60" placeholder="e.g. a passive-aggressive email"></label>
+    <label>Catchphrase (optional)<input id="fQ" maxlength="60" placeholder="e.g. Per my last email"></label>
+    <label>Weakness (optional)<input id="fW" maxlength="50" placeholder="e.g. a broken coffee machine"></label>
+    <label class="full">Power<div class="pwr"><input type="range" id="fP" min="10" max="99" value="70"><output id="fPo">70</output></div></label>
+    <p class="err full" id="fErr"></p>
+    <button class="addbtn full" type="submit">Add to the roster</button>
+  </form>
+   <div class="chips" id="chips"></div>
+  </details>
+ </div>
+</div>
+<div class="posts" id="setp" hidden role="dialog" aria-modal="true" aria-labelledby="setT">
+ <div class="pin">
+  <div class="phead"><h2 id="setT">Settings</h2><button class="x" id="setX" aria-label="Close">X</button></div>
+  <div class="srow"><div><b id="adT">After Dark</b><span>The no-limits commentary</span></div><button class="hold" id="ad" aria-labelledby="adT ad">OFF</button></div>
+  <div class="srow"><div><b id="chaosT">Chaos</b><span>How wild the fights get</span></div><button class="hold" id="chaos" aria-labelledby="chaosT chaos">OFF</button></div>
+  <div class="srow"><div><b id="aibT">AI booth</b><span>Claude calls the fight, about 20 cents each</span></div><button class="hold" id="aib" aria-labelledby="aibT aib">OFF</button></div><div class="aipw" id="aipw" hidden><input id="aipass" type="password" placeholder="Booth passcode" autocomplete="off" aria-label="AI booth passcode"><button class="hold" id="aipsave">SAVE</button></div><p class="ainote" id="ainote" hidden></p>
+  <div class="srow"><div><b id="bcT">Broadcast view</b><span>Watch full screen, like it is on TV</span></div><button class="hold" id="bc" aria-labelledby="bcT bc">OFF</button></div>
+  <div class="srow"><div><b id="holdT">Face-off pause</b><span>Wait for you to ring the bell</span></div><button class="hold" id="hold" aria-labelledby="holdT hold">OFF</button></div>
+  <button type="button" class="pkdone" id="setDone">Done</button>
+ </div>
+</div>
 <div class="posts" id="fp" hidden role="dialog" aria-modal="true" aria-labelledby="fpT">
  <div class="pin">
   <div class="phead"><div><h2 id="fpT">Pick a fighter</h2><p id="fpS"></p></div><button class="x" id="fpX" aria-label="Close">X</button></div>
@@ -418,9 +437,9 @@ header{position:relative}
     <div class="tsz" id="tSz" role="group" aria-label="Bracket size"><button data-n="8">8 fighters</button><button data-n="16">16 fighters</button></div>
     <button class="start" id="tStart">Start a tournament</button>
     <button class="sm" id="tSim" hidden>Sim the rest</button>
-    <button class="sm" id="tExit" hidden>Back to single fights</button>
+    <button class="sm" id="tExit" hidden>End the tournament</button>
   </div>
-  <div class="bracket" id="bracket"><p class="tempty">No tournament running. Pick 8 or 16 fighters, then start one to draw the bracket.</p></div>
+  <div class="bracket" id="bracket"><p class="tempty">No tournament running. Pick 8 or 16 fighters, then hit DRAW THE BRACKET.</p></div>
   <div class="tshare" id="tShare" hidden>
     <h3>Share the tournament</h3>
     <p id="tShTxt"></p>
@@ -470,11 +489,11 @@ header{position:relative}
     <button class="start" id="wsStart">Start winner stays</button>
     <button class="sm" id="wsNew" hidden>New challenger</button>
     <button class="sm" id="wsRetire" hidden>Retire the champ</button>
-    <button class="sm" id="wsExit" hidden>Back to single fights</button>
+    <button class="sm" id="wsExit" hidden>End the run</button>
   </div>
   <div class="wsgrid">
     <div>
-      <div id="wsKing"><p class="tempty">Nobody in the ring yet. Hit start and the first two fighters walk out. The winner stays.</p></div>
+      <div id="wsKing"><p class="tempty">Nobody in the ring yet. Hit START THE RUN and the first two fighters walk out. The winner stays.</p></div>
       <p class="wsnext" id="wsNext" hidden></p>
       <ul class="wsrun" id="wsRun"></ul>
     </div>
@@ -516,6 +535,7 @@ header{position:relative}
 .tiny{font-size:13px;color:var(--dim);margin-top:8px}
 @media(max-width:600px){.board{grid-template-columns:minmax(0,1fr)}}
 </style>
+<details class="fold" id="scoreBox"><summary>Season tally and last 5 fights</summary>
 <section class="board">
   <div class="tile">
     <h2>Season tally</h2>
@@ -530,6 +550,7 @@ header{position:relative}
     <ul class="hist" id="hist"><li class="tiny">No fights yet.</li></ul>
   </div>
 </section>
+</details>
 <p class="tiny" style="text-align:center;margin-top:22px">Just for laughs. Power ratings are made up, so argue about them at the bar.</p>
 <p class="tiny" style="text-align:center;margin-top:6px;opacity:.8">Posters from <a href="https://www.themoviedb.org/" target="_blank" rel="noopener" style="color:#90cea1">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
 </div>
@@ -8910,10 +8931,9 @@ function setMode(t,quiet){
   if(t&&T&&!quiet){T=null;tForget();$("tSim").hidden=true;$("tExit").hidden=true;$("tStart").textContent="Start a tournament";$("rH").disabled=$("rV").disabled=false;tRender();$("res").className="res"}
   TAG=t;try{localStorage.setItem("fn_mode",t?"tag":"one")}catch(e){}
   $("arena").classList.toggle("tag",t);
-  for(const [id,on] of [["m1",!t],["m2",t]]){$(id).classList.toggle("on",on);$(id).setAttribute("aria-pressed",on)}
-  $("rH").textContent=t?"New good guys":"New good guy";$("rV").textContent=t?"New bad guys":"New bad guy";
+  if(!quiet)TAB=t?"tag":"one";
+  $("rH").textContent=t?"Random good guys":"Random good guy";$("rV").textContent=t?"Random bad guys":"Random bad guy";
   $("pkH").textContent=t?"Pick good guys":"Pick good guy";$("pkV").textContent=t?"Pick bad guys":"Pick bad guy";$("pkR").textContent=t?"Pick their rivals":"Pick their rival";
-  $("hint").textContent=t?"Tap a corner to lock that team and only reroll the other side.":"Tap a corner to lock that fighter and only reroll the other side.";
   $("cH").setAttribute("aria-label",t?"Good guys, tap to lock":"Good guy, tap to lock");$("cV").setAttribute("aria-label",t?"Bad guys, tap to lock":"Bad guy, tap to lock");
   lockH=lockV=false;$("cH").classList.remove("locked");$("cV").classList.remove("locked");
   if(t){$("cH").querySelector(".tag").textContent="GOOD GUYS";$("cV").querySelector(".tag").textContent="BAD GUYS"}
@@ -8921,9 +8941,33 @@ function setMode(t,quiet){
   if(quiet)return;
   resetBars();tagReset();$("mkrow").hidden=true;$("res").className="res";
   if(t)rollTag();else roll()}
-$("m1").addEventListener("click",()=>{if(WS){wsExit();return}if(TAG)setMode(false)});
-$("m2").addEventListener("click",()=>{if(WS){if(fighting||busy)return;wsStop()}if(!TAG)setMode(true)});
-$("m3").addEventListener("click",()=>{if(!WS)wsStart();else $("ws").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"})});
+/* TABS: each one shows only its own stuff. A tournament or a winner stays run is parked, never wiped, when you leave its tab */
+let TAB="one";
+const TABS={one:"m1",tag:"m2",tour:"mT",ws:"m3"};
+const hintBase=()=>TAB==="tour"?(T?"Your bracket is saved if you switch tabs.":"Draw a bracket and play it out, one bout at a time."):TAB==="ws"?(WS?"Your run is saved if you switch tabs.":"Win and you keep the ring."):TAG?"Tap a corner to lock that team in.":"Tap a corner to lock that fighter in.";
+function tabUI(){
+  document.body.dataset.tab=TAB;
+  for(const k in TABS){const b=$(TABS[k]),on=k===TAB;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)}
+  $("hint").textContent=hintBase();$("pkOpen").textContent=TAB==="tour"||TAB==="ws"?"Add a fighter":"Pick fighters";
+  $("rH").disabled=$("rV").disabled=!!(T||WS);$("tStart").hidden=!T;$("wsStart").hidden=!WS;
+  if(fighting||busy&&$("go").textContent==="SKIP")return;
+  if(TAB==="tour"){if(!T)$("go").textContent="DRAW THE BRACKET";else if(tDone())$("go").textContent="SEE THE BRACKET";else tGoText()}
+  else if(TAB==="ws"){if(WS)wsGoText();else $("go").textContent="START THE RUN"}
+  else $("go").textContent="FIGHT!"}
+function tabPark(){
+  if(T){tKeep();T=null;tVidReset();$("tKit").hidden=true;tKitRk=null;$("tSim").hidden=$("tExit").hidden=true;$("tStart").textContent="Start a tournament";tRender()}
+  if(WS){wsKeep();WS=null;wsVidReset();$("wsKit").hidden=true;$("cH").classList.remove("locked");$("cV").classList.remove("locked");wsRender()}
+  lockH=lockV=false;$("cH").classList.remove("locked");$("cV").classList.remove("locked")}
+function goTab(k){
+  if(k===TAB)return;if(fighting||busy||tabBusy()){fpHint("Hang on until this one's done, then switch.");return}
+  tabPark();TAB=k;try{localStorage.setItem("fn_tab",k)}catch(e){}
+  $("res").className="res";$("mkrow").hidden=true;$("ring").classList.remove("on");$("rnd").textContent="";
+  $("log").innerHTML='<li class="empty">The crowd is waiting. Hit FIGHT to start the first bout.</li>';
+  if(k==="one"||k==="tag")setMode(k==="tag");
+  else{if(TAG){setMode(false,true);tagReset()}if(k==="tour")tLoad();else wsLoad();if(!T&&!WS){resetBars();if(!h||!v)roll()}}
+  tabUI();scrollTo({top:0,behavior:reduce?"auto":"smooth"})}
+const tabBusy=()=>!!(wsBusy||tBusy);
+for(const k in TABS)$(TABS[k]).addEventListener("click",()=>goTab(k));
 
 function board(){
   $("tH").textContent=st.h;$("tV").textContent=st.v;$("ups").textContent="Upsets: "+st.u+((st.champs||[]).length?". Recent champs: "+st.champs.join(", "):"");
@@ -8936,14 +8980,14 @@ function board(){
 
 /* FACE-OFF PAUSE: fighters show up, everything waits until someone rings the bell */
 let hold=true,gate=null;try{hold=localStorage.getItem("fn_hold")!=="off"}catch(e){}
-const holdUI=()=>{const b=$("hold");b.setAttribute("aria-pressed",hold);b.textContent="FACE-OFF PAUSE: "+(hold?"ON":"OFF")};holdUI();
-const CHN=["NORMAL","WILD","DEATHMATCH"],chUI=()=>{const b=$("chaos");if(!b)return;b.setAttribute("aria-pressed",CH>0);b.textContent="CHAOS: "+CHN[CH]};chUI();if($("chaos"))$("chaos").addEventListener("click",()=>{CH=(CH+1)%3;try{localStorage.setItem("fn_chaos",String(CH))}catch(e){}chUI()});
-const aiUI=()=>{const b=$("aib");if(!b)return;b.setAttribute("aria-pressed",AIB);b.textContent="AI BOOTH: "+(!AIB?"OFF":AIM==="always"?"STAYS ON":"NEXT FIGHT");$("aipw").hidden=!(AIB&&!inArt()&&!aiPass());if(!AIB)aiNote("")};aiUI();
+const holdUI=()=>{const b=$("hold");b.setAttribute("aria-pressed",hold);b.textContent=(hold?"ON":"OFF")};holdUI();
+const CHN=["NORMAL","WILD","DEATHMATCH"],chUI=()=>{const b=$("chaos");if(!b)return;b.setAttribute("aria-pressed",CH>0);b.textContent=CHN[CH]};chUI();if($("chaos"))$("chaos").addEventListener("click",()=>{CH=(CH+1)%3;try{localStorage.setItem("fn_chaos",String(CH))}catch(e){}chUI()});
+const aiUI=()=>{const b=$("aib");if(!b)return;b.setAttribute("aria-pressed",AIB);b.textContent=(!AIB?"OFF":AIM==="always"?"STAYS ON":"NEXT FIGHT");$("aipw").hidden=!(AIB&&!inArt()&&!aiPass());if(!AIB)aiNote("")};aiUI();
 if($("aib"))$("aib").addEventListener("click",async()=>{if(!AIB)aiSet(true,"one");else if(AIM==="one")aiSet(true,"always");else aiSet(false);
   if(AIB&&inArt()){aiNote("Connecting the booth...");const s=await getSample();aiNote(s?(AIM==="always"?"AI booth stays on. Claude calls every fight.":"Claude calls the next fight, then the booth switches off."):"Claude isn't available here. Local booth it is.")}
   else if(AIB)aiNote(aiPass()?(AIM==="always"?"AI booth stays on. Every fight costs about 20 cents.":"Claude calls the next fight, then the booth switches off."):"Enter your booth passcode to switch it on.")});
 if($("aipsave"))$("aipsave").addEventListener("click",()=>{const v=$("aipass").value.trim();if(!v)return;try{localStorage.setItem("fn_aipass",v)}catch(e){}$("aipass").value="";aiUI();aiNote("Passcode saved. AI booth live.")});
-  const adUI=()=>{const b=$("ad");b.setAttribute("aria-pressed",AD);b.textContent="AFTER DARK: "+(AD?"ON":"OFF")};adUI();
+  const adUI=()=>{const b=$("ad");b.setAttribute("aria-pressed",AD);b.textContent=(AD?"ON":"OFF")};adUI();
 $("ad").addEventListener("click",()=>{AD=!AD;try{localStorage.setItem("fn_ad",AD?"on":"off")}catch(e){}adUI()});
 $("hold").addEventListener("click",()=>{hold=!hold;try{localStorage.setItem("fn_hold",hold?"on":"off")}catch(e){}holdUI()});
 const mk=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
@@ -8983,7 +9027,7 @@ for(const s of ["H","V"]){const c=$("c"+s);
   c.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();c.click()}})}
 /* the Sonic vs Mr Han fight from 24 Dec that never reached the phone */
 setTimeout(()=>{try{const z=spAll().find(x=>x.id==="my0ynu5z2rxb");if(z&&!z.p.clip&&!pendQ().length)pendPut([{rid:"my0ymzovzdwvte2inb",sid:z.id,t:Date.now(),ad:true,ch:2}])}catch(e){}aiRescue()},2500);document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(aiRescue,800)});addEventListener("online",()=>setTimeout(aiRescue,800));
-$("go").addEventListener("click",()=>{if(fighting){if(gate){gate();return}skip=true;return}if(WS)wsGo();else if(T&&!tDone())tNext();else if(TAG)tagRun();else fight()});
+$("go").addEventListener("click",()=>{if(fighting){if(gate){gate();return}skip=true;return}if(WS)wsGo();else if(T&&!tDone())tNext();else if(T)$("tour").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});else if(TAB==="tour")tStart();else if(TAB==="ws")wsStart();else if(TAG)tagRun();else fight()});
 $("rH").addEventListener("click",()=>{if(lockH)toggle("H");TAG?rollTag("H"):roll("H")});
 $("rV").addEventListener("click",()=>{if(lockV)toggle("V");TAG?rollTag("V"):roll("V")});
 /* PICK A FIGHTER (23 Dec 2026): search the roster, drop them in and lock them. Pick their rival sets up a grudge match in one tap */
@@ -8991,7 +9035,7 @@ let fpSide="H",fpSlot=0,fpLast="H";
 const fpNorm=x=>x.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,""),fpSort=x=>x.n.replace(/^the /i,"").toLowerCase();
 const fpIn=s=>(TAG?(s==="H"?tH:tV)||[]:[s==="H"?h:v]).filter(Boolean),fpOther=s=>s==="H"?"V":"H";
 const fpRivals=(s,of)=>(s==="H"?H:V).filter(f=>of.some(o=>isRival(f,o)));
-let fpHintT=0;const fpHint=t=>{const e=$("hint"),base=TAG?"Tap a corner to lock that team and only reroll the other side.":"Tap a corner to lock that fighter and only reroll the other side.";e.textContent=t;clearTimeout(fpHintT);fpHintT=setTimeout(()=>{if(e.textContent===t)e.textContent=base},4000)};
+let fpHintT=0;const fpHint=t=>{const e=$("hint"),p=$("pkMsg");e.textContent=p.textContent=t;clearTimeout(fpHintT);fpHintT=setTimeout(()=>{if(e.textContent===t)e.textContent=hintBase();if(p.textContent===t)p.textContent=""},4000)};
 function fpOk(){if(T||WS){fpHint("Picking works in 1 v 1 and tag team fights.");return false}
   if(busy||(fighting&&!gate)){fpHint("Pick your fighters once this one's done.");return false}return true}
 function fpLock(s){if(!(s==="H"?lockH:lockV))toggle(s)}
@@ -9015,7 +9059,7 @@ function fpChoose(f){if(!fpOk()){fpClose();return}fpPut(fpSide,f,fpSlot);fpLast=
 function fpOpen(s){if(!fpOk())return;fpSide=s;fpSlot=0;$("fp").className="posts "+(s==="H"?"h":"v");
   $("fpT").textContent=s==="H"?"Pick a good guy":"Pick a bad guy";$("fpS").textContent=TAG?"Pick two. They stay in until you tap their corner to unlock.":"They stay in until you tap their corner to unlock.";
   $("fpQ").value="";fpRender();$("fp").hidden=false;$("fp").scrollTop=0;document.body.style.overflow="hidden";try{$("fpQ").focus({preventScroll:true})}catch(e){}}
-function fpClose(){$("fp").hidden=true;document.body.style.overflow="";$(fpSide==="H"?"pkH":"pkV").focus({preventScroll:true})}
+function fpClose(){$("fp").hidden=true;pkNames();if($("pkp").hidden)document.body.style.overflow="";else $(fpSide==="H"?"pkH":"pkV").focus({preventScroll:true})}
 function fpRival(){if(!fpOk())return;const from=lockH!==lockV?(lockH?"H":"V"):fpLast,to=fpOther(from),us=fpIn(from),cur=fpIn(to);
   if(!us.length){fpHint("Pick a fighter first, then find their rival.");return}
   let got=0;const used=[];us.forEach((o,i)=>{let R=fpRivals(to,[o]).filter(f=>!used.includes(f));const fresh=R.filter(f=>!cur.includes(f));if(fresh.length)R=fresh;if(!R.length)return;const f=rnd(R);used.push(f);fpPut(to,f,TAG?i:0);got++});
@@ -9063,7 +9107,7 @@ const tHowBig=r=>!r?"":r.f+(r.r&&STOP.test(r.f)?", ROUND "+r.r:"");
 const tPair=(k,i)=>[T[k][2*i],T[k][2*i+1]];
 const tLoser=(k,i)=>{const w=T[k+1][i],[a,b]=tPair(k,i);return w?(w===a?b:a):null};
 const tUpset=(k,i)=>{const w=T[k+1][i],l=tLoser(k,i);return !!(w&&l&&w.p<l.p-8)};
-function tGoText(){if(!T)return;const m=tFind();$("go").textContent=m?"FIGHT: "+tLabel(m):"FIGHT!"}
+function tGoText(){if(!T)return;const m=tFind();$("go").textContent=m?"FIGHT: "+tLabel(m):"SEE THE BRACKET"}
 const tSeed=f=>T&&f&&T.seed?T.seed[f.n]:0;
 /* bracket thumbnails: small TMDB posters, initials until they load */
 function tThumb(f,big){const d=mk("div","tb-th"+(big?" big":"")+(f?" "+f.side:""));if(!f){d.textContent="?";return d}
@@ -9084,7 +9128,7 @@ const PHB=matchMedia("(max-width:600px)");PHB.addEventListener&&PHB.addEventList
 function tRender(){const br=$("bracket");br.innerHTML="";tShareUI();
   const h2=document.querySelector("#tour h2");if(h2)h2.dataset.k=(T?T.N:TSZ)+" ENTER, 1 LEAVES";
   document.querySelectorAll("#tSz button").forEach(b=>b.classList.toggle("on",+b.dataset.n===TSZ));
-  if(!T){br.innerHTML='<p class="tempty">No tournament running. Pick 8 or 16 fighters, then start one to draw the bracket.</p>';return}
+  if(!T){br.innerHTML='<p class="tempty">No tournament running. Pick 8 or 16 fighters, then hit DRAW THE BRACKET.</p>';return}
   const cur=tFind(),tree=mk("div","tb"+(T[T.L][0]?" done":""));
   for(let k=0;k<T.L;k++){const col=mk("div","tb-col"),body=mk("div","tb-body");col.append(mk("h3","",RNAME(k,T.L)));
     for(let i=0;i<T[k+1].length;i+=2){const pr=mk("div","tb-pair"+(T[k+1].length===1?" solo":""));
@@ -9114,7 +9158,7 @@ function tStart(){
   li.textContent=`The bracket is drawn: ${N} fighters, seeded by power. Hit FIGHT to start ${tLabel(tFind())}.`;$("log").append(li);
   $("res").className="res";$("mkrow").hidden=true;
   const m=tFind();[h,v]=tPair(m.k,m.i);show("H",h);show("V",v);resetBars();
-  tKeep();tVidReset();tRender();tGoText();
+  tKeep();tVidReset();tRender();TAB="tour";tabUI();
   $("tour").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
 }
 function tNext(){const m=tFind();if(!m)return;fight(tPair(m.k,m.i),tLabel(m))}
@@ -9147,7 +9191,7 @@ function tCheckChamp(){
   const sm=document.createElement("small");sm.textContent=`Beat ${f.n} in the grand final. Save the bracket or record the tournament video below.`;
   res.append(sm);res.className="res on";
   last=`FIGHT NIGHT TOURNAMENT: ${c.n} (seed ${tSeed(c)}) takes the belt out of ${T.N} fighters, beating ${f.n} in the grand final.`;
-  $("go").textContent="FIGHT!";
+  tabUI();
 }
 /* the tournament survives closing the page, so you can post a round a day */
 function tKeep(){if(!T)return;try{localStorage.setItem("fn_tour",JSON.stringify({N:T.N,L:T.L,seed:T.seed,lv:T.map(a=>a.map(f=>f?[f.n,f.side]:null)),res:T.res,notes:T.notes,crowned:!!T.crowned,when:+T.when}))}catch(e){}}
@@ -9165,7 +9209,7 @@ function tExit(quiet){
   if(fighting||busy)return;
   T=null;$("tSim").hidden=true;$("tExit").hidden=true;$("tStart").textContent="Start a tournament";
   $("rH").disabled=$("rV").disabled=false;$("go").textContent="FIGHT!";
-  h=v=null;tForget();tVidReset();$("tKit").hidden=true;tKitRk=null;tRender();if(quiet!==1)roll();
+  h=v=null;tForget();tVidReset();$("tKit").hidden=true;tKitRk=null;tRender();if(quiet!==1)roll();tabUI();
 }
 /* WINNER STAYS: the winner keeps their corner, a fresh challenger from either side walks in, and the run ends when the king loses */
 let WS=null;
@@ -9188,7 +9232,7 @@ function wsRender(){
   const on=!!WS,sec=$("ws");sec.classList.toggle("on",on);
   $("wsStart").textContent=on?"Restart from scratch":"Start winner stays";$("wsNew").hidden=!on||!WS.c;$("wsExit").hidden=!on;if($("wsRetire"))$("wsRetire").hidden=!on||!WS.k;
   const kb=$("wsKing");kb.textContent="";
-  if(!on||!WS.k){const p=document.createElement("p");p.className="tempty";p.textContent=on?"Opening bout is set. Hit FIGHT and the winner stays in the ring.":"Nobody in the ring yet. Hit start and the first two fighters walk out. The winner stays.";kb.append(p)}
+  if(!on||!WS.k){const p=document.createElement("p");p.className="tempty";p.textContent=on?"Opening bout is set. Hit FIGHT and the winner stays in the ring.":"Nobody in the ring yet. Hit START THE RUN and the first two fighters walk out. The winner stays.";kb.append(p)}
   else{const d=document.createElement("div");d.className="wsking";const im=document.createElement("img");im.alt="";const k=WS.k;
     posterFor(k).then(u=>{if(u&&WS&&WS.k===k)im.src=typeof u==="string"?TMU(u):(u.src||"")}).catch(()=>{});
     const t=document.createElement("div");const s1=document.createElement("span");s1.textContent="Holding the ring";const nm=document.createElement("div");nm.className="disp";nm.textContent=k.n;
@@ -9218,7 +9262,7 @@ function wsStart(){
   if(WS)wsBank("",1);
   WS={k:null,ks:"H",n:0,beat:[],log:[],id:Date.now(),fights:[]};wsVidReset();$("wsKit").hidden=true;
   const pool=wsAll(),a=fair(pool,"W"),c=fair(pool,"W",[a.n]);WS.a=a;WS.c=c;
-  for(const [id,on] of [["m1",false],["m2",false],["m3",true]]){$(id).classList.toggle("on",on);$(id).setAttribute("aria-pressed",on)}
+  TAB="ws";tabUI();
   $("rH").disabled=$("rV").disabled=true;$("res").className="res";$("mkrow").hidden=true;
   wsSeat();wsGoText();wsKeep();wsRender();
   $("log").innerHTML="";const li=document.createElement("li");li.className="empty";li.textContent=`Winner stays is on. ${a.n} vs ${c.n} opens the night. Whoever wins keeps the ring.`;$("log").append(li);
@@ -9242,13 +9286,13 @@ function wsAfter(w,l){
   addLog("Up next",`Challenger ${WS.n+1}: ${WS.c.n} (${WS.c.side==="V"?"bad guy":"good guy"}, power ${WS.c.p}). Hit FIGHT when you're ready.`);
   wsGoText();wsKeep();wsRender()}
 function wsNew(){if(!WS||fighting||busy)return;WS.c=wsPick();[h,v]=wsPair();show("H",h);show("V",v);resetBars();$("res").className="res";$("mkrow").hidden=true;wsKeep();wsRender()}
-function wsStop(){if(!WS)return;wsBank("",1);WS=null;wsKeep();$("rH").disabled=$("rV").disabled=false;$("cH").classList.remove("locked");$("cV").classList.remove("locked");$("m3").classList.remove("on");$("m3").setAttribute("aria-pressed",false);wsRender()}
-function wsExit(){if(fighting||busy)return;wsStop();lockH=lockV=false;setMode(false,true);$("m1").classList.add("on");$("m1").setAttribute("aria-pressed",true);$("go").textContent="FIGHT!";h=v=null;$("res").className="res";$("mkrow").hidden=true;roll()}
+function wsStop(){if(!WS)return;wsBank("",1);WS=null;wsKeep();$("rH").disabled=$("rV").disabled=false;$("cH").classList.remove("locked");$("cV").classList.remove("locked");wsRender()}
+function wsExit(){if(fighting||busy)return;wsStop();lockH=lockV=false;setMode(false,true);h=v=null;$("res").className="res";$("mkrow").hidden=true;roll();tabUI()}
 function wsLoad(){if(T)return;let d;try{d=JSON.parse(localStorage.getItem("fn_ws")||"null")}catch(e){d=null}if(!d||!d.k)return;
   const k=wsFind(d.k),c=wsFind(d.c);if(!k||!c){try{localStorage.removeItem("fn_ws")}catch(e){}return}
   if(TAG){setMode(false,true);tagReset()}
   WS={k,ks:d.ks,n:d.n,beat:d.beat||[],log:d.log||[],c,id:d.id||Date.now(),fn:d.fn||0,fights:d.fs||[]};
-  for(const [id,on] of [["m1",false],["m2",false],["m3",true]]){$(id).classList.toggle("on",on);$(id).setAttribute("aria-pressed",on)}
+  TAB="ws";tabUI();
   $("rH").disabled=$("rV").disabled=true;wsSeat();wsGoText();wsRender();
   $("log").innerHTML="";const li=document.createElement("li");li.className="empty";li.textContent=`Welcome back. ${k.n} still holds the ring with ${wsNum(WS.n)} in a row. Next challenger: ${c.n}.`;$("log").append(li)}
 
@@ -10544,14 +10588,13 @@ $("addF").addEventListener("submit",e=>{
   if(all.some(f=>f.n.toLowerCase()===n.toLowerCase())){$("fErr").textContent=n+" is already on the roster.";return}
   const f={n,s:$("fS").value.trim()||"Your roster",m:$("fM").value.trim()||"a wild haymaker",p:+$("fP").value,side,t:"",q:$("fQ").value.trim()||"Let's do this.",w:$("fW").value.trim()||"overconfidence",e:"walks out to a big home-crowd reaction"};
   (side==="H"?H:V).push(f);st.custom.push(f);save();chips();
-  if(busy)return;
+  $("fErr").style.color="var(--gold)";for(const id of ["fN","fS","fM","fQ","fW"])$(id).value="";
+  if(T||WS||TAB==="tour"||TAB==="ws"||busy){$("fErr").textContent=f.n+" added. They can be drawn from now on.";return}
   if(TAG){const cur=side==="H"?tH:tV,arr=side==="H"?H:V,mt=cur&&cur[0]!==f?cur[0]:pick(arr.filter(o=>o!==f));const tm=[f,mt];
     if(side==="H")tH=tm;else tV=tm;tagReset();tagShowTeam(side,tm);if(!(side==="H"?lockH:lockV))toggle(side)}
   else{resetBars();
   if(side==="H"){h=f;show("H",f);if(!lockH)toggle("H")}else{v=f;show("V",f);if(!lockV)toggle("V")}}
-  $("fErr").textContent=f.n+" added and locked in. Hit FIGHT.";$("fErr").style.color="var(--gold)";
-  $("fN").value="";$("fS").value="";$("fM").value="";$("fQ").value="";$("fW").value="";
-  $("cH").scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"});
+  pkClose();fpHint(f.n+" added and locked in. Hit FIGHT.");scrollTo({top:0,behavior:reduce?"auto":"smooth"});
 });
 
 /* POSTS: social media slides and video, drawn on canvas from the fight record */
@@ -11609,7 +11652,26 @@ board();
 setArt("H",{n:"?",s:"Press fight",side:"H",t:""});setArt("V",{n:"?",s:"Press fight",side:"V",t:""});
 for(const k of MK)setArt(k,{n:"?",s:"Press fight",side:k[0],t:""});
 if(TAG)setMode(true,true);
-tLoad();wsLoad();wsRender();
+{let k="";try{k=localStorage.getItem("fn_tab")||""}catch(e){}
+  if(!TABS[k]){tLoad();wsLoad();k=T?"tour":WS?"ws":TAG?"tag":"one"}else if(k==="tour")tLoad();else if(k==="ws")wsLoad();
+  if(k==="one"||k==="tag")k=TAG?"tag":"one";else if(TAG){setMode(false,true);tagReset()}
+  TAB=k;wsRender();tabUI()}
+/* PICK FIGHTERS and SETTINGS panels */
+function pkNames(){for(const [s,id] of [["H","pkNH"],["V","pkNV"]])$(id).textContent=fpIn(s).map(f=>f.n).join(" and ")||"Nobody yet"}
+function pkOpen(){if(fighting&&!gate||busy){fpHint("Pick your fighters once this one's done.");return}
+  const own=!!(T||WS||TAB==="tour"||TAB==="ws");$("pkBody").hidden=own;$("pkpT").textContent=own?"Add a fighter":"Pick fighters";$("addBox").open=own;$("fErr").textContent="";$("pkMsg").textContent="";
+  pkNames();$("pkp").hidden=false;$("pkp").scrollTop=0;document.body.style.overflow="hidden";$("pkX").focus({preventScroll:true})}
+function pkClose(){$("pkp").hidden=true;document.body.style.overflow="";$("pkOpen").focus({preventScroll:true})}
+const setClose=()=>{$("setp").hidden=true;document.body.style.overflow="";$("setOpen").focus({preventScroll:true})};
+$("pkOpen").addEventListener("click",pkOpen);$("pkX").addEventListener("click",pkClose);$("pkDone").addEventListener("click",pkClose);
+$("setOpen").addEventListener("click",()=>{$("setp").hidden=false;$("setp").scrollTop=0;document.body.style.overflow="hidden";$("setX").focus({preventScroll:true})});
+$("setX").addEventListener("click",setClose);$("setDone").addEventListener("click",setClose);
+$("pkp").addEventListener("keydown",e=>{if(e.key==="Escape")pkClose()});$("setp").addEventListener("keydown",e=>{if(e.key==="Escape")setClose()});
+for(const id of ["nH","nV","nH0","nH1","nV0","nV1"])new MutationObserver(pkNames).observe($(id),{childList:true,characterData:true,subtree:true});
+/* anything switched on that changes the fight, or costs money, shows on the main page */
+function setSum(){const a=[];if(AD)a.push("After Dark");if(CH)a.push("Chaos "+CHN[CH].toLowerCase());if(AIB)a.push("AI booth "+(AIM==="always"?"stays on":"next fight"));
+  const n=$("ainote").textContent,e=$("setsum");e.textContent=(a.length?"On: "+a.join(", "):"")+(a.length&&n?". ":"")+(n||"");e.hidden=!e.textContent}
+new MutationObserver(setSum).observe($("setp"),{childList:true,characterData:true,subtree:true});setSum();
 
 /* CINEMATIC BROADCAST LAYER: hooks into fight() and tagRun(); the fight engine is untouched */
 const TV=(()=>{
@@ -11748,7 +11810,7 @@ const TV=(()=>{
     if(ko){hp(o.heroWins?Math.max(HPA,20):0,o.heroWins?0:Math.max(HPB,20));setSplit(o.heroWins?118:-18,o.heroWins?82:18,66);white();shake();card("It's all over",o.f,`${o.w.n} ${isPl(o.w)?"put":"puts"} ${o.l.n} away${o.when}.`);setTimeout(show,2200)}
     else{card("It goes to the judges",o.f,o.cards?o.cards.join("   "):"");setTimeout(()=>{if(t!==tok)return;card("And the winner is",o.w.n,"");setTimeout(show,1700)},1900)}}
   return{open,close,walk,hold,refresh,stare,ev,hit,end,brace,get bc(){return bc},set bc(x){bc=x;try{localStorage.setItem("fn_bc",x?"on":"off")}catch(e){}}}})();
-{const b=document.getElementById("bc"),ui=()=>{b.setAttribute("aria-pressed",TV.bc);b.textContent="BROADCAST VIEW: "+(TV.bc?"ON":"OFF")};ui();b.addEventListener("click",()=>{TV.bc=!TV.bc;ui()});
+{const b=document.getElementById("bc"),ui=()=>{b.setAttribute("aria-pressed",TV.bc);b.textContent=(TV.bc?"ON":"OFF")};ui();b.addEventListener("click",()=>{TV.bc=!TV.bc;ui()});
  document.getElementById("tvBack").addEventListener("click",()=>{const t=document.getElementById("tv");t.hidden=false;document.body.style.overflow="hidden";document.getElementById("tvBack").classList.remove("on");SFX.bed(true)});
  addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.getElementById("tv").hidden)TV.close()})}
 
@@ -11953,6 +12015,61 @@ header p{font-size:14px;letter-spacing:.02em}
 .pbtns .sm,.pbtns .main{font-size:16px;min-height:48px}
 @media(max-width:520px){header{padding-top:48px}.mode button{font-size:14px;letter-spacing:-.01em;padding:0 2px}}
 @media(max-width:380px){.mode button{font-size:13px}}
+</style>
+<style>
+/* TIDY UP: four tabs, FIGHT on the first screen, everything else one tap away */
+header::before{display:none}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0!important;margin-bottom:4px}
+header h1{order:-1;font-size:clamp(28px,8.4vw,56px);text-shadow:0 3px 0 #8a3b00,0 0 30px rgba(255,210,63,.35);white-space:nowrap}
+.snd{position:static;flex:none}
+.wrap{padding-top:12px}
+.mode{margin-bottom:0;max-width:none}
+.mode button{flex:1 1 auto!important;text-transform:none;font-size:15px!important;letter-spacing:0!important;padding:0 4px}
+@media(max-width:380px){.mode button{font-size:14px!important}}
+@media(max-width:699px){.arena{aspect-ratio:auto;height:clamp(300px,calc(100vh - 330px),600px);max-height:none}
+@supports(height:1svh){.arena{height:clamp(300px,calc(100svh - 290px),600px)}}
+.arena.tag{height:clamp(340px,calc(100svh - 290px),600px)!important;min-height:0!important;aspect-ratio:auto!important}
+.arena.tag .corner{padding:12px 16px}.arena.tag .vs{left:76%;top:23%;font-size:76px}.arena.tag .corner .duo{gap:6px;margin-top:6px}.arena.tag .mem{padding:5px;gap:8px}.arena.tag .mem .art{width:48px}
+.arena.tag .ms{line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
+.ctrl{margin:14px 0 0;gap:12px}
+.go{max-width:none;padding:15px 24px}
+.q3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.q3 button,.pkc button,.pkr,.pkdone{border-radius:0;background:rgba(0,0,0,.3);border:1px solid rgba(255,210,63,.45);color:var(--gold);font:800 14px/1.15 Rubik,sans-serif;min-height:48px;padding:8px 6px}
+.setsum{margin:10px 0 0;text-align:center;color:var(--gold);font-size:14px;font-weight:600}
+.hint{font-size:14px;margin:10px 0 18px}
+body:not([data-tab=tour]) #tour,body:not([data-tab=ws]) #ws{display:none}
+#tour,#ws{margin-top:0}
+.ws{background:transparent;box-shadow:none!important;border-radius:0;padding:22px 0 6px;border-top:2px solid rgba(255,210,63,.35)}
+.ws h2{font-size:clamp(22px,5vw,28px);color:var(--ink)}
+.ring:not(.on):has(#log>.empty:only-child):has(#fo[hidden]):not(:has(.res.on)){display:none}
+.fold{border-top:2px solid rgba(255,210,63,.35);margin-top:20px;padding:0 0 6px}
+.fold summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;font:400 17px/1.15 Bungee,Impact,sans-serif;color:var(--ink)}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary::after{content:"+";color:var(--gold);font-size:26px;line-height:1}
+.fold[open] summary::after{content:"-"}
+.fold summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.fold .board{margin-top:0}.fold .tile{border-top:0;padding-top:8px}
+.add.fold{padding:0;margin:22px 0 0}
+#pkp .pin,#setp .pin{max-width:620px}
+.pkc{padding:14px;margin-top:12px;border-left:4px solid var(--hero);background:linear-gradient(100deg,rgba(47,139,255,.28),rgba(47,139,255,.06))}
+.pkc.v{border-color:var(--vil);background:linear-gradient(100deg,rgba(255,59,78,.28),rgba(255,59,78,.06))}
+.pkc small{display:block;font-size:14px;font-weight:700;color:#8fc4ff}.pkc.v small{color:#ff9aa6}
+.pkc b{display:block;font:400 20px/1.1 Bungee,Impact,sans-serif;margin:4px 0 12px;overflow-wrap:anywhere}
+.pkc div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pkc button{color:var(--ink);border-color:rgba(255,246,230,.35)}
+.pkc button:first-child{background:var(--hero);border-color:transparent;color:#fff}.pkc.v button:first-child{background:#d11c34}
+.pkr{width:100%;margin-top:12px}
+.pkmsg{min-height:1.5em;margin:8px 0;text-align:center;color:var(--gold);font-size:14px}
+.pkdone{width:100%;background:var(--gold);color:#3b1d00;border:0;font:400 20px/1 Bungee,Impact,sans-serif;min-height:56px}
+#setDone{margin-top:20px}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid #34204a}
+.srow b{display:block;font-size:17px}.srow span{display:block;font-size:14px;color:var(--dim);line-height:1.35}
+.srow .hold{flex:none;min-width:124px;background:rgba(0,0,0,.3)}
+.srow .hold[aria-pressed=true]{background:var(--gold);color:#3b1d00}
+.mkrow:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mkrow .mk{padding:12px 8px;font-size:15px;border-radius:0}.mkrow .sv,.mkrow #mk{grid-column:1/-1;font-size:18px}
+.tbtns [hidden]{display:none!important}
+#setp .aipw{margin:12px 0}#setp .ainote{margin:10px 0}
 </style>
 </body>
 </html>
