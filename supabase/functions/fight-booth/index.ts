@@ -76,6 +76,23 @@ async function keep(id: string, stream: ReadableStream<Uint8Array>, started: Pro
   await db(`?created_at=lt.${encodeURIComponent(old)}`, { method: "DELETE" }).catch(() => {});
 }
 
+// GUESS LIMIT: 10 wrong passcodes in 15 minutes locks that connection out, and 40 in total locks everyone out, even if the next guess is right (table fight_guesses).
+// Addresses are scrambled before they're kept. If the database is down the passcode still has to be right.
+async function allowed(req: Request, good: boolean) {
+  const ip = (req.headers.get("cf-connecting-ip") || (req.headers.get("x-forwarded-for") || "").split(",")[0] || "unknown").trim();
+  const near = ip.includes(":") ? ip.split(":").slice(0, 4).join(":") : ip; // one home or phone can use many IPv6 addresses
+  const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("fight-night " + dbKey.slice(-12) + near)));
+  const who = [...hash.slice(0, 12)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  try {
+    const r = await fetch(`${Deno.env.get("SUPABASE_URL")}/rest/v1/rpc/fight_guess`, {
+      method: "POST", headers: { apikey: dbKey, authorization: `Bearer ${dbKey}`, "content-type": "application/json" },
+      body: JSON.stringify({ p_who: who, p_good: good }),
+    });
+    if (!r.ok) { console.error("guess limit:", r.status, (await r.text()).slice(0, 200)); return true; }
+    return (await r.json()) !== false;
+  } catch (e) { console.error("guess limit:", String(e).slice(0, 200)); return true; }
+}
+
 // Passes the stream straight through and logs one line: how fast Claude started and finished.
 function timed(stage: string, model: string, t0: number, signal: AbortSignal) {
   const dec = new TextDecoder();
@@ -113,7 +130,9 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return say("POST only", 405);
 
   const pass = Deno.env.get("FN_PASSCODE") || "";
-  if (!pass || req.headers.get("x-fn-pass") !== pass) return say("Wrong passcode", 401);
+  const good = !!pass && req.headers.get("x-fn-pass") === pass;
+  if (!await allowed(req, good)) return say("Too many wrong passcodes. Try again in 15 minutes.", 429);
+  if (!good) return say("Wrong passcode", 401);
   const key = Deno.env.get("ANTHROPIC_API_KEY");
   if (!key) return say("No API key set", 500);
 
