@@ -355,7 +355,7 @@ header{position:relative}
   </section>
   <section class="psec">
    <h3>Video</h3>
-   <p>9:16 for Reels, TikTok or Stories. Highlight is the one best exchange of the night, under 30 seconds, built to stop people scrolling. Quick one is a roast for each fighter, then the best hits. Full fight is the spin, then the Ringside calls round by round, then the result, up to 59 seconds. Keep this screen open until it finishes.</p>
+   <p>9:16 for Reels, TikTok or Stories. Highlight is the lines people will quote: a catchphrase, the biggest hit, then the best exchange, under 30 seconds. Quick one is a roast for each fighter, then the best hits and comebacks. Full fight is the spin, the best of every round, the finish and the last word, up to 59 seconds. Keep this screen open until it finishes.</p>
    <div class="pbtns"><button class="main" id="pClip">Record the highlight</button><button class="sm" id="pFull">Record the full fight</button><button class="sm" id="pRec">Record the quick one</button><button class="sm" id="pSaveV" hidden>Save the video</button></div>
    <div class="precbox" id="pVidBox" hidden><canvas id="pCan" width="1080" height="1920"></canvas><div class="pbar"><i id="pBar"></i></div></div>
    <video class="pvid" id="pVid" hidden controls playsinline loop muted></video>
@@ -8054,7 +8054,7 @@ function aiFeud(P){if(!aiGrudge(P))return null;const T=P.filter(f=>!f.act).map(f
 ${T.length?`- ${T.length>1?"The fighters go at each other in their own voices":T[0]+" keeps talking at the other side"}: about one line in four after the bell is a fighter talking, and one of those is about the feud just before or after the finish. It counts toward the line limits, it's not extra.
 `:"- Nobody in this feud talks, so the booth tells it through what they do to each other.\n"}
 `,
-    clip:` This was a grudge match, so pick an exchange about the feud: at least half the CLIP lines are about it${T.length?`, at least one is spoken by ${T.join(" or ")}`:""}, and a stranger can tell who hates who. Not the booth's private joke.`}}
+    clip:` This was a grudge match, so the last exchange in the reel is about the feud: at least half the CLIP lines are about it${T.length?`, at least one is spoken by ${T.join(" or ")}`:""}, and a stranger can tell who hates who. Not the booth's private joke.`}}
 function aiScript(R,P){
   const p=R.post,tag=P.length>2,K=COLOUR.find(k=>k.n===p.kn)||{},ev=[],pre=[],A=new Map();let fought=false,hp=P.map(()=>100),X=0;
   const nm=f=>f.n+(f.sn&&f.sn!==f.n?` (short name ${f.sn})`:""),sd=f=>P.indexOf(f)<P.length/2?0:1;
@@ -8095,10 +8095,11 @@ KEEP IT TIGHT: ${lim} lines at the very most from the first bell to the last wor
 
 AFTER THE SHOW. None of this is read out. It goes right at the end, after any CARD lines, one item per line, exactly in this form:
 CLIPHOOK|the words on screen in the first second of a 25 second highlight video. 20 to 55 characters, makes somebody stop scrolling, never says who won.
-CLIP|speaker|line   4 to 6 of these: the single best exchange of the night, a set-up that builds to its payoff. Take lines you already wrote and trim them so each is under 100 characters. A stranger who saw nothing else has to get it, so name who or what it's about early. The payoff goes last. Don't give away who won.${feud?feud.clip:""}
+CLIP|speaker|line   6 to 8 of these: the highlight reel, the bits people quote to their friends the next day. Three moments, with a line that says only CLIP|CUT between one moment and the next: (1) a fighter's catchphrase or nastiest line of the night, (2) the most brutal or ridiculous hit, in the commentator's words, (3) the best exchange of the show, with its set-up, building to the single funniest line, which goes last. Any part of the show counts, the opening too. Copy lines that aired and trim them: under 75 characters each, 400 in total. Keep the words that made them funny. A stranger who saw nothing else has to get each moment, so say who or what it's about. Don't show the finish or give away who won.${feud?feud.clip:""}
 CLIPASK|a question that starts an argument in the comments, under 45 characters.
-CLIPCAP|one or two short lines for the caption, funny, about this exchange, never says who won, no hashtags.
-CLIPSONG|song title|artist|which bit to start on. Real, famous, suits this exact exchange or these characters.
+CLIPCAP|one or two short lines for the caption, funny, about the reel's biggest moment, never says who won, no hashtags.
+CLIPSONG|song title|artist|which bit to start on. Real, famous, suits these characters or that last exchange.
+BEST|speaker|line   8 to 10 of these: the most quotable lines of the whole show, copied word for word as they aired, for the longer videos. Spread them out: the opening, every round, the finish, and at least one from after the result. Every catchphrase that landed goes in. If a line only works as an answer, put the line it answers just before it.
 LEARN|play-by-play line|color commentator's comeback   3 of these: brand new two-line booth exchanges, as funny as tonight's best, that would work on ANY night with any fighters. Nothing about tonight: no fighter names, venue, ref or plot. Write {C} for the play-by-play's first name and {K} for the color commentator's. Three completely different subjects. We've got too many already about exes, marriage, therapists, doctors, preparing for tonight, staring at a phone and the best years of my life, so stay off all of those.
 
 ${said?"There's the bell. Go.":"You're live. Go."}`})};
@@ -8116,7 +8117,7 @@ function aiStart(R,P){aiLast=null;
   const bits=w=>String(w).toLowerCase().split(/[^a-z0-9]+/).filter(x=>x.length>2&&x!=="the");
   const spk=w=>{const k=nk0(w);if(names.has(k))return names.get(k);const r=S.ref&&S.ref.n;return r&&k&&(nk0(r)===k||nk0(r.replace(/^(referee|father|sister|judge|captain|officer|doctor|dr|mr|mrs|ms)\.? /i,""))===k||bits(w).length>0&&bits(w).every(x=>bits(r).includes(x)))?"Ref":""};
   /* somebody Claude made up for the night: a kid on the headset, a heckler. They talk through Crowd but keep their own name on screen */
-  const guest=w=>{const g=String(w).replace(/["*\u201c\u201d]/g,"").replace(/\s+/g," ").trim();return /^[A-Z][A-Za-z0-9.'\u2019 -]{1,28}$/.test(g)&&g.split(" ").length<5&&!/^(walkout|result|speaker|notes?|event|engine|venue|ref|bits|chaos|stake|stakes|card|clip.*|learn|round.*|locked)$/i.test(g)?g:""};
+  const guest=w=>{const g=String(w).replace(/["*\u201c\u201d]/g,"").replace(/\s+/g," ").trim();return /^[A-Z][A-Za-z0-9.'\u2019 -]{1,28}$/.test(g)&&g.split(" ").length<5&&!/^(walkout|result|speaker|notes?|event|engine|venue|ref|bits|chaos|stake|stakes|card|clip.*|best|learn|round.*|locked)$/i.test(g)?g:""};
   /* half of a duo, or part of a name: "Shaggy", "Shaggy Rogers", "Skinner". Only counts if it can only mean one fighter */
   const part=w=>{const W=String(w).toLowerCase().split(/[^a-z0-9-]+/).filter(x=>x.length>1&&!/^(the|and|of|mr|mrs|ms|miss|dr|doctor|king|lord|captain|agent|agents|principal|sergeant)$/.test(x));if(!W.length||W.length>3||/['\u2019]s\b/.test(w))return "";
     const hit=P.filter(f=>{const T=f.n.toLowerCase().split(/[^a-z0-9-]+/);return W.some(x=>T.includes(x))});return hit.length===1?hit[0].n:""};
@@ -8129,10 +8130,12 @@ function aiStart(R,P){aiLast=null;
   const feeder=(stage,heard)=>{let seen=0;return(full,fin)=>{if(/^Thinking/.test(full)&&!full.includes("|"))return;const L=full.split("\n"),n=fin?L.length:L.length-1;
     for(;seen<n;seen++){const s=tidy(L[seen].trim());if(!s)continue;let m;const got0=Q.length;
       if(m=s.match(/^#\s*R\s*([123])/i)){if(stage!=="open")Q.push({rd:+m[1]});continue}
-      if(m=s.match(/^(CLIPHOOK|CLIPASK|CLIPCAP|CLIPSONG|CLIP|LEARN)\s*[|:]\s*(.+)$/i)){const k=m[1].toUpperCase(),q=m[2].split("|").map(x=>aiClean(x)),C=S.clip=S.clip||{L:[]};
+      if(m=s.match(/^(CLIPHOOK|CLIPASK|CLIPCAP|CLIPSONG|CLIP|BEST|LEARN)\s*[|:]\s*(.+)$/i)){const k=m[1].toUpperCase(),q=m[2].split("|").map(x=>aiClean(x)),C=S.clip=S.clip||{L:[]};
         if(k==="CLIPHOOK")C.hook=q[0].slice(0,80);else if(k==="CLIPASK")C.ask=q[0].slice(0,60);else if(k==="CLIPCAP")C.cap=q.join(" ").slice(0,260);else if(k==="CLIPSONG"){if(q[0]&&q[1])C.song=[q[0].replace(/^["']|["']$/g,""),q[1],q[2]||""]}
         else if(k==="LEARN"){if(q.length>1&&q[0].length>8&&q[1].length>8&&!P.some(f=>[f.n,f.sn].concat(f.n.split(/ and | & /)).some(n=>n&&n.length>2&&(q[0]+" "+q[1]).toLowerCase().includes(n.toLowerCase()))))(S.learn=S.learn||[]).push([q[0].slice(0,200),q[1].slice(0,200)])}
-        else{let r=m[2].match(/^([^|:]{2,60}?)\s*[|:]\s*(.+)$/),w=r&&talk(r[1]),g=r&&!w?guest(r[1]):"";if(g)w="Crowd";if(w&&C.L.length<7){const t=aiClean(r[2]);if(t)C.L.push({w,as:g||duo(r[1],w),t:t.slice(0,170)})}}
+        else if(k==="BEST"){const t=q.slice(q.length>1?1:0).join(" ");if(t.length>1&&(C.best=C.best||[]).length<12)C.best.push(t.slice(0,190))}
+        else if(/^\W*cut\W*$/i.test(m[2])){if(C.L.length)C.cut=1}
+        else{let r=m[2].match(/^([^|:]{2,60}?)\s*[|:]\s*(.+)$/),w=r&&talk(r[1]),g=r&&!w?guest(r[1]):"";if(g)w="Crowd";if(w&&C.L.length<9){const t=aiClean(r[2]);if(t){C.L.push(Object.assign({w,as:g||duo(r[1],w),t:t.slice(0,170)},C.cut?{cut:1}:{}));if(C.cut){C.cut=0;C.reel=1}}}}
         continue}
       if(m=s.match(/^CARD\s*\|\s*([^|]+?)\s*\|\s*(.+)$/i)){const w=talk(m[1]),t=aiClean(m[2]);if(w&&t.length>24&&t.length<230)S.card[w]=t;continue}
       if(m=s.match(/^STAKE\s*\|\s*(.+)$/i)){heard.push(s);S.stake=[S.stake,aiClean(m[1]).slice(0,110)].filter(Boolean).slice(-2).join(", then ");continue}
@@ -8188,15 +8191,38 @@ function aiStart(R,P){aiLast=null;
     if(Q.length||S.done||skip||el>(S.saving?70000:ms)){clearInterval(iv);res(Q.length>0)}},60)});
   return S;
 }
+/* ICONIC LINES: puts everything that aired back in the order it aired, then marks the lines people will quote (Claude's own picks,
+   catchphrases, burns), so the videos and slides keep those and drop filler. The opening and the last words are kept too */
+const lnW=t=>String(t||"").toLowerCase().replace(/['\u2019]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+function lnLike(a,b){a=lnW(a);b=lnW(b);if(!a||!b)return false;if(a===b)return true;const [x,y]=a.length<b.length?[a,b]:[b,a];if(x.length>11&&(" "+y+" ").includes(" "+x+" "))return true;
+  const X=x.split(" "),Y=new Set(y.split(" "));return X.length>4&&X.filter(w=>Y.has(w)).length/X.length>=.75}
+function aiReel(P0,seq,C,P){const names=new Set(P.map(f=>f.n)),best=C&&C.best||[],clip=C&&C.L||[],qs=f=>(f.qs||[f.q]).filter(q=>lnW(q).split(" ").length>1);
+  let res=seq.findIndex(x=>x.e.who==="Result");/* a decision has no knockout line, the scorecards end it */if(res<0)res=seq.findLastIndex(x=>x.eng&&x.e.who==="Ring announcer"&&x.r===P0.r);const rounds=P0.rounds||[],open=[],last=[],used=new Set();
+  const out=new Map(rounds.map(r=>[r.r,[]]));
+  seq.forEach((x,i)=>{const e=x.e,t=e.t;if(!t||e.cls==="rd"||e.who==="Result")return;const after=res>-1&&i>res;if(after&&x.eng)return;const pr=!after&&rounds.find(r=>r.r===x.r);
+    const own=pr&&pr.lines.find(l=>l.t===t&&!used.has(l));let l;
+    if(own){used.add(own);l=own}else{if(t.length>=190)return;const F=names.has(e.who),tag=e.tag||(e.who===P0.kn?"THE BOOTH":F?"TRASH TALK":e.who==="Crowd"?"CROWD":"");
+      l={t,who:e.who,hp:x.hp,tag,s:(e.tag==="ROAST"?30:e.tag?9:e.who===P0.cn?1:e.who===P0.kn||F?6:3)+Math.random()*3}}
+    if(e.as)l.as=e.as;
+    if(best.some(b=>lnLike(b,t))){l.s+=40;l.best=1}else if(clip.some(b=>lnLike(b.t,t))){l.s+=20;l.best=1}
+    const f=P.find(z=>z.n===e.who);if(f&&!f.act&&qs(f).some(q=>lnLike(q,t))){l.s+=22;l.quo=1}
+    (after?last:pr?out.get(pr.r):x.r?last:open).push(l)});
+  const pair=L=>{L.forEach((l,i)=>{l.i=i;const v=L[i-1];if(l.best&&v&&!v.best&&l.t.length<60&&l.who!==v.who)v.s=Math.max(v.s,l.s-1)});return L};
+  for(const r of rounds){const L=out.get(r.r);if(!L.length)continue;for(const l of r.lines)if(!used.has(l))L.push(l);r.lines=pair(L)}
+  P0.open=pair(open);P0.last=pair(last);
+  /* the winner's and loser's real last words, not the built-in ones that never aired */
+  const say=k=>last.filter(l=>((k?P0.bN:P0.aN)||[(k?P0.b:P0.a).n]).includes(l.who)).sort((a,b)=>b.s-a.s)[0],w=say(P0.wi),z=say(1-P0.wi);
+  if(w){P0.quote=w.t.replace(/^"|"$/g,"");P0.qwho=w.who}if(last.length)P0.loseT=z?z.who+": "+z.t:"";
+}
 /* plays the AI broadcast. Engine lines (rounds, locked announcements, missed events) slot in where they belong */
 async function aiPlay(AI,R,P,show){
-  const E=R.E,done=new Set(),sw=new Map(),sww=new Map(),free=[];let pos=0,rnd=0,hp=[100,100];
+  const E=R.E,done=new Set(),sw=new Map(),sww=new Map(),seq=[];let pos=0,rnd=0,hp=[100,100];
   const req=i=>{const e=E[i];return AI.anc.has(i)||e.cls==="rd"||e.who==="Tournament"||e.who==="Winner Stays"||(i>E.findIndex(x=>x.cls==="rd")&&E.findIndex(x=>x.cls==="rd")>-1&&e.who==="Ring announcer"&&!e.stk)};
   const v0=R.ven&&R.ven.n,r0=R.ref&&R.ref.n;let swapped=0;
   const swapVR=()=>{const said=n=>[...done].some(i=>E[i].t.includes(n));if(AI.ven&&v0&&!(swapped&1)&&!said(v0)){swapped|=1;R.ven=Object.assign({},R.ven,{n:AI.ven.n});if(R.post)R.post.ven=AI.ven.n}
     if(AI.ref&&r0&&!(swapped&2)&&!said(r0)){swapped|=2;R.ref=Object.assign({},R.ref,{n:AI.ref.n});if(R.post)R.post.ref=AI.ref.n}};
   const fixVR=t=>{swapVR();if(swapped&1)t=t.split(v0).join(AI.ven.n);if(swapped&2)t=t.split(r0).join(AI.ref.n);return t};
-  const playLocal=async i=>{if(done.has(i))return;const e=E[i];e.t=fixVR(e.t);done.add(i);if(e.cls==="rd")rnd=+(e.t.match(/\d/)||[rnd])[0];if(e.hp)hp=e.hp.slice();await show(e)};
+  const playLocal=async i=>{if(done.has(i))return;const e=E[i];e.t=fixVR(e.t);done.add(i);if(e.cls==="rd")rnd=+(e.t.match(/\d/)||[rnd])[0];if(e.hp)hp=e.hp.slice();seq.push({r:rnd,e,hp:hp.slice(),eng:1});await show(e)};
   /* play every required engine line before index j (round bells, earlier events Claude skipped) */
   const upTo=async j=>{for(let k=pos;k<j;k++)if(req(k))await playLocal(k);pos=Math.max(pos,j)};
   /* after an event, play locked lines that sit straight after it (official announcement) */
@@ -8217,18 +8243,17 @@ async function aiPlay(AI,R,P,show){
     if(q.rd){const k=E.findIndex((e,x)=>x>=pos&&e.cls==="rd"&&+(e.t.match(/\d/)||[0])[0]===q.rd);if(k>-1){await upTo(k);await playLocal(k);pos=k+1}continue}
     if(q.i!=null){if(done.has(q.i)||q.i<pos)continue;await upTo(q.i);const e=E[q.i];if(q.w)e.who=q.w;if(q.t&&q.t!==e.t){sw.set(e.t,q.t);if(q.w)sww.set(q.t,q.w);e.t=q.t}await playLocal(q.i);pos=q.i+1;await after(q.i);continue}
     if(dropPre&&q.e&&!done.has(firstA))continue;dropPre=false;
-    const e=q.e;e.hp=null;if(rnd)free.push({r:rnd,e,hp:hp.slice()});await show(e)}
+    const e=q.e;e.hp=null;seq.push({r:rnd,e,hp:hp.slice()});await show(e)}
   /* anything still owed (stall, failure, skip): finish with the engine's own lines from where Claude got to */
   const clean=AI.over||AI.done&&!AI.fail,fellBack=!clean&&pos<E.length&&!skip;for(let k=pos;k<E.length;k++){if(done.has(k))continue;if((skip||clean)&&!req(k))continue;if(E[k].stk===2&&!E.some((z,x)=>z.stk===1&&done.has(x)))continue;await playLocal(k)}
-  if(AI.Q.length&&!skip)for(const q of AI.Q.splice(0))if(q.e&&!fellBack)await show(q.e);
+  if(AI.Q.length&&!skip)for(const q of AI.Q.splice(0))if(q.e&&!fellBack){seq.push({r:rnd,e:q.e,hp:hp.slice()});await show(q.e)}
   if(!AI.done)AI.ac.abort();
   swapVR();
   if(!skip)aiMemSave(AI,P);
   /* posts and videos: swap in Claude's calls, drop booth lines that never aired, add Claude's best extras */
   const P0=R.post;if(P0&&AI.got){const s2=t=>sw.get(t)||t,aired=new Set([...done].map(i=>E[i].t));
-    for(const pr of P0.rounds||[]){pr.lines=pr.lines.map(l=>{const t=s2(l.t);return Object.assign(l,{t,who:sww.get(t)||l.who})}).filter(l=>aired.has(l.t)||sw.has(l.t));
-      for(const f of free)if(f.r===pr.r&&f.e.who!==P0.cn&&f.e.t.length<190)pr.lines.push({t:f.e.t,s:(f.e.tag==="ROAST"?30:f.e.tag?9:6)+Math.random()*3,tag:f.e.tag||(f.e.who===P0.kn?"THE BOOTH":f.e.who==="Crowd"?"CROWD":P.some(z=>z.n===f.e.who)?"TRASH TALK":"MEANWHILE"),i:pr.lines.length,who:f.e.who,hp:f.hp})}
-    P0.fin=s2(P0.fin);P0.loseT=s2(P0.loseT);P0.story=s2(P0.story);P0.ai=1;P0.rc=AI.card;if(AI.clip&&AI.clip.L.length>2)P0.clip=AI.clip}
+    for(const pr of P0.rounds||[])pr.lines=pr.lines.map(l=>{const t=s2(l.t);return Object.assign(l,{t,who:sww.get(t)||l.who})}).filter(l=>aired.has(l.t)||sw.has(l.t));
+    P0.fin=s2(P0.fin);P0.loseT=s2(P0.loseT);P0.story=s2(P0.story);P0.ai=1;P0.rc=AI.card;if(AI.clip&&AI.clip.L.length>2)P0.clip=AI.clip;aiReel(P0,seq,AI.clip,P)}
 }
 /* at the face-off, Claude only starts once a matchup has sat still for 5 seconds (or the bell rings). Rerolls cost nothing */
 function aiSettle(key,start,stop){let k=key(),t=Date.now(),on=false;const iv=setInterval(()=>{const n=key();if(n!==k){k=n;t=Date.now();if(on){on=false;stop()}}else if(!on&&AIB&&Date.now()-t>5000){on=true;start()}},200);return()=>clearInterval(iv)}
@@ -10877,15 +10902,20 @@ function drawFrame(c,p,pl,t){const W=VW,Hh=VH,P=pl.P;bg(c,W,Hh);
 const FULL_MAX=58.8,F_IN=4.2,F_FIN=4,F_WIN=4,F_END=3,FT=700,FB=1770;
 const lineDur=t=>Math.max(2.2,Math.min(5,1.3+t.length/28));
 const itDur=x=>x.kind==="rd"?1.3:lineDur(x.t);
+/* in the videos a long punch call is cut to its first few shouts, so there's room for the lines people quote. Burns and talk stay whole */
+const vCall=(p,l)=>{if(!p.ai||l.t.length<=112||!l.tag||TALKT.has(l.tag))return l.t;const x=shortL(l.t,l.tag==="FINISHER"?118:100);return x.length>40?x:l.t};
 function fullPlan(p){const base=vidPlan(p),it=[];
-  for(const l of p.pre||[])it.push({kind:"line",who:l.who,t:l.t,tag:"",hp:[100,100],r:0,s:99});
-  for(const rd of p.rounds){it.push({kind:"rd",r:rd.r,s:99});for(const l of rd.lines)it.push({kind:"line",who:l.who||"",t:l.t,tag:l.tag||"",hp:(l.hp||rd.hp).slice(),r:rd.r,s:l.s})}
-  if(p.fin){const hp=p.hpEnd.slice();if(!p.dec)hp[1-p.wi]=0;it.push({kind:"line",who:p.dec?p.cn:"Result",t:p.fin,tag:"THE FINISH",hp,r:p.r,s:99})}
+  /* the last words: the best thing said over the body, with the line that sets it up */
+  const lastW=()=>{const L=p.last||[];let b=-1;L.forEach((l,i)=>{if(l.t!==p.quote&&!(p.loseT||"").endsWith(l.t)&&(b<0||l.s>=L[b].s))b=i});if(b<0)return[];const v=L[b-1];return v&&v.who!==L[b].who&&L[b].t.length<60?[v,L[b]]:[L[b]]};
+  if(p.open&&p.open.length)for(const l of p.open)it.push({kind:"line",who:l.as||l.who,t:l.t,tag:l.tag==="THE BOOTH"?"":l.tag||"",hp:[100,100],r:0,s:l.s});
+  else for(const l of p.pre||[])it.push({kind:"line",who:l.who,t:l.t,tag:"",hp:[100,100],r:0,s:99});
+  for(const rd of p.rounds){it.push({kind:"rd",r:rd.r,s:99});for(const l of rd.lines)it.push({kind:"line",who:l.as||l.who||"",t:vCall(p,l),tag:l.tag||"",hp:(l.hp||rd.hp).slice(),r:rd.r,s:l.s})}
+  if(p.fin){const hp=p.hpEnd.slice();if(!p.dec)hp[1-p.wi]=0;it.push({kind:"line",who:p.dec?p.cn:"Result",t:vCall(p,{t:p.fin,tag:"THE FINISH"}),tag:"THE FINISH",hp,r:p.r,s:99});for(const l of lastW())it.push({kind:"line",who:l.as||l.who,t:l.t,tag:"LAST WORD",hp:hp.slice(),r:p.r,s:99})}
   const tot=()=>it.reduce((s,x)=>s+itDur(x),0),room=FULL_MAX-F_IN-F_FIN-F_WIN-F_END;
   /* too long? drop the weakest lines, keep at least two a round and every knockdown */
   while(tot()>room){let wi=-1;
     for(let i=0;i<it.length;i++){const x=it[i];if(x.kind!=="line"||x.s>=99||RED.has(x.tag))continue;
-      if(it.filter(y=>y.kind==="line"&&y.r===x.r&&y.s<99).length<=2)continue;if(wi<0||x.s<it[wi].s)wi=i}
+      if(it.filter(y=>y.kind==="line"&&y.r===x.r&&y.s<99).length<=(x.r?2:1))continue;if(wi<0||x.s<it[wi].s)wi=i}
     if(wi<0)break;it.splice(wi,1)}
   /* still over after trimming? speed every line up a touch so the whole video stays under the cap */
   const sq=Math.min(1,room/Math.max(1,tot()));
@@ -11052,17 +11082,26 @@ function bcRoast(c,p,i,r,lt,dur){const W=VW,f=[p.a,p.b][i],side=i?"V":"H",hit=1.
   c.restore();bcFoot(c,lt/dur,i?"RED CORNER":"BLUE CORNER")}
 /* HIGHLIGHT: one exchange, set-up to payoff, 15 to 30 seconds. Claude picks it when it calls the fight. Otherwise it's built from the best run of lines */
 const tame=t=>String(t||"").replace(/\b(mother)?(f)u(ck)/gi,"$1$2*$3").replace(/\b(s)h(it)/gi,"$1h*t").replace(/\b(c)u(nt)/gi,"$1*$2").replace(/sh\*tt/gi,"sh*tt");
-function clipOf(p){const C=p.clip;if(C&&C.L&&C.L.length>2)return{ai:1,hook:C.hook||"NOBODY WAS READY FOR THIS",ask:C.ask||"WHO GOT COOKED WORSE?",cap:C.cap||"",song:C.song||null,L:C.L};
+/* older saved fights (and any reel that came back as one chat) get a catchphrase and a big hit cut in at the front */
+const TALKT=new Set(["ROAST","THE BOOTH","TRASH TALK","OFF THE RAILS","CALLED IT","CROWD","CALLBACK","MEANWHILE"]);
+function shortL(t,n){const S=String(t).match(/[^.!?]+[.!?]+["']?\s*/g)||[t];let o="";for(const x of S){if((o+x).trim().length>n)break;o+=x}return o.trim()}
+function reelUp(p,C){const L=C.L;if(C.reel)return L;const all=(p.open||[]).concat(...(p.rounds||[]).map(r=>r.lines)).filter(l=>l&&l.t&&!L.some(x=>lnLike(x.t,l.t))),nm=postFighters(p).map(f=>f.n),front=[];
+  const words=l=>/[a-z]/i.test(l.t),q=all.filter(l=>nm.includes(l.who)&&words(l)&&l.t.length>9&&l.t.length<76&&!/\.\.\.["']?$/.test(l.t)).sort((a,b)=>(b.quo?30:0)+b.s-(a.quo?30:0)-a.s)[0];
+  const hit=all.filter(l=>l.tag&&!TALKT.has(l.tag)&&!["FINISHER","ELIMINATED","ROUND WRAP","REACTION","IN TROUBLE","MOMENTUM"].includes(l.tag)).map(l=>({w:l.who||p.cn||"Ringside",as:l.as||"",t:shortL(l.t,80),s:l.s})).filter(l=>l.t.length>44).sort((a,b)=>b.s-a.s)[0];
+  if(q)front.push({w:q.who,as:q.as||"",t:q.t,add:1});if(hit)front.push({w:hit.w,as:hit.as,t:hit.t,cut:1,add:1});
+  return front.length?front.concat(L.map((l,i)=>i?l:Object.assign({},l,{cut:1}))):L}
+function clipOf(p){const C=p.clip;if(C&&C.L&&C.L.length>2)return{ai:1,hook:C.hook||"NOBODY WAS READY FOR THIS",ask:C.ask||"WHO GOT COOKED WORSE?",cap:C.cap||"",song:C.song||null,L:reelUp(p,C)};
   const TALK=new Set(["ROAST","THE BOOTH","TRASH TALK","OFF THE RAILS","CALLED IT"]);let best=null;
   for(const rd of p.rounds||[]){const L=rd.lines.filter(l=>l.t&&l.t.length<=170);L.forEach((l,i)=>{if(!TALK.has(l.tag)||i<1)return;const sc=(l.s||0)+(l.tag==="ROAST"?10:0);if(!best||sc>best.sc)best={sc,L:L.slice(Math.max(0,i-3),i+1)}})}
   let L=best?best.L.map(l=>({w:l.who||"Ringside",as:l.as||"",t:l.t})):[];
   if(L.length<3){const R=[roastOf(p.a,p.rc),roastOf(p.b,p.rc)].filter(Boolean).map(r=>({w:r.n,as:"ON "+r.n,t:r.t}));L=R.concat(L).slice(0,4)}
   const H=["THIS GOT PERSONAL FAST","SOMEBODY STOP THE FIGHT","THEY WENT THERE","NOBODY WAS READY FOR THIS","THAT'S GOING TO LEAVE A MARK"];
+  if(best)L=reelUp(p,{L});
   return{ai:0,hook:H[kHash(p.a.n+p.b.n+(p.sid||""))%H.length],ask:"WHO GOT COOKED WORSE?",cap:"",song:null,L}}
 const CHOOK=1.9,CEND=2.8;
-function clipPlan(p){const C=clipOf(p),dur=t=>Math.max(1.9,Math.min(5.2,.75+t.length/19));let L=C.L.map(l=>Object.assign({},l,{t:tame(l.t)}));
-  const sum=()=>L.reduce((n,l)=>n+dur(l.t),0);while(L.length>3&&sum()>30-CHOOK-CEND)L.shift();
-  const f=Math.min(1,(30-CHOOK-CEND)/sum());let t=CHOOK;const it=L.map((l,i)=>{const d=dur(l.t)*f+(i===L.length-1?.5:0),o={kind:"line",who:l.w,as:l.as,t:l.t,t0:t,d,pay:i===L.length-1};t+=d;return o});
+function clipPlan(p){const C=clipOf(p),dur=t=>Math.max(1.6,Math.min(5.2,.75+t.length/19));let L=C.L.map(l=>Object.assign({},l,{t:tame(l.t)}));
+  const sum=()=>L.reduce((n,l)=>n+dur(l.t),0);const room=30-CHOOK-CEND;/* read a touch faster first, then lose the extras, then the oldest lines */while(L.length>3&&sum()*.86>room){const k=L.findIndex(l=>l.add);L.splice(k<0?0:k,1)}
+  const f=Math.min(1,(30-CHOOK-CEND)/sum());let t=CHOOK;const it=L.map((l,i)=>{const d=dur(l.t)*f+(i===L.length-1?.5:0),o={kind:"line",who:l.w,as:l.as,t:l.t,t0:t,d,pay:i===L.length-1,cut:!!l.cut&&i>0};t+=d;return o});
   const end=Math.min(t,30-CEND);if(it.length)it[it.length-1].d=end-it[it.length-1].t0;
   return{clip:C,it,IN:CHOOK,fe:end,FIN:0,WIN:0,END:CEND,total:end+CEND,P:[p.a,p.b],names:bcNames(p),pay:it.length?it[it.length-1].t0:CHOOK}}
 /* one frame of the highlight. Words stay clear of the top bar and the app's buttons at the bottom */
@@ -11080,12 +11119,12 @@ function bcClip(c,p,pl,t){const W=VW,P=pl.P,C=pl.clip;c.fillStyle="#07020d";c.fi
     const col=sd===0?"#8fc4ff":sd===1?"#ff9aa6":PC.gold,bx=70,bw=W-140;
     const block=(l,max,mh,pf)=>{const F=fitT(c,l.t,z=>(pf?`400 ${z}px ${BF}`:`700 ${z}px ${RF}`),bw,mh,max,34,pf?1.14:1.24);return{F,h:F.L.length*F.s*(pf?1.14:1.24)}};
     /* the line before stays up, small and dim, so the comeback makes sense */
-    const pv=pl.it[k-1];if(pv){const B=block(pv,46,190),a=Math.max(.6,1-lt/.3);c.save();c.globalAlpha=a*.95;c.font=`900 28px ${RF}`;c.textAlign="left";c.textBaseline="top";const ps=side(pv.who);c.fillStyle=ps===0?"#8fc4ff":ps===1?"#ff9aa6":PC.gold;c.fillText((pv.as||pv.who).toUpperCase().slice(0,34),bx,650);c.font=`700 ${B.F.s}px ${RF}`;c.fillStyle="#fff";drawL(c,B.F,bx,694,1.24,"left");c.restore()}
+    const pv=x.cut?null:pl.it[k-1];if(pv){const B=block(pv,46,190),a=Math.max(.6,1-lt/.3);c.save();c.globalAlpha=a*.95;c.font=`900 28px ${RF}`;c.textAlign="left";c.textBaseline="top";const ps=side(pv.who);c.fillStyle=ps===0?"#8fc4ff":ps===1?"#ff9aa6":PC.gold;c.fillText((pv.as||pv.who).toUpperCase().slice(0,34),bx,650);c.font=`700 ${B.F.s}px ${RF}`;c.fillStyle="#fff";drawL(c,B.F,bx,694,1.24,"left");c.restore()}
     const e=ease(Math.min(1,lt/.22)),a=Math.min(1,lt/.16+.15),y0=940;c.save();c.globalAlpha=a;c.translate(0,(1-e)*(pay?0:46));
     const nm=(x.as||x.who).toUpperCase().slice(0,30);c.font=`900 38px ${RF}`;const nw=c.measureText(nm).width+52;c.fillStyle=col;rr(c,bx,y0,nw,66,14);c.fill();c.fillStyle="#1a0a02";c.textAlign="left";c.textBaseline="middle";c.fillText(nm,bx+26,y0+35);
     const B=block(x,pay?116:92,600,pay);c.font=pay?`400 ${B.F.s}px ${BF}`:`700 ${B.F.s}px ${RF}`;c.shadowColor="rgba(0,0,0,.8)";c.shadowBlur=18;
     if(pay){const q=1.3-.3*e;c.translate(bx,y0+100);c.scale(q,q);c.fillStyle=PC.gd;drawL(c,B.F,0,B.F.s*.07,1.14,"left");c.shadowBlur=0;c.fillStyle=PC.gold;drawL(c,B.F,0,0,1.14,"left")}else{c.fillStyle="#fff";drawL(c,B.F,bx,y0+100,1.24,"left")}
-    c.restore();c.restore();if(pay&&lt<.16){c.fillStyle=`rgba(255,246,230,${(.16-lt)/.16*.7})`;c.fillRect(0,0,W,VH)}
+    c.restore();c.restore();if((pay||x.cut)&&lt<.16){c.fillStyle=`rgba(255,246,230,${(.16-lt)/.16*(pay?.7:.45)})`;c.fillRect(0,0,W,VH)}
     bcFoot(c,t/pl.total,"");return}
   const lt=t-pl.fe;bcSplit(c,P,{hh:VH,sp:[.72,.28],z:1.05});c.fillStyle="rgba(7,2,13,.74)";c.fillRect(0,0,W,VH);
   const k=ease(lt/.3),s=1.3-.3*k;c.save();c.globalAlpha=Math.min(1,k*1.5);c.translate(W/2,560);c.scale(s,s);const F=fitT(c,tame(C.ask).toUpperCase(),x=>`400 ${x}px ${BF}`,W-150,420,118,54,1.08,4),th=F.L.length*F.s*1.08;c.font=`400 ${F.s}px ${BF}`;c.fillStyle=PC.gd;drawL(c,F,0,-th/2+F.s*.07,1.08);c.fillStyle=PC.gold;drawL(c,F,0,-th/2,1.08);c.restore();
@@ -11095,9 +11134,16 @@ function bcPlan(p,full){if(full==="clip")return clipPlan(p);const P=[p.a,p.b];le
   else{/* quick one, about half a minute: roast, roast, face-off, then the big hit and the booth's best comeback each round */
     const R=[roastOf(p.a,p.rc),roastOf(p.b,p.rc)],ok=R[0]&&R[1],IN=ok?RCARD*2+RFACE:3.6,it=[],gone=new Set(R.filter(Boolean).map(r=>r.t));let t=IN,prev=[100,100];
     const dur=x=>Math.max(1.9,Math.min(4.2,.9+x.length/32)),TALK=new Set(["ROAST","OFF THE RAILS","THE BOOTH","TRASH TALK","CALLED IT"]);
-    for(const rd of p.rounds){const L=rd.lines.filter(l=>l.t&&l.t.length<=190&&!gone.has(l.t)).sort((a,b)=>b.s-a.s),h=L.find(l=>!TALK.has(l.tag)),b=L.find(l=>TALK.has(l.tag)&&l.t.length>24&&l.tag!=="OFF THE RAILS")||L.find(l=>l.tag==="OFF THE RAILS");
-      it.push({kind:"rd",r:rd.r,t0:t,d:.6,prev,hp:prev});t+=.6;const two=[h,b].filter(Boolean).sort((a,b)=>a.i-b.i);
-      two.forEach((l,i)=>{const hp=(i===two.length-1?rd.hp:l.hp||rd.hp).slice(),d=dur(l.t);it.push({kind:"line",who:l.who||"",t:l.t,tag:l.tag||"",r:rd.r,t0:t,d,prev,hp});prev=hp;t+=d})}
+    /* a line that only works as an answer needs the line before it */
+    const ndy=l=>/^(and|so|but|then|because|or)\b/i.test(l.t)||l.best&&l.t.length<34,picks=new Map();
+    for(const rd of p.rounds){const L=rd.lines.filter(l=>l.t&&l.t.length<=190&&!gone.has(l.t)).sort((a,b)=>b.s-a.s),h=L.find(l=>!TALK.has(l.tag)),b=L.find(l=>TALK.has(l.tag)&&l.t.length>24&&l.tag!=="OFF THE RAILS"&&!ndy(l))||L.find(l=>l.tag==="OFF THE RAILS");
+      picks.set(rd.r,[h,b].filter(Boolean))}
+    /* short fight: fill up to about 30 seconds with the next best quotes */
+    const vd=l=>dur({length:vCall(p,l).length});let est=IN+5+p.rounds.reduce((n,rd)=>n+.6+picks.get(rd.r).reduce((m,l)=>m+vd(l),0),0);
+    if(p.ai)for(const [l,rd] of p.rounds.flatMap(rd=>rd.lines.map(l=>[l,rd])).filter(x=>x[0].t.length<=190&&!gone.has(x[0].t)).sort((a,b)=>b[0].s-a[0].s)){const K=picks.get(rd.r),v=rd.lines[rd.lines.indexOf(l)-1];if(K.includes(l)||l.s<7||ndy(l)&&!v)continue;
+      const add=ndy(l)&&!K.includes(v)?[v,l]:[l],c=add.reduce((m,z)=>m+vd(z),0);if(est+c>30)continue;K.push(...add);est+=c}
+    for(const rd of p.rounds){it.push({kind:"rd",r:rd.r,t0:t,d:.6,prev,hp:prev});t+=.6;const two=picks.get(rd.r).sort((a,b)=>a.i-b.i);
+      two.forEach((l,i)=>{const hp=(i===two.length-1?rd.hp:l.hp||rd.hp).slice(),tx=vCall(p,l),d=dur(tx);it.push({kind:"line",who:l.as||l.who||"",t:tx,tag:l.tag||"",r:rd.r,t0:t,d,prev,hp});prev=hp;t+=d})}
     pl={it,fe:t,IN,FIN:2.2,WIN:0,END:2.8,roast:ok?R:null}}
   pl.P=P;pl.full=!!full;pl.names=bcNames(p);pl.total=pl.fe+pl.FIN+pl.WIN+pl.END;return pl}
 function bcFrame(c,p,pl,t){const W=VW,P=pl.P,HS=1150;c.setTransform(1,0,0,1,0,0);if(pl.clip)return bcClip(c,p,pl,t);
