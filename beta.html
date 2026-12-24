@@ -8145,7 +8145,7 @@ function aiFeed(R,P,A,S){const p=R.post;let cur="";const Q={get length(){return 
       if(m=s.match(/^([^|^]+?)(?:\^([A-Z ]+))?\s*\|\s*(.+)$/)){let w=m[1].trim();const t=aiClean(m[3]);if(!t)continue;
         const w0=w;w=talk(w);const g=w?"":guest(w0);if(g){w="Crowd";S.nm.add(g)}if(!w||sil.has(w)){S.miss.push(s);continue}
         const tg=m[2]&&AI_TAGS.includes(m[2].trim())?m[2].trim():"";const as=g||duo(w0,w);Q.push({e:as?{who:w,as,t,tag:tg}:{who:w,t,tag:tg}});S.got++;heard.push((g||w)+(tg?"^"+tg:"")+"|"+t);if(tg==="ROAST"&&w===p.kn)(S.roasts=S.roasts||[]).push(t);if(tg)S.top.push(t);else if(w===p.kn&&t.length>45)S.col.push(t)}
-      if(Q.length===got0)S.miss.push(s)}}};
+      if(Q.length===got0&&!/^\W*locked\W*$/i.test(s))S.miss.push(s)}}};
   return feeder}
 let aiLast=null;
 function aiStart(R,P){aiLast=null;
@@ -10954,20 +10954,33 @@ const FULL_MAX=58.8,F_IN=4.2,F_FIN=4,F_WIN=4,F_END=3,FT=700,FB=1770;
 const lineDur=t=>Math.max(2.2,Math.min(5,1.3+t.length/28));
 const itDur=x=>x.kind==="rd"?1.3:lineDur(x.t);
 /* in the videos a long punch call is cut to its first few shouts, so there's room for the lines people quote. Burns and talk stay whole */
-const vCall=(p,l)=>{if(!p.ai||l.t.length<=112||!l.tag||TALKT.has(l.tag))return l.t;const x=shortL(l.t,l.tag==="FINISHER"?118:100);return x.length>40?x:l.t};
+const vCall=(p,l)=>{if(!p.ai||l.t.length<=112||!l.tag||TALKT.has(l.tag))return l.t;const x=shortHit(l.t,118);return x.length>40?x:l.t};
+/* keeps how the call starts and how it ends (who went down, what came off), and drops the middle */
+function shortHit(t,n){const S=(String(t).match(/[^.!?]+[.!?]+["']?\s*/g)||[t]).map(x=>x.trim()),end=/\b(down|over|out|off|gone|done|backwards?|himself|herself|itself|goodnight)\b/i;let k=S.length-1;
+  if(!end.test(S[k]))for(let i=k;i>0;i--)if(end.test(S[i])&&/[A-Z]{3}/.test(S[i])){k=i;break}
+  if(!k||S[0].length+S[k].length+1>n)return shortL(t,n);let len=S[0].length+S[k].length+1;const o=[S[0]];
+  for(let i=1;i<k&&len+S[i].length+1<=n;i++){o.push(S[i]);len+=S[i].length+1}return o.concat(S[k]).join(" ")}
+/* a reply makes no sense alone: this finds the line it answers, or null if it stands by itself */
+function needV(L,l){const v=L[L.indexOf(l)-1];if(!v||!v.t||(v.as||v.who)===(l.as||l.who)||l.tag==="ROAST"||l.tag&&!TALKT.has(l.tag))return null;
+  return /^(\.\.\.|\u2026|(and|so|but|then|because|or|yes|no)\b)/i.test(l.t)||l.who==="Crowd"||/\?["']?$/.test(v.t)||l.best&&l.t.length<34?v:null}
 function fullPlan(p){const base=vidPlan(p),it=[];
   /* the last words: the best thing said over the body, with the line that sets it up */
-  const lastW=()=>{const L=p.last||[];let b=-1;L.forEach((l,i)=>{if(l.t!==p.quote&&!(p.loseT||"").endsWith(l.t)&&(b<0||l.s>=L[b].s))b=i});if(b<0)return[];const v=L[b-1];return v&&v.who!==L[b].who&&L[b].t.length<60?[v,L[b]]:[L[b]]};
-  if(p.open&&p.open.length)for(const l of p.open)it.push({kind:"line",who:l.as||l.who,t:l.t,tag:l.tag==="THE BOOTH"?"":l.tag||"",hp:[100,100],r:0,s:l.s});
+  const lastW=()=>{const L=p.last||[];let b=-1;L.forEach((l,i)=>{if(l.t!==p.quote&&!(p.loseT||"").endsWith(l.t)&&(b<0||l.s>=L[b].s))b=i});if(b<0)return[];const v=L[b-1];return v&&v.who!==L[b].who&&(L[b].t.length<60||needV(L,L[b]))?[v,L[b]]:[L[b]]};
+  if(p.open&&p.open.length)for(const l of p.open)it.push({kind:"line",who:l.as||l.who,t:l.t,tag:l.tag==="THE BOOTH"?"":l.tag||"",hp:[100,100],r:0,s:l.s,src:l,L:p.open});
   else for(const l of p.pre||[])it.push({kind:"line",who:l.who,t:l.t,tag:"",hp:[100,100],r:0,s:99});
-  for(const rd of p.rounds){it.push({kind:"rd",r:rd.r,s:99});for(const l of rd.lines)it.push({kind:"line",who:l.as||l.who||"",t:vCall(p,l),tag:l.tag||"",hp:(l.hp||rd.hp).slice(),r:rd.r,s:l.s})}
+  for(const rd of p.rounds){it.push({kind:"rd",r:rd.r,s:99});for(const l of rd.lines)it.push({kind:"line",who:l.as||l.who||"",t:vCall(p,l),tag:l.tag||"",hp:(l.hp||rd.hp).slice(),r:rd.r,s:l.s,src:l,L:rd.lines})}
   if(p.fin){const hp=p.hpEnd.slice();if(!p.dec)hp[1-p.wi]=0;it.push({kind:"line",who:p.dec?p.cn:"Result",t:vCall(p,{t:p.fin,tag:"THE FINISH"}),tag:"THE FINISH",hp,r:p.r,s:99});for(const l of lastW())it.push({kind:"line",who:l.as||l.who,t:l.t,tag:"LAST WORD",hp:hp.slice(),r:p.r,s:99})}
+  it.forEach((x,i)=>x.ord=i);const all=it.slice();
   const tot=()=>it.reduce((s,x)=>s+itDur(x),0),room=FULL_MAX-F_IN-F_FIN-F_WIN-F_END;
   /* too long? drop the weakest lines, keep at least two a round and every knockdown */
   while(tot()>room){let wi=-1;
     for(let i=0;i<it.length;i++){const x=it[i];if(x.kind!=="line"||x.s>=99||RED.has(x.tag))continue;
       if(it.filter(y=>y.kind==="line"&&y.r===x.r&&y.s<99).length<=(x.r?2:1))continue;if(wi<0||x.s<it[wi].s)wi=i}
     if(wi<0)break;it.splice(wi,1)}
+  /* never leave half a joke: a reply gets its set-up back, or goes. Then fill any gap with the next best line */
+  const has=l=>it.some(x=>x.src===l),orph=x=>{if(!x.src)return null;const v=needV(x.L,x.src);return v&&!has(v)?all.find(y=>y.src===v):null};
+  for(let n=0;n<14;n++){const x=it.find(orph);if(!x)break;const v=orph(x);if(tot()+itDur(v)<=room*1.07)it.push(v);else it.splice(it.indexOf(x),1);it.sort((a,b)=>a.ord-b.ord)}
+  for(const x of all.filter(x=>x.src&&!it.includes(x)&&x.s>=7).sort((a,b)=>b.s-a.s)){if(tot()+itDur(x)>room||orph(x))continue;it.push(x);it.sort((a,b)=>a.ord-b.ord)}
   /* still over after trimming? speed every line up a touch so the whole video stays under the cap */
   const sq=Math.min(1,room/Math.max(1,tot()));
   let t=F_IN,prev=[100,100];for(const x of it){x.t0=t;x.d=itDur(x)*sq;t+=x.d;x.prev=prev;if(x.kind==="line")prev=x.hp;else x.hp=prev}
@@ -11185,14 +11198,13 @@ function bcPlan(p,full){if(full==="clip")return clipPlan(p);const P=[p.a,p.b];le
   else{/* quick one, about half a minute: roast, roast, face-off, then the big hit and the booth's best comeback each round */
     const R=[roastOf(p.a,p.rc),roastOf(p.b,p.rc)],ok=R[0]&&R[1],IN=ok?RCARD*2+RFACE:3.6,it=[],gone=new Set(R.filter(Boolean).map(r=>r.t));let t=IN,prev=[100,100];
     const dur=x=>Math.max(1.9,Math.min(4.2,.9+x.length/32)),TALK=new Set(["ROAST","OFF THE RAILS","THE BOOTH","TRASH TALK","CALLED IT"]);
-    /* a line that only works as an answer needs the line before it */
-    const ndy=l=>/^(and|so|but|then|because|or)\b/i.test(l.t)||l.best&&l.t.length<34,picks=new Map();
-    for(const rd of p.rounds){const L=rd.lines.filter(l=>l.t&&l.t.length<=190&&!gone.has(l.t)).sort((a,b)=>b.s-a.s),h=L.find(l=>!TALK.has(l.tag)),b=L.find(l=>TALK.has(l.tag)&&l.t.length>24&&l.tag!=="OFF THE RAILS"&&!ndy(l))||L.find(l=>l.tag==="OFF THE RAILS");
+    const picks=new Map(),ndy=(l,L)=>needV(L,l);
+    for(const rd of p.rounds){const L=rd.lines.filter(l=>l.t&&l.t.length<=190&&!gone.has(l.t)).sort((a,b)=>b.s-a.s),h=L.find(l=>l.tag&&!TALKT.has(l.tag))||L.find(l=>!TALKT.has(l.tag)&&!ndy(l,rd.lines)),b=L.find(l=>TALK.has(l.tag)&&l.t.length>24&&l.tag!=="OFF THE RAILS"&&!ndy(l,rd.lines))||L.find(l=>l.tag==="OFF THE RAILS"&&!ndy(l,rd.lines));
       picks.set(rd.r,[h,b].filter(Boolean))}
     /* short fight: fill up to about 30 seconds with the next best quotes */
     const vd=l=>dur({length:vCall(p,l).length});let est=IN+5+p.rounds.reduce((n,rd)=>n+.6+picks.get(rd.r).reduce((m,l)=>m+vd(l),0),0);
-    if(p.ai)for(const [l,rd] of p.rounds.flatMap(rd=>rd.lines.map(l=>[l,rd])).filter(x=>x[0].t.length<=190&&!gone.has(x[0].t)).sort((a,b)=>b[0].s-a[0].s)){const K=picks.get(rd.r),v=rd.lines[rd.lines.indexOf(l)-1];if(K.includes(l)||l.s<7||ndy(l)&&!v)continue;
-      const add=ndy(l)&&!K.includes(v)?[v,l]:[l],c=add.reduce((m,z)=>m+vd(z),0);if(est+c>30)continue;K.push(...add);est+=c}
+    if(p.ai)for(const [l,rd] of p.rounds.flatMap(rd=>rd.lines.map(l=>[l,rd])).filter(x=>x[0].t.length<=190&&!gone.has(x[0].t)).sort((a,b)=>b[0].s-a[0].s)){const K=picks.get(rd.r),v=rd.lines[rd.lines.indexOf(l)-1];if(K.includes(l)||l.s<7)continue;const nd=ndy(l,rd.lines);if(nd&&!K.includes(v)&&ndy(v,rd.lines)&&!K.includes(ndy(v,rd.lines)))continue;
+      const add=nd&&!K.includes(v)?[v,l]:[l],c=add.reduce((m,z)=>m+vd(z),0);if(est+c>30)continue;K.push(...add);est+=c}
     for(const rd of p.rounds){it.push({kind:"rd",r:rd.r,t0:t,d:.6,prev,hp:prev});t+=.6;const two=picks.get(rd.r).sort((a,b)=>a.i-b.i);
       two.forEach((l,i)=>{const hp=(i===two.length-1?rd.hp:l.hp||rd.hp).slice(),tx=vCall(p,l),d=dur(tx);it.push({kind:"line",who:l.as||l.who||"",t:tx,tag:l.tag||"",r:rd.r,t0:t,d,prev,hp});prev=hp;t+=d})}
     pl={it,fe:t,IN,FIN:2.2,WIN:0,END:2.8,roast:ok?R:null}}
