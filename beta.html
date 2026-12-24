@@ -11004,7 +11004,9 @@ function setups(L,l,fighters,keep){const g=[l];let x=l;
   return g}
 /* a hit that sets up a joke: trimmed as usual, but the shout the joke is about always stays in */
 function hitCut(p,l,keep){if(!keep)return vCall(p,l);const S=(l.t.match(/[^.!?]+[.!?]+["']?\s*/g)||[l.t]).map(x=>x.trim()),has=x=>sharesW(x,keep.join(" ")).length>0,N=keep.n||130;
-  if(l.t.length<=N||!keep.length)return l.t.length<=N?l.t:shortHit(l.t,N);
+  if(l.t.length<=N)return l.t;
+  /* a reply that shares no words with the call is answering how the call ended, so keep the end in one piece */
+  if(!keep.length){if(keep.n)return shortHit(l.t,N);let o="";for(let i=S.length-1;i>=0&&o.length+S[i].length+1<=N;i--)o=S[i]+(o?" "+o:"");return o.length>40?o:shortHit(l.t,N)}
   const on=new Set();let n=0;const add=i=>{if(i<0||i>=S.length||on.has(i)||n+S[i].length+1>N)return;on.add(i);n+=S[i].length+1};
   const k=S.findIndex(has);add(k);add(0);add(1);add(k-1);add(k+1);for(let i=S.length-1;i>0;i--)add(i);
   return on.size?[...on].sort((a,b)=>a-b).map(i=>S[i]).join(" "):vCall(p,l)}
