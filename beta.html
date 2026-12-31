@@ -1205,7 +1205,7 @@ Blue|Old School|a last bell he wasn't supposed to answer^a pledge pin on a cinde
 Seymour Krelborn|Little Shop of Horrors|a flowerpot off a shelf^a pair of garden shears^a live electrical cable, finally|35|H|Does this look inanimate to you?^I'm a schlemiel, but I'm a schlemiel with a plant!^Feed me? No. Feed YOU.|the sight of his own blood|trips over a coffee can with a plant in it, says sorry to the plant, and it says something back
 Doug Heffernan|The King of Queens|a parcel marked fragile^a belly bump down a driveway^a sprint to the food, through whoever's there|56|H|Carrie! I can explain!^I had a thing. With a sandwich. It got serious.^Shutty.|the word salad|drives the truck up the ramp, gets out in the brown shorts, and asks if there's catering
 Longfellow Deeds|Mr. Deeds|a poker to a frozen foot^a greeting card with a left hook in it^a tennis ball served at the throat|60|H|I like it here. You've got echoes!^Whack it! Go on, whack it, I can't feel a thing!^You need a hug, buddy.|girls from Winchestertonfieldville, Iowa|walks in from New Hampshire handing out pizza and learning everybody's name
-Randy Watson|Coming to America|a mic drop that wasn't finished^a stomp for emphasis^the whole band, Sexual Chocolate|40|H|SEXUAL CHOCOLATE!^Give it up for my band!^That boy good!|silence, and he gets a lot of it|walks out in a powder blue tuxedo to one person clapping, and it's his mother, and she's stopped
+Randy Watson|Coming to America|a mic drop that wasn't finished^a stomp for emphasis^the whole band, Sexual Chocolate|40|H|SEXUAL CHOCOLATE!^Give it up for my band!^That boy good!|silence, and he gets a lot of it|gets introduced as the man you might remember from the What's Going Down episode of That's My Mama, as Joe the policeman, then walks out in a powder blue tuxedo with Sexual Chocolate behind him
 Eddie Valiant|Who Framed Roger Rabbit|a singing sword that won't shut up^a cartoon gun with cartoon bullets^a song and dance that kills weasels|59|H|I don't work for toons.^I don't work Toontown.^Nose? That don't rhyme with walls.|a falling piano|comes in smelling like a bar at noon, looks at the first cartoon he sees, and turns round
 Deuce Bigalow|Deuce Bigalow|a fish tank, full^a very expensive lionfish^a listening ear, then a headbutt|34|H|That's a huge fish.^I clean fish tanks. I also do other stuff. It's ten bucks.^He's getting a man-slap!|a jealous Swedish guy with a house alarm|comes in with a net and a bucket, feeds something in his pocket and says it's a really bad week
 Sidney Prescott|Scream|a television dropped on the head^an umbrella through the chest^a bullet for the one last scare|76|H|Not in my movie.^What's my favorite scary movie? This one.^You forgot the first rule of remakes.|a phone she has to answer|the phone rings, she looks at it, lets it ring out and walks in with the TV
@@ -6842,7 +6842,7 @@ Blue|Blue joined a fraternity at eighty-nine and died doing what he loved, in fr
 Seymour Krelborn|Seymour fed a dentist, his boss and half his own arm to a houseplant, and it was to impress a girl. Most guys buy flowers. He worked in a SHOP full of them.
 Doug Heffernan|Doug Heffernan's got a beautiful wife, a great job and a giant TV, and he's told her nine thousand lies, and eight thousand of them were about lunch.
 Longfellow Deeds|Longfellow Deeds inherited forty billion dollars and gave it away for a pizza shop. He kept a black, dead foot, though. He shows that to people at PARTIES.
-Randy Watson|Randy Watson was on one episode of a cop show as Joe the Policeman, and he's been doing the farewell tour ever since. There were eleven people. It was a church basement.
+Randy Watson|Randy Watson played Joe the policeman in one episode of That's My Mama, and he's been doing the farewell tour ever since. There were eleven people. It was a church basement.
 Eddie Valiant|Eddie Valiant's a private eye who won't work for cartoons, and he lives in the one city that's got them. He drinks at eleven, sleeps in the office, and a baby with a cigar thinks he's a mess.
 Deuce Bigalow|Deuce Bigalow was hired to feed a fish. He burned the house down, set fire to the fish and paid for it with his body, and nobody'd have paid more than ten dollars.
 Sidney Prescott|Sidney Prescott's had a boyfriend, a brother, a cousin and a film class try to kill her. At this point you don't need a therapist, you need smaller Christmases.
@@ -10473,15 +10473,17 @@ const capF=t=>t?t[0].toUpperCase()+t.slice(1):t;
 function camTag(t){const x=String(t||"").replace(/\(.*?\)/g,"").replace(/['\u2019.]/g,"").replace(/&/g," and ").replace(/[^A-Za-z0-9 ]+/g," ").trim().split(/\s+/).filter(Boolean).map(w=>w[0].toUpperCase()+w.slice(1)).join("");return x&&x.length<=30&&x!=="YourRoster"?"#"+x:""}
 /* two-line tagline playing on each fighter */
 function kTag(a,b,h){const A=fInfo(a),B=fInfo(b),R=(arr,o)=>arr[(h+(o||0))%arr.length],L=[];
-  const mA=R(A.ms,1),mB=R(B.ms,2),vl=m=>/^[a-z-]*ing\b/.test(m)||/^"/.test(m);
+  /* a named bit ("the whole band, Sexual Chocolate") is what fans know them for, so it goes first when there is one */
+  const sig=I=>I.ms.filter(m=>/[a-z].*\b[A-Z][a-z]/.test(m)||/"/.test(m)),pk=(I,o)=>{const S=sig(I);return S.length&&(h+o)%3?S[(h+o)%S.length]:R(I.ms,o)};
+  const mA=pk(A,1),mB=pk(B,2),vl=m=>/^[a-z-]*ing\b/.test(m)||/^"/.test(m);
   const SAFE=[`One plans on ${mA}. The other is counting on ${mB}.`,`One is betting on ${mA}. The other is banking on ${mB}.`,`One swears by ${mA}. The other is all about ${mB}.`,`One is all about ${mA}. The other swears by ${mB}.`,`One is going with ${mA}. The other is sticking with ${mB}.`];
   if(mA&&mB)L.push(vl(mA)||vl(mB)?R(SAFE):R([`One brings ${mA}. The other brings ${mB}.`,`One shows up with ${mA}. The other has ${mB} ready to go.`].concat(SAFE.slice(0,3))));
-  const v=h%4,VB2=[["says","says"],["walks in with","answers with"],["opens with","fires back with"],["shows up saying","hits back with"]][v],say=(I,o,vb)=>I.qs.length?`${vb} "${endP(R(I.qs,o))}"`:I.act?`just ${I.act}.`:"";
+  const v=h%4,VB2=[["says","says"],["walks in with","answers with"],["opens with","fires back with"],["shows up saying","hits back with"]][v],say=(I,o,vb)=>I.qs.length?`${vb} "${endP(h%4===3?R(I.qs,o):I.qs[0])}"`:I.act?`just ${I.act}.`:"";
   const sA=say(A,3,VB2[0]),sB=say(B,4,VB2[1]);
-  if(sA&&sB)L.push(`One ${sA} The other ${sB}`);
+  if(sA&&sB&&!(h%5===4&&A.w&&B.w))L.push(`One ${sA} The other ${sB}`);
   else if(A.w&&B.w)L.push(`One can't handle ${A.w}. The other can't handle ${B.w}.`);
   return L}
-const entS=(n,e)=>/^[A-Z]/.test(e)?e:/^(there's|the|a|an|one|two|three|four|five|nobody|everybody|every) /.test(e)?`${n}: ${e}`:`${n} ${e}`;
+const entS=(n,e)=>/^[A-Z]/.test(e)?e:/^(there's|the|a|an|one|two|three|four|five|nobody|everybody|every|she's|he's|they're|it's) /.test(e)?`${n}: ${e}`:`${n} ${e}`;
 function kCorner(f,dot,h){const WS=["Weak spot","Kryptonite","Achilles heel"][(h||0)%3];const I=fInfo(f);if(f&&f.mem){const [m0,m1]=f.mem.map(fInfo),one=m=>endP(entS(m.n,m.e||"walks out"));return `${dot} ${one(m0)} ${one(m1)}`}
   const e=I.e||"walks out to a big reaction",lead=entS(I.n,e);
   const ws=WS==="Kryptonite"&&/kryptonite/i.test(I.w||"")?"Weak spot":WS;return `${dot} ${endP(lead)}${I.w?` ${ws}: ${I.w}.`:""}`}
