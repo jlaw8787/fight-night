@@ -9349,8 +9349,8 @@ function wsFrame(c,pl,t){c.setTransform(1,0,0,1,0,0);
   if(t<pl.intro){wsIntroF(c,pl,t);return}
   if(t<pl.end){const n=Math.max(0,pl.fs.findLastIndex(m=>m.t0<=t)),m=pl.fs[n];if(bitShow(c,m,m.A,m.B,t,pl.per))return;wsCardF(c,pl,m,bitPh(m,t,pl.per),n);return}
   wsEndF(c,pl,t-pl.end)}
-function wsCaption(t){const pl=wsPlan(),f0=pl.fs[0];if(!f0)return "";const n=pl.fs.length,c=Math.floor(t/2);
-  return lockCap({ttl:capPick([`👑🔔 WINNER STAYS: ${n} FIGHTS, 1 RING`,`👑🥊 WINNER STAYS: ${n} FIGHTS BACK TO BACK`,`👑🔥 ${n} FIGHTS. 1 RING. WINNER STAYS.`],t),
+function wsCaption(t){const pl=wsPlan(),f0=pl.fs[0];if(!f0)return "";const n=pl.fs.length,c=Math.floor(t/2),u=[],J=pl.fs.flatMap(m=>m.J||[]);
+  return lockCap({q:[bitQuote(f0.J,f0.A,u)||bitQuote(J,f0.A,u),bitQuote(f0.J,f0.B,u)||bitQuote(J,f0.B,u)],ttl:capPick([`👑🔔 WINNER STAYS: ${n} FIGHTS, 1 RING`,`👑🥊 WINNER STAYS: ${n} FIGHTS BACK TO BACK`,`👑🔥 ${n} FIGHTS. 1 RING. WINNER STAYS.`],t),
     tag:capPick([`${n} fights. Win and you stay. Lose and you're gone.`,"Nobody picks their opponent. Nobody gets a rest.",`${n} fights back to back. The ring never cooled down.`,"Same ring all night. New problem every few minutes.","Win and you get the next one. Some prize."],c),
     a:f0.A,b:f0.B,reel:n>2?`🎬 All ${n} fights in the Reel`:"🎬 Both fights in the Reel",tags:["#FightNight","#WinnerStays",camTag(f0.A.n),camTag(f0.B.n),capPick(["#KingOfTheRing","#LastOneStanding","#WhoWins"],t)]},t)}
 const wsCapKey=()=>"w"+(WS?WS.id+"_"+(WS.fights||[]).length:0);
@@ -10339,7 +10339,7 @@ Marvin the Martian|🪐💥|Space Oddity|David Bowie|K
 Omni-Man|🩸🧔|Karma Police|Radiohead|X
 Littlefinger|🗡️🪜|Backstabbers|The O'Jays|F
 Gus Polinski|🪗🚐|Beer Barrel Polka|Frankie Yankovic|C
-Ren and Stimpy|🐕🐈|Dog Pound Hop|Screamin' Lederhosen|K
+Ren and Stimpy|🐕🐈|Dog Pound Hop|Die Screaming Lederhosens|K
 Turk and JD|🦅🩺|Superman|Lazlo Bane|C
 Magnitude|🎉🙌|Let's Get It Started|The Black Eyed Peas|C
 Towelie|🧻💨|Because I Got High|Afroman|K
@@ -10527,8 +10527,14 @@ function capClose(B,t,reel){const o=[];if(B.end)o.push(capPick(CAP_END,t));o.pus
 function capShow(f){const s=capMs(f)[0].s;return s?camTag(s):""}
 function capTitle(a,b,t){const A=fInfo(a),B=fInfo(b);return[`${A.em}${B.em} ${a.n} vs ${b.n}`,`${A.em} ${a.n} vs ${b.n} ${B.em}`,`🥊 ${a.n} vs ${b.n}`][Math.floor(t/2)%3]}
 /* THE LOCKED POST LAYOUT for tournament and winner stays posts: title, two line tagline, blue, red, arena line, comment line, Reel line, 5 hashtags */
-function lockCap(o,t){const c=Math.floor(t/2),k=c%3,ln=(f,d)=>k===1?d+" "+capSay(f,c):k===2?d+" "+capWalk(f):kCorner(f,d,c);
-  return [o.ttl,o.tag+"\n"+(kTag(o.a,o.b,c)[0]||"Neither of them read the waiver."),ln(o.a,"🔵")+"\n"+ln(o.b,"🔴"),"Only one walks out of this arena.","👇 Who you got? Comment before you hit play.\n"+o.reel].join("\n\n")+"\n\n"+kTags(o.tags.concat(["#WhoWins","#DreamMatchup","#FightNightReels"]))}
+/* a line from the jokes in the video for this fighter: their own words, or the booth's burn on them */
+function bitQuote(J,f,used){const N=capMs(f).flatMap(m=>[m.n,m.sn]).filter(Boolean),unq=x=>{x=tame(x).trim();if(/^".*"$/.test(x))x=x.slice(1,-1);return x.replace(/"/g,"'")};let bo=null;
+  for(const b of (J||[]).slice().sort((x,y)=>(y.v||0)-(x.v||0))){const x=b.L[b.L.length-1];if(!x||!x[2]||x[2].length<20||x[2].length>150||used.includes(x[2]))continue;
+    if(N.includes(x[0])){used.push(x[2]);return `${f.mem?x[0]:f.n}: "${unq(x[2])}"`}
+    if(!bo&&x[2].length>=40&&N.some(n=>x[2].includes(n)||/^ON /.test(x[1]||"")&&String(x[1]).includes(n)))bo=x}
+  if(bo){used.push(bo[2]);return `The booth on ${f.n}: "${unq(bo[2])}"`}return ""}
+function lockCap(o,t){const c=Math.floor(t/2),k=c%3,ln=(f,d,i)=>o.q&&o.q[i]?d+" "+o.q[i]:k===1?d+" "+capSay(f,c):k===2?d+" "+capWalk(f):kCorner(f,d,c);
+  return [o.ttl,o.tag+"\n"+(kTag(o.a,o.b,c)[0]||"Neither of them read the waiver."),ln(o.a,"🔵",0)+"\n"+ln(o.b,"🔴",1),"Only one walks out of this arena.","👇 Who you got? Comment before you hit play.\n"+o.reel].join("\n\n")+"\n\n"+kTags(o.tags.concat(["#WhoWins","#DreamMatchup","#FightNightReels"]))}
 /* TOURNAMENT post kit: one per Day video, winner never in the caption */
 let tKitRk=null,tKitSv=0;
 const tRoundTag=rk=>rk==null?"#Tournament":camTag(RNAME(rk,T.L));
@@ -10537,9 +10543,9 @@ function tCaption(rk,t){const N=T.N,L=T.L,c=Math.floor(t/2),R=z=>capPick(z,c);
   if(rk==null){const by=s=>T[0].filter(f=>(f.side==="V")===s).sort((x,y)=>tSeed(x)-tSeed(y)),a=by(false)[0],b=by(true)[0];
     return lockCap({ttl:capPick([`🏆🥊 FIGHT NIGHT TOURNAMENT: ${N} ENTER, 1 LEAVES`,`🏆🔔 ${N} FIGHTERS. ONE NIGHT. ONE BELT.`],t),tag:R([`${N-1} fights. One belt.`,"The whole bracket in one go. No waiting a week.",`${N} walked in. The bus home seats ${N-1}.`]),a,b,
       reel:"🎬 The whole tournament in the Reel",tags:["#FightNight","#FightNightTournament",camTag(a.n),camTag(b.n),capPick(CAP_TAGS,t)]},t)}
-  const RN=RNAME(rk,L),n=T[rk].length,[a,b]=tMain(rk),fin=rk===L-1;
+  const RN=RNAME(rk,L),n=T[rk].length,[a,b]=tMain(rk),fin=rk===L-1;let q=null;try{const pl=tPlan(rk),J=pl.ms.flatMap(m=>m.J||[]),mine=f=>pl.ms.filter(m=>tPair(m.k,m.i).includes(f)).flatMap(m=>m.J||[]),u=[];q=[bitQuote(mine(a),a,u)||bitQuote(J,a,u),bitQuote(mine(b),b,u)||bitQuote(J,b,u)]}catch(e){}
   return lockCap({ttl:(fin?"🏆 GRAND FINAL: ":`🏆 DAY ${rk+1}: `)+capTitle(a,b,t),
-    tag:R(fin?["Two left. One belt.","One belt. Two fighters already measuring their waist.","Second place gets a handshake."]:[`${RN}. ${n} left, ${n/2} go home.`,`${n/2} fights today. No second chances.`,`${RN} day. Win and you're one step closer to the belt.`,`${n/2} fights, ${n/2} long walks back to the locker room.`]),a,b,
+    q,tag:R(fin?["Two left. One belt.","One belt. Two fighters already measuring their waist.","Second place gets a handshake."]:[`${RN}. ${n} left, ${n/2} go home.`,`${n/2} fights today. No second chances.`,`${RN} day. Win and you're one step closer to the belt.`,`${n/2} fights, ${n/2} long walks back to the locker room.`]),a,b,
     reel:fin?"🎬 The grand final in the Reel":n>4?`🎬 All ${n/2} fights in the Reel`:"🎬 Both fights in the Reel",tags:["#FightNight","#FightNightTournament",tRoundTag(rk),camTag(a.n),camTag(b.n)]},t)}
 const tCapKey=rk=>"t"+(T?T.when:0)+"_"+rk;
 function tMusic(rk,sv){let pl;try{pl=tPlan(rk)}catch(e){return[]}const L=[],full=rk==null;
@@ -11527,7 +11533,7 @@ function wsCapLine(x,h){const R=a=>a[h%a.length];
   if(x.n>=5)return R([`👑 Winner Stays: ${x.k} is on ${x.n} straight. ${x.ch} is challenger number ${x.c}.`,`👑 Winner Stays: ${x.n} in a row for ${x.k}. Can ${x.ch} end it?`]);
   return R([`👑 Winner Stays: ${x.k} has ${x.n} in a row. ${x.ch} is next up.`,`👑 Winner Stays: ${x.k} is ${x.n} from ${x.n}. ${x.ch} walks in to stop it.`])}
 /* CAPTION FROM THE VIDEO: the locked layout, with a line from each fighter that people will really see. Nothing from the finish on */
-function vidCap(P,mode,t){if(!P.clip)return "";const C=clipOf(P),[x,y]=P.ws?[P.a,P.b]:bySide(P.a,P.b),bad=new Set(["THE FINISH","LAST WORD","FINISHER"]);let it=[];try{it=bcPlan(P,mode).it;/* the caption never quotes anything from the result on, so it can't give the winner away */const fx=it.findIndex(l=>l.tag==="THE FINISH"||l.who==="Result");if(fx>-1)it=it.slice(0,fx);it=it.filter(l=>l.kind==="line"&&!bad.has(l.tag))}catch(e){}
+function vidCap(P,mode,t){const C=clipOf(P),AI=!!P.clip,[x,y]=P.ws?[P.a,P.b]:bySide(P.a,P.b),bad=new Set(["THE FINISH","LAST WORD","FINISHER"]);let it=[];try{it=bcPlan(P,mode).it;/* the caption never quotes anything from the result on, so it can't give the winner away */const fx=it.findIndex(l=>l.tag==="THE FINISH"||l.who==="Result");if(fx>-1)it=it.slice(0,fx);it=it.filter(l=>l.kind==="line"&&!bad.has(l.tag))}catch(e){}
   const more=(P.open||[]).concat(...(P.rounds||[]).map(r=>r.lines)).filter(l=>l.best||l.quo||l.tag==="TRASH TALK").sort((a,b)=>(b.s||0)-(a.s||0));
   /* how funny a line in the video is: Claude's best lines first, then catchphrases, burns and the rest by score */
   const src=(P.open||[]).concat(...(P.rounds||[]).map(r=>r.lines),P.last||[]).filter(l=>l&&l.t),rank=l=>{const z=src.find(z=>z.t===l.t)||src.find(z=>lnLike(z.t,l.t));return z?(z.best?100:0)+(z.quo?40:0)+(z.tag==="ROAST"?30:0)+(z.s||0)/4:0};
@@ -11535,9 +11541,11 @@ function vidCap(P,mode,t){if(!P.clip)return "";const C=clipOf(P),[x,y]=P.ws?[P.a
     /* their own line only if it's one of the funny ones. Otherwise the booth's best burn on them from the video, so the caption sells a real laugh */
     const own=B.filter(l=>!used.includes(l.t)).slice(0,2),top=own[0];if(top&&rank(top)>=60){const l=own[rank(own[1]||{t:""})>=60?t%own.length:0];used.push(l.t);return l}
     const K=[...new Set(N.flatMap(n=>[n,...n.split(/ and | & /)]).concat((capMs(f)||[]).map(m=>m.sn)).filter(n=>n&&n.length>2))],bo=by(it.filter(l=>!N.includes(l.who)&&l.who!=="Result"&&l.who!=="Crowd"&&l.who!=="Interview"&&!isHit(l)&&l.t.length>24&&l.t.length<150&&!used.includes(l.t)&&K.some(n=>l.t.includes(n))&&rank(l)>=45))[0],inCut=top&&it.includes(top);
-    if(bo&&(!top||!inCut||rank(bo)>rank(top)+20)){used.push(bo.t);return Object.assign({},bo,{bo:1})}const l=top||null;if(l)used.push(l.t);return l},a=q(x),b=q(y);if(!a||!b)return "";
-  const sent=h=>{h=tame(h).trim();if(h===h.toUpperCase())h=h.charAt(0)+h.slice(1).toLowerCase();return /[.!?]$/.test(h)?h:h+"."},ask=C.ask.replace(/^./,c=>c.toUpperCase()),unq=x=>{x=tame(x);if(/^".*"$/.test(x))x=x.slice(1,-1);return x.replace(/"/g,"'")},say=(l,f)=>`${l.bo?"The booth on "+f.n:f.mem?l.who:f.n}: "${unq(l.t)}"`;
-  const cut=it.map(l=>l.t).join(" "),capIn=C.cap&&sharesW(C.cap,cut).length>=2,alt=capIn?null:it.filter(l=>!isHit(l)&&l.who!=="Result"&&l.who!=="Crowd"&&l.t.length>=34&&l.t.length<110&&!/^["']?(\.\.\.|\u2026|so |and |but |or |then |oh,? )/i.test(l.t)&&!used.includes(l.t)&&rank(l)>=60).sort((a,b)=>rank(b)-rank(a))[0];
+    if(bo&&(!top||!inCut||rank(bo)>rank(top)+20)){used.push(bo.t);return Object.assign({},bo,{bo:1})}const l=top||null;if(l)used.push(l.t);return l},a=q(x),b=q(y);if(AI&&(!a||!b))return "";
+  const sent=h=>{h=tame(h).trim();if(h===h.toUpperCase())h=h.charAt(0)+h.slice(1).toLowerCase();return /[.!?]$/.test(h)?h:h+"."},ask=C.ask.replace(/^./,c=>c.toUpperCase()),unq=x=>{x=tame(x);if(/^".*"$/.test(x))x=x.slice(1,-1);return x.replace(/"/g,"'")},say=(l,f)=>l?`${l.bo?"The booth on "+f.n:f.mem?l.who:f.n}: "${unq(l.t)}"`:kCorner(f,"",Math.floor(t/2)).trim();
+  const cut=it.map(l=>l.t).join(" "),capIn=C.cap&&sharesW(C.cap,cut).length>=1,NM=postFighters(P).flatMap(f=>[f.n,f.sn,...f.n.split(/ and | & /)]).filter(n=>n&&n.length>2),alt=capIn?null:it.filter(l=>!isHit(l)&&(l.tag==="ROAST"||bitAlone(l,NM))&&l.who!=="Result"&&l.who!=="Crowd"&&l.t.length>=34&&l.t.length<110&&!/^["']?(\.\.\.|\u2026|so |and |but |or |then |oh,? )/i.test(l.t)&&!used.includes(l.t)&&rank(l)>=60).sort((a,b)=>rank(b)-rank(a))[0];
+  /* no Claude booth: the two-line tagline plays on each fighter */
+  if(!AI)return [capTitle(x,y,t),kTag(x,y,Math.floor(t/2)).join("\n"),"\ud83d\udd35 "+say(a,x)+"\n\ud83d\udd34 "+say(b,y),"Only one walks out of this arena.",(mode==="clip"?"\ud83d\udc47 "+(ask===ask.toUpperCase()?ask.charAt(0)+ask.slice(1).toLowerCase():ask):"\ud83d\udc47 Who you got? Comment before you hit play.")+"\n"+(mode===true?"\ud83c\udfac Full fight in the Reel":mode==="clip"?"\ud83c\udfac The best bits are in the Reel":"\ud83c\udfac The funny bits are in the Reel")].join("\n\n")+"\n\n"+kTags(["#FightNight",...(P.tag?capMs(x).concat(capMs(y)).slice(0,2).map(f=>camTag(f.n)):[camTag(x.n),camTag(y.n)]),P.ws?"#WinnerStays":capShow(x),capShow(y),"#WhoWins"]);
   return [capTitle(x,y,t),sent(C.hook)+(capIn?"\n"+tame(C.cap):alt?`\n"${unq(alt.t)}"`:C.cap?"\n"+tame(C.cap):""),"\ud83d\udd35 "+say(a,x)+"\n\ud83d\udd34 "+say(b,y),"Only one walks out of this arena.",(mode==="clip"?"\ud83d\udc47 "+(ask===ask.toUpperCase()?ask.charAt(0)+ask.slice(1).toLowerCase():ask):"\ud83d\udc47 Who you got? Comment before you hit play.")+"\n"+(mode===true?"\ud83c\udfac Full fight in the Reel":mode==="clip"?"\ud83c\udfac The best bits are in the Reel":"\ud83c\udfac The funny bits are in the Reel")].join("\n\n")+"\n\n"+kTags(["#FightNight",...(P.tag?capMs(x).concat(capMs(y)).slice(0,2).map(f=>camTag(f.n)):[camTag(x.n),camTag(y.n)]),P.ws?"#WinnerStays":capShow(x),capShow(y),"#WhoWins"])}
 function pCaption(P,t){const own=vidCap(P,pKitFull===true,t);if(own)return own;const a=P.a,b=P.b;if(P.ws)return lockCap({ttl:capTitle(a,b,t),tag:plFix(wsCapLine(P.ws,t),[a,b]),a,b,reel:pKitFull===true?"🎬 Full fight in the Reel":"🎬 The funny bits are in the Reel",tags:["#FightNight","#WinnerStays",camTag(a.n),camTag(b.n),capPick(CAP_TAGS,t)]},t);const [x,y]=P.ws?[a,b]:bySide(a,b),B=capBody(x,y,t),ttl=capTitle(x,y,t),out=[(B.hook?B.hook+"\n":"")+ttl+(P.ws?"\n"+wsCapLine(P.ws,t):"")];
   out.push(...B.bl,...capClose(B,t,capPick(CAP_REEL,t)));
@@ -11553,7 +11561,7 @@ function pMusic(P,full,sv){const a=P.a,b=P.b,[A,B]=walkPair(a,b),w=P.wi===0?a:b,
   const rd=T.rds.length?" Round "+T.rds.map(r=>`${r[0]} starts at ${ts(r[1])}`).join(", round ")+".":"",st=full?CHOOK:T.IN;
   L.push(`${ts(st)} to ${ts(T.fe)}: "${S[0]}" (${S[1]}) for the fight.${at}${rd} Line the biggest hit of the song up with the finish at ${ts(T.fin)}.`);
   L.push(`${ts(T.fe)} to ${ts(T.total)}: ${win} for ${w.n}'s win and the end card.`);
-  L.push(T.total>90?`This one runs ${ts(T.total)}, longer than the song. Start it again at each round so it never goes quiet.`:`One track only? Use "${S[0]}" on its own and start it so the drop lands at ${ts(T.fin)}.`);
+  L.push(T.total>180?`This one runs ${ts(T.total)}, longer than the song, so start it again at each round. Instagram Reels stop at 3:00, so post the full fight on TikTok or YouTube and use the funnies for the Reel.`:T.total>90?`This one runs ${ts(T.total)}, longer than the song. Start it again at each round so it never goes quiet.`:`One track only? Use "${S[0]}" on its own and start it so the drop lands at ${ts(T.fin)}.`);
   return L}
 let pMusSv=0;
 /* highlight: short caption, its own song with timings, and when to post it */
