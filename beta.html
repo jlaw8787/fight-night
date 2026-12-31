@@ -11030,6 +11030,8 @@ function setups(L,l,fighters,keep){const g=[l];let x=l;
   for(let n=0;n<4;n++){if(x.tag==="ROAST"||isHit(x))break;const i=L.indexOf(x),v=L[i-1];if(!v||!v.t||v.who==="Crowd"&&!L[i-2])break;
     const me=x.as||x.who,say=z=>z.as||z.who;let j=-1;
     if(say(v)!==me&&sharesW(x.t,v.t).length)j=i-1;
+    /* one fighter answering another is answering that line, not the last punch */
+    if(j<0&&fighters.has(x.who)&&fighters.has(v.who)&&say(v)!==me&&!isHit(v))j=i-1;
     if(j<0&&fighters.has(x.who))for(let k=i-1;k>=0&&k>=i-5;k--)if(isHit(L[k])){j=k;break}
     if(j<0&&say(v)!==me&&(needV(L,x)||x.t.length<(n?40:60)||/^["'(]?(he|she|it|that|that's|they|this|we|his|her|hers|him|them|the whole|phrasal|lovely|well)\b/i.test(x.t)))j=v.who==="Crowd"||v.who==="Ref"?i-2:i-1;
     if(j<0)for(let k=i-1;k>=0&&k>=i-3;k--)if(sharesW(x.t,L[k].t).length){j=k;break}
@@ -11046,7 +11048,8 @@ function echoOf(S,l,g,fighters){if(l.tag==="ROAST"||isHit(l))return null;const n
   const code=t=>(String(t).toLowerCase().match(/\b[a-z]-\d+\b/g)||[]);for(const w of code(l.t)){const o=old.filter(o=>code(o.t).includes(w)&&!g.includes(o)).pop();if(o)return{v:99,o,w}}
   let best=null;for(const w of W){const strong=knew||cnt(w)>1;if(!strong)continue;if(!knew&&g.some(x=>x!==l&&keyW(x.t).has(w)))continue;
     for(const o of old){if(g.includes(o)||at-all.indexOf(o)<4||!keyW(o.t).has(w))continue;const A=RAWW(l.t),n=[...RAWW(o.t)].filter(z=>A.has(z)).length;if((o.as||o.who)===(l.as||l.who)&&fighters.has(l.who)&&n>4)continue;
-      const v=n*10+(isHit(o)?9:0)+(o.best?6:0)-o.t.length/30;if(!best||v>best.v)best={v,o,w}}}
+      /* a callback goes back to where the thing first came up, not the last time somebody said the word */
+      const v=n*10+(isHit(o)?9:0)+(o.best?6:0)-o.t.length/30+(old.find(z=>keyW(z.t).has(w))===o?20:0);if(!best||v>best.v)best={v,o,w}}}
   return best}
 /* a hit that sets up a joke: trimmed as usual, but the shout the joke is about always stays in */
 function hitCut(p,l,keep){if(!keep)return vCall(p,l);const S=(l.t.match(/[^.!?]+[.!?]+["']?\s*/g)||[l.t]).map(x=>x.trim()),has=x=>sharesW(x,keep.join(" ")).length>0,N=keep.n||130;
@@ -11314,17 +11317,40 @@ const BITQ=.36,bitPh=(m,t,per)=>{const u=t-m.t0,q=per*BITQ;return(u<=q?u:u<q+m.J
 function bitShow(c,m,a,b,t,per){const u=t-m.t0-per*BITQ;if(!m.Jd||u<0||u>=m.Jd)return false;
   const it=[];let z=0;for(const j of m.J)j.L.forEach((x,i)=>{const d=bitDur(x[2]);it.push({kind:"line",who:x[0]||"Ringside",as:x[1],t:x[2],t0:z,d,pay:i===j.L.length-1,cut:i===0});z+=d});
   bcClip(c,{a,b,ven:m.ven||"the arena"},{IN:0,fe:m.Jd+1,total:m.Jd,P:[a,b],it,clip:{}},u);return true}
+/* PAYOFFS: the lines that finish a joke. A question gets its answer, a line that trails off gets the line that lands it,
+   and a quick comeback that Claude marked as one of the best lines of the night comes along too. A punch that cuts a question off
+   brings the short line straight after it, because that's usually the joke ("What happened to him?" FORK. "He limped.") */
+/* the result call, cut to its last sentences, the ones that say how it ended */
+function finTail(t,n){const S=(String(t).match(/[^.!?]+[.!?]+["']?\s*/g)||[t]).map(x=>x.trim());let o="";for(let i=S.length-1;i>=0;i--){if(o&&(S[i]+" "+o).length>n)break;o=o?S[i]+" "+o:S[i]}if(o.length>24)return o;const x=shortHit(t,n+16);return x.length>24&&x.length<String(t).length?x:String(t)}
+const lnOpen=t=>/(\?|\.\.\.|\u2026|,|:|-)["')]?$/.test(String(t||"").trim());
+function follow(L,g){const out=[];let x=g[g.length-1],i=L.indexOf(x);if(i<0)return out;
+  for(let n=0;n<3;n++){const y=L[i+1];if(!y||!y.t)break;const open=lnOpen(x.t),me=x.as||x.who;
+    if(isHit(y)){const z=L[i+2];if(open&&z&&z.t&&!isHit(z)&&z.who!=="Crowd"&&z.who!=="Result"&&z.t.length<90){out.push(y,z);x=z;i+=2;continue}break}
+    if(y.who==="Crowd"||y.who==="Result"||y.who==="Interview"||y.t.length>150)break;
+    const reply=(y.as||y.who)!==me;
+    if(reply&&(open||y.best&&y.t.length<100||/\?["']?$/.test(y.t)&&y.t.length<60)||open&&y.best){out.push(y);x=y;i++;continue}
+    break}
+  /* a line that isn't a joke by itself is usually leading somewhere: run on to the best line a few lines later, if there's one */
+  const z=out.length?out[out.length-1]:g[g.length-1];if(!z.best&&!z.quo&&z.tag!=="ROAST"){const k=L.indexOf(z),run=[];
+    for(let j=k+1;j<L.length&&j<=k+3;j++){const y=L[j];if(!y||!y.t||isHit(y)||y.who==="Crowd"||y.who==="Result"||y.t.length>150)break;run.push(y);if(y.best||y.quo){out.push(...run);break}}}
+  return out}
 /* THE FUNNIES, 59 seconds: the jokes, each with the line that sets it up, in the order they happened. Hits only get in when a joke needs them */
 function funnyPlan(p){const S=[[0,p.open||[]],...p.rounds.map(r=>[r.r,r.lines]),[99,p.last||[]]],ROOM=59-CHOOK-2.2-2.8,dur=t=>Math.max(1.3,.55+t.length/26);
-  const who=new Set(postFighters(p).map(f=>f.n)),keep=new Map(),cut=l=>keep.has(l)?hitCut(p,l,keep.get(l)):l.best?l.t:vCall(p,l);
+  /* a punch is only there to set up the joke, so it gets cut to the part that matters. Every second saved is another joke */
+  const tight=l=>{if(!isHit(l)||l.t.length<=92)return vCall(p,l);const x=shortHit(l.t,92);return x.length>40?x:vCall(p,l)};
+  const who=new Set(postFighters(p).map(f=>f.n)),keep=new Map(),cut=l=>keep.has(l)?hitCut(p,l,Object.assign(keep.get(l),{n:keep.get(l).n||100})):l.best?l.t:tight(l);
   /* one joke: the line and everything it needs, kept or dropped together */
+  const closer=(p.last||[]).filter(l=>l.best).pop();
   const J=[];for(const [r,L] of S)L.forEach(l=>{if(!l.best&&!l.quo&&l.tag!=="ROAST"&&l.tag!=="CALLBACK")return;const g=setups(L,l,who,keep),e=echoOf(S,l,g,who);
     if(e){if(isHit(e.o))keep.set(e.o,(keep.get(e.o)||[]).concat(e.w));/* with the real setup in, the long official announcement in front of the joke isn't needed */const k=g.findIndex(x=>x.who==="Ring announcer");if(k>-1&&g[k]!==l)g.splice(k,1);g.unshift(e.o)}
-    J.push({r,g,v:(e?14:0)+(l.best?100:l.tag==="ROAST"?60:l.tag==="CALLBACK"?50:40)+Math.min(9,(l.s||0)/12)})});
+    /* the joke runs to its payoff, never stops on the setup */
+    const f=follow(L,g);f.forEach(y=>{if(isHit(y)&&!keep.has(y))keep.set(y,Object.assign([],{n:90}))});g.push(...f.filter(y=>!g.includes(y)));
+    const more=g.filter(x=>x!==l&&(x.best||x.quo)).length;if(r===99&&l===closer)J.closer=1;
+    J.push({r,g,v:(e?14:0)+(l.best?100:l.tag==="ROAST"?60:l.tag==="CALLBACK"?50:40)+Math.min(9,(l.s||0)/12)+Math.min(2,more)*30+(r===99&&l===closer?45:0)})});
   if(J.filter(j=>j.v>90).length<4)return null;
   /* a line that only sets up a later punchline never goes in without it: the shorter joke folds into the longer one */
   for(let i=J.length-1;i>=0;i--){const j=J[i],l=j.g[j.g.length-1],k=J.find(k=>k!==j&&k.r===j.r&&k.g[k.g.length-2]===l&&k.g.every(x=>j.g.includes(x)||x===k.g[k.g.length-1])&&!isHit(l)&&l.tag!=="ROAST"&&k.v>=j.v-60);if(k){k.g=[...new Set(j.g.concat(k.g))];k.v+=Math.min(30,j.v*.3);J.splice(i,1)}}
-  const on=new Map(),cost=G=>G.filter(l=>!on.has(l)).reduce((a,l)=>a+dur(cut(l)),0),fin=p.dec?decLine(p):p.fin?vCall(p,{t:p.fin,tag:"THE FINISH"}):"";let use=fin?dur(fin):0;const rds=new Set();
+  const on=new Map(),cost=G=>G.filter(l=>!on.has(l)).reduce((a,l)=>a+dur(cut(l)),0),fin=p.dec?decLine(p):p.fin?finTail(p.fin,80):"";let use=fin?dur(fin):0;const rds=new Set();
   const full=(r,G)=>cost(G)+(r&&r<99&&!rds.has(r)?.6:0),take=(r,G)=>{const c=full(r,G);if(use+c>ROOM)return false;use+=c;if(r&&r<99)rds.add(r);G.forEach(l=>on.set(l,r));return true};
   const worth=j=>j.v-full(j.r,j.g)*6,next=F=>J.filter(j=>!j.no&&(!F||F(j))).sort((a,b)=>worth(b)-worth(a))[0];
   /* the hook on the first card makes a promise, so the line that answers it always gets in, with its setup */
@@ -11341,7 +11367,12 @@ function funnyPlan(p){const S=[[0,p.open||[]],...p.rounds.map(r=>[r.r,r.lines]),
   J.forEach(j=>{if(j.no===2)j.no=0});for(let j;(j=next());){j.no=1;take(j.r,j.g)}
   /* room left? the replies to jokes already in, then the next funniest talk with its setup */
   for(const [r,L] of S)L.forEach((l,i)=>{const v=L[i-1];if(!on.has(l)&&v&&on.has(v)&&v.best&&v.who!==l.who&&l.t.length<32&&(!l.tag||TALKT.has(l.tag)))take(r,[l])});
-  for(const [r,l,L] of S.flatMap(([r,L])=>L.map(l=>[r,l,L])).filter(z=>TALKT.has(z[1].tag)&&z[1].t.length>24&&z[1].t.length<150).sort((a,b)=>b[1].s-a[1].s)){if(on.has(l))continue;const k2=new Map(),g=setups(L,l,who,k2);if(g.every(x=>on.has(x)||!k2.has(x)))take(r,g)}
+  for(const [r,l,L] of S.flatMap(([r,L])=>L.map(l=>[r,l,L])).filter(z=>TALKT.has(z[1].tag)&&z[1].t.length>24&&z[1].t.length<150).sort((a,b)=>b[1].s-a[1].s)){if(on.has(l))continue;const k2=new Map(),g=setups(L,l,who,k2),f=follow(L,g);if(f.some(isHit))continue;g.push(...f);if(!g[g.length-1].best&&L[L.indexOf(g[g.length-1])+1]&&L[L.indexOf(g[g.length-1])+1].best)continue;if(g.every(x=>on.has(x)||!k2.has(x)))take(r,g)}
+  /* last check: a question or a line that trails off never plays without the line that lands it. If the answer won't fit, the setup goes */
+  for(const [r,L] of S)for(const l of L){if(!on.has(l)||!lnOpen(cut(l))&&(l.best||l.quo||l.tag==="ROAST"||isHit(l)))continue;const f=follow(L,[l]);if(!f.length||f.every(x=>on.has(x)))continue;
+    f.forEach(y=>{if(isHit(y)&&!keep.has(y))keep.set(y,Object.assign([],{n:90}))});if(take(r,f))continue;
+    /* drop the setup, and anything that was only there to lead into it */
+    let i=L.indexOf(l);while(i>=0&&on.has(L[i])&&(L[i]===l||lnOpen(cut(L[i]))||!L[i].best&&!L[i].quo&&L[i+1]&&!on.has(L[i+1]))){use-=dur(cut(L[i]));on.delete(L[i]);i--}}
   const it=[];let t=CHOOK,prev=[100,100];const push=(who,tx,tag,r,hp)=>{const d=dur(tx);it.push({kind:"line",who,t:tx,tag,r,t0:t,d,prev,hp:hp.slice()});prev=hp;t+=d};
   for(const [r,L] of S){if(r===99){if(fin){const hp=p.hpEnd.slice();if(!p.dec)hp[1-p.wi]=0;push(p.dec?"Ring announcer":"Result",fin,"THE FINISH",p.r,hp)}}else if(r&&L.some(l=>on.has(l))){it.push({kind:"rd",r,t0:t,d:.6,prev,hp:prev});t+=.6}
     for(const l of L)if(on.has(l))push(l.as||l.who||"",cut(l),l.tag==="THE BOOTH"?"":l.tag||"",r===99?p.r:r,r===99?prev:r?l.hp||prev:[100,100])}
@@ -11496,11 +11527,18 @@ function wsCapLine(x,h){const R=a=>a[h%a.length];
   if(x.n>=5)return R([`👑 Winner Stays: ${x.k} is on ${x.n} straight. ${x.ch} is challenger number ${x.c}.`,`👑 Winner Stays: ${x.n} in a row for ${x.k}. Can ${x.ch} end it?`]);
   return R([`👑 Winner Stays: ${x.k} has ${x.n} in a row. ${x.ch} is next up.`,`👑 Winner Stays: ${x.k} is ${x.n} from ${x.n}. ${x.ch} walks in to stop it.`])}
 /* CAPTION FROM THE VIDEO: the locked layout, with a line from each fighter that people will really see. Nothing from the finish on */
-function vidCap(P,mode,t){if(!P.clip)return "";const C=clipOf(P),[x,y]=P.ws?[P.a,P.b]:bySide(P.a,P.b),bad=new Set(["THE FINISH","LAST WORD","FINISHER"]);let it=[];try{it=bcPlan(P,mode).it.filter(l=>l.kind==="line"&&!bad.has(l.tag))}catch(e){}
+function vidCap(P,mode,t){if(!P.clip)return "";const C=clipOf(P),[x,y]=P.ws?[P.a,P.b]:bySide(P.a,P.b),bad=new Set(["THE FINISH","LAST WORD","FINISHER"]);let it=[];try{it=bcPlan(P,mode).it;/* the caption never quotes anything from the result on, so it can't give the winner away */const fx=it.findIndex(l=>l.tag==="THE FINISH"||l.who==="Result");if(fx>-1)it=it.slice(0,fx);it=it.filter(l=>l.kind==="line"&&!bad.has(l.tag))}catch(e){}
   const more=(P.open||[]).concat(...(P.rounds||[]).map(r=>r.lines)).filter(l=>l.best||l.quo||l.tag==="TRASH TALK").sort((a,b)=>(b.s||0)-(a.s||0));
-  const q=f=>{const N=capMs(f).map(m=>m.n).concat(f.n),ok=l=>N.includes(l.who)&&l.t.length>7&&l.t.length<120&&!/^(\.\.\.|\u2026)|(\.\.\.|\u2026)["']?$/.test(l.t),long=L=>L.filter(l=>l.t.length>24),A=long(it.filter(ok)),M=more.filter(ok),B=A.length?A:long(M).length?long(M).slice(0,3):M.slice(0,3);return B.length?B[t%B.length]:null},a=q(x),b=q(y);if(!a||!b)return "";
-  const sent=h=>{h=tame(h).trim();if(h===h.toUpperCase())h=h.charAt(0)+h.slice(1).toLowerCase();return /[.!?]$/.test(h)?h:h+"."},ask=C.ask.replace(/^./,c=>c.toUpperCase()),say=(l,f)=>`${f.mem?l.who:f.n}: "${tame(l.t).replace(/^"|"$/g,"")}"`;
-  return [capTitle(x,y,t),sent(C.hook)+(C.cap?"\n"+tame(C.cap):""),"\ud83d\udd35 "+say(a,x)+"\n\ud83d\udd34 "+say(b,y),"Only one walks out of this arena.",(mode==="clip"?"\ud83d\udc47 "+(ask===ask.toUpperCase()?ask.charAt(0)+ask.slice(1).toLowerCase():ask):"\ud83d\udc47 Who you got? Comment before you hit play.")+"\n"+(mode===true?"\ud83c\udfac Full fight in the Reel":mode==="clip"?"\ud83c\udfac The best bits are in the Reel":"\ud83c\udfac The funny bits are in the Reel")].join("\n\n")+"\n\n"+kTags(["#FightNight",...(P.tag?capMs(x).concat(capMs(y)).slice(0,2).map(f=>camTag(f.n)):[camTag(x.n),camTag(y.n)]),P.ws?"#WinnerStays":capShow(x),capShow(y),"#WhoWins"])}
+  /* how funny a line in the video is: Claude's best lines first, then catchphrases, burns and the rest by score */
+  const src=(P.open||[]).concat(...(P.rounds||[]).map(r=>r.lines),P.last||[]).filter(l=>l&&l.t),rank=l=>{const z=src.find(z=>z.t===l.t)||src.find(z=>lnLike(z.t,l.t));return z?(z.best?100:0)+(z.quo?40:0)+(z.tag==="ROAST"?30:0)+(z.s||0)/4:0};
+  const used=[],q=f=>{const N=capMs(f).map(m=>m.n).concat(f.n),ok=l=>N.includes(l.who)&&l.t.length>7&&l.t.length<120&&!/^(\.\.\.|\u2026)|(\.\.\.|\u2026)["']?$/.test(l.t),long=L=>L.filter(l=>l.t.length>24),by=L=>L.slice().sort((a,b)=>rank(b)-rank(a)),A=by(long(it.filter(ok))),M=more.filter(ok),B=A.length?A:long(M).length?long(M).slice(0,3):M.slice(0,3);
+    /* their own line only if it's one of the funny ones. Otherwise the booth's best burn on them from the video, so the caption sells a real laugh */
+    const own=B.filter(l=>!used.includes(l.t)).slice(0,2),top=own[0];if(top&&rank(top)>=60){const l=own[rank(own[1]||{t:""})>=60?t%own.length:0];used.push(l.t);return l}
+    const K=[...new Set(N.flatMap(n=>[n,...n.split(/ and | & /)]).concat((capMs(f)||[]).map(m=>m.sn)).filter(n=>n&&n.length>2))],bo=by(it.filter(l=>!N.includes(l.who)&&l.who!=="Result"&&l.who!=="Crowd"&&l.who!=="Interview"&&!isHit(l)&&l.t.length>24&&l.t.length<150&&!used.includes(l.t)&&K.some(n=>l.t.includes(n))&&rank(l)>=45))[0],inCut=top&&it.includes(top);
+    if(bo&&(!top||!inCut||rank(bo)>rank(top)+20)){used.push(bo.t);return Object.assign({},bo,{bo:1})}const l=top||null;if(l)used.push(l.t);return l},a=q(x),b=q(y);if(!a||!b)return "";
+  const sent=h=>{h=tame(h).trim();if(h===h.toUpperCase())h=h.charAt(0)+h.slice(1).toLowerCase();return /[.!?]$/.test(h)?h:h+"."},ask=C.ask.replace(/^./,c=>c.toUpperCase()),unq=x=>{x=tame(x);if(/^".*"$/.test(x))x=x.slice(1,-1);return x.replace(/"/g,"'")},say=(l,f)=>`${l.bo?"The booth on "+f.n:f.mem?l.who:f.n}: "${unq(l.t)}"`;
+  const cut=it.map(l=>l.t).join(" "),capIn=C.cap&&sharesW(C.cap,cut).length>=2,alt=capIn?null:it.filter(l=>!isHit(l)&&l.who!=="Result"&&l.who!=="Crowd"&&l.t.length>=34&&l.t.length<110&&!/^["']?(\.\.\.|\u2026|so |and |but |or |then |oh,? )/i.test(l.t)&&!used.includes(l.t)&&rank(l)>=60).sort((a,b)=>rank(b)-rank(a))[0];
+  return [capTitle(x,y,t),sent(C.hook)+(capIn?"\n"+tame(C.cap):alt?`\n"${unq(alt.t)}"`:C.cap?"\n"+tame(C.cap):""),"\ud83d\udd35 "+say(a,x)+"\n\ud83d\udd34 "+say(b,y),"Only one walks out of this arena.",(mode==="clip"?"\ud83d\udc47 "+(ask===ask.toUpperCase()?ask.charAt(0)+ask.slice(1).toLowerCase():ask):"\ud83d\udc47 Who you got? Comment before you hit play.")+"\n"+(mode===true?"\ud83c\udfac Full fight in the Reel":mode==="clip"?"\ud83c\udfac The best bits are in the Reel":"\ud83c\udfac The funny bits are in the Reel")].join("\n\n")+"\n\n"+kTags(["#FightNight",...(P.tag?capMs(x).concat(capMs(y)).slice(0,2).map(f=>camTag(f.n)):[camTag(x.n),camTag(y.n)]),P.ws?"#WinnerStays":capShow(x),capShow(y),"#WhoWins"])}
 function pCaption(P,t){const own=vidCap(P,pKitFull===true,t);if(own)return own;const a=P.a,b=P.b;if(P.ws)return lockCap({ttl:capTitle(a,b,t),tag:plFix(wsCapLine(P.ws,t),[a,b]),a,b,reel:pKitFull===true?"🎬 Full fight in the Reel":"🎬 The funny bits are in the Reel",tags:["#FightNight","#WinnerStays",camTag(a.n),camTag(b.n),capPick(CAP_TAGS,t)]},t);const [x,y]=P.ws?[a,b]:bySide(a,b),B=capBody(x,y,t),ttl=capTitle(x,y,t),out=[(B.hook?B.hook+"\n":"")+ttl+(P.ws?"\n"+wsCapLine(P.ws,t):"")];
   out.push(...B.bl,...capClose(B,t,capPick(CAP_REEL,t)));
   const X=capPick(CAP_TAGS,t),tags=P.tag?["#FightNight","#TagTeam",...capMs(x).concat(capMs(y)).map((f,i,z)=>camTag(z[(i+t)%z.length].n)),X]:P.ws?["#FightNight","#WinnerStays",camTag(a.n),camTag(b.n),X]:["#FightNight",camTag(a.n),camTag(b.n),capShow(t%2?a:b),X,"#WhoWins"];
