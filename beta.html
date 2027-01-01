@@ -278,6 +278,7 @@ header{position:relative}
 .pbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .pbtns .sm[aria-pressed="true"]{background:var(--gold);color:#3b1d00}
 .pbtns .main{background:var(--gold);color:#3b1d00;font-weight:800;padding:10px 18px}
+.posts.revving .psec:not(#pRevS),.posts.revving .pmsg{display:none}
 .pmsg{color:var(--gold);font-size:14px;min-height:1.3em;margin:10px 0 0}
 .pvid{display:block;width:min(100%,320px);aspect-ratio:9/16;margin:12px auto 0;border-radius:14px;background:#000}.pvid[hidden]{display:none}
 .precbox{position:relative;width:min(100%,260px);margin:12px auto 0}
@@ -366,6 +367,12 @@ header{position:relative}
 <div class="posts" id="posts" hidden role="dialog" aria-modal="true" aria-labelledby="pH2">
  <div class="pin">
   <div class="phead"><div><h2 id="pH2">Make posts</h2><p id="pTitle"></p></div><button class="x" id="pClose" aria-label="Close">X</button></div>
+  <section class="psec" id="pRevS">
+   <h3>Script review</h3>
+   <p id="pRevT" aria-live="polite"></p>
+   <ul id="pRevL" style="margin:8px 0 0;padding-left:20px;font-size:15px;line-height:1.45"></ul>
+   <div class="pbtns" style="margin-top:12px"><button class="sm" id="pRevB">Skip the review</button></div>
+  </section>
   <section class="psec">
    <h3>Fighter pictures</h3>
    <p>Fighter not on the poster? Pick a better picture. It sticks for that fighter everywhere, on this phone.</p>
@@ -8167,10 +8174,10 @@ const aiPass=()=>{try{return localStorage.getItem("fn_aipass")||""}catch(e){retu
 const inArt=()=>!!(window.claude&&typeof window.claude.use==="function");
 let aiSamp;const getSample=async()=>{if(aiSamp)return aiSamp;try{aiSamp=await Promise.race([window.claude.use("sample"),new Promise(r=>setTimeout(()=>r(null),9000))])}catch(e){aiSamp=null}return aiSamp};
 const aiNote=t=>{const n=$("ainote");if(n){n.textContent=t||"";n.hidden=!t}};
-async function aiAsk(system,user,ms){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms||60000);
+async function aiAsk(system,user,ms,stage){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms||60000);
   try{if(inArt()){const sample=await getSample();if(!sample)throw new Error("Claude isn't available here");const r=await sample([{role:"user",content:system+"\n\n"+user}],{modelTier:"default",cache:false,signal:ac.signal});return String(r&&r.text||"")}
     if(!aiPass())throw new Error("needs the AI booth passcode. Turn AI BOOTH on and enter it first");
-    const r=await fetch(AI_URL,{method:"POST",headers:{"content-type":"application/json","x-fn-pass":aiPass()},body:JSON.stringify({system,user}),signal:ac.signal});
+    const r=await fetch(AI_URL,{method:"POST",headers:{"content-type":"application/json","x-fn-pass":aiPass()},body:JSON.stringify(stage?{system,user,stage}:{system,user}),signal:ac.signal});
     if(!r.ok)throw new Error(r.status===401?"wrong passcode":"error "+r.status);
     const rd=r.body.getReader(),dec=new TextDecoder();let buf="",full="";
     for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let k;
@@ -11975,8 +11982,107 @@ Current pick to beat: ${pMusic(post,pKitFull,pMusSv).slice(1,4).join(" ")}`;
     post.mus=post.mus||{};post.mus[mk]=L;post.musOn=1;savePost(post);pKitShow();pmsg("Claude picked the music for this matchup. Tap Another music pick to go back to the built-in picks.")}
   catch(e){pmsg("Couldn't get Claude's music pick: "+(e&&e.message||"try again")+".")}
   b.disabled=false;b.textContent="Claude's music pick"}
-async function openPosts(){if(!post)return;pCapSv=Math.floor(Math.random()*12);pMusSv=pMusCl=pCapSv;pKitFull=false;for(const [i,v] of [["pKc",0],["pKq",1],["pKf",0]])$(i).setAttribute("aria-pressed",!!v);const pn=$("posts");pn.hidden=false;let framed=false;try{framed=window.top!==window}catch(e){framed=true}$("pFrame").hidden=!framed||!!CDL;document.body.style.overflow="hidden";
-  $("pTitle").textContent=post.a.n+" vs "+post.b.n;try{picWho();pKitShow()}catch(e){}$("pGrid").innerHTML="";pmsg("Drawing the slides...");
+/* SCRIPT REVIEW (1 Jan 2027): a second read of the whole fight before any kit is built. Claude fixes mistakes, repeats and flat lines,
+   then picks the clip again. Slides, videos and captions all read the same saved script, so they all get the fixed one.
+   Runs once per fight. Who hit who, the result and who said what never change. p.rev: 0 not done, -1 skipped or undone, else what it did */
+const REV_RUN=new Map(),REV_OLD=new Map();
+function revRows(p){const o=[],add=(pre,L,end)=>(L||[]).forEach((l,i)=>{if(l&&l.t)o.push({id:pre+(i+1),l,L,end,lock:isHit(l)||l.who==="Ring announcer"||l.who==="Walkout"||l.t===p.quote})});
+  add("O",p.open);for(const r of p.rounds||[])add("R"+r.r+".",r.lines);if(p.fin)o.push({id:"FIN",l:{who:"Result",t:p.fin},end:1,lock:1,fin:1});add("E",p.last,1);return o}
+function revPrompt(p){const rows=revRows(p),F=postFighters(p),W=p.wi?p.b:p.a;
+  const card=m=>{const I=fInfo(m);return `- ${m.n}, from ${m.s||"?"}.${KIDS.has(m.n)?" NO SEX JOKES about this one.":""} Known for: ${I.ms.join("; ")}. Catchphrases: ${I.qs.join(" / ")||I.act}. Weak spot: ${I.w}.`};
+  const sec=x=>x.fin||x.id[0]==="E"?"AFTER THE FINISH":x.id[0]==="O"?"THE OPENING":"ROUND "+x.id[1];let was="";
+  const script=rows.map(x=>{const h=sec(x),t=(h!==was?"\n"+h+"\n":"")+`${x.id}${x.lock?"*":""}|${x.l.as||x.l.who}|${x.l.t}`;was=h;return t}).join("\n");
+  const C=p.clip||{},cards=F.map(f=>{const t=p.rc&&p.rc[f.n]||burnOf(f);return t?`${f.n}: ${t}`:""}).filter(Boolean);
+  return {rows,user:`YOUR JOB TONIGHT IS DIFFERENT. The fight below has already been written, live, in one go, with nobody checking it. You're the head writer. It's about to become a silent video with the lines on screen, for people who have never seen this show. Read the whole thing first, then fix it.
+
+THE FIGHTERS
+${F.map(card).join("\n")}
+Booth: ${p.cn} on play-by-play, ${p.kn} on color. Referee: ${p.ref}. Venue: ${p.ven}. Winner: ${W.n}, by ${String(p.how||"").toLowerCase()}.
+
+LOOK FOR, IN THIS ORDER
+1. Mistakes: the wrong name, somebody doing something to themselves, an injury that heals, an answer to a line nobody said, words from behind the scenes like "hijack" or "bit", a fact about a character that isn't true. If you aren't sure of a fact, use one you are sure of.
+2. Repeats: a catchphrase, comparison, body part or joke shape used twice. Keep the best one.
+3. Muddy lines: if a stranger has to read it twice, it's broken. One idea, plain words, funny word last.
+4. Flat lines: anything that only fills time, the first three lines most of all. Write something that makes people laugh out loud, out of these two characters and what just happened.
+5. The one joke: it's clear early, it comes back worse, and it pays off at the end. Sharpen those three spots.
+
+RULES
+- Leave what already works alone. Most fights need 8 to 20 fixes. Never swap a good line for a different good line.
+- Every fix has to be clearly funnier or clearer than the line it replaces, and still fit the lines before and after it. No longer than the old one by more than a few words, never over 190 characters.
+- The speaker never changes. Lines marked * are what happened in the ring or official calls: you can sharpen the words, but the same person does the same thing to the same person, and you can't cut them.
+- Never change who won, how, or when.
+- CUT a line only if the lines around it still make sense without it.
+
+SEND BACK, plain text, one per line, in this order, nothing else:
+NOTE|what was wrong, in a few plain words   3 to 5 of these, for the person making the post
+FIX|line id|the new line, words only, no speaker
+CUT|line id
+CARD|fighter's name|burn   only if you can beat the one below. 60 to 170 characters, two or three short sentences, killer line last, makes sense on its own
+CLIPHOOK|one unhinged line that makes a stranger stop scrolling. 20 to 60 characters, no fighter names. A line in the CLIP list has to explain it
+CLIPPAY|the one line that answers the hook, word for word, from before the finish
+CLIP|line   6 to 8 of these, three moments with CLIP|CUT between them: a nasty line from a fighter, the most ridiculous hit, then the best exchange with its set-up, funniest line last. Under 75 characters each, trimmed from your fixed script. Only from the opening or the rounds, never the finish or anything after it, and nothing that shows who won. A stranger has to get every one
+CLIPASK|a question that starts an argument in the comments, under 45 characters
+CLIPCAP|one or two short funny lines for the caption, about the two fighters, never who won, no hashtags
+BEST|line   8 to 10 of these: the most quotable lines of your fixed script, word for word, spread across the whole show. If one only works as an answer, put the line it answers before it
+DONE
+
+${cards.length?"THE ROAST CARDS NOW\n"+cards.join("\n")+"\n\n":""}${C.hook?"THE HOOK NOW: "+C.hook+"\n\n":""}THE SCRIPT
+${script}`}}
+/* puts the review into the post. Throws, and changes nothing, if the answer isn't all there */
+function revApply(p,text){const rows=revRows(p),by=new Map(rows.map(x=>[x.id.toUpperCase(),x])),fix=new Map(),cut=new Set(),notes=[],cards={},best=[],C={L:[],reel:1};let done=false,brk=false;const raw=[];
+  for(const q of String(text).split("\n")){const ln=q.trim();if(/^DONE\b/i.test(ln)){done=true;continue}const m=ln.match(/^([A-Z]+)\s*\|\s*(.+)$/);if(!m)continue;const k=m[1],v=m[2],a=v.split("|"),x=by.get(a[0].trim().replace(/\*$/,"").toUpperCase());
+    if(k==="NOTE"){if(notes.length<5)notes.push(aiClean(v).slice(0,140))}
+    else if(k==="FIX"){const t=aiClean(a.slice(1).join(", "));if(x&&t.length>1&&t.length<=230&&(!x.lock||t.length>11)&&!(x.l.who==="Ring announcer"&&x.end)&&!(x.l.who==="Ring announcer"&&SCORES.test(x.l.t)))fix.set(x,t)}
+    else if(k==="CUT"){if(x&&!x.lock)cut.add(x)}
+    else if(k==="CARD"){const f=postFighters(p).find(z=>z.n.toLowerCase()===a[0].trim().toLowerCase()),t=aiClean(a.slice(1).join(", "));if(f&&t.length>24&&t.length<230)cards[f.n]=t}
+    else if(k==="CLIP")raw.push(aiClean(a[a.length-1]));else if(k==="BEST")best.push(aiClean(a[a.length-1]));
+    else if(k==="CLIPHOOK")C.hook=aiClean(v).slice(0,80);else if(k==="CLIPPAY")C.pay=aiClean(a[a.length-1]).slice(0,320);else if(k==="CLIPASK")C.ask=aiClean(v).slice(0,60);else if(k==="CLIPCAP")C.cap=aiClean(v).slice(0,260)}
+  if(!done)throw new Error("the review was cut off");
+  const keep=Math.floor(rows.length*.25);if(cut.size>keep)for(const x of [...cut].slice(keep))cut.delete(x);
+  const now=x=>fix.get(x)||x.l.t,live=rows.filter(x=>!cut.has(x)),pre=live.filter(x=>!x.end);
+  /* the clip can only use lines that are really in the script, from before the finish */
+  for(const t of raw){if(/^\W*cut\W*$/i.test(t)){if(C.L.length)brk=true;continue}const x=pre.find(z=>lnLike(now(z),t)&&z.l.tag!=="FINISHER");if(!x||!t||C.L.length>8)continue;C.L.push(Object.assign({w:x.l.who,as:x.l.as||"",t:t.slice(0,170)},brk?{cut:1}:{}));brk=false}
+  const W=p.wi?p.b:p.a,wn=(W.mem||[W]).flatMap(f=>[f.n,f.sn]).filter(Boolean),tells=t=>!!t&&wn.some(n=>t.toLowerCase().includes(n.toLowerCase()))&&/\b(wins?|won|winner|champion|victory|beats?)\b/i.test(t);
+  if(C.L.length<3)throw new Error("the clip didn't come back right");
+  const old=p.clip||{};for(const k of ["hook","ask","cap"])if(!C[k]||tells(C[k]))C[k]=tells(old[k])?"":old[k]||"";if(!C.pay||!pre.some(z=>lnLike(now(z),C.pay)))C.pay="";if(old.song)C.song=old.song;C.best=best.filter(t=>live.some(z=>lnLike(now(z),t))).slice(0,12);
+  /* all good, so change the script */
+  let n=0;const sub=(a,b)=>{for(const k of ["quote","story"])if(p[k]===a)p[k]=b;if(p.loseT&&p.loseT.endsWith(": "+a))p.loseT=p.loseT.slice(0,-a.length)+b};
+  for(const [x,t] of fix){if(cut.has(x)||t===x.l.t)continue;n++;if(x.fin)p.fin=t;sub(x.l.t,t);x.l.t=t}
+  for(const x of cut)x.L.splice(x.L.indexOf(x.l),1);
+  const pick=C.best.length>4;for(const x of live){const l=x.l;if(x.fin)continue;if(pick&&l.best){l.s=(l.s||0)-40;delete l.best}
+    if(!l.best&&(C.best.some(t=>lnLike(t,l.t))||C.L.some(c=>lnLike(c.t,l.t)))){l.s=(l.s||0)+40;l.best=1}}
+  for(const L of [p.open,p.last].concat((p.rounds||[]).map(z=>z.lines)))if(L)L.forEach((l,i)=>{l.i=i});
+  if(Object.keys(cards).length)p.rc=Object.assign({},p.rc,cards);
+  p.clip=C;delete p.co;RFOR.delete(p);delete p.capAI;p.capOn=0;p.rev={n,c:cut.size,notes};return p.rev}
+const REV_KEYS=["open","rounds","fin","last","clip","rc","quote","qwho","loseT","story","capAI","capOn","co"];
+const revSnap=p=>JSON.stringify(Object.fromEntries(REV_KEYS.filter(k=>k!=="co").map(k=>[k,p[k]])));
+function revUndo(p){const o=REV_OLD.get(p.sid);if(!o)return false;for(const k of REV_KEYS)delete p[k];Object.assign(p,JSON.parse(o));RFOR.delete(p);p.rev=-1;savePost(p);return true}
+/* keep the reviewed script next to the original in the fight log, with no burns, so nothing is learned twice */
+function revLog(p){try{const t=revRows(p).map(x=>`${x.id}|${x.l.as||x.l.who}${x.l.tag?" ["+x.l.tag+"]":""}: ${x.l.t}`).join("\n");
+  logPut(logQ().concat({id:p.sid+"r",fighters:postFighters(p).map(f=>f.n),winner:(p.wi?p.b:p.a).n,how:p.how,round:p.r||0,label:"REVIEWED",play:p.cn||"",color:p.kn||"",dark:AD,chaos:CH,skipped:false,dropped:0,transcript:"NOTES: "+p.rev.notes.join(" / ")+`\nFIXED ${p.rev.n}, CUT ${p.rev.c}\n\n`+t,burns:[],banter:[],clip:p.clip||null}));logSend()}catch(e){console.log("review log:",e&&e.message)}}
+async function revRun(p){const q=revPrompt(p),old=revSnap(p),sys=`You are the head writer for Fight Night, an arcade fight show where fictional characters from movies, TV, cartoons and games fight. These are the show's house rules for the writing.\n\n${AI_VOICE(AD,!!p.tag)}`;
+  const t=await aiAsk(sys,q.user,240000,"main");if(p.rev===-1)return;revApply(p,t);REV_OLD.set(p.sid,old);savePost(p);revLog(p)}
+const revCan=()=>inArt()||!!aiPass();
+function revShow(msg){const p=post,v=p&&p.rev,ok=v&&v!==-1,b=$("pRevB"),L=$("pRevL");L.textContent="";
+  $("pRevT").textContent=msg||(ok?`Reviewed. ${v.n} line${v.n===1?"":"s"} fixed, ${v.c} cut. The slides, videos and captions all use this version.`:revCan()?"Not reviewed. This kit uses the fight exactly as it aired.":"Not reviewed. Turn AI BOOTH on once and enter the passcode, then run it here.");
+  if(ok)for(const t of v.notes){const li=document.createElement("li");li.textContent=t;L.append(li)}
+  b.hidden=!ok&&!revCan()||ok&&!REV_OLD.has(p.sid);b.textContent=ok?"Undo the review":"Review the script"}
+/* holds the kit back until the script's been read. True means carry on and build it */
+async function revGate(){const p=post,pn=$("posts");if(p.rev||!revCan()){revShow();return true}
+  if(!p.sid)savePost(p);pn.classList.add("revving");$("pRevL").textContent="";const b=$("pRevB");b.hidden=false;b.textContent="Skip the review";
+  const here=()=>post===p&&!pn.hidden;let err="";const t0=Date.now();
+  try{
+    for(let x;(x=pendFor(p))&&p.rev!==-1&&here();){const n=pendLeft(x);$("pRevT").textContent=n>3?`Claude's still writing this fight. About ${n}s, then the review starts.`:"Claude's still writing this fight. Nearly there, then the review starts.";aiRescue();await new Promise(r=>setTimeout(r,500))}
+    if(!here())return false;
+    if(!p.rev){let run=REV_RUN.get(p.sid);if(!run){run={t:Date.now(),end:0};run.p=revRun(p).catch(e=>{run.err=e&&e.name==="AbortError"?"it took too long":e&&e.message||"try again"}).finally(()=>{run.end=1;REV_RUN.delete(p.sid)});REV_RUN.set(p.sid,run)}
+      while(!run.end&&p.rev!==-1&&here()){$("pRevT").textContent=`Claude's checking the script before the kit gets built: mistakes, repeats, flat lines. ${Math.round((Date.now()-run.t)/1000)}s. Keep this screen open.`;await new Promise(r=>setTimeout(r,300))}
+      err=run.err||""}
+    return here()}
+  finally{if(post===p||pn.hidden)pn.classList.remove("revving");if(post===p){revShow(err&&!p.rev?`The review didn't work (${err}), so this kit uses the fight as it aired. Tap below to try again.`:"")}}}
+$("pRevB").addEventListener("click",()=>{const p=post;if(!p)return;if($("posts").classList.contains("revving")){if(!p.rev){p.rev=-1;savePost(p)}return}
+  if($("pClip").disabled)return;if(p.rev&&p.rev!==-1){if(revUndo(p))openPosts();return}p.rev=0;openPosts()});
+async function openPosts(){if(!post||$("posts").classList.contains("revving")&&!$("posts").hidden)return;pCapSv=Math.floor(Math.random()*12);pMusSv=pMusCl=pCapSv;pKitFull=false;for(const [i,v] of [["pKc",0],["pKq",1],["pKf",0]])$(i).setAttribute("aria-pressed",!!v);const pn=$("posts");pn.hidden=false;let framed=false;try{framed=window.top!==window}catch(e){framed=true}$("pFrame").hidden=!framed||!!CDL;document.body.style.overflow="hidden";
+  $("pTitle").textContent=post.a.n+" vs "+post.b.n;if(!await revGate())return;try{picWho();pKitShow()}catch(e){}$("pGrid").innerHTML="";pmsg("Drawing the slides...");
   vid=null;$("pVid").hidden=true;$("pVidBox").hidden=true;for(const [id,tx] of [["pClip","Record the highlight"],["pRec","Record the funnies"],["pFull","Record the full fight"]]){$(id).disabled=false;$(id).textContent=tx}$("pSaveV").hidden=true;
   for(const s of slides)URL.revokeObjectURL(s.url);slides=await makeSlides(post);
   slides.forEach((s,i)=>{const b=document.createElement("button");b.type="button";b.className="thumb";b.setAttribute("aria-label","Slide "+(i+1));
@@ -12075,7 +12181,7 @@ $("pFull").addEventListener("click",()=>recVid(true));
   mv=d=>{spd=SPEEDS[Math.max(0,Math.min(SPEEDS.length-1,SPEEDS.indexOf(spd)+d))];try{localStorage.setItem("fn_spd",spd)}catch(e){}show()};
   show();$("slw").onclick=()=>mv(-1);$("fst").onclick=()=>mv(1);
   $("pp").onclick=()=>{paused=!paused;$("pp").textContent=paused?"Play":"Pause";$("ring").classList.toggle("paused",paused)}}
-$("sv").addEventListener("click",async()=>{if(!post)return;SFX.unlock();await openPosts();$("pRec").scrollIntoView({block:"center"});recVid(false)});
+$("sv").addEventListener("click",async()=>{if(!post)return;SFX.unlock();const id=post.sid;await openPosts();if($("posts").hidden||$("posts").classList.contains("revving")||!post||post.sid!==id)return;$("pRec").scrollIntoView({block:"center"});recVid(false)});
 $("pSaveV").addEventListener("click",async()=>{if(!vid)return;
   const c=await cSave(vid.blob,vid.name);if(c==="saved"){pmsg("Saved "+vid.name+". On a phone, pick Save Video to put it in Photos.");return}if(c==="cancel")return;
   const r=await shareFiles([vid]);
