@@ -11785,8 +11785,8 @@ const FHS=1010,FSTOP=new Set("The Mr Dr Mrs Miss Lord King Lady Captain Uncle Au
 function funAbout(p,x){if(x.about>=0)return x.about;if((p.aN||[p.a.n]).includes(x.who))return 0;if((p.bN||[p.b.n]).includes(x.who))return 1;
   const has=f=>(f.mem||[f]).flatMap(m=>[m.n,m.sn||"",...m.n.split(/\s+/).filter(w=>w.length>2&&!FSTOP.has(w))]).filter(Boolean).some(n=>new RegExp("\\b"+bcEsc(n)+"\\b","i").test(x.t)),a=has(p.a),b=has(p.b);return a===b?-1:a?0:1}
 /* which picture goes with each line, worked out once. A reply stays on the same fighter, a long chat cuts back to the two of them */
-function funShots(p,pl){let prev=-1,n=0,run=0;for(const x of pl.it){if(x.kind!=="line"){prev=-1;n=0;x.shot=-1;continue}if(isHit(x)){x.shot=-1;prev=-1;n=0;continue}
-  let k=funAbout(p,x);if(k<0&&prev>=0&&n<1&&!x.cut){k=prev;n++}else n=0;x.shot=k;x.run=k>=0&&k===prev&&!x.cut?run+1:0;run=x.run;prev=k}pl.shots=1}
+function funShots(p,pl){let prev=-1,n=0,run=0,wide=0,flip=0;for(const x of pl.it){if(x.kind!=="line"){prev=-1;n=0;x.shot=-1;continue}if(isHit(x)){x.shot=-1;prev=-1;n=0;wide=1;continue}
+  let k=funAbout(p,x);if(k<0&&prev>=0&&n<1&&!x.cut){k=prev;n++}else n=0;/* booth chat with nobody named: cut between the two faces and the wide shot, so the picture never just sits there */if(k<0){k=wide%3===0?-1:(wide+flip)%2;wide++}else{wide=0;flip=1-k}x.shot=k;x.run=k>=0&&k===prev&&!x.cut?run+1:0;run=x.run;prev=k}pl.shots=1}
 /* how far a picture can slide down before its top edge shows. Keeps faces out from under the app's top bar */
 const fDrop=(z,h)=>{const zh=h*z,ih=Math.max(zh,VW*z*1.5);return Math.max(0,((zh-h)/2-(zh-ih)*.25)*.9)};
 function funBars(c,P,hp,y,bump){const W=VW,bw=450;for(const i of [0,1]){const x=i?W-60-bw:60,v=Math.max(0,Math.min(100,hp[i])),col=i?PC.vil:PC.hero;c.save();c.shadowColor="rgba(0,0,0,.8)";c.shadowBlur=14;c.textBaseline="alphabetic";c.textAlign=i?"right":"left";
