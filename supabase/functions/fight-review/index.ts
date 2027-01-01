@@ -7,11 +7,10 @@ const dbKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const auth = { apikey: dbKey, authorization: `Bearer ${dbKey}`, "content-type": "application/json" };
 const db = (query: string, init: RequestInit = {}, prefer = "return=minimal") => fetch(`${url}/rest/v1/fight_endings${query}`, { ...init, headers: { ...auth, prefer } });
 
-// Sonnet with no thinking: most of the old cost was thinking nobody sees. Second setting only runs if the first is refused.
-const MODEL = "claude-sonnet-5-5";
+// Sonnet 5.6 thinks before it writes, at half the price of Opus. The second only runs if the first is refused.
 const SETTINGS = [
-  { thinking: { type: "between_tools" }, output_config: { effort: "medium" } },
-  { thinking: { type: "adaptive" }, output_config: { effort: "low" } },
+  { model: "claude-sonnet-5-6", thinking: { type: "adaptive" }, output_config: { effort: "low" } },
+  { model: "claude-sonnet-5-5", thinking: { type: "adaptive" }, output_config: { effort: "low" } },
 ];
 
 // Same wrong-passcode lock as the beta booth (table fight_guesses)
@@ -34,17 +33,17 @@ async function review(id: string, key: string, system: string, user: string) {
       const r = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST",
         headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-        body: JSON.stringify({ model: MODEL, max_tokens: 6000, system, messages: [{ role: "user", content: user }], ...extra }),
+        body: JSON.stringify({ max_tokens: 14000, system, messages: [{ role: "user", content: user }], ...extra }),
       });
       if (!r.ok) {
         console.error("review error", r.status, (await r.text()).slice(0, 300));
-        if (r.status === 400) continue;
+        if ([400, 403, 404].includes(r.status)) continue;
         break;
       }
       const j = await r.json();
       text = (j.content || []).filter((c: { type: string }) => c.type === "text").map((c: { text: string }) => c.text).join("");
       if (text) status = "done";
-      console.log(`review ${id}: ${Date.now() - t0}ms, in ${j.usage?.input_tokens}, out ${j.usage?.output_tokens}, ${j.stop_reason}`);
+      console.log(`review ${id} (${extra.model}): ${Date.now() - t0}ms, in ${j.usage?.input_tokens}, out ${j.usage?.output_tokens}, ${j.stop_reason}`);
       break;
     }
   } catch (e) { console.error("review broke:", String(e).slice(0, 200)); }

@@ -12081,7 +12081,7 @@ async function revRun(p){const q=revPrompt(p),old=revSnap(p),sys=`You are the he
   const t=await revAsk(p,sys,q.user);if(p.rev===-1)return;revApply(p,t);REV_OLD.set(p.sid,old);savePost(p);revLog(p)}
 const revCan=()=>inArt()||!!aiPass();
 function revShow(msg){const p=post,v=p&&p.rev,ok=v&&v!==-1,b=$("pRevB"),L=$("pRevL");L.textContent="";
-  $("pRevT").textContent=msg||(ok?`Reviewed. ${v.n} line${v.n===1?"":"s"} fixed, ${v.c} cut. The slides, videos and captions all use this version.`:revCan()?"Not reviewed. This kit uses the fight exactly as it aired. A review costs a few cents, once per fight.":"Not reviewed. Turn AI BOOTH on once and enter the passcode, then run it here.");
+  $("pRevT").textContent=msg||(ok?`Reviewed. ${v.n} line${v.n===1?"":"s"} fixed, ${v.c} cut. The slides, videos and captions all use this version.`:revCan()?"Not reviewed. This kit uses the fight exactly as it aired. A review costs about 10 cents, once per fight.":"Not reviewed. Turn AI BOOTH on once and enter the passcode, then run it here.");
   if(ok)for(const t of v.notes){const li=document.createElement("li");li.textContent=t;L.append(li)}
   b.hidden=!ok&&!revCan()||ok&&!REV_OLD.has(p.sid);b.textContent=ok?"Undo the review":"Review the script"}
 /* holds the kit back until the script's been read. True means carry on and build it */
