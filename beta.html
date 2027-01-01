@@ -7079,6 +7079,92 @@ Frank Gallagher|six kids, somebody else's liver, and a speech for every bar stoo
 Jean-Ralphio|made his money the old-fashioned way: he got run over by a Lexus. His sister's the wooooorst. So's he.
 Buffalo Bill|asks strangers to help with a couch, keeps a well in the basement, and got outsmarted with a chicken bone and his own dog.`;
 const SIGB={};for(const l of SIG_RAW.split("\n")){const k=l.indexOf("|");if(k>0)SIGB[l.slice(0,k)]=l.slice(k+1)}
+/* COLD OPENS: the wild first line on every video. Each one teases that fighter's own roast, so the answer is always in the video. No names, no winner */
+const HOOKS={};for(const l of `Randy Watson|Eleven people paid to see this man and they want it back
+Gail the Snail|Something happened under the breakfast table. The family VOTED
+Blue|This man died in [[lube|jelly]] and he'd do it again
+Ross Geller|He said the wrong name at the altar. He had ONE job
+Ren and Stimpy|He gave back forty-seven million dollars for WHAT?
+Beth Dutton|HR sent her a fruit basket. She sent back the bones
+Doug Remer and Joe Cooper|They invented a whole sport because they're too lazy to run
+Dr Frank-N-Furter|He built a boyfriend and served the last one for dinner
+Butters Stotch|His parents SOLD him and he still says grace
+Lois Wilkerson|There's a grown man hiding in her garage. It's her husband
+Sidney Prescott|Everyone at her Christmas table has tried to kill her
+The Martians|Sixty million miles, and a grandma took out the lot of them
+Sophia Petrillo|A doctor says she CAN'T stop saying things. We gave her a mic
+Deebo|The scariest man in town just rode off on a child's bicycle
+Tyrion Lannister|He only had two jobs, and one of them was drinking
+Dean Pelton|The library burned down. TWICE. He's dressed as a fireman
+Gus Polinski|He left his kid with a corpse. ALL DAY. He tells it at parties
+Captain Hook|A crocodile ate his hand and it gave him a WARNING
+Harold and Kumar|They broke out of jail for a two-dollar burger
+Big Worm|He shot up a whole street in his slippers
+Frank the Tank|He quit drinking for his wife. It was lunchtime
+Janice Soprano|She shot her fiancé at dinner. Her brother brought a mop
+Jay and Silent Bob|They've been outside that shop for thirty years. It's CLOSED
+Jesus Quintana|He had to go door to door and tell the whole street WHAT?
+Detective John Kimble|The mob couldn't break him. Snack time did
+Phil Leotardo|He survived twenty years inside. Then he waved at the grandkids
+Ned Flanders|Thirty-five years, and he's never got ONE of them back
+Indiana Jones|You could delete him from his own movie. We checked
+Mama Fratelli|She dropped the baby ONCE. There's a dent
+Steve Urkel|His parents moved to Russia and didn't tell him which bit
+Santanico Pandemonium|She does one song, and then she eats the front row
+Prince Akeem|He had staff to wipe his butt, and he QUIT
+The Leprechaun|Thirty people are dead over a bag of coins
+Sonic|The fastest thing alive has run out of personality
+Mr Han|He's got a secret island, and he sent out INVITATIONS
+Dobby|He loves that boy so much he broke his arm
+Mr Spacely|He's got one guy pushing one button and they're STILL behind
+Stanley Hudson|They set the building on fire. He finished the crossword
+Colonel Jessup|All he had to do was shut up
+Dewey Cox|He cut his brother in half and wrote a song about it
+The Kurgan|Three thousand years to pick an outfit, and he picked THAT
+Derek Zoolander|Nobody tell him half the ring is on his left
+Tony Perkis|Fifty children took him down with a go-kart
+Luke Skywalker|He kissed his sister and that's not even the worst bit
+Vecna|He's pure evil and he lost to a cassette tape
+Connor MacLeod|They said there can be only one. They made five more
+The Evil Queen|The mirror paused for one second, and she killed someone
+Basil Fawlty|Twelve rooms, two corpses, and he liked the RAT
+Norman Bates|His mother says hello. Don't ask how
+Tommy Callahan|Seven years of college and he's not a doctor
+Gordon Gekko|Eight years in prison, and they gave him back the same phone
+Dee Reynolds|Her own dad saw her act, and he pulled a gun
+Dennis Reynolds|He's sleeping in his car in full make-up
+Leonidas|He took three hundred men to war in their underwear
+Lucille Bluth|She loves all her children equally. She's lying
+Johnny Bravo|Every woman in this city has slapped this man
+Samara|She calls AHEAD. Who's that polite about murder?
+Paul Blart|Somebody stole the mall guard's lunch
+Max Cady|He crossed the country strapped UNDER a car
+Riggs and Murtaugh|He's been handing in his notice since 1987
+Simon Phoenix|They thawed a psycho in a city with no guns. He LOST
+Pepsi Max|They had to BLINDFOLD people to get them to do it
+Jeff Spicoli|He destroyed the car. His dad fixes TELEVISIONS
+Creed Bratton|He came to work covered in blood. Nobody asked
+Megan|She did WHAT in the bridal shop sink?
+Seth Bullock|This man has been furious at a bucket for three years
+Navin Johnson|Somebody's shooting at him, and he thinks they hate the cans
+Tobias Fünke|Do NOT read his business card out loud
+Kenny Smyth|There's a smell in here and only one man can name it
+Phil Dunphy|We asked his kids if he's cool. They went QUIET
+David Wooderson|He finished school YEARS ago. Why is he still here?
+Coca-Cola|Two a.m., [[no pants|no shame]], texting the ex. It's a SOFT DRINK
+Mr Chow|There's a naked man in the trunk and he's in a GREAT mood
+David Brent|He just got fired dressed as an ostrich
+Fat Bastard|He sends his own [[dick|feet]] a Christmas card
+Al Swearengen|He's pouring his heart out to a head in a box
+Willie T. Soke|Santa just wet himself and he's NOT getting up
+Ari Gold|He screams at everyone in this town except his wife
+Frank Gallagher|He's on his second liver and he still owes on the first
+Jean-Ralphio|He got hit by a car, and he's calling it a CAREER
+Buffalo Bill|Who's got a WELL in their basement?`.split("\n")){const k=l.indexOf("|");HOOKS[l.slice(0,k)]=l.slice(k+1)}
+const HOOKVS={};for(const l of `Tobias Fünke|Mr Chow|There's a naked man in the trunk and the blue guy's [[flirting with|talking to]] him
+Kenny Smyth|Fat Bastard|We've lost the plumber. He went in after it
+Pepsi Max|Coca-Cola|Two soft drinks are fighting, and one of them [[has its dick out|is crying]]
+Seth Bullock|Al Swearengen|They've gone through the balcony AGAIN`.split("\n")){const [a,b,t]=[l.split("|")[0],l.split("|")[1],l.split("|").slice(2).join("|")];HOOKVS[[a,b].sort().join("|")]=t}
 const sigOf=f=>f&&!f.mem&&SIGB[f.n]?spice(SIGB[f.n]):"";
 const BURNS={};for(const l of BURN_RAW.split("\n")){const k=l.indexOf("|");if(k>0)BURNS[l.slice(0,k)]=l.slice(k+1)}
 /* LEARNED BURNS: the best lines from AI fights go back into the standard booth. Kept on this device, and in the fight log
@@ -8299,7 +8385,7 @@ WALKOUTS TO CALL\n${pre.join("\n")}\n\nYou're live. Go.`},
 KEEP IT TIGHT: ${lim} lines at the very most from the first bell to the last word${said?"":", plus up to 24 for the opening"}. Stick to each round's own number above. Every line earns its spot.
 
 AFTER THE SHOW. None of this is read out. It goes right at the end, after any CARD lines, one item per line, exactly in this form:
-CLIPHOOK|the words on screen in the first second of a 25 second highlight video. 20 to 55 characters, makes somebody stop scrolling, never says who won. If it asks or teases something, the answer has to be a line that aired.
+CLIPHOOK|the cold open: one unhinged line that sounds like breaking news and makes a stranger say "wait, WHAT?". 20 to 60 characters, no fighter names, never who won. It comes from tonight's one joke, and a line that aired has to explain it. Like "He just got fired dressed as an ostrich".
 CLIPPAY|the one line that answers the hook, the moment it is about, copied word for word as it aired. Never the finish.
 CLIP|speaker|line   6 to 8 of these: the highlight reel, the bits people quote to their friends the next day. Three moments, with a line that says only CLIP|CUT between one moment and the next: (1) a fighter's catchphrase or nastiest line of the night, (2) the most brutal or ridiculous hit, in the commentator's words, (3) the best exchange of the show, with its set-up, building to the single funniest line, which goes last. Any part of the show counts, the opening too. Copy lines that aired and trim them: under 75 characters each, 400 in total. Keep the words that made them funny. A stranger who saw nothing else has to get each moment, so say who or what it's about. Don't show the finish or give away who won.${feud?feud.clip:""}
 CLIPASK|a question that starts an argument in the comments, under 45 characters.
@@ -11438,20 +11524,30 @@ function reelUp(p,C){const L=C.L;if(C.reel)return L;const all=(p.open||[]).conca
   const hit=all.filter(l=>l.tag&&!TALKT.has(l.tag)&&!["FINISHER","ELIMINATED","ROUND WRAP","REACTION","IN TROUBLE","MOMENTUM"].includes(l.tag)).map(l=>({w:l.who||p.cn||"Ringside",as:l.as||"",t:shortL(l.t,80),s:l.s})).filter(l=>l.t.length>44).sort((a,b)=>b.s-a.s)[0];
   if(q)front.push({w:q.who,as:q.as||"",t:q.t,add:1});if(hit)front.push({w:hit.w,as:hit.as,t:hit.t,cut:1,add:1});
   return front.length?front.concat(L.map((l,i)=>i?l:Object.assign({},l,{cut:1}))):L}
-function clipOf(p){const C=p.clip;if(C&&C.L&&C.L.length>2)return{ai:1,hook:C.hook||"NOBODY WAS READY FOR THIS",ask:C.ask||"WHO GOT COOKED WORSE?",cap:C.cap||"",song:C.song||null,L:reelUp(p,C)};
+/* picks the opening line: the matchup's own if there is one, then a fighter's, then the strangest sentence from a roast with no name in it */
+function coldOpen(p){if(p.co)return p.co;const F=[p.a,p.b],R=F.map(f=>f.mem?null:roastOf(f,p.rc)),h=kHash(p.a.n+p.b.n+p.ven+p.how+p.r),i0=h%2,ord=[i0,1-i0];
+  const vs=!p.tag&&HOOKVS[[p.a.n,p.b.n].sort().join("|")];if(vs){const i=p.b.side==="V"?1:0;return p.co={t:spice(vs),r:R[i]||R[1-i]}}
+  for(const i of ord)if(R[i]&&HOOKS[F[i].n])return p.co={t:spice(HOOKS[F[i].n]),r:R[i]};
+  const nm=F.flatMap(f=>f.mem||[f]).flatMap(f=>[f.n,f.sn||f.n].concat(String(f.n).split(/\s+/).filter(w=>w.length>3&&!/^(from|with|the|and|king|lord|little|black|great)$/i.test(w))));let best=null;
+  for(const i of ord){if(!R[i])continue;const S=(R[i].full||R[i].t).match(/[^.!?]+[.!?]+/g)||[];const pk=proK(F[i]),pw={m:'He',f:'She',i:'It'}[pk],own=[F[i].n,F[i].sn||F[i].n,String(F[i].n).split(' ')[0]].sort((x,y)=>y.length-x.length);S.forEach((x,k)=>{x=x.trim();/* his own name at the front becomes he or she */let sw=0;if(pw)for(const o of own)if(x.toLowerCase().startsWith(o.toLowerCase()+" ")||x.toLowerCase().startsWith(o.toLowerCase()+"'s ")){x=pw+x.slice(o.length);sw=1;break}if(x.length<16||x.length>84||nm.some(n=>x.toLowerCase().includes(n.toLowerCase())))return;
+    const sc=(/\b[A-Z]{3,}\b/.test(x)?4:0)+(/\?$/.test(x)?2:0)+(/\b(naked|dead|died|kill\w*|shot|corpse|wife|mother|mom|sister|blood|fire|jail|prison|ate|eaten|head|butt|f\*?u?ck\w*|divorce\w*|married|cried|stole\w*)\b/i.test(x)?5:0)+(/^(he|she|they|his|her|there|nobody|somebody|who)\b/i.test(x)?3:0)-(k===S.length-1?2:0)-(/^(that's|and|but|so|it)\b/i.test(x)?3:0)-(/^(he|she|they|his|her|their|there|nobody|somebody|who|a|the|one|two|three|i|we|everyone|every)\b/i.test(x)?0:5)-(x.length<24?2:0)-(x.length>70?3:0)-sw;
+    if(!best||sc>best.sc)best={sc,t:x.replace(/\.$/,""),r:R[i]}})}
+  return p.co=best||{t:"Only one of these two is being carried out",r:null}}
+function clipOf(p){const C=p.clip;if(C&&C.L&&C.L.length>2)return{ai:1,hook:C.hook||coldOpen(p).t,ask:C.ask||"WHO GOT COOKED WORSE?",cap:C.cap||"",song:C.song||null,L:reelUp(p,C)};
   const TALK=new Set(["ROAST","THE BOOTH","TRASH TALK","OFF THE RAILS","CALLED IT"]);let best=null;
   for(const rd of p.rounds||[]){const L=rd.lines.filter(l=>l.t&&l.t.length<=170);L.forEach((l,i)=>{if(!TALK.has(l.tag)||i<1)return;const sc=(l.s||0)+(l.tag==="ROAST"?10:0);if(!best||sc>best.sc)best={sc,L:L.slice(Math.max(0,i-3),i+1)}})}
   let L=best?best.L.map(l=>({w:l.who||"Ringside",as:l.as||"",t:l.t})):[];
   if(L.length<3){const R=[roastOf(p.a,p.rc),roastOf(p.b,p.rc)].filter(Boolean).map(r=>({w:r.n,as:"ON "+r.n,t:r.t}));L=R.concat(L).slice(0,4)}
-  const H=["THIS GOT PERSONAL FAST","SOMEBODY STOP THE FIGHT","THEY WENT THERE","NOBODY WAS READY FOR THIS","THAT'S GOING TO LEAVE A MARK"];
-  if(best)L=reelUp(p,{L});
-  return{ai:0,hook:H[kHash(p.a.n+p.b.n+(p.sid||""))%H.length],ask:"WHO GOT COOKED WORSE?",cap:"",song:null,L}}
-const CHOOK=1.9,CEND=2.8;
+  const CO=coldOpen(p);if(best)L=reelUp(p,{L});
+  /* the roast the opening line is about goes straight after it, unless it's already in */
+  if(CO.r&&!L.some(l=>lnLike(l.t,CO.r.t)))L=[{w:CO.r.n,as:"ON "+CO.r.n,t:CO.r.t,pin:1}].concat(L.map((l,i)=>i?l:Object.assign({},l,{cut:1})));
+  return{ai:0,hook:CO.t,ask:"WHO GOT COOKED WORSE?",cap:"",song:null,L}}
+const CHOOK=2.4,CEND=2.8;
 function clipPlan(p){const C=clipOf(p),dur=t=>Math.max(1.6,Math.min(5.2,.75+t.length/19));let L=C.L.map(l=>Object.assign({},l,{t:tame(l.t)}));
   /* a question in the reel keeps its short answer ("Since when?" "Nine years!"), if there's time for it */
   {const all=(p.open||[]).concat(...(p.rounds||[]).map(r=>r.lines),p.last||[]).filter(l=>l&&l.t);for(let i=L.length-2;i>=0;i--){if(!/\?["']?$/.test(L[i].t)||L[i+1].cut)continue;const k=all.findIndex(x=>lnLike(tame(x.t),L[i].t)),y=k<0?null:all[k+1];
     if(!y||y.t.length>24||(y.as||y.who)===(L[i].as||L[i].w)||y.who==="Crowd"||L.some(x=>lnLike(x.t,tame(y.t)))||L.reduce((n,l)=>n+dur(l.t),dur(y.t))>30-CHOOK-CEND)continue;L.splice(i+1,0,{w:y.who,as:y.as||"",t:tame(y.t),add:1})}}
-  const sum=()=>L.reduce((n,l)=>n+dur(l.t),0);const room=30-CHOOK-CEND;/* read a touch faster first, then lose the extras, then the oldest lines */while(L.length>3&&sum()*.86>room){const k=L.findIndex(l=>l.add);L.splice(k<0?0:k,1)}
+  const sum=()=>L.reduce((n,l)=>n+dur(l.t),0);const room=30-CHOOK-CEND;/* read a touch faster first, then lose the extras, then the oldest lines */while(L.length>3&&sum()*.86>room){const k=L.findIndex(l=>l.add);L.splice(k<0?L.findIndex(l=>!l.pin):k,1)}
   const f=Math.min(1,(30-CHOOK-CEND)/sum());let t=CHOOK;const it=L.map((l,i)=>{const d=dur(l.t)*f+(i===L.length-1?.5:0),o={kind:"line",who:l.w,as:l.as,t:l.t,t0:t,d,pay:i===L.length-1,cut:!!l.cut&&i>0};t+=d;return o});
   const end=Math.min(t,30-CEND);if(it.length)it[it.length-1].d=end-it[it.length-1].t0;
   return{clip:C,it,IN:CHOOK,fe:end,FIN:0,WIN:0,END:CEND,total:end+CEND,P:[p.a,p.b],names:bcNames(p),pay:it.length?it[it.length-1].t0:CHOOK}}
@@ -11462,7 +11558,7 @@ function hookCard(c,p,hook,t,IN,prog){const W=VW,P=[p.a,p.b];c.fillStyle="#07020
   const z=1.1-.07*ease(t/IN);bcSplit(c,P,{hh:VH,sp:[.72,.28],z});shade(.62);bcLive(c,"Live from "+p.ven);
     const k=ease(Math.min(1,.55+t/.25)),s=1.25-.25*k;c.save();c.translate(W/2,VH*.5);c.rotate(-.04);c.scale(s,s);
     const F=fitT(c,tame(hook).toUpperCase(),x=>`400 ${x}px ${BF}`,W-150,560,136,58,1.06,5),th=F.L.length*F.s*1.06;c.font=`400 ${F.s}px ${BF}`;c.shadowColor="rgba(0,0,0,.85)";c.shadowBlur=30;c.fillStyle=PC.gd;drawL(c,F,0,-th/2+F.s*.08,1.06);c.shadowBlur=0;c.fillStyle=PC.gold;drawL(c,F,0,-th/2,1.06);c.restore();
-    c.save();c.font=`800 40px ${RF}`;c.fillStyle="#fff";c.textAlign="center";c.textBaseline="middle";c.shadowColor="#000";c.shadowBlur=16;let v=(p.a.n+"  VS  "+p.b.n).toUpperCase();const G=fitT(c,v,x=>`800 ${x}px ${RF}`,W-160,60,42,24,1.1,1);c.font=`800 ${G.s}px ${RF}`;c.fillText(v,W/2,VH*.72);c.restore();
+    c.save();c.globalAlpha=Math.min(1,Math.max(0,(t-1.3)/.25));c.font=`800 40px ${RF}`;c.fillStyle="#fff";c.textAlign="center";c.textBaseline="middle";c.shadowColor="#000";c.shadowBlur=16;let v=(p.a.n+"  VS  "+p.b.n).toUpperCase();const G=fitT(c,v,x=>`800 ${x}px ${RF}`,W-160,60,42,24,1.1,1);c.font=`800 ${G.s}px ${RF}`;c.fillText(v,W/2,VH*.72);c.restore();
     bcFoot(c,prog,"")}
 function bcClip(c,p,pl,t){const W=VW,P=pl.P,C=pl.clip;c.fillStyle="#07020d";c.fillRect(0,0,W,VH);
   const side=w=>(p.aN||[p.a.n]).includes(w)?0:(p.bN||[p.b.n]).includes(w)?1:-1;
