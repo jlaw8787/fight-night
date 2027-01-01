@@ -8387,6 +8387,7 @@ ONE LISTEN: A burn has one idea in it, and it lands the first time for somebody 
 TONIGHT'S DAMAGE: when something breaks and the engine note doesn't say what, go for these first: ${shuffle(AI_HURT).slice(0,4).join(", ")}. Only if the hit fits. Make up your own picture of what happened to it, one nobody's heard, and no bubble wrap, lawn chairs or wet socks.
 FAMOUS LINES: each fighter's catchphrase gets said once all night, opening included. If it's already aired, find a new way to say it. The one exception is a twist on it in the last few lines, when it pays something off.
 THE PLAN IS PRIVATE: nobody on air says what kind of night it is or names a planned moment. No "hijack", "bit", "running joke", "chaos" or "tonight's twist". It just happens, and they react like they didn't see it coming.
+${SCHOOL_RULE}
 FIRST TIMES: never say second, another or again about something viewers haven't seen tonight. If an engine note says it, call it as the first.
 ${aiMemTxt()}`;
   const res=`Result (fixed): ${W.n} beat${tag?"":"s"} ${L.n} by ${R.f.toLowerCase()}${R.when}.${R.cards?" Scorecards: "+R.cards.join(", ")+".":""}${R.upset?" It's an upset.":""}${p.lt?` Punches landed: ${sides[0]} ${p.lt[0][0]} of ${p.lt[0][1]}, ${sides[1]} ${p.lt[1][0]} of ${p.lt[1][1]}.`:""}${p.next?` Next up for the winner could be ${p.next}.`:""}`;
@@ -11944,7 +11945,7 @@ async function pCapAI(){if(!post)return;const b=$("pCapAI"),mk=pKitFull===true?"
   const [x,y]=post.ws?[post.a,post.b]:bySide(post.a,post.b),card=f=>(f.mem||[f]).map(m=>{const I=fInfo(m);return `- ${m.n} (${m.side==="V"?"bad guy, red corner":"good guy, blue corner"}, from ${m.s||"?"})${KIDS.has(m.n)?" KID, no sex jokes":""}. Known for: ${I.ms.join("; ")}. Catchphrases: ${I.qs.join(" / ")||I.act}. Weak spot: ${I.w}. Entrance: ${I.e}.${sigOf(m)?" Signature bit: "+sigOf(m):""}`}).join("\n");
   let it=[];try{it=bcPlan(post,pKitFull).it;const fx=it.findIndex(l=>l.tag==="THE FINISH"||l.who==="Result");if(fx>-1)it=it.slice(0,fx);it=it.filter(l=>l.kind==="line"&&!isHit(l)).map(l=>`${l.who}: ${tame(l.t)}`).slice(0,24)}catch(e){}
   const reel=pKitFull===true?"🎬 Full fight in the Reel":pKitFull==="clip"?"🎬 The best bits are in the Reel":"🎬 The funny bits are in the Reel";
-  const user=`BLUE CORNER\n${card(x)}\n\nRED CORNER\n${card(y)}\n\nRUDE: ${AD?"yes":"no"}\nREEL LINE: ${reel}\n${post.tag?"Tag team fight, 2 on 2. Use the team names in the title.\n":""}${it.length?"\nFUNNY LINES FROM THE VIDEO (material, before the finish):\n"+it.join("\n"):""}`;
+  const user=`BLUE CORNER\n${card(x)}\n\nRED CORNER\n${card(y)}\n\nRUDE: ${AD?"yes":"no"}\n${SCHOOL_RULE}\nREEL LINE: ${reel}\n${post.tag?"Tag team fight, 2 on 2. Use the team names in the title.\n":""}${it.length?"\nFUNNY LINES FROM THE VIDEO (material, before the finish):\n"+it.join("\n"):""}`;
   try{let t=await aiAsk(CAP_SYS,user,90000);t=String(t).replace(/\s*[\u2014\u2013]\s*/g,", ").replace(/\barse\b/gi,"ass").trim();
     const W=[x,y].flatMap(f=>(f.mem||[f]).map(m=>m.n)),win=(post.wi?post.b:post.a);
     if(!/Only one walks out of this arena\./.test(t)||!/^.*\bvs\b/m.test(t))throw new Error("Claude's caption didn't come back in the layout");
@@ -11982,6 +11983,8 @@ Current pick to beat: ${pMusic(post,pKitFull,pMusSv).slice(1,4).join(" ")}`;
     post.mus=post.mus||{};post.mus[mk]=L;post.musOn=1;savePost(post);pKitShow();pmsg("Claude picked the music for this matchup. Tap Another music pick to go back to the built-in picks.")}
   catch(e){pmsg("Couldn't get Claude's music pick: "+(e&&e.message||"try again")+".")}
   b.disabled=false;b.textContent="Claude's music pick"}
+/* goes with every writing job: the booth, the review and Claude's caption */
+const SCHOOL_RULE="SCHOOL KIDS ARE OFF LIMITS: if a character's story involves chasing, dating or hanging around school kids or teenagers (David Wooderson is one), there's no dating, sex, romance or attraction angle about them anywhere, not in a line, a hook, a caption or a question for the comments. Go for their age, job, car, ego or life going nowhere instead.";
 /* SCRIPT REVIEW (1 Jan 2027): a second read of the whole fight before any kit is built. Claude fixes mistakes, repeats and flat lines,
    then picks the clip again. Slides, videos and captions all read the same saved script, so they all get the fixed one.
    Runs once per fight. Who hit who, the result and who said what never change. p.rev: 0 not done, -1 skipped or undone, else what it did */
@@ -11991,7 +11994,7 @@ function revRows(p){const o=[],add=(pre,L,end)=>(L||[]).forEach((l,i)=>{if(l&&l.
 function revPrompt(p){const rows=revRows(p),F=postFighters(p),W=p.wi?p.b:p.a;
   const card=m=>{const I=fInfo(m);return `- ${m.n}, from ${m.s||"?"}.${KIDS.has(m.n)?" NO SEX JOKES about this one.":""} Known for: ${I.ms.join("; ")}. Catchphrases: ${I.qs.join(" / ")||I.act}. Weak spot: ${I.w}.`};
   const sec=x=>x.fin||x.id[0]==="E"?"AFTER THE FINISH":x.id[0]==="O"?"THE OPENING":"ROUND "+x.id[1];let was="";
-  const script=rows.map(x=>{const h=sec(x),t=(h!==was?"\n"+h+"\n":"")+`${x.id}${x.lock?"*":""}|${x.l.as||x.l.who}|${x.l.t}`;was=h;return t}).join("\n");
+  const script=rows.map(x=>{const h=sec(x),t=(h!==was?"\n"+h+"\n":"")+`${x.id}${x.lock?"*":""}${x.l.best?"+":""}|${x.l.as||x.l.who}|${x.l.t}`;was=h;return t}).join("\n");
   const C=p.clip||{},cards=F.map(f=>{const t=p.rc&&p.rc[f.n]||burnOf(f);return t?`${f.n}: ${t}`:""}).filter(Boolean);
   return {rows,user:`YOUR JOB TONIGHT IS DIFFERENT. The fight below has already been written, live, in one go, with nobody checking it. You're the head writer. It's about to become a silent video with the lines on screen, for people who have never seen this show. Read the whole thing first, then fix it.
 
@@ -12007,14 +12010,16 @@ LOOK FOR, IN THIS ORDER
 5. The one joke: it's clear early, it comes back worse, and it pays off at the end. Sharpen those three spots.
 
 RULES
-- Leave what already works alone. Most fights need 8 to 20 fixes. Never swap a good line for a different good line.
+- ${SCHOOL_RULE}
+- Leave what already works alone. Most fights need 8 to 15 fixes, and 20 is the limit, so spend them on the worst lines first. Never swap a good line for a different good line.
+- Lines marked + already got picked as the best of the night. Don't touch those unless they've got a mistake in them, break a rule here or stop making sense after another fix.
 - Every fix has to be clearly funnier or clearer than the line it replaces, and still fit the lines before and after it. No longer than the old one by more than a few words, never over 190 characters.
 - The speaker never changes. Lines marked * are what happened in the ring or official calls: you can sharpen the words, but the same person does the same thing to the same person, and you can't cut them.
 - Never change who won, how, or when.
 - CUT a line only if the lines around it still make sense without it.
 
 SEND BACK, plain text, one per line, in this order, nothing else:
-NOTE|what was wrong, in a few plain words   3 to 5 of these, for the person making the post
+NOTE|what was wrong and what you did about it, one short plain sentence, under 100 characters   3 to 5 of these, for the person making the post
 FIX|line id|the new line, words only, no speaker
 CUT|line id
 CARD|fighter's name|burn   only if you can beat the one below. 60 to 170 characters, two or three short sentences, killer line last, makes sense on its own
@@ -12030,8 +12035,8 @@ ${cards.length?"THE ROAST CARDS NOW\n"+cards.join("\n")+"\n\n":""}${C.hook?"THE 
 ${script}`}}
 /* puts the review into the post. Throws, and changes nothing, if the answer isn't all there */
 function revApply(p,text){const rows=revRows(p),by=new Map(rows.map(x=>[x.id.toUpperCase(),x])),fix=new Map(),cut=new Set(),notes=[],cards={},best=[],C={L:[],reel:1};let done=false,brk=false;const raw=[];
-  for(const q of String(text).split("\n")){const ln=q.trim();if(/^DONE\b/i.test(ln)){done=true;continue}const m=ln.match(/^([A-Z]+)\s*\|\s*(.+)$/);if(!m)continue;const k=m[1],v=m[2],a=v.split("|"),x=by.get(a[0].trim().replace(/\*$/,"").toUpperCase());
-    if(k==="NOTE"){if(notes.length<5)notes.push(aiClean(v).slice(0,140))}
+  for(const q of String(text).split("\n")){const ln=q.trim();if(/^DONE\b/i.test(ln)){done=true;continue}const m=ln.match(/^([A-Z]+)\s*\|\s*(.+)$/);if(!m)continue;const k=m[1],v=m[2],a=v.split("|"),x=by.get(a[0].trim().replace(/[*+]+$/,"").toUpperCase());
+    if(k==="NOTE"){if(notes.length<5)notes.push(aiClean(v))}
     else if(k==="FIX"){const t=aiClean(a.slice(1).join(", "));if(x&&t.length>1&&t.length<=230&&(!x.lock||t.length>11)&&!(x.l.who==="Ring announcer"&&x.end)&&!(x.l.who==="Ring announcer"&&SCORES.test(x.l.t)))fix.set(x,t)}
     else if(k==="CUT"){if(x&&!x.lock)cut.add(x)}
     else if(k==="CARD"){const f=postFighters(p).find(z=>z.n.toLowerCase()===a[0].trim().toLowerCase()),t=aiClean(a.slice(1).join(", "));if(f&&t.length>24&&t.length<230)cards[f.n]=t}
