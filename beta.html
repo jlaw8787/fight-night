@@ -387,7 +387,7 @@ header{position:relative}
   </section>
   <section class="psec">
    <h3>Video</h3>
-   <p>9:16 for Reels, TikTok or Stories. The funnies is every joke that fits in 59 seconds, with the line that sets it up. Highlight is the lines people will quote: a catchphrase, the biggest hit, then the best exchange, under 30 seconds. Full fight is the whole thing, every line from the walkouts to the last word, so it runs a few minutes and takes longer to make. Keep this screen open until it finishes.</p>
+   <p>9:16 for Reels, TikTok or Stories. The funnies is the best of the fight as one short sketch. It runs as long as the jokes need, never over 59 seconds. Highlight is the lines people will quote: a catchphrase, the biggest hit, then the best exchange, under 30 seconds. Full fight is the whole thing, every line from the walkouts to the last word, so it runs a few minutes and takes longer to make. Keep this screen open until it finishes.</p>
    <div class="pbtns"><button class="main" id="pRec">Record the funnies</button><button class="sm" id="pClip">Record the highlight</button><button class="sm" id="pFull">Record the full fight</button><button class="sm" id="pSaveV" hidden>Save the video</button></div>
    <div class="precbox" id="pVidBox" hidden><canvas id="pCan" width="1080" height="1920"></canvas><div class="pbar"><i id="pBar"></i></div></div>
    <video class="pvid" id="pVid" hidden controls playsinline loop muted></video>
@@ -11679,7 +11679,7 @@ function cutPlan(p,X){const endHp=p.hpEnd.slice();if(!p.dec)endHp[1-p.wi]=0;
     Y.forEach((x,i)=>{if(x.end&&!ko)slam();else if(!x.end&&x.r&&x.r!==r0){it.push({kind:"rd",r:x.r,t0:t,d:.6,prev,hp:prev});t+=.6;r0=x.r}
       const nx=Y[i+1],hp=x.end?endHp:isHit(x)&&x.hp?x.hp.map((v,i)=>Math.min(v,prev[i])):prev,d=fDur(x.t,isHit(x))*k+(!nx||nx.cut||nx.end!==x.end?FGAP:0);it.push({kind:"line",who:x.who,t:x.t,tag:x.tag==="THE BOOTH"?"":x.tag||"",r:x.end?p.r:x.r,t0:t,d,prev,hp,cut:!!x.cut&&i>0,about:x.about});prev=hp;t+=d});
     if(!ko)slam();return{it,fe:t}};
-  const top=FMAX-FEND,sum=Y=>Y.reduce((a,x)=>a+fDur(x.t,isHit(x)),0),fit=Y=>{const o=lay(Y,1);/* time to spare goes on holding the words longer */return o.fe>top?lay(Y,Math.max(.87,1-(o.fe-top)/sum(Y))):o.fe<top-1?lay(Y,Math.min(1.14,1+(top-1-o.fe)/sum(Y))):o};let Y=X.slice(),o=fit(Y);
+  const top=FMAX-FEND,sum=Y=>Y.reduce((a,x)=>a+fDur(x.t,isHit(x)),0),fit=Y=>{const o=lay(Y,1);/* a comfy reading pace, and it ends when the jokes do. 59 seconds is the limit, not the target */const e=lay(Y,1.07);return e.fe<=top?e:o.fe>top?lay(Y,Math.max(.87,1-(o.fe-top)/sum(Y))):o};let Y=X.slice(),o=fit(Y);
   /* still too long: whole jokes come out of the middle, never the opening one, the payoff or the last laugh. The one that frees just enough time goes first */
   while(o.fe>top+.01){const G=[],need=o.fe-top;Y.forEach(x=>{if(x.cut||!G.length||x.end&&!G[G.length-1][0].end)G.push([]);G[G.length-1].push(x)});let b=-1;
     G.forEach((g,i)=>{if(!i||i===G.length-1||g.some(x=>x.pay))return;const d=sum(g),e=b<0?0:sum(G[b]);if(b<0||(d>=need?e<need||d<e:e<need&&d>e))b=i});if(b<0)break;G.splice(b,1);Y=G.flat();o=fit(Y)}
@@ -11687,7 +11687,7 @@ function cutPlan(p,X){const endHp=p.hpEnd.slice();if(!p.dec)endHp[1-p.wi]=0;
   return{it:o.it,fe:o.fe,IN:CHOOK,FIN:0,WIN:0,END:FEND,roast:null,fun:1}}
 /* the script review writes this cut itself (p.short). Needs the last round in it, or the automatic cut does the job */
 const shortOK=p=>Array.isArray(p.short)&&p.short.length>7&&p.short.some(x=>!x.end&&x.r===p.r);
-function funnyPlan(p){if(shortOK(p))return cutPlan(p,p.short);const S=[[0,p.open||[]],...p.rounds.map(r=>[r.r,r.lines]),[99,p.last||[]]],ROOM=FMAX-CHOOK-KOC-FEND-1.2,dur=t=>fDur(t);
+function funnyPlan(p){if(shortOK(p))return cutPlan(p,p.short);const S=[[0,p.open||[]],...p.rounds.map(r=>[r.r,r.lines]),[99,p.last||[]]],ROOM=40,dur=t=>fDur(t);
   /* a punch is only there to set up the joke, so it gets cut to the part that matters. Every second saved is another joke */
   const tight=l=>{if(!isHit(l)||l.t.length<=92)return vCall(p,l);const x=shortHit(l.t,92);return x.length>40?x:vCall(p,l)};
   const who=new Set(postFighters(p).map(f=>f.n)),keep=new Map(),cut=l=>keep.has(l)?hitCut(p,l,Object.assign(keep.get(l),{n:keep.get(l).n||100})):l.best?l.t:tight(l);
@@ -11744,12 +11744,12 @@ function builtPlan(p){const R=p.rounds||[];if(!R.length)return null;const rf=[ro
   const KN=[p.a,p.b].flatMap(f=>f.mem||[f]).flatMap(f=>[f.n,f.sn]).filter(Boolean),lh=(R[R.length-1].lines||[]).filter(realHit),lastHit=lh.filter(l=>l.tag==="FINISHER"||l.tag==="ELIMINATED").pop()||lh.filter(l=>KN.some(n=>l.t.includes(n))).pop()||lh[lh.length-1];let chats=0;
   for(const rd of R){const L=rd.lines.filter(l=>l.t),at=l=>rd.r+(rd.lines.indexOf(l)+1)/1000,mk=l=>({who:l.as||l.who||"",t:l.t,tag:l.tag||"",r:rd.r,hp:l.hp||null});
     /* the booth's own little story: three lines or more, back and forth */
-    for(let i=0;i<L.length;i++){if(L[i].tag!=="OFF THE RAILS")continue;let j=i;while(L[j+1]&&L[j+1].tag==="OFF THE RAILS"&&L[j+1].who!==L[j].who)j++;const run=L.slice(i,j+1);if(run.length>2&&run.length<7&&run.every(l=>l.t.length<110))G.push({at:at(L[i]),v:92-8*chats++,chat:1,L:run.map(mk)});i=j}
+    for(let i=0;i<L.length;i++){if(L[i].tag!=="OFF THE RAILS")continue;let j=i;while(L[j+1]&&L[j+1].tag==="OFF THE RAILS"&&L[j+1].who!==L[j].who)j++;const run=L.slice(i,j+1);if(run.length>2&&run.length<7&&run.every(l=>l.t.length<110)&&chats<2)G.push({at:at(L[i]),v:92-8*chats++,chat:1,L:run.map(mk)});i=j}
     const nmd=l=>KN.some(n=>l.t.includes(n)),H=L.filter(l=>l===lastHit||realHit(l)&&l.t.length<=120&&nmd(l)),say=L.filter(l=>l.tag==="THE BOOTH"&&l.who===p.kn&&l.t.length<=120),used=new Set();
-    H.map(h=>{const b=say.filter(b=>!used.has(b)&&String(b.hp)===String(h.hp)).sort((x,y)=>y.s-x.s)[0];return{h,b,v:h.s-(h.t.length>95?9:0)+(b?18+b.s/2:0)+(h===lastHit?60:0)}}).sort((a,b)=>b.v-a.v).slice(0,3).forEach((x,i)=>{if(x.b&&used.has(x.b))x.b=null;if(x.b)used.add(x.b);const last=x.h===lastHit;G.push({at:at(x.h),v:last?99:78-i*26+Math.min(9,x.v/10),pay:last,L:last?[mk(x.h)]:[mk(x.h)].concat(x.b?[mk(x.b)]:[])})})}
+    H.map(h=>{const b=say.filter(b=>!used.has(b)&&String(b.hp)===String(h.hp)).sort((x,y)=>y.s-x.s)[0];return{h,b,v:h.s-(h.t.length>95?9:0)+(b?18+b.s/2:0)+(h===lastHit?60:0)}}).sort((a,b)=>b.v-a.v).slice(0,3).filter((x,i)=>!i||x.h===lastHit||R.length<3&&i<(R.length<2?3:2)).forEach((x,i)=>{if(x.b&&used.has(x.b))x.b=null;if(x.b)used.add(x.b);const last=x.h===lastHit;G.push({at:at(x.h),v:last?99:78-i*26+Math.min(9,x.v/10),pay:last,L:last?[mk(x.h)]:[mk(x.h)].concat(x.b?[mk(x.b)]:[])})})}
   const end=lastWords(p);if(end.length)G.push({at:99,v:98,L:end});
-  const room=FMAX-CHOOK-KOC-FEND-R.length*.6,cost=g=>g.L.reduce((a,x)=>a+fDur(x.t,isHit(x)),0)+FGAP;let use=0;const on=[];for(const g of G.sort((a,b)=>b.v-a.v)){const c=cost(g);if(use+c>room)continue;use+=c;on.push(g)}
-  on.sort((a,b)=>a.at-b.at);const X=on.flatMap(g=>g.L.map((x,i)=>Object.assign({},x,{cut:!i,pay:!!g.pay})));return X.length>6?cutPlan(p,X):null}
+  const room=43,cost=g=>g.L.reduce((a,x)=>a+fDur(x.t,isHit(x)),0)+FGAP;let use=0;const on=[];for(const g of G.sort((a,b)=>b.v-a.v)){const c=cost(g);if(use+c>room)continue;use+=c;on.push(g)}
+  on.sort((a,b)=>a.at-b.at);const X=on.flatMap(g=>g.L.map((x,i)=>Object.assign({},x,{cut:!i,pay:!!g.pay})));return X.length>3?cutPlan(p,X):null}
 function bcPlan(p,full){if(full==="clip")return clipPlan(p);const P=[p.a,p.b];let pl;
   if(full){const fp=fullPlan(p);pl={it:fp.it,fe:fp.fe,IN:F_IN,FIN:F_FIN,WIN:F_WIN,END:F_END}}
   else if(pl=p.ai?funnyPlan(p):shortOK(p)?cutPlan(p,p.short.some(x=>x.end)?p.short:p.short.concat(lastWords(p))):builtPlan(p));
@@ -12109,7 +12109,7 @@ RULES
 - Never change who won, how, or when.
 - CUT a line only if the lines around it still make sense without it.
 
-THE 59 SECOND VIDEO
+THE SHORT VIDEO
 Most people only ever see this cut, so it has to work as one short sketch for somebody who's never seen the show and hasn't read the script. Do it after your fixes, and build it BACKWARDS:
 1. The last laugh. Look at everything after the finish and pick the line that gets the biggest laugh as the very last thing on screen.
 2. What it needs. Every person, object, nickname, number or word that last laugh leans on has to be on screen earlier. Find the lines that plant them and lock them in. If that takes more than four lines, pick another last laugh.
@@ -12126,7 +12126,7 @@ ${(p.last||[]).some(l=>l.t)?"":"NOBODY TALKS AFTER THE FINISH IN THIS ONE. So th
 - The first line makes sense to somebody who walked in this second, and starts the one joke. Never a reply, never ref or venue chat, never just swearing at somebody.
 - Something physical happens by the sixth line.
 - The knockout slams on screen by itself after the last blow, so leave FIN out. After it, one to five short lines.
-- 15 to 20 lines, 800 characters all up, no line over 95. Trim to the words that matter, but never trim off the detail the next joke is about. You can swap a "he" or an "it" for the name. Nothing else new.
+- As short as the joke allows. 10 to 18 lines, 400 to 700 characters all up, about 30 to 50 seconds, and never over 59. If the joke lands in 12 lines, stop at 12. Nothing goes in to fill time. No line over 95. Trim to the words that matter, but never trim off the detail the next joke is about. You can swap a "he" or an "it" for the name. Nothing else new.
 - Real movie and TV quotes go in word for word with their punchline, or not at all.
 - A fighter who's a kid doesn't get hurt on screen in this cut, and no grown-up says he doesn't know that boy. Say "what show he's from" instead.
 
@@ -12137,7 +12137,7 @@ CUT|line id
 CARD|fighter's name|burn   only if you can beat the one below. 60 to 170 characters, two or three short sentences, killer line last, makes sense on its own
 PLAN|the one joke in under 12 words|last laugh: its line id|needs: the ids that set it up|finish: ids|hook proof: id
 CLIPHOOK|one unhinged line that makes a stranger stop scrolling. 20 to 60 characters, no fighter names. A line in the CLIP list and a line early in the SHORT list have to prove it
-SHORT|line id|the words on screen   the 59 second video, in script order, with a line that says only SHORT|CUT between one scene and the next
+SHORT|line id|the words on screen   the short video, in script order, with a line that says only SHORT|CUT between one scene and the next
 CLIPPAY|the one line that answers the hook, word for word, from before the finish
 CLIP|line   6 to 8 of these, three moments with CLIP|CUT between them: a nasty line from a fighter, the most ridiculous hit, then the best exchange with its set-up, funniest line last. Under 75 characters each, trimmed from your fixed script. Only from the opening or the rounds, never the finish or anything after it, and nothing that shows who won. A stranger has to get every one
 CLIPASK|a question that starts an argument in the comments, under 45 characters
