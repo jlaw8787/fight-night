@@ -11677,7 +11677,7 @@ function leadIn(L,l){if(!l||isHit(l)||l.tag==="ROAST")return null;const v=L[L.in
 function cutPlan(p,X){const endHp=p.hpEnd.slice();if(!p.dec)endHp[1-p.wi]=0;
   const lay=(Y,k)=>{const it=[];let t=CHOOK,prev=[100,100],r0=0,ko=0;const slam=()=>{ko=1;endHp[p.wi]=prev[p.wi];it.push({kind:"ko",r:p.r,t0:t,d:KOC,prev,hp:endHp});prev=endHp;t+=KOC};
     Y.forEach((x,i)=>{if(x.end&&!ko)slam();else if(!x.end&&x.r&&x.r!==r0){it.push({kind:"rd",r:x.r,t0:t,d:.6,prev,hp:prev});t+=.6;r0=x.r}
-      const nx=Y[i+1],hp=x.end?endHp:isHit(x)&&x.hp?x.hp.map((v,i)=>Math.min(v,prev[i])):prev,d=fDur(x.t,isHit(x))*k+(!nx||nx.cut||nx.end!==x.end?FGAP:0);it.push({kind:"line",who:x.who,t:x.t,tag:x.tag==="THE BOOTH"?"":x.tag||"",r:x.end?p.r:x.r,t0:t,d,prev,hp,cut:!!x.cut&&i>0});prev=hp;t+=d});
+      const nx=Y[i+1],hp=x.end?endHp:isHit(x)&&x.hp?x.hp.map((v,i)=>Math.min(v,prev[i])):prev,d=fDur(x.t,isHit(x))*k+(!nx||nx.cut||nx.end!==x.end?FGAP:0);it.push({kind:"line",who:x.who,t:x.t,tag:x.tag==="THE BOOTH"?"":x.tag||"",r:x.end?p.r:x.r,t0:t,d,prev,hp,cut:!!x.cut&&i>0,about:x.about});prev=hp;t+=d});
     if(!ko)slam();return{it,fe:t}};
   const top=FMAX-FEND,sum=Y=>Y.reduce((a,x)=>a+fDur(x.t,isHit(x)),0),fit=Y=>{const o=lay(Y,1);/* time to spare goes on holding the words longer */return o.fe>top?lay(Y,Math.max(.87,1-(o.fe-top)/sum(Y))):o.fe<top-1?lay(Y,Math.min(1.14,1+(top-1-o.fe)/sum(Y))):o};let Y=X.slice(),o=fit(Y);
   /* still too long: whole jokes come out of the middle, never the opening one, the payoff or the last laugh. The one that frees just enough time goes first */
@@ -11729,9 +11729,30 @@ function funnyPlan(p){if(shortOK(p))return cutPlan(p,p.short);const S=[[0,p.open
     let i=L.indexOf(l);while(i>=0&&on.has(L[i])&&(L[i]===l||lnOpen(cut(L[i]))||!L[i].best&&!L[i].quo&&L[i+1]&&!on.has(L[i+1]))){use-=dur(cut(L[i]));on.delete(L[i]);i--}}
   const X=[];for(const [r,L] of S){let z=-2;L.forEach((l,i)=>{if(!on.has(l))return;X.push({who:l.as||l.who||"",t:cut(l),tag:l.tag||"",r:r===99?p.r:r,end:r===99?1:0,hp:r&&r<99?l.hp:null,cut:z!==i-1,pay:!!(pay&&lnLike(pay,l.t))});z=i})}
   return X.length>5?cutPlan(p,X):null}
+/* THE FUNNIES WITH THE AI BOOTH OFF. The built-in booth hasn't got one joke for the night, so the story is the booth's own running chat (the bet, the van),
+   with the two roasts, the best hit of each round and what the booth said about it, and the winner's last word */
+const SOFTT=new Set(["REACTION","COMEBACK","ROUND WRAP","FINAL ROUND","MOMENTUM","IN TROUBLE","THE REF","OPENING BELL","BACK UP","GRUDGE","REMATCH","UPSET","RECORD","RING THE BELL","CROWD","THE FINISH","LAST WORD","EXCHANGE"]),realHit=l=>isHit(l)&&!SOFTT.has(l.tag);
+const sentOf=t=>(String(t).match(/[^.!?\u2026]+[.!?\u2026]+["')]*|[^.!?]+$/g)||[String(t)]).map(x=>x.trim()).filter(Boolean);
+/* a long roast plays as two or three screens, so the last one lands by itself */
+function roastBeats(t,hook){let S=sentOf(t);if(hook&&S.length>1&&lnLike(S[0],hook))S=S.slice(1);const o=[];for(const x of S){const l=o[o.length-1];if(l&&(l+" "+x).length<=78&&!(x===S[S.length-1]&&o.length===1&&l.length>34))o[o.length-1]=l+" "+x;else o.push(x)}return o}
+function lastWords(p){const o=[],w=p.wi?p.b:p.a,q=String(p.quote||"").trim();if(q.length>6&&q.length<150)sentOf(q).reduce((a,x)=>{const l=a[a.length-1];if(l&&(l+" "+x).length<=80)a[a.length-1]=l+" "+x;else a.push(x);return a},[]).forEach((t,i)=>o.push({who:p.qwho||w.n,t,tag:"",r:p.r,end:1,hp:null,cut:!i}));return o}
+function builtPlan(p){const R=p.rounds||[];if(!R.length)return null;const rf=[roastFor(p,0),roastFor(p,1)],hook=clipOf(p).hook,rnk=new Map(),hkd=rf.findIndex(r=>r&&sentOf(r.full||r.t).some(x=>lnLike(x,hook))),first=hkd>-1?hkd:rf[0]?0:rf[1]?1:-1;
+  const G=[];/* scenes: where they go, how much we want them, the lines */
+  const roast=(i,at,v)=>{const r=rf[i];if(!r)return;const T=roastBeats(r.full||r.t,hook);G.push({at,v,pay:v>90,L:T.map(t=>({who:r.as||r.w||p.kn,t,tag:"ROAST",about:i,r:Math.floor(at)}))})};
+  if(first>-1)roast(first,0,100);
+  const other=1-first,mid=R.length>1?R[1].r:R[0].r;if(first>-1&&rf[other]){let at=mid+.005;for(const rd of R){const k=rd.lines.findIndex(l=>l.tag==="ROAST"&&sharesW(l.t,rf[other].full||rf[other].t).length>4);if(k>-1&&(rd.r>R[0].r||R.length===1)){at=rd.r+(k+1)/1000;break}}roast(other,at,80)}
+  const KN=[p.a,p.b].flatMap(f=>f.mem||[f]).flatMap(f=>[f.n,f.sn]).filter(Boolean),lh=(R[R.length-1].lines||[]).filter(realHit),lastHit=lh.filter(l=>l.tag==="FINISHER"||l.tag==="ELIMINATED").pop()||lh.filter(l=>KN.some(n=>l.t.includes(n))).pop()||lh[lh.length-1];let chats=0;
+  for(const rd of R){const L=rd.lines.filter(l=>l.t),at=l=>rd.r+(rd.lines.indexOf(l)+1)/1000,mk=l=>({who:l.as||l.who||"",t:l.t,tag:l.tag||"",r:rd.r,hp:l.hp||null});
+    /* the booth's own little story: three lines or more, back and forth */
+    for(let i=0;i<L.length;i++){if(L[i].tag!=="OFF THE RAILS")continue;let j=i;while(L[j+1]&&L[j+1].tag==="OFF THE RAILS"&&L[j+1].who!==L[j].who)j++;const run=L.slice(i,j+1);if(run.length>2&&run.length<7&&run.every(l=>l.t.length<110))G.push({at:at(L[i]),v:92-8*chats++,chat:1,L:run.map(mk)});i=j}
+    const nmd=l=>KN.some(n=>l.t.includes(n)),H=L.filter(l=>l===lastHit||realHit(l)&&l.t.length<=120&&nmd(l)),say=L.filter(l=>l.tag==="THE BOOTH"&&l.who===p.kn&&l.t.length<=120),used=new Set();
+    H.map(h=>{const b=say.filter(b=>!used.has(b)&&String(b.hp)===String(h.hp)).sort((x,y)=>y.s-x.s)[0];return{h,b,v:h.s-(h.t.length>95?9:0)+(b?18+b.s/2:0)+(h===lastHit?60:0)}}).sort((a,b)=>b.v-a.v).slice(0,3).forEach((x,i)=>{if(x.b&&used.has(x.b))x.b=null;if(x.b)used.add(x.b);const last=x.h===lastHit;G.push({at:at(x.h),v:last?99:78-i*26+Math.min(9,x.v/10),pay:last,L:last?[mk(x.h)]:[mk(x.h)].concat(x.b?[mk(x.b)]:[])})})}
+  const end=lastWords(p);if(end.length)G.push({at:99,v:98,L:end});
+  const room=FMAX-CHOOK-KOC-FEND-R.length*.6,cost=g=>g.L.reduce((a,x)=>a+fDur(x.t,isHit(x)),0)+FGAP;let use=0;const on=[];for(const g of G.sort((a,b)=>b.v-a.v)){const c=cost(g);if(use+c>room)continue;use+=c;on.push(g)}
+  on.sort((a,b)=>a.at-b.at);const X=on.flatMap(g=>g.L.map((x,i)=>Object.assign({},x,{cut:!i,pay:!!g.pay})));return X.length>6?cutPlan(p,X):null}
 function bcPlan(p,full){if(full==="clip")return clipPlan(p);const P=[p.a,p.b];let pl;
   if(full){const fp=fullPlan(p);pl={it:fp.it,fe:fp.fe,IN:F_IN,FIN:F_FIN,WIN:F_WIN,END:F_END}}
-  else if(p.ai&&(pl=funnyPlan(p)));
+  else if(pl=p.ai?funnyPlan(p):shortOK(p)?cutPlan(p,p.short.some(x=>x.end)?p.short:p.short.concat(lastWords(p))):builtPlan(p));
   else{/* built-in fights, about half a minute: roast, roast, face-off, then the big hit and the booth's best comeback each round */
     const R=[roastFor(p,0),roastFor(p,1)],ok=R[0]&&R[1],IN=ok?CHOOK+rLen(R[0])+rLen(R[1]):F_IN,it=[],gone=new Set(R.filter(Boolean).map(r=>r.t));let t=IN,prev=[100,100];
     const dur=x=>Math.max(1.9,Math.min(4.2,.9+x.length/32)),TALK=new Set(["ROAST","OFF THE RAILS","THE BOOTH","TRASH TALK","CALLED IT"]);
@@ -11761,7 +11782,7 @@ function bcKO(c,p,pl,lt,h0,endHp){const W=VW,P=pl.P,HS=1150;const e=ease(lt/.4),
 /* THE FUNNIES LOOK (2 Jan 2027): one big picture of whoever the line is about, words big and clear of Instagram's buttons, health only moves when a punch lands */
 const funName=f=>f.n.length<17||!f.sn?f.n:f.sn;
 const FHS=1010,FSTOP=new Set("The Mr Dr Mrs Miss Lord King Lady Captain Uncle Aunt From And Of".split(" "));
-function funAbout(p,x){if((p.aN||[p.a.n]).includes(x.who))return 0;if((p.bN||[p.b.n]).includes(x.who))return 1;
+function funAbout(p,x){if(x.about>=0)return x.about;if((p.aN||[p.a.n]).includes(x.who))return 0;if((p.bN||[p.b.n]).includes(x.who))return 1;
   const has=f=>(f.mem||[f]).flatMap(m=>[m.n,m.sn||"",...m.n.split(/\s+/).filter(w=>w.length>2&&!FSTOP.has(w))]).filter(Boolean).some(n=>new RegExp("\\b"+bcEsc(n)+"\\b","i").test(x.t)),a=has(p.a),b=has(p.b);return a===b?-1:a?0:1}
 /* which picture goes with each line, worked out once. A reply stays on the same fighter, a long chat cuts back to the two of them */
 function funShots(p,pl){let prev=-1,n=0,run=0;for(const x of pl.it){if(x.kind!=="line"){prev=-1;n=0;x.shot=-1;continue}if(isHit(x)){x.shot=-1;prev=-1;n=0;continue}
@@ -11934,7 +11955,7 @@ function vidCap(P,mode,t){const C=clipOf(P),AI=!!P.clip,[x,y]=P.ws?[P.a,P.b]:byS
   const more=(P.open||[]).concat(...(P.rounds||[]).map(r=>r.lines)).filter(l=>l.best||l.quo||l.tag==="TRASH TALK").sort((a,b)=>(b.s||0)-(a.s||0));
   /* how funny a line in the video is: Claude's best lines first, then catchphrases, burns and the rest by score */
   const src=(P.open||[]).concat(...(P.rounds||[]).map(r=>r.lines),P.last||[]).filter(l=>l&&l.t),rank=l=>{const z=src.find(z=>z.t===l.t)||src.find(z=>lnLike(z.t,l.t));return z?(z.best?100:0)+(z.quo?40:0)+(z.tag==="ROAST"?30:0)+(z.s||0)/4:0};
-  const used=[],q=f=>{const N=capMs(f).map(m=>m.n).concat(f.n),ok=l=>N.includes(l.who)&&l.t.length>7&&l.t.length<120&&!/^(\.\.\.|\u2026)|(\.\.\.|\u2026)["']?$/.test(l.t),long=L=>L.filter(l=>l.t.length>24),by=L=>L.slice().sort((a,b)=>rank(b)-rank(a)),A=by(long(it.filter(ok))),M=mode===true||!AI?more.filter(ok):[],B=A.length?A:long(M).length?long(M).slice(0,3):M.slice(0,3);
+  const used=[],q=f=>{const N=capMs(f).map(m=>m.n).concat(f.n),ok=l=>N.includes(l.who)&&l.t.length>7&&l.t.length<120&&!/^(\.\.\.|\u2026)|(\.\.\.|\u2026)["']?$/.test(l.t),long=L=>L.filter(l=>l.t.length>24),by=L=>L.slice().sort((a,b)=>rank(b)-rank(a)),A=by(long(it.filter(ok))),M=mode===true?more.filter(ok):[],B=A.length?A:long(M).length?long(M).slice(0,3):M.slice(0,3);
     /* their own line only if it's one of the funny ones. Otherwise the booth's best burn on them from the video, so the caption sells a real laugh */
     const own=B.filter(l=>!used.includes(l.t)).slice(0,2),top=own[0];if(top&&rank(top)>=60){const l=own[rank(own[1]||{t:""})>=60?t%own.length:0];used.push(l.t);return l}
     const K=[...new Set(N.flatMap(n=>[n,...n.split(/ and | & /)]).concat((capMs(f)||[]).map(m=>m.sn)).filter(n=>n&&n.length>2))],bo=by(it.filter(l=>!N.includes(l.who)&&l.who!=="Result"&&l.who!=="Crowd"&&l.who!=="Interview"&&!isHit(l)&&l.t.length>24&&l.t.length<150&&!/(\.\.\.|\u2026)["']?$/.test(l.t)&&!used.includes(l.t)&&K.some(n=>l.t.includes(n))&&rank(l)>=45))[0],inCut=top&&it.includes(top);
@@ -12096,7 +12117,7 @@ Most people only ever see this cut, so it has to work as one short sketch for so
 4. The hook. Write it about the one joke, never a side gag. Lock in the line that proves it's true, in the first 15 seconds.
 5. The fighters. Each one who talks gets at least two lines, the first inside 20 seconds, and the line they're famous for if they said it.
 6. With what's left, one or two more burns, each with its set-up. Booth chat that isn't the one joke gets cut first.
-Then go through your picks one at a time, as a stranger who's only seen the lines above it:
+${(p.last||[]).some(l=>l.t)?"":"NOBODY TALKS AFTER THE FINISH IN THIS ONE. So the last laugh is the funniest booth line from the last round, placed right before the last blow, and the winner's own quote goes up after the knockout by itself. Don't send any E lines.\n"}Then go through your picks one at a time, as a stranger who's only seen the lines above it:
 - Who or what is this about, and which line on screen told me? No line, no joke: add it or cut it. This catches the son nobody mentioned, the prop nobody brought out, "the iron", "row one". A line can carry its own introduction in two or three words: "your son Thornton", "Dane's comment card says".
 - Does it set up the one joke, push it or pay it off? Allow ONE exchange that doesn't, five seconds at most, and only if it's better than everything you left out. Catchphrases and insults that go nowhere are what makes these feel random.
 - If something starts (a countdown, a choke, a throw, putting a mask on), the cut shows how it ended.
