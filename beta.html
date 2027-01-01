@@ -12125,8 +12125,8 @@ ${(p.last||[]).some(l=>l.t)?"":"NOBODY TALKS AFTER THE FINISH IN THIS ONE. So th
 - Call each fighter by one name all the way through.
 - The first line makes sense to somebody who walked in this second, and starts the one joke. Never a reply, never ref or venue chat, never just swearing at somebody.
 - Something physical happens by the sixth line.
-- The knockout slams on screen by itself after the last blow, so leave FIN out. After it, one to five short lines.
-- As short as the joke allows. 10 to 18 lines, 400 to 700 characters all up, about 30 to 50 seconds, and never over 59. If the joke lands in 12 lines, stop at 12. Nothing goes in to fill time. No line over 95. Trim to the words that matter, but never trim off the detail the next joke is about. You can swap a "he" or an "it" for the name. Nothing else new.
+- The result card slams on screen by itself after the last blow. If the script's last hit ends the fight, leave FIN out. If the ending only happens in FIN (a disqualification, a tap, somebody running off), send FIN, trimmed to what happened, without the word for the result. After it, one to six short lines.
+- As short as the joke allows. 10 to 18 lines, 400 to 700 characters all up, about 30 to 50 seconds, and never over 59. If the joke lands in 12 lines, stop at 12. Nothing goes in to fill time. But a step of the joke is never filler: when a question gets an answer and the answer gets a topper, all three stay, and so does any line that makes the last laugh bigger. Cut a side insult or a catchphrase before you cut one of those. No line over 95. Trim to the words that matter, but never trim off the detail the next joke is about. You can swap a "he" or an "it" for the name. Nothing else new.
 - Real movie and TV quotes go in word for word with their punchline, or not at all.
 - A fighter who's a kid doesn't get hurt on screen in this cut, and no grown-up says he doesn't know that boy. Say "what show he's from" instead.
 
@@ -12156,14 +12156,14 @@ function revApply(p,text){const rows=revRows(p),by=new Map(rows.map(x=>[x.id.toU
     else if(k==="SHORT")sh.push(/^\W*cut\W*$/i.test(v)?null:{x,t:aiClean(a.slice(1).join(", "))});
     else if(k==="CARD"){const f=postFighters(p).find(z=>z.n.toLowerCase()===a[0].trim().toLowerCase()),t=aiClean(a.slice(1).join(", "));if(f&&t.length>24&&t.length<230)cards[f.n]=t}
     else if(k==="CLIP")raw.push(aiClean(a[a.length-1]));else if(k==="BEST")best.push(aiClean(a[a.length-1]));
-    else if(k==="CLIPHOOK")C.hook=aiClean(v).slice(0,80);else if(k==="CLIPPAY")C.pay=aiClean(a[a.length-1]).slice(0,320);else if(k==="CLIPASK")C.ask=aiClean(v).slice(0,60);else if(k==="CLIPCAP")C.cap=aiClean(v).slice(0,260)}
+    else if(k==="CLIPHOOK")C.hook=aiClean(v).slice(0,80);else if(k==="CLIPPAY")C.pay=aiClean(a[a.length-1]).slice(0,320);else if(k==="CLIPASK")C.ask=aiClean(v).slice(0,60);else if(k==="CLIPCAP")C.cap=((C.cap?C.cap+" ":"")+aiClean(v)).slice(0,260)}
   if(!done&&!fix.size&&raw.length<4)throw new Error("the review came back empty");
   const keep=Math.floor(rows.length*.25);if(cut.size>keep)for(const x of [...cut].slice(keep))cut.delete(x);
   const now=x=>fix.get(x)||x.l.t,live=rows.filter(x=>!cut.has(x)),pre=live.filter(x=>!x.end);
   /* the clip can only use lines that are really in the script, from before the finish */
   for(const t of raw){if(/^\W*cut\W*$/i.test(t)){if(C.L.length)brk=true;continue}const x=pre.find(z=>lnLike(now(z),t)&&z.l.tag!=="FINISHER");if(!x||!t||C.L.length>8)continue;C.L.push(Object.assign({w:x.l.who,as:x.l.as||"",t:t.slice(0,170)},brk?{cut:1}:{}));brk=false}
   /* the 59 second cut: real lines only, trimmed or whole, in the order they happened */
-  const SH=[];let gap=false,at=-1;for(const q of sh){if(!q){gap=true;continue}const i=live.indexOf(q.x),x=q.x;if(i<=at||!x||x.fin||x.l.who==="Ring announcer"&&x.end)continue;const src=now(x),B=new Set(lnW(src).split(" ")),w=lnW(q.t).split(" ").filter(Boolean);
+  const SH=[];let gap=false,at=-1;for(const q of sh){if(!q){gap=true;continue}const i=live.indexOf(q.x),x=q.x;if(i<=at||!x||x.l.who==="Ring announcer"&&x.end)continue;const src=now(x),B=new Set(lnW(src).split(" ")),w=lnW(q.t).split(" ").filter(Boolean);
     const t=w.length&&q.t.length<150&&w.filter(z=>B.has(z)).length/w.length>=.65?q.t:isHit(x.l)?shortHit(src,92):src;
     SH.push({x,t,cut:gap||!SH.length});at=i;gap=false}
   const W=p.wi?p.b:p.a,wn=(W.mem||[W]).flatMap(f=>[f.n,f.sn]).filter(Boolean),tells=t=>!!t&&wn.some(n=>t.toLowerCase().includes(n.toLowerCase()))&&/\b(wins?|won|winner|champion|victory|beats?)\b/i.test(t);
@@ -12175,7 +12175,10 @@ function revApply(p,text){const rows=revRows(p),by=new Map(rows.map(x=>[x.id.toU
   for(const x of cut)x.L.splice(x.L.indexOf(x.l),1);
   const pick=C.best.length>4;for(const x of live){const l=x.l;if(x.fin)continue;if(pick&&l.best){l.s=(l.s||0)-40;delete l.best}
     if(!l.best&&(C.best.some(t=>lnLike(t,l.t))||C.L.some(c=>lnLike(c.t,l.t)))){l.s=(l.s||0)+40;l.best=1}}
-  p.short=SH.map(({x,t,cut})=>{const l=x.l,r=x.id[0]==="R"?+x.id[1]:0;return{who:l.as||l.who||"",t,tag:l.tag||"",r:x.end?p.r:r,end:x.end?1:0,hp:r?l.hp||null:null,cut,pay:l.tag==="FINISHER"}});
+  /* a fight that ends on a disqualification, a tap or a walk off: if the cut jumps straight to the result card, show what ended it */
+  const finT=t=>{const S=sentOf(t);while(S.length>1&&/^[A-Z\s'-]{2,24}[!.]$/.test(S[S.length-1]))S.pop();return S.join(" ")},k0=SH.findIndex(q=>q.x.end&&!q.x.fin),pre0=k0<0?SH:SH.slice(0,k0);
+  if(p.fin&&!p.dec&&pre0.length&&!SH.some(q=>q.x.fin)&&!pre0.slice(-3).some(q=>isHit(q.x.l))){const x=live.find(q=>q.fin);if(x)SH.splice(pre0.length,0,{x,t:finTail(finT(now(x)),95),cut:false})}
+  p.short=SH.map(({x,t,cut})=>{const l=x.l;if(x.fin)return{who:p.cn,t:finT(t),tag:"FINISHER",r:p.r,end:0,hp:(h=>(h[1-p.wi]=p.dec?h[1-p.wi]:0,h))(p.hpEnd.slice()),cut,pay:true};const r=x.id[0]==="R"?+x.id[1]:0;return{who:l.as||l.who||"",t,tag:l.tag||"",r:x.end?p.r:r,end:x.end?1:0,hp:r?l.hp||null:null,cut,pay:l.tag==="FINISHER"}});
   if(p.short.length)for(let i=p.short.findIndex(x=>x.pay);i>0&&!p.short[i].cut;i--)p.short[i-1].pay=true;if(!shortOK(p))delete p.short;
   for(const L of [p.open,p.last].concat((p.rounds||[]).map(z=>z.lines)))if(L)L.forEach((l,i)=>{l.i=i});
   if(Object.keys(cards).length)p.rc=Object.assign({},p.rc,cards);
