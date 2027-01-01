@@ -8348,7 +8348,7 @@ ${T.length?`- ${T.length>1?"The fighters go at each other in their own voices":T
 const SCORES=/\d\d-\d\d.*\d\d-\d\d.*\d\d-\d\d/,BELLT=/\b(final bell|there's the bell|that's the bell|that's time|bell!|scorecards?|(to|for) the (cards|judges))/i;
 const bellCall=(p,e)=>!!e&&(e.who===p.cn||e.who===p.kn||e.who==="Ref")&&BELLT.test(String(e.t).replace(/\u2019/g,"'"));
 /* a different set of injuries every fight, so it isn't always teeth */
-const AI_HURT=["a shoulder out of its socket","a kneecap that's moved","fingers pointing different ways","an ear hanging on by a thread","a jaw that won't shut","a collarbone you can hear","an ankle facing behind","ribs that click","a toenail gone for good","a scalp coming loose","an elbow bending the wrong way","a tailbone in two pieces","eyebrows burned off","a hip that locks up","a swollen shut eye","a wrist like a wet sock","a throat that only whistles","a hernia everybody can see","a spine that pops like knuckles","a calf muscle rolled up like a blind"];
+const AI_HURT=["shoulder","kneecap","fingers","ear","jaw","collarbone","ankle","ribs","toes","scalp","elbow","tailbone","eyebrows","hip","eye socket","wrist","throat","stomach","spine","calf","shin","thumb","hamstring","neck"];
 function aiScript(R,P){
   const p=R.post,tag=P.length>2,K=COLOUR.find(k=>k.n===p.kn)||{},ev=[],pre=[],A=new Map();let fought=false,hp=P.map(()=>100),X=0;
   const nm=f=>f.n+(f.sn&&f.sn!==f.n?` (short name ${f.sn})`:""),sd=f=>P.indexOf(f)<P.length/2?0:1;
@@ -8370,14 +8370,16 @@ function aiScript(R,P){
 THE FIGHT${tag?` (tag team: ${sides[0]} against ${sides[1]}. One per side in the ring, tag to swap, lose both and it's over)`:""}
 ${P.map(fi).join("\n")}
 Booth: ${p.cn} on play-by-play${CALLV[p.cn]?" ("+CALLV[p.cn]+")":""}. ${p.kn} on color${K.intro?" ("+K.intro+")":""}. Off the clock they call each other ${p.cn.split(" ")[0]} and ${nk(p.kn)}. ${kp}${aiBooth(p)}
-Engine's venue: ${p.ven}. Engine's referee: ${p.ref}. (Yours replace both.)
+Engine's venue: ${p.ven}. Engine's referee: ${p.ref}. (Yours replace both. Don't use either name tonight, for anybody.)
 Season records: ${sides[0]} ${p.rec[0].join("-")}, ${sides[1]} ${p.rec[1].join("-")}.${tape?" Tale of the tape: "+tape:""}
 Chaos setting, for you only, never explain it on air: ${["Normal","Wild (weird stuff happens)","Deathmatch (anything goes, finishers can be fatal in cartoon fashion)"][CH]||"Normal"}.
 ${p.label&&p.label!=="Tag team"?"Event: "+p.label+".\n":""}${aiGrudge(P)}${p.rematch?"This is a rematch.\n":""}${burns.length?`House burns already used on this show. Beat them, take a different angle, never repeat them:\n${burns.map(b=>"- "+b).join("\n")}\n`:""}
 NAMES: anyone you invent (crowd, crew, family, friends) gets a fresh name that's easy to say out loud, never double-barreled or hyphenated. Never a famous character's name, never Linda, Walt, Dennis, Matilda, Thessaly or Brenda. If a stranger is going to jump in later, show them to us early, so it pays off instead of coming from nowhere.
 BIG FACTS: everyone knows one huge thing about each fighter (an age, a body count, a dead relative, a famous scene). Say it out loud once, twice at the very most across the whole show, opening included, and don't sneak it back in with a new number or wording. After that, go after something else from their story.
 ONE LISTEN: A burn has one idea in it, and it lands the first time for somebody who half remembers the movie. Put the fact in plain words first, then the twist. If it needs two facts, or the viewer has to work out who "him" is, split it or bin it.
-TONIGHT'S DAMAGE: when something breaks and the engine note doesn't say what, reach for these first: ${shuffle(AI_HURT).slice(0,4).join("; ")}. In your own words, only if the hit fits.
+TONIGHT'S DAMAGE: when something breaks and the engine note doesn't say what, go for these first: ${shuffle(AI_HURT).slice(0,4).join(", ")}. Only if the hit fits. Make up your own picture of what happened to it, one nobody's heard, and no bubble wrap, lawn chairs or wet socks.
+FAMOUS LINES: each fighter's catchphrase gets said once all night, opening included. If it's already aired, find a new way to say it. The one exception is a twist on it in the last few lines, when it pays something off.
+THE PLAN IS PRIVATE: nobody on air says what kind of night it is or names a planned moment. No "hijack", "bit", "running joke", "chaos" or "tonight's twist". It just happens, and they react like they didn't see it coming.
 FIRST TIMES: never say second, another or again about something viewers haven't seen tonight. If an engine note says it, call it as the first.
 ${aiMemTxt()}`;
   const res=`Result (fixed): ${W.n} beat${tag?"":"s"} ${L.n} by ${R.f.toLowerCase()}${R.when}.${R.cards?" Scorecards: "+R.cards.join(", ")+".":""}${R.upset?" It's an upset.":""}${p.lt?` Punches landed: ${sides[0]} ${p.lt[0][0]} of ${p.lt[0][1]}, ${sides[1]} ${p.lt[1][0]} of ${p.lt[1][1]}.`:""}${p.next?` Next up for the winner could be ${p.next}.`:""}`;
@@ -8391,7 +8393,7 @@ KEEP IT TIGHT: ${lim} lines at the very most from the first bell to the last wor
 
 AFTER THE SHOW. None of this is read out. It goes right at the end, after any CARD lines, one item per line, exactly in this form:
 CLIPHOOK|the cold open: one unhinged line that sounds like breaking news and makes a stranger say "wait, WHAT?". 20 to 60 characters, no fighter names, never who won. It comes from tonight's one joke, and a line that aired has to explain it. Like "He just got fired dressed as an ostrich".
-CLIPPAY|the one line that answers the hook, the moment it is about, copied word for word as it aired. Never the finish.
+CLIPPAY|the one line that answers the hook, the moment it is about, copied word for word as it aired. Never the finish, and nothing that shows who won.
 CLIP|speaker|line   6 to 8 of these: the highlight reel, the bits people quote to their friends the next day. Three moments, with a line that says only CLIP|CUT between one moment and the next: (1) a fighter's catchphrase or nastiest line of the night, (2) the most brutal or ridiculous hit, in the commentator's words, (3) the best exchange of the show, with its set-up, building to the single funniest line, which goes last. Any part of the show counts, the opening too. Copy lines that aired and trim them: under 75 characters each, 400 in total. Keep the words that made them funny. A stranger who saw nothing else has to get each moment, so say who or what it's about. Don't show the finish or give away who won.${feud?feud.clip:""}
 CLIPASK|a question that starts an argument in the comments, under 45 characters.
 CLIPCAP|one or two short lines for the caption, funny, about the reel's biggest moment, never says who won, no hashtags.
@@ -8571,7 +8573,8 @@ async function aiPlay(AI,R,P,show){
   const swapVR=()=>{const said=n=>[...done].some(i=>E[i].t.includes(n));if(AI.ven&&v0&&!(swapped&1)&&!said(v0)){swapped|=1;R.ven=Object.assign({},R.ven,{n:AI.ven.n});if(R.post)R.post.ven=AI.ven.n}
     if(AI.ref&&r0&&!(swapped&2)&&!said(r0)){swapped|=2;R.ref=Object.assign({},R.ref,{n:AI.ref.n});if(R.post)R.post.ref=AI.ref.n}};
   const fixVR=t=>{swapVR();if(swapped&1)t=t.split(v0).join(AI.ven.n);if(swapped&2)t=t.split(r0).join(AI.ref.n);return t};
-  const playLocal=async i=>{if(done.has(i))return;const e=E[i];e.t=fixVR(e.t);done.add(i);if(e.cls==="rd")rnd=+(e.t.match(/\d/)||[rnd])[0];if(e.hp)hp=e.hp.slice();seq.push({r:rnd,e,hp:hp.slice(),eng:1});await show(e)};
+  /* own: Claude wrote this line, so its names are already right */
+  const playLocal=async(i,own)=>{if(done.has(i))return;const e=E[i];if(own)swapVR();else e.t=fixVR(e.t);done.add(i);if(e.cls==="rd")rnd=+(e.t.match(/\d/)||[rnd])[0];if(e.hp)hp=e.hp.slice();seq.push({r:rnd,e,hp:hp.slice(),eng:1});await show(e)};
   /* play every required engine line before index j (round bells, earlier events Claude skipped) */
   const upTo=async j=>{for(let k=pos;k<j;k++)if(req(k))await playLocal(k);pos=Math.max(pos,j)};
   /* after an event, play locked lines that sit straight after it (official announcement) */
@@ -8593,7 +8596,7 @@ async function aiPlay(AI,R,P,show){
       const ok=await AI.next(wt?(AI.asked?130000:45000):14000);if(wt){clearInterval(ti);if(rn.textContent===said)rn.textContent=o1;if(tv&&tv.textContent===said)tv.textContent=o2}if(!ok&&!AI.done&&!skip)aiNote(warm?"AI booth didn't start in time. Built-in booth ran this one.":"AI booth went quiet for 12 seconds. Built-in booth finished the fight.");warm=false;if(!ok)break}
     if(!AI.Q.length)break;warm=false;const q=AI.Q.shift();if(q.lk){await verdict();continue}
     if(q.rd){const k=E.findIndex((e,x)=>x>=pos&&e.cls==="rd"&&+(e.t.match(/\d/)||[0])[0]===q.rd);if(k>-1){await upTo(k);await playLocal(k);pos=k+1}continue}
-    if(q.i!=null){if(done.has(q.i)||q.i<pos)continue;await upTo(q.i);const e=E[q.i];if(q.w)e.who=q.w;if(q.t&&q.t!==e.t){sw.set(e.t,q.t);if(q.w)sww.set(q.t,q.w);e.t=q.t}await playLocal(q.i);pos=q.i+1;await after(q.i);continue}
+    if(q.i!=null){if(done.has(q.i)||q.i<pos)continue;await upTo(q.i);const e=E[q.i];if(q.w)e.who=q.w;if(q.t&&q.t!==e.t){sw.set(e.t,q.t);if(q.w)sww.set(q.t,q.w);e.t=q.t}await playLocal(q.i,!!q.t);pos=q.i+1;await after(q.i);continue}
     if(dropPre&&q.e&&!done.has(firstA))continue;dropPre=false;
     const e=q.e;e.hp=null;if(e.who==="Interview")await verdict();seq.push({r:rnd,e,hp:hp.slice()});await show(e);if(bellCall(R.post,e))await verdict()}
   /* anything still owed (stall, failure, skip): finish with the engine's own lines from where Claude got to */
