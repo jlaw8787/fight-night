@@ -7970,7 +7970,7 @@ const CLASH={
 };
 const pickK=C=>{const l=CLASH[C.n];if(l&&chance(.75)){const c=COLOUR.filter(k=>l.includes(k.n));if(c.length)return rnd(c)}return rnd(COLOUR)};
 const aiBooth=p=>{const c=BIBLE[p.cn],k=BIBLE[p.kn];if(!c&&!k)return "";
-  return `\nVOICE SHEETS FOR TONIGHT'S BOOTH (every line should sound so much like its speaker you'd know who said it with the name covered)\n${c?"- "+p.cn+" (play-by-play): "+c+"\n":""}${k?"- "+p.kn+" (colour): "+k+"\n":""}These two clash. Find the friction between their sheets and work it all night: a running argument, needling, a grudge that surfaces, and at least one moment where one of them properly loses it. The sheets are who they are, not a list of jokes: a backstory detail comes up once a night at most, from a new angle, and a dark hint about somebody's past never gets the same set-up twice from show to show. Lou has already done his loud neighbor and what's in his tackle box, so both are retired.`};
+  return `\nVOICE SHEETS FOR TONIGHT'S BOOTH (every line should sound so much like its speaker you'd know who said it with the name covered)\n${c?"- "+p.cn+" (play-by-play): "+c+"\n":""}${k?"- "+p.kn+" (colour): "+k+"\n":""}These two clash. Find the friction between their sheets and work it all night: a running argument, needling, a grudge that surfaces, and at least one moment where one of them properly loses it. Their tics and pet phrases are seasoning: each one is said once in the whole show at most, opening included, and plenty of nights not at all. If it's already in the opening, it's spent. The voice comes from how they think, not from the phrase. The sheets are who they are, not a list of jokes: a backstory detail comes up once a night at most, from a new angle, and a dark hint about somebody's past never gets the same set-up twice from show to show. Lou has already done his loud neighbor and what's in his tackle box, so both are retired.`};
 function buildFight(a,b,label){
   used.clear();FID++;
   const E=[],C=rnd(CALLERS),K=pickK(C),ven=rnd(VENUES),ref=rnd(REFS);
@@ -8225,7 +8225,7 @@ HOW HARD TO GO (as hard as anything ever put to air)
 - Burn the person, not the punch. "He's slow" is nothing. Go for what they'd lie awake over: the plan that failed, who they lost, who left, the friend they sold out, the kid who's embarrassed of them, the job, the ego, how their story really ended. Use the real details of that character's story. If the joke fits another name, bin it.
 - Say it flat, as a fact. The crueller it is, the calmer the voice. Stop dead on the worst word.
 - A good burn can get a second, meaner one on top, often from the one who was meant to be the nice one. "Too far?" "No. Keep going."
-- The violence has weight. Teeth, noses, ribs, ears ringing, a knee that bends a new way. Say what broke and what it sounded like, arcade-horror style. Injuries stay: an eye shut in round one is still shut in round three, a broken jaw keeps mumbling, and people bring it up.
+- The violence has weight. Use the whole body, a different part every time, and the parts in tonight's damage list first. Teeth and noses are worn out on this show: one tooth or nose injury a night at most. Say what broke and what it sounded like, arcade-horror style. Injuries stay: an eye shut in round one is still shut in round three, a broken jaw keeps mumbling, and people bring it up.
 - The fighters are vicious too. They go after each other's failures by name and tell the booth where to go. No polite trash talk.
 - The booth bleeds as much as the ring: failed marriages, dead careers, the kids who don't ring. They know exactly where to stick it in each other, and they do.
 - Death, grief, divorce, disgrace and cowardice are all on the table for fictional characters and the booth. No warm hug at the end to make up for it.
@@ -8248,7 +8248,7 @@ DON'T
   * Swear like two people who've already been sacked: fuck, shit, ass, bastard, prick, asshole, all of it. It's how they talk, all night, on ordinary lines too, and hardest on the burn, the knockdown and the finish. A swear word sharpens a joke, it never is the joke.
   * The best burns make somebody say "you can't say that".
   * Walk straight into what everyone's avoiding: the funeral, the dead mentor, the family that walked out, the friend they got killed, the body count they pretend not to have. Be specific, be gleeful, be wrong in the head about it.
-  * Gore is funny. Teeth in drinks, noses facing backwards, bodily disasters, a medic who's lost his lunch. Describe it like someone reviewing a hotel.
+  * Gore is funny. Body parts where they shouldn't be, bodily disasters, a medic who's lost his lunch. Describe it like someone reviewing a hotel.
   * The booth has no secrets and no dignity left: divorces, affairs, rehab, restraining orders, bodily functions, the thing that happened at the Christmas party. They use all of it on each other.
   * Filthy insults are always on the table, never on a schedule. Use one when the moment hands it to you: something that just happened, or that character's own story, ego or gear. If a fighter is marked NO SEX JOKES, aim it at another grown-up or the booth, or leave it.
   * Fighters swear back, threaten the booth and say unforgivable things to each other in their own voices.
@@ -8266,7 +8266,8 @@ const AI_OPEN=(ad,tag)=>`You are the live TV broadcast for Fight Night, an arcad
 ${AI_VOICE(ad,tag)}
 
 THE OPENING
-- Your first four lines must be exactly: VENUE|name|one line on what makes it special, then REF|name|one line on who they are, then BITS|THE ONE JOKE of the night in a few words, then how it ends, split by ; then CHAOS|2 things that will go wrong tonight, split by ;. Invent a fresh venue and ref that suit this matchup. Write them fast. Viewers never see or hear those four lines, so say what matters out loud: the ref gets named on air before the bell, and so does anything odd about tonight (why a commentator is here, what's in the box, who's in row one).
+- Your first four lines must be exactly: VENUE|name|one line on what makes it special, then REF|name|one line on who they are, then BITS|THE ONE JOKE of the night in a few words, then how it ends, split by ; then CHAOS|2 things that will go wrong tonight, split by ;. Invent a fresh venue and ref that suit this matchup. The ref gets a short, plain, believable name, two words at most, never double-barreled or hyphenated, and not always "thirty years as a something". Write them fast. Viewers never see or hear those four lines, so say what matters out loud: the ref gets named on air before the bell, and so does anything odd about tonight (why a commentator is here, what's in the box, who's in row one).
+- The first two spoken lines are about the fighters. Somebody who just tuned in knows who's fighting, and why that's ridiculous, by the end of line two. Any booth argument starts after that, or comes out of it, and never runs more than three lines before a fighter is back in it.
 - Then get into it: the booth already mid-conversation, a proper welcome from the ring announcer, the walkouts, one ugly exchange of trash talk between the fighters where both draw blood, a burn if one of them walks into it, a pick from the color commentator that they'll have to live with, and the ref setting the rules. In any order that feels alive. Start tonight's kind of night here.
 - Call every W event once, speaker Walkout, starting with the exact name the note starts with. Don't call or hint at anything that happens after the bell. Never hint who wins.
 - 20 to 26 lines, never more. Stop right before the bell.
@@ -8346,6 +8347,8 @@ ${T.length?`- ${T.length>1?"The fighters go at each other in their own voices":T
 /* a judges' decision: the line with the scores, and the booth lines that mean the fight is over and the cards are next */
 const SCORES=/\d\d-\d\d.*\d\d-\d\d.*\d\d-\d\d/,BELLT=/\b(final bell|there's the bell|that's the bell|that's time|bell!|scorecards?|(to|for) the (cards|judges))/i;
 const bellCall=(p,e)=>!!e&&(e.who===p.cn||e.who===p.kn||e.who==="Ref")&&BELLT.test(String(e.t).replace(/\u2019/g,"'"));
+/* a different set of injuries every fight, so it isn't always teeth */
+const AI_HURT=["a shoulder out of its socket","a kneecap that's moved","fingers pointing different ways","an ear hanging on by a thread","a jaw that won't shut","a collarbone you can hear","an ankle facing behind","ribs that click","a toenail gone for good","a scalp coming loose","an elbow bending the wrong way","a tailbone in two pieces","eyebrows burned off","a hip that locks up","a swollen shut eye","a wrist like a wet sock","a throat that only whistles","a hernia everybody can see","a spine that pops like knuckles","a calf muscle rolled up like a blind"];
 function aiScript(R,P){
   const p=R.post,tag=P.length>2,K=COLOUR.find(k=>k.n===p.kn)||{},ev=[],pre=[],A=new Map();let fought=false,hp=P.map(()=>100),X=0;
   const nm=f=>f.n+(f.sn&&f.sn!==f.n?` (short name ${f.sn})`:""),sd=f=>P.indexOf(f)<P.length/2?0:1;
@@ -8371,8 +8374,10 @@ Engine's venue: ${p.ven}. Engine's referee: ${p.ref}. (Yours replace both.)
 Season records: ${sides[0]} ${p.rec[0].join("-")}, ${sides[1]} ${p.rec[1].join("-")}.${tape?" Tale of the tape: "+tape:""}
 Chaos setting, for you only, never explain it on air: ${["Normal","Wild (weird stuff happens)","Deathmatch (anything goes, finishers can be fatal in cartoon fashion)"][CH]||"Normal"}.
 ${p.label&&p.label!=="Tag team"?"Event: "+p.label+".\n":""}${aiGrudge(P)}${p.rematch?"This is a rematch.\n":""}${burns.length?`House burns already used on this show. Beat them, take a different angle, never repeat them:\n${burns.map(b=>"- "+b).join("\n")}\n`:""}
-NAMES: anyone you invent (crowd, crew, family, friends) gets a fresh, unusual name. Never a famous character's name, never Linda, Walt, Dennis, Matilda, Thessaly or Brenda. If a stranger is going to jump in later, show them to us early, so it pays off instead of coming from nowhere.
+NAMES: anyone you invent (crowd, crew, family, friends) gets a fresh name that's easy to say out loud, never double-barreled or hyphenated. Never a famous character's name, never Linda, Walt, Dennis, Matilda, Thessaly or Brenda. If a stranger is going to jump in later, show them to us early, so it pays off instead of coming from nowhere.
 BIG FACTS: everyone knows one huge thing about each fighter (an age, a body count, a dead relative, a famous scene). Say it out loud once, twice at the very most across the whole show, opening included, and don't sneak it back in with a new number or wording. After that, go after something else from their story.
+ONE LISTEN: A burn has one idea in it, and it lands the first time for somebody who half remembers the movie. Put the fact in plain words first, then the twist. If it needs two facts, or the viewer has to work out who "him" is, split it or bin it.
+TONIGHT'S DAMAGE: when something breaks and the engine note doesn't say what, reach for these first: ${shuffle(AI_HURT).slice(0,4).join("; ")}. In your own words, only if the hit fits.
 FIRST TIMES: never say second, another or again about something viewers haven't seen tonight. If an engine note says it, call it as the first.
 ${aiMemTxt()}`;
   const res=`Result (fixed): ${W.n} beat${tag?"":"s"} ${L.n} by ${R.f.toLowerCase()}${R.when}.${R.cards?" Scorecards: "+R.cards.join(", ")+".":""}${R.upset?" It's an upset.":""}${p.lt?` Punches landed: ${sides[0]} ${p.lt[0][0]} of ${p.lt[0][1]}, ${sides[1]} ${p.lt[1][0]} of ${p.lt[1][1]}.`:""}${p.next?` Next up for the winner could be ${p.next}.`:""}`;
